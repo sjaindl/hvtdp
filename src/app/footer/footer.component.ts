@@ -21,12 +21,20 @@ export class FooterComponent implements OnInit {
     ['/about', '/membership', '/fanshop', '/contact'].includes(item.path)
   );
 
-  sessions: string | null = null;
+  /** Website visits since 23.07.2018, with thousands separators (41.125). */
+  visits: string | null = null;
   currentYear = new Date().getFullYear();
 
   ngOnInit() {
-    this.statisticsService.getVisitorCount().subscribe((sessions) => {
-      this.sessions = sessions;
+    this.statisticsService.getVisitorCount().subscribe((count) => {
+      this.visits = FooterComponent.formatVisits(count);
     });
+  }
+
+  static formatVisits(count: string | number | null): string | null {
+    const value = Number(count);
+    return count !== null && count !== '' && Number.isFinite(value)
+      ? value.toLocaleString('de-DE') // de-AT groups with a space (41 125)
+      : null;
   }
 }
