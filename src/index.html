@@ -27,8 +27,9 @@
 
     <!-- SurveyHero is loaded only on the surveys page (SurveysComponent). -->
 
-    <!-- Flowise chatbot (served from this site), see the script. -->
-    <script type="module" src="assets/js/chatbot.js"></script>
+    <!-- Flowise chatbot (served from this site), see the script. vite-ignore: the dev server must not
+         transform it, it is a static asset (otherwise: "Pre-transform error: Failed to load url"). -->
+    <script type="module" src="assets/js/chatbot.js" vite-ignore></script>
   </head>
 
   <body>
