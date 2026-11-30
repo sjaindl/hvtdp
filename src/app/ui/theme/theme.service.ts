@@ -7,7 +7,7 @@ export type Theme = 'light' | 'dark';
 const THEME_KEY = 'hvtdp-theme';
 
 /** Browser bar color (`<meta name="theme-color">`): pink-600, dark mode dark-surface (header). */
-const THEME_COLORS: Record<Theme, string> = { light: '#db2777', dark: '#141a3f' };
+const THEME_COLORS: Record<Theme, string> = { light: '#e60076', dark: '#141a3f' };
 
 /**
  * Light / dark mode (design: "Redesign / <Page> Dark" frames). Sets the `dark` class on <html>.
