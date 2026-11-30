@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { StatisticsService } from '../services/statistics.service';
 import { CLUB_NAV, PARTNERS, SOCIAL_LINKS } from '../shared/navigation';
@@ -8,6 +8,7 @@ import { CookieConsentService } from '../ui/cookie-banner/cookie-consent.service
   selector: 'app-footer',
   templateUrl: './footer.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterModule],
 })
 export class FooterComponent implements OnInit {

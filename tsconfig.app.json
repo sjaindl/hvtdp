@@ -2,7 +2,6 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "baseUrl": "./",
     "module": "es2020",
     "sourceMap": true,
     "declaration": false,
@@ -13,5 +12,13 @@
   },
   "files": ["src/main.ts", "src/polyfills.ts"],
   "include": ["src/**/*.d.ts"],
-  "exclude": ["src/**/*.spec.ts", "src/test.ts", "src/app/app.server.module.ts"]
+  "exclude": ["src/**/*.spec.ts", "src/test.ts", "src/app/app.server.module.ts"],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
 }

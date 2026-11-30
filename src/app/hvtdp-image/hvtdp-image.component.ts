@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ZoomableDirective } from '../ui/image-viewer/zoomable.directive';
 
 @Component({
@@ -6,6 +6,7 @@ import { ZoomableDirective } from '../ui/image-viewer/zoomable.directive';
   templateUrl: './hvtdp-image.component.html',
   styleUrls: ['./hvtdp-image.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ZoomableDirective],
 })
 export class HvtdpImageComponent {

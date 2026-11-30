@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, Input, QueryList, ViewChildren, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Input,
+  QueryList,
+  ViewChildren,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { baseUrlImages } from '../shared/baseurls';
 import { Router } from '@angular/router';
 import { Image } from '../shared/image';
@@ -12,6 +20,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
   styleUrls: ['./imageslider.component.css'],
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [
     trigger('slideAnimation', [
       // swipe right

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { Donation } from '../shared/donations';
@@ -21,6 +21,7 @@ const INITIAL_YEARS = 2;
   selector: 'app-donations',
   templateUrl: './donations.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [EmptyStateComponent, PageIntroComponent, FittedImageComponent, ZoomableDirective],
 })
 export class DonationsComponent implements OnInit {

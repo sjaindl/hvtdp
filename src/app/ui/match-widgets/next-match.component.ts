@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatchInfo } from '../../shared/match-info';
 import { MatchUtil } from '../../shared/utils/match.util';
 
@@ -7,6 +7,7 @@ import { MatchUtil } from '../../shared/utils/match.util';
   selector: 'app-next-match',
   standalone: true,
   host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './next-match.component.html',
 })
 export class NextMatchComponent implements OnInit, OnDestroy {

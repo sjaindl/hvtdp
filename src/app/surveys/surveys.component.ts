@@ -1,5 +1,5 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { MysqlService } from '../services/mysql.service';
 
@@ -11,6 +11,7 @@ const SURVEYHERO_SCRIPT = /^https:\/\/embed-cdn\.surveyhero\.com\/js\/user\/embe
   templateUrl: './surveys.component.html',
   styleUrls: ['./surveys.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule],
 })
 export class SurveysComponent implements OnInit {

@@ -1,4 +1,11 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Subscription, combineLatest, of, switchMap } from 'rxjs';
@@ -14,6 +21,7 @@ import { VideoCardComponent } from '../video-card/video-card.component';
   selector: 'app-advent',
   templateUrl: './advent.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RouterModule,
     PageIntroComponent,

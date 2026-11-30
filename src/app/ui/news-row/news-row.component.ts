@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { News } from '../../shared/news';
 import { DateUtil } from '../../shared/utils/date.util';
@@ -10,6 +10,7 @@ import { FittedImageComponent } from '../fitted-image/fitted-image.component';
   standalone: true,
   imports: [RouterModule, FittedImageComponent],
   host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './news-row.component.html',
 })
 export class NewsRowComponent {

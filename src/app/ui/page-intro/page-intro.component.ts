@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Page header band (navy hero) with eyebrow, title and lead text.
@@ -7,6 +7,7 @@ import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-page-intro',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './page-intro.component.html',
 })
 export class PageIntroComponent {

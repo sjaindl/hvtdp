@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { Player } from '../shared/player';
@@ -27,6 +27,7 @@ const GROUP_TITLES: Record<string, string> = {
   selector: 'app-team',
   templateUrl: './team.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     EmptyStateComponent,
     PageIntroComponent,

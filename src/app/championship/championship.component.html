@@ -1,5 +1,8 @@
 <app-page-intro
-  [eyebrow]="'STT-Meisterschaft' + (seasonInfo?.league ? ' · ' + seasonInfo?.league : '')"
+  [eyebrow]="
+    'STT-Meisterschaft' +
+    (seasonInfo?.league ? ' · ' + seasonInfo?.league : '')
+  "
   [title]="'Meisterschaft ' + formatSeason(season)"
   [alignEnd]="true"
 >
@@ -150,9 +153,7 @@
       </section>
 
       <!-- Next match + scorers -->
-      <aside
-        class="flex flex-col gap-4 py-4 lg:gap-6 lg:p-0"
-      >
+      <aside class="flex flex-col gap-4 py-4 lg:gap-6 lg:p-0">
         @if (nextMatch) {
           <app-next-match [match]="nextMatch"></app-next-match>
         }

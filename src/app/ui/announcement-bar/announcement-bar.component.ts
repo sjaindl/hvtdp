@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 const DISMISSED_KEY = 'hvtdp-announcement-dismissed';
 
@@ -9,6 +9,7 @@ const DISMISSED_KEY = 'hvtdp-announcement-dismissed';
 @Component({
   selector: 'app-announcement-bar',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './announcement-bar.component.html',
 })
 export class AnnouncementBarComponent {

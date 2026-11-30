@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SlidingIndicatorDirective } from './sliding-indicator.directive';
 
 @Component({
   standalone: true,
   imports: [SlidingIndicatorDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div id="chips" class="flex gap-2" appSlidingIndicator>
       @for (item of items; track item) {

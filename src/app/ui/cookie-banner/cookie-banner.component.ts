@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
 import { AnalyticsService } from '../../services/analytics.service';
@@ -17,6 +17,7 @@ const CONSENT_COOKIE = 'cookieconsent_status';
   selector: 'app-cookie-banner',
   standalone: true,
   imports: [RouterModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './cookie-banner.component.html',
 })
 export class CookieBannerComponent implements OnInit {

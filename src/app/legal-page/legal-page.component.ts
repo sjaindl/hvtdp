@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { Marked } from 'marked';
@@ -17,6 +17,7 @@ const PLACEHOLDER_HTML =
   selector: 'app-legal-page',
   templateUrl: './legal-page.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [EmptyStateComponent],
 })
 export class LegalPageComponent implements OnInit {

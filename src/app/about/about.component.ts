@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { Chef } from '../shared/chefs';
@@ -10,6 +10,7 @@ import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
   selector: 'app-about',
   templateUrl: './about.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [PageIntroComponent, FittedImageComponent, ZoomableDirective],
 })
 export class AboutComponent implements OnInit {

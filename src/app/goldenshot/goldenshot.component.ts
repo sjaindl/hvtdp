@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
 import { Marked } from 'marked';
@@ -22,6 +22,7 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
   selector: 'app-goldenshot',
   templateUrl: './goldenshot.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, EmptyStateComponent, ZoomableDirective, VoteBarComponent],
 })
 export class GoldenshotComponent implements OnInit {

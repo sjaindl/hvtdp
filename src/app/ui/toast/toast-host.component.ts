@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ToastService } from './toast.service';
 
 @Component({
   selector: 'app-toast-host',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './toast-host.component.html',
 })
 export class ToastHostComponent {

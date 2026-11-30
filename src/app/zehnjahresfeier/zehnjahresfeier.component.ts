@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
 
 @Component({
@@ -7,6 +7,7 @@ import { Title, Meta } from '@angular/platform-browser';
   templateUrl: './zehnjahresfeier.component.html',
   styleUrls: ['./zehnjahresfeier.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule],
 })
 export class ZehnjahresfeierComponent implements OnInit {

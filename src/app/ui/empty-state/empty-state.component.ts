@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Design: "State/Empty|Error|Success". Project an optional action button as content.
@@ -8,6 +8,7 @@ import { Component, Input } from '@angular/core';
   selector: 'app-empty-state',
   standalone: true,
   host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './empty-state.component.html',
 })
 export class EmptyStateComponent {

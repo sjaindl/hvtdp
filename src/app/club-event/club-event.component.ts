@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -22,6 +22,7 @@ const PHONE = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]*$/;
   selector: 'app-club-event',
   templateUrl: './club-event.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, EmptyStateComponent, ZoomableDirective],
 })
 export class ClubEventComponent implements OnInit {
