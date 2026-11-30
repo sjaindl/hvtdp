@@ -626,7 +626,7 @@ body.overflow-hidden flowise-chatbot {
     border-color: var(--color-dark-border);
   }
 
-  :where(.dark) .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  :where(.dark) .divide-gray-100 > :not(:last-child) {
     border-color: var(--color-dark-border);
   }
 
