@@ -14,7 +14,9 @@
       "Bash(python3 -c \"import json,sys; versions=json.load\\(sys.stdin\\); print\\(versions[-5:]\\)\")",
       "Bash(npm run:*)",
       "Bash(mkdir -p ~/.claude/channels/discord)",
-      "Read(//Users/stefanjaindl/.claude/channels/discord/**)"
+      "Read(//Users/stefanjaindl/.claude/channels/discord/**)",
+      "mcp__pencil__execute",
+      "mcp__pencil__browser"
     ]
   }
 }
