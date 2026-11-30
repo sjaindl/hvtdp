@@ -6,6 +6,9 @@ export type Theme = 'light' | 'dark';
 /** Same key as assets/js/theme-init.js, which applies the theme before the first paint. */
 const THEME_KEY = 'hvtdp-theme';
 
+/** Browser bar color (`<meta name="theme-color">`): pink-600, dark mode dark-surface (header). */
+const THEME_COLORS: Record<Theme, string> = { light: '#db2777', dark: '#141a3f' };
+
 /**
  * Light / dark mode (design: "Redesign / <Page> Dark" frames). Sets the `dark` class on <html>.
  * Without a saved choice the system setting applies and is followed live; the header toggle saves a choice.
@@ -44,6 +47,9 @@ export class ThemeService {
 
   private apply() {
     this.document.documentElement.classList.toggle('dark', this.theme() === 'dark');
+    this.document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', THEME_COLORS[this.theme()]);
   }
 
   private static readSaved(): Theme | null {

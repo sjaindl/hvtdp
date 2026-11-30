@@ -10,8 +10,11 @@ import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 
 interface MemberGroup {
   title: string;
-  /** Sorted by last name, shown last name first; `newLetter` marks the first name of each initial (pink). */
-  members: (Pick<Member, 'firstName' | 'lastName'> & { newLetter: boolean })[];
+  /**
+   * In Strapi's order (by last name), shown last name first. `initial` is set on the first member
+   * of each last-name initial (shown pink), `rest` is the remaining last name.
+   */
+  members: { firstName: string; initial: string; rest: string }[];
   /** "Stand 11.09.2026" (from the team page in Strapi), or ''. */
   asOf: string;
 }
@@ -95,22 +98,23 @@ export class MembershipComponent implements OnInit {
   }
 
   private setGroup(index: number, members: Member[]) {
-    const sorted = [...(members ?? [])].sort(
-      (a, b) =>
-        a.lastName.localeCompare(b.lastName, 'de-DE') ||
-        a.firstName.localeCompare(b.firstName, 'de-DE')
-    );
-    // "Ö" and "O" count as the same letter, matching the sort order.
-    const initial = (i: number) => sorted[i].lastName.charAt(0);
-    const sameLetter = (i: number) =>
-      i > 0 && initial(i).localeCompare(initial(i - 1), 'de-DE', { sensitivity: 'base' }) === 0;
+    // Strapi sorts by last name. NFC keeps "Ö" one character even if it is stored decomposed.
+    const clean = (name: string) => TextUtil.titleCase((name ?? '').normalize('NFC').trim());
+    let previous = '';
     this.groups[index] = {
       ...this.groups[index],
-      members: sorted.map((member, i) => ({
-        firstName: TextUtil.titleCase(member.firstName),
-        lastName: TextUtil.titleCase(member.lastName),
-        newLetter: !sameLetter(i),
-      })),
+      members: (members ?? []).map((member) => {
+        const lastName = clean(member.lastName);
+        const [first = ''] = lastName;
+        // "Ö" and "O" count as the same letter.
+        const newLetter = first.localeCompare(previous, 'de-DE', { sensitivity: 'base' }) !== 0;
+        previous = first;
+        return {
+          firstName: clean(member.firstName),
+          initial: newLetter ? first : '',
+          rest: newLetter ? lastName.slice(first.length) : lastName,
+        };
+      }),
     };
   }
 }

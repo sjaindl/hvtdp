@@ -73,10 +73,7 @@
       <div class="prose-hv max-w-prose" [innerHTML]="descriptionHtml"></div>
 
       @if (page.registrationOpen) {
-        <div
-          id="anmeldung"
-          class="-mx-4 scroll-mt-24 px-4 py-7 lg:sticky lg:top-28 lg:mx-0 lg:p-0"
-        >
+        <div id="anmeldung" class="scroll-mt-24 py-7 lg:sticky lg:top-28 lg:p-0">
           @if (submitted) {
             <app-empty-state
               icon="check_circle"

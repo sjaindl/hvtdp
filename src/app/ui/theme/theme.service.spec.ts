@@ -36,4 +36,50 @@ describe('ThemeService', () => {
     expect(root.classList.contains('dark')).toBeFalse();
     expect(localStorage.getItem('hvtdp-theme')).toBe('light');
   });
+
+  describe('without a saved choice', () => {
+    let systemChange: (event: { matches: boolean }) => void;
+
+    beforeEach(() => {
+      const systemDark = {
+        matches: true,
+        addEventListener: (_type: string, listener: typeof systemChange) =>
+          (systemChange = listener),
+      };
+      spyOn(window, 'matchMedia').and.returnValue(systemDark as unknown as MediaQueryList);
+    });
+
+    it('follows the system setting live', () => {
+      const service = TestBed.inject(ThemeService);
+      expect(service.theme()).toBe('dark');
+      expect(root.classList.contains('dark')).toBeTrue();
+
+      systemChange({ matches: false });
+      expect(service.theme()).toBe('light');
+      expect(root.classList.contains('dark')).toBeFalse();
+    });
+
+    it('ignores the system setting once a choice is saved', () => {
+      const service = TestBed.inject(ThemeService);
+      service.toggle();
+      expect(service.theme()).toBe('light');
+
+      systemChange({ matches: true });
+      expect(service.theme()).toBe('light');
+      expect(root.classList.contains('dark')).toBeFalse();
+    });
+  });
+
+  it('sets the browser bar color', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.appendChild(meta);
+    try {
+      localStorage.setItem('hvtdp-theme', 'light');
+      TestBed.inject(ThemeService).toggle();
+      expect(meta.content).toBe('#141a3f');
+    } finally {
+      meta.remove();
+    }
+  });
 });

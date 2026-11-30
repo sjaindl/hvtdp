@@ -39,4 +39,29 @@ describe('MembershipComponent', () => {
       'Stand 23.10.2026',
     ]);
   });
+
+  it('marks the first member of each last-name initial', () => {
+    const http = TestBed.inject(HttpTestingController);
+    const page = (data: unknown[]) => ({ data, meta: { pagination: { page: 1, pageCount: 1 } } });
+    const requests = http.match((r) => r.url === `${environment.cmsUrl}/api/members`);
+    const active = requests.find((r) => r.request.params.get('filters[type][$eq]') === 'Aktiv')!;
+    active.flush(
+      page([
+        { firstName: 'Anna', lastName: 'Huber' },
+        { firstName: 'Hans', lastName: 'Huber' },
+        { firstName: 'Otto', lastName: 'Oberer' },
+        { firstName: 'Eva', lastName: ' ÖLLER' },
+        { firstName: 'Max', lastName: 'ott' },
+        { firstName: 'Paul', lastName: 'Pichler' },
+      ])
+    );
+    expect(component.groups[0].members.map(({ initial, rest }) => [initial, rest])).toEqual([
+      ['H', 'uber'],
+      ['', 'Huber'],
+      ['O', 'berer'],
+      ['', 'Öller'],
+      ['', 'ott'],
+      ['P', 'ichler'],
+    ]);
+  });
 });

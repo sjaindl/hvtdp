@@ -282573,6 +282573,2794 @@
           "ref": "M455C"
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "phllf",
+      "x": 51000,
+      "y": -8352,
+      "name": "Redesign / Chatbot / Mobile 390",
+      "clip": true,
+      "width": 390,
+      "height": 844,
+      "fill": "$white",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "RaUuv",
+          "name": "Chat Window",
+          "clip": true,
+          "width": "fill_container",
+          "height": "fill_container",
+          "fill": "$white",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "sKWqO",
+              "name": "Title Bar",
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$navy-950",
+                    "position": 0
+                  },
+                  {
+                    "color": "$navy-900",
+                    "position": 0.55
+                  },
+                  {
+                    "color": "$navy-700",
+                    "position": 1
+                  }
+                ]
+              },
+              "gap": 12,
+              "padding": [
+                14,
+                8,
+                14,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ydEiO",
+                  "name": "Avatar",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$pink-600",
+                  "cornerRadius": 9999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "AB2qt",
+                      "name": "Icon",
+                      "fill": "$white",
+                      "content": "sports_soccer",
+                      "lineHeight": 1,
+                      "fontFamily": "Material Icons",
+                      "fontSize": 22,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "l2DJDB",
+                  "name": "Title",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "WCLvz",
+                      "name": "Name",
+                      "fill": "$white",
+                      "content": "HV TDP Assistant",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "l39BF",
+                      "name": "Status",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "NgiX2",
+                          "name": "Dot",
+                          "fill": "$pink-300",
+                          "width": 8,
+                          "height": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "Xn7Hc",
+                          "name": "Status Text",
+                          "fill": "$navy-100",
+                          "content": "Fragen rund um den Verein",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kaelT",
+                  "name": "Close",
+                  "width": 48,
+                  "height": 48,
+                  "cornerRadius": 9999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "T9cfsi",
+                      "name": "Icon",
+                      "fill": "$white",
+                      "content": "close",
+                      "lineHeight": 1,
+                      "fontFamily": "Material Icons",
+                      "fontSize": 24,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "IdHLM",
+              "name": "Messages",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "c2Qq7",
+                  "name": "Bot Message",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "o79fo",
+                      "name": "Bot Avatar",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BtJpd",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "sports_soccer",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a09Zf0",
+                      "name": "Bubble Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "tUYfb",
+                          "name": "Bubble",
+                          "width": "fill_container",
+                          "fill": "$navy-50",
+                          "cornerRadius": [
+                            16,
+                            16,
+                            16,
+                            4
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "iVHKL",
+                              "name": "Text",
+                              "fill": "$gray-800",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hallo Sportsfreund! Ich bin der HV TDP Assistant und beantworte dir gerne alle Fragen rund um den HV TDP Stainz!",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "KAHXu",
+                          "name": "Time",
+                          "fill": "$gray-500",
+                          "content": "19:42",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cGGPa",
+                  "name": "User Message",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    48
+                  ],
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "LTaa9",
+                      "name": "Bubble",
+                      "fill": "$pink-600",
+                      "cornerRadius": [
+                        16,
+                        16,
+                        4,
+                        16
+                      ],
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "yfH0o",
+                          "name": "Text",
+                          "fill": "$white",
+                          "content": "Wann wurde der HV TDP gegründet?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "An4JK",
+                      "name": "Time",
+                      "fill": "$gray-500",
+                      "content": "19:43",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UdHBd",
+                  "name": "Bot Message",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "TPlkY",
+                      "name": "Bot Avatar",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tE0wd",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "sports_soccer",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RTRWu",
+                      "name": "Bubble Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "s92gs",
+                          "name": "Bubble",
+                          "width": "fill_container",
+                          "fill": "$navy-50",
+                          "cornerRadius": [
+                            16,
+                            16,
+                            16,
+                            4
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lP3U8",
+                              "name": "Text",
+                              "fill": "$gray-800",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Der HV TDP Stainz wurde 2014 gegründet – aus einer Idee von Daniel Fabian und Eduard Orthaber.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "yyMA9",
+                          "name": "Time",
+                          "fill": "$gray-500",
+                          "content": "19:43",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jVgEm",
+                          "name": "Source",
+                          "fill": "$white",
+                          "cornerRadius": 9999,
+                          "stroke": "$gray-100",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            6,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bYIl7",
+                              "name": "Icon",
+                              "fill": "$pink-600",
+                              "content": "description",
+                              "lineHeight": 1,
+                              "fontFamily": "Material Icons",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ODV9p",
+                              "name": "Label",
+                              "fill": "$gray-800",
+                              "content": "Quelle: Über uns",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UX2De",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "ukXSM",
+                  "name": "Starter Prompts",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "d86jz",
+                      "name": "Prompt",
+                      "fill": "$pink-50",
+                      "cornerRadius": 9999,
+                      "stroke": "$pink-200",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GVJLD",
+                          "name": "Label",
+                          "fill": "$pink-700",
+                          "content": "Welche 5 Spieler haben die meisten Trainings?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yIQ4W",
+                      "name": "Prompt",
+                      "fill": "$pink-50",
+                      "cornerRadius": 9999,
+                      "stroke": "$pink-200",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "zmL0q",
+                          "name": "Label",
+                          "fill": "$pink-700",
+                          "content": "Wann ist das nächste Spiel?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "EmCNs",
+              "name": "Input Area",
+              "width": "fill_container",
+              "stroke": "$gray-100",
+              "strokeWidth": {
+                "top": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                12,
+                16,
+                10,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "E5lcyE",
+                  "name": "Input",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$white",
+                  "cornerRadius": 9999,
+                  "stroke": "$gray-200",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": [
+                    4,
+                    4,
+                    4,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Bq7GQ",
+                      "name": "Placeholder",
+                      "fill": "$gray-400",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Stelle deine Frage",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mqe8G",
+                      "name": "Send",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "opJgB",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "send",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mhSVP",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "YDgk3",
+                      "name": "Powered",
+                      "fill": "$gray-500",
+                      "content": "Powered by",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "nZSYX",
+                      "name": "Company",
+                      "fill": "$pink-600",
+                      "content": "HVTDP AI",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "guPh1",
+      "x": 51000,
+      "y": -26000,
+      "name": "Redesign / Chatbot Dark / Mobile 390",
+      "clip": true,
+      "width": 390,
+      "height": 844,
+      "fill": "$dark-surface",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "vbulv",
+          "name": "Chat Window",
+          "clip": true,
+          "width": "fill_container",
+          "height": "fill_container",
+          "fill": "$dark-surface",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "cFamt",
+              "name": "Title Bar",
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$navy-950",
+                    "position": 0
+                  },
+                  {
+                    "color": "$navy-900",
+                    "position": 0.55
+                  },
+                  {
+                    "color": "$navy-700",
+                    "position": 1
+                  }
+                ]
+              },
+              "gap": 12,
+              "padding": [
+                14,
+                8,
+                14,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "y6o8Sg",
+                  "name": "Avatar",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$pink-600",
+                  "cornerRadius": 9999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Ottsd",
+                      "name": "Icon",
+                      "fill": "$white",
+                      "content": "sports_soccer",
+                      "lineHeight": 1,
+                      "fontFamily": "Material Icons",
+                      "fontSize": 22,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Iyx3G",
+                  "name": "Title",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xkRqf",
+                      "name": "Name",
+                      "fill": "$white",
+                      "content": "HV TDP Assistant",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h84TN",
+                      "name": "Status",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "X4qVJ",
+                          "name": "Dot",
+                          "fill": "$pink-300",
+                          "width": 8,
+                          "height": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "pdRvx",
+                          "name": "Status Text",
+                          "fill": "$navy-100",
+                          "content": "Fragen rund um den Verein",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ROCyD",
+                  "name": "Close",
+                  "width": 48,
+                  "height": 48,
+                  "cornerRadius": 9999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UlnmI",
+                      "name": "Icon",
+                      "fill": "$white",
+                      "content": "close",
+                      "lineHeight": 1,
+                      "fontFamily": "Material Icons",
+                      "fontSize": 24,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "V5up1",
+              "name": "Messages",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nuIYk",
+                  "name": "Bot Message",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "j8od1",
+                      "name": "Bot Avatar",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "EIHFQ",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "sports_soccer",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i5F3D4",
+                      "name": "Bubble Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "lBYqp",
+                          "name": "Bubble",
+                          "width": "fill_container",
+                          "fill": "$dark-surface-2",
+                          "cornerRadius": [
+                            16,
+                            16,
+                            16,
+                            4
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QhEk3",
+                              "name": "Text",
+                              "fill": "$dark-text-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hallo Sportsfreund! Ich bin der HV TDP Assistant und beantworte dir gerne alle Fragen rund um den HV TDP Stainz!",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "CJpd1",
+                          "name": "Time",
+                          "fill": "$dark-subtle",
+                          "content": "19:42",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "spGT6",
+                  "name": "User Message",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    48
+                  ],
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "r9z2d",
+                      "name": "Bubble",
+                      "fill": "$pink-600",
+                      "cornerRadius": [
+                        16,
+                        16,
+                        4,
+                        16
+                      ],
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ZqGpA",
+                          "name": "Text",
+                          "fill": "$white",
+                          "content": "Wann wurde der HV TDP gegründet?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "qaPIg",
+                      "name": "Time",
+                      "fill": "$dark-subtle",
+                      "content": "19:43",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n58lQ",
+                  "name": "Bot Message",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "trs4J",
+                      "name": "Bot Avatar",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Sj40u",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "sports_soccer",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Gk6Rb",
+                      "name": "Bubble Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jkHhH",
+                          "name": "Bubble",
+                          "width": "fill_container",
+                          "fill": "$dark-surface-2",
+                          "cornerRadius": [
+                            16,
+                            16,
+                            16,
+                            4
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Hcepi",
+                              "name": "Text",
+                              "fill": "$dark-text-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Der HV TDP Stainz wurde 2014 gegründet – aus einer Idee von Daniel Fabian und Eduard Orthaber.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "O2O1zW",
+                          "name": "Time",
+                          "fill": "$dark-subtle",
+                          "content": "19:43",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gml1V",
+                          "name": "Source",
+                          "fill": "$dark-surface",
+                          "cornerRadius": 9999,
+                          "stroke": "$dark-border",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            6,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ygpVT",
+                              "name": "Icon",
+                              "fill": "$pink-400",
+                              "content": "description",
+                              "lineHeight": 1,
+                              "fontFamily": "Material Icons",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KiKDs",
+                              "name": "Label",
+                              "fill": "$dark-text-2",
+                              "content": "Quelle: Über uns",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ft9qx",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "fzhRn",
+                  "name": "Starter Prompts",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KwGF5",
+                      "name": "Prompt",
+                      "fill": "$dark-pink-tint",
+                      "cornerRadius": 9999,
+                      "stroke": "#f472b640",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NGaVO",
+                          "name": "Label",
+                          "fill": "$pink-300",
+                          "content": "Welche 5 Spieler haben die meisten Trainings?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dub6a",
+                      "name": "Prompt",
+                      "fill": "$dark-pink-tint",
+                      "cornerRadius": 9999,
+                      "stroke": "#f472b640",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "eWLxg",
+                          "name": "Label",
+                          "fill": "$pink-300",
+                          "content": "Wann ist das nächste Spiel?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "CmlQu",
+              "name": "Input Area",
+              "width": "fill_container",
+              "stroke": "$dark-border",
+              "strokeWidth": {
+                "top": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                12,
+                16,
+                10,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LLzFS",
+                  "name": "Input",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$dark-surface-2",
+                  "cornerRadius": 9999,
+                  "stroke": "$dark-border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": [
+                    4,
+                    4,
+                    4,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "htU92",
+                      "name": "Placeholder",
+                      "fill": "$dark-subtle",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Stelle deine Frage",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v5e1Vm",
+                      "name": "Send",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "vPKiM",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "send",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zR1Tz",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xLVOB",
+                      "name": "Powered",
+                      "fill": "$dark-muted",
+                      "content": "Powered by",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "IQdwc",
+                      "name": "Company",
+                      "fill": "$pink-400",
+                      "content": "HVTDP AI",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "c1eHBO",
+      "x": 51500,
+      "y": -8352,
+      "name": "Redesign / Chatbot / Desktop 1280",
+      "clip": true,
+      "width": 1280,
+      "height": 800,
+      "fill": {
+        "type": "gradient",
+        "gradientType": "linear",
+        "enabled": true,
+        "rotation": 180,
+        "size": {
+          "height": 1
+        },
+        "colors": [
+          {
+            "color": "$navy-50",
+            "position": 0
+          },
+          {
+            "color": "$pink-50",
+            "position": 1
+          }
+        ]
+      },
+      "layout": "none",
+      "children": [
+        {
+          "type": "frame",
+          "id": "CcTpn",
+          "x": 0,
+          "y": 0,
+          "name": "Page Hero (context)",
+          "width": 1280,
+          "height": 280,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "linear",
+            "enabled": true,
+            "rotation": 135,
+            "size": {
+              "height": 1
+            },
+            "colors": [
+              {
+                "color": "$navy-950",
+                "position": 0
+              },
+              {
+                "color": "$navy-900",
+                "position": 0.55
+              },
+              {
+                "color": "$navy-700",
+                "position": 1
+              }
+            ]
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            64,
+            80
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "kIdDa",
+              "name": "Eyebrow",
+              "fill": "$pink-300",
+              "content": "Servus, Fans!",
+              "lineHeight": 1.5,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "Fffs8",
+              "name": "Title",
+              "fill": "$white",
+              "content": "Spieltag",
+              "lineHeight": 1.2,
+              "fontFamily": "Inter",
+              "fontSize": 40,
+              "fontWeight": "800"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "EXKmS",
+          "x": 860,
+          "y": 52,
+          "name": "Chat Window",
+          "clip": true,
+          "width": 400,
+          "height": 660,
+          "fill": "$white",
+          "cornerRadius": 20,
+          "stroke": "$gray-100",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "#00000040",
+            "offset": {
+              "x": 0,
+              "y": 20
+            },
+            "blur": 50
+          },
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "JJ5Nt",
+              "name": "Title Bar",
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$navy-950",
+                    "position": 0
+                  },
+                  {
+                    "color": "$navy-900",
+                    "position": 0.55
+                  },
+                  {
+                    "color": "$navy-700",
+                    "position": 1
+                  }
+                ]
+              },
+              "gap": 12,
+              "padding": [
+                14,
+                8,
+                14,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "PQXTC",
+                  "name": "Avatar",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$pink-600",
+                  "cornerRadius": 9999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "C7pkn",
+                      "name": "Icon",
+                      "fill": "$white",
+                      "content": "sports_soccer",
+                      "lineHeight": 1,
+                      "fontFamily": "Material Icons",
+                      "fontSize": 22,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "H8WrL",
+                  "name": "Title",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RTq5Y",
+                      "name": "Name",
+                      "fill": "$white",
+                      "content": "HV TDP Assistant",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sJbNP",
+                      "name": "Status",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "rdMjb",
+                          "name": "Dot",
+                          "fill": "$pink-300",
+                          "width": 8,
+                          "height": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "m3e4zH",
+                          "name": "Status Text",
+                          "fill": "$navy-100",
+                          "content": "Fragen rund um den Verein",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "oEk6v",
+                  "name": "Close",
+                  "width": 48,
+                  "height": 48,
+                  "cornerRadius": 9999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ju3QE",
+                      "name": "Icon",
+                      "fill": "$white",
+                      "content": "close",
+                      "lineHeight": 1,
+                      "fontFamily": "Material Icons",
+                      "fontSize": 24,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "yNtLn",
+              "name": "Messages",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dDdFB",
+                  "name": "Bot Message",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ybe0j",
+                      "name": "Bot Avatar",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V3D05",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "sports_soccer",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jklMS",
+                      "name": "Bubble Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "JQaV9",
+                          "name": "Bubble",
+                          "width": "fill_container",
+                          "fill": "$navy-50",
+                          "cornerRadius": [
+                            16,
+                            16,
+                            16,
+                            4
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "YV6mg",
+                              "name": "Text",
+                              "fill": "$gray-800",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hallo Sportsfreund! Ich bin der HV TDP Assistant und beantworte dir gerne alle Fragen rund um den HV TDP Stainz!",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "a0qMD",
+                          "name": "Time",
+                          "fill": "$gray-500",
+                          "content": "19:42",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lVCYs",
+                  "name": "User Message",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    48
+                  ],
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "d5qLM",
+                      "name": "Bubble",
+                      "fill": "$pink-600",
+                      "cornerRadius": [
+                        16,
+                        16,
+                        4,
+                        16
+                      ],
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "laFdG",
+                          "name": "Text",
+                          "fill": "$white",
+                          "content": "Wann wurde der HV TDP gegründet?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "tqiC9",
+                      "name": "Time",
+                      "fill": "$gray-500",
+                      "content": "19:43",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "s6Pcy2",
+                  "name": "Bot Message",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "N7no4h",
+                      "name": "Bot Avatar",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "i2bvx",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "sports_soccer",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YYFTC",
+                      "name": "Bubble Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qDGXW",
+                          "name": "Bubble",
+                          "width": "fill_container",
+                          "fill": "$navy-50",
+                          "cornerRadius": [
+                            16,
+                            16,
+                            16,
+                            4
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "p2FRpt",
+                              "name": "Text",
+                              "fill": "$gray-800",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Der HV TDP Stainz wurde 2014 gegründet – aus einer Idee von Daniel Fabian und Eduard Orthaber.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "V1iua",
+                          "name": "Time",
+                          "fill": "$gray-500",
+                          "content": "19:43",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qVTxD",
+                          "name": "Source",
+                          "fill": "$white",
+                          "cornerRadius": 9999,
+                          "stroke": "$gray-100",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            6,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "p1J2YV",
+                              "name": "Icon",
+                              "fill": "$pink-600",
+                              "content": "description",
+                              "lineHeight": 1,
+                              "fontFamily": "Material Icons",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Ddb0f",
+                              "name": "Label",
+                              "fill": "$gray-800",
+                              "content": "Quelle: Über uns",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BQzq6",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "Fz898",
+                  "name": "Starter Prompts",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ULvda",
+                      "name": "Prompt",
+                      "fill": "$pink-50",
+                      "cornerRadius": 9999,
+                      "stroke": "$pink-200",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v1HxBo",
+                          "name": "Label",
+                          "fill": "$pink-700",
+                          "content": "Welche 5 Spieler haben die meisten Trainings?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wpg9H",
+                      "name": "Prompt",
+                      "fill": "$pink-50",
+                      "cornerRadius": 9999,
+                      "stroke": "$pink-200",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xajxI",
+                          "name": "Label",
+                          "fill": "$pink-700",
+                          "content": "Wann ist das nächste Spiel?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "IW0ql",
+              "name": "Input Area",
+              "width": "fill_container",
+              "stroke": "$gray-100",
+              "strokeWidth": {
+                "top": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                12,
+                16,
+                10,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Ay7Ab",
+                  "name": "Input",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$white",
+                  "cornerRadius": 9999,
+                  "stroke": "$gray-200",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": [
+                    4,
+                    4,
+                    4,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kXsZE",
+                      "name": "Placeholder",
+                      "fill": "$gray-400",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Stelle deine Frage",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sOo6p",
+                      "name": "Send",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tX3Pk",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "send",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jG6yd",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xpqs1",
+                      "name": "Powered",
+                      "fill": "$gray-500",
+                      "content": "Powered by",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "L7CfPr",
+                      "name": "Company",
+                      "fill": "$pink-600",
+                      "content": "HVTDP AI",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ZbBfS",
+          "x": 1212,
+          "y": 732,
+          "name": "Launcher (open)",
+          "width": 48,
+          "height": 48,
+          "fill": "$pink-600",
+          "cornerRadius": 9999,
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "#db277766",
+            "offset": {
+              "x": 0,
+              "y": 8
+            },
+            "blur": 20
+          },
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "TZCc9",
+              "name": "Icon",
+              "fill": "$white",
+              "content": "close",
+              "lineHeight": 1,
+              "fontFamily": "Material Icons",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "hhmFV",
+      "x": 51500,
+      "y": -26000,
+      "name": "Redesign / Chatbot Dark / Desktop 1280",
+      "clip": true,
+      "width": 1280,
+      "height": 800,
+      "fill": {
+        "type": "gradient",
+        "gradientType": "linear",
+        "enabled": true,
+        "rotation": 180,
+        "size": {
+          "height": 1
+        },
+        "colors": [
+          {
+            "color": "$dark-bg-top",
+            "position": 0
+          },
+          {
+            "color": "$dark-bg-bottom",
+            "position": 1
+          }
+        ]
+      },
+      "layout": "none",
+      "children": [
+        {
+          "type": "frame",
+          "id": "tKfts",
+          "x": 0,
+          "y": 0,
+          "name": "Page Hero (context)",
+          "width": 1280,
+          "height": 280,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "linear",
+            "enabled": true,
+            "rotation": 135,
+            "size": {
+              "height": 1
+            },
+            "colors": [
+              {
+                "color": "$navy-950",
+                "position": 0
+              },
+              {
+                "color": "$navy-900",
+                "position": 0.55
+              },
+              {
+                "color": "$navy-700",
+                "position": 1
+              }
+            ]
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            64,
+            80
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "v4eDVW",
+              "name": "Eyebrow",
+              "fill": "$pink-300",
+              "content": "Servus, Fans!",
+              "lineHeight": 1.5,
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "600"
+            },
+            {
+              "type": "text",
+              "id": "Ry2GB",
+              "name": "Title",
+              "fill": "$white",
+              "content": "Spieltag",
+              "lineHeight": 1.2,
+              "fontFamily": "Inter",
+              "fontSize": 40,
+              "fontWeight": "800"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "I8wHDd",
+          "x": 860,
+          "y": 52,
+          "name": "Chat Window",
+          "clip": true,
+          "width": 400,
+          "height": 660,
+          "fill": "$dark-surface",
+          "cornerRadius": 20,
+          "stroke": "$dark-border",
+          "strokeWidth": 1,
+          "strokeAlignment": "inner",
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "#00000040",
+            "offset": {
+              "x": 0,
+              "y": 20
+            },
+            "blur": 50
+          },
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "MuRjK",
+              "name": "Title Bar",
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 135,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$navy-950",
+                    "position": 0
+                  },
+                  {
+                    "color": "$navy-900",
+                    "position": 0.55
+                  },
+                  {
+                    "color": "$navy-700",
+                    "position": 1
+                  }
+                ]
+              },
+              "gap": 12,
+              "padding": [
+                14,
+                8,
+                14,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "iN9du",
+                  "name": "Avatar",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$pink-600",
+                  "cornerRadius": 9999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "r9Ah8J",
+                      "name": "Icon",
+                      "fill": "$white",
+                      "content": "sports_soccer",
+                      "lineHeight": 1,
+                      "fontFamily": "Material Icons",
+                      "fontSize": 22,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "PxTr8",
+                  "name": "Title",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "YAOti",
+                      "name": "Name",
+                      "fill": "$white",
+                      "content": "HV TDP Assistant",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lZ8EA",
+                      "name": "Status",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "M8uwK",
+                          "name": "Dot",
+                          "fill": "$pink-300",
+                          "width": 8,
+                          "height": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "oJWYV",
+                          "name": "Status Text",
+                          "fill": "$navy-100",
+                          "content": "Fragen rund um den Verein",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZLmkN",
+                  "name": "Close",
+                  "width": 48,
+                  "height": 48,
+                  "cornerRadius": 9999,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "T3g9r",
+                      "name": "Icon",
+                      "fill": "$white",
+                      "content": "close",
+                      "lineHeight": 1,
+                      "fontFamily": "Material Icons",
+                      "fontSize": 24,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "MCygm",
+              "name": "Messages",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "uCI33",
+                  "name": "Bot Message",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Egr0m",
+                      "name": "Bot Avatar",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "oIg2N",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "sports_soccer",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "C1NGJ",
+                      "name": "Bubble Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "fy5bw",
+                          "name": "Bubble",
+                          "width": "fill_container",
+                          "fill": "$dark-surface-2",
+                          "cornerRadius": [
+                            16,
+                            16,
+                            16,
+                            4
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vfkhY",
+                              "name": "Text",
+                              "fill": "$dark-text-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Hallo Sportsfreund! Ich bin der HV TDP Assistant und beantworte dir gerne alle Fragen rund um den HV TDP Stainz!",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "M3tNR",
+                          "name": "Time",
+                          "fill": "$dark-subtle",
+                          "content": "19:42",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "l3srmO",
+                  "name": "User Message",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    48
+                  ],
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AgqAv",
+                      "name": "Bubble",
+                      "fill": "$pink-600",
+                      "cornerRadius": [
+                        16,
+                        16,
+                        4,
+                        16
+                      ],
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OtaA6",
+                          "name": "Text",
+                          "fill": "$white",
+                          "content": "Wann wurde der HV TDP gegründet?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "LvBFL",
+                      "name": "Time",
+                      "fill": "$dark-subtle",
+                      "content": "19:43",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Y8EnYd",
+                  "name": "Bot Message",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Dozu3",
+                      "name": "Bot Avatar",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Hyxv5",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "sports_soccer",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jLbzd",
+                      "name": "Bubble Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "l60bdr",
+                          "name": "Bubble",
+                          "width": "fill_container",
+                          "fill": "$dark-surface-2",
+                          "cornerRadius": [
+                            16,
+                            16,
+                            16,
+                            4
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            10,
+                            14
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vqLLo",
+                              "name": "Text",
+                              "fill": "$dark-text-2",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Der HV TDP Stainz wurde 2014 gegründet – aus einer Idee von Daniel Fabian und Eduard Orthaber.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "k7MwBD",
+                          "name": "Time",
+                          "fill": "$dark-subtle",
+                          "content": "19:43",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IY7Bj",
+                          "name": "Source",
+                          "fill": "$dark-surface",
+                          "cornerRadius": 9999,
+                          "stroke": "$dark-border",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "gap": 6,
+                          "padding": [
+                            6,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "YA3Fd",
+                              "name": "Icon",
+                              "fill": "$pink-400",
+                              "content": "description",
+                              "lineHeight": 1,
+                              "fontFamily": "Material Icons",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "wf6JS",
+                              "name": "Label",
+                              "fill": "$dark-text-2",
+                              "content": "Quelle: Über uns",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n7cC2c",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "QVnxz",
+                  "name": "Starter Prompts",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "yEy8d",
+                      "name": "Prompt",
+                      "fill": "$dark-pink-tint",
+                      "cornerRadius": 9999,
+                      "stroke": "#f472b640",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cop2m",
+                          "name": "Label",
+                          "fill": "$pink-300",
+                          "content": "Welche 5 Spieler haben die meisten Trainings?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qZDdl",
+                      "name": "Prompt",
+                      "fill": "$dark-pink-tint",
+                      "cornerRadius": 9999,
+                      "stroke": "#f472b640",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "padding": [
+                        10,
+                        14
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "WEsme",
+                          "name": "Label",
+                          "fill": "$pink-300",
+                          "content": "Wann ist das nächste Spiel?",
+                          "lineHeight": 1.5,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "MqQRl",
+              "name": "Input Area",
+              "width": "fill_container",
+              "stroke": "$dark-border",
+              "strokeWidth": {
+                "top": 1
+              },
+              "strokeAlignment": "inner",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                12,
+                16,
+                10,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XaU4Q",
+                  "name": "Input",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$dark-surface-2",
+                  "cornerRadius": 9999,
+                  "stroke": "$dark-border",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "gap": 8,
+                  "padding": [
+                    4,
+                    4,
+                    4,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "N5909",
+                      "name": "Placeholder",
+                      "fill": "$dark-subtle",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Stelle deine Frage",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hemo5",
+                      "name": "Send",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$pink-600",
+                      "cornerRadius": 9999,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "d4D5Z4",
+                          "name": "Icon",
+                          "fill": "$white",
+                          "content": "send",
+                          "lineHeight": 1,
+                          "fontFamily": "Material Icons",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cHH94",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PIY1a",
+                      "name": "Powered",
+                      "fill": "$dark-muted",
+                      "content": "Powered by",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "H5qDw",
+                      "name": "Company",
+                      "fill": "$pink-400",
+                      "content": "HVTDP AI",
+                      "lineHeight": 1.5,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "BFmHa",
+          "x": 1212,
+          "y": 732,
+          "name": "Launcher (open)",
+          "width": 48,
+          "height": 48,
+          "fill": "$pink-600",
+          "cornerRadius": 9999,
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "#db277766",
+            "offset": {
+              "x": 0,
+              "y": 8
+            },
+            "blur": 20
+          },
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "PxgED",
+              "name": "Icon",
+              "fill": "$white",
+              "content": "close",
+              "lineHeight": 1,
+              "fontFamily": "Material Icons",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {
