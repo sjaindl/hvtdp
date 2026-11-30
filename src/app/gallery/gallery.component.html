@@ -38,7 +38,7 @@
         <a [routerLink]="['/gallery', season]" class="link-arrow self-start"
           ><span class="material-icons text-lg">arrow_back</span> Alle Alben</a
         >
-        <h1 class="text-[28px] font-extrabold leading-tight text-white lg:text-4xl">
+        <h1 class="text-[28px] font-extrabold leading-tight text-white lg:text-4xl lg:leading-10">
           {{ selectedAlbum.name }}
         </h1>
         <p class="flex items-center gap-1.5 text-sm font-medium text-navy-100">
@@ -53,7 +53,7 @@
     <section class="page-container flex flex-col gap-6 py-4 lg:py-8">
       <!--
         Justified rows: each photo keeps its aspect ratio, photos in a row share one height (--row-h) and fill the width.
-        flex-grow is the ratio × 100: a row whose grow values sum to less than 1 would only fill part of its free space.
+        grow is the ratio × 100: a row whose grow values sum to less than 1 would only fill part of its free space.
       -->
       <div
         class="flex flex-wrap gap-2 [--row-h:120px] sm:[--row-h:170px] lg:gap-3 lg:[--row-h:240px]"
@@ -76,7 +76,7 @@
           </button>
         }
         <!-- Keeps the photos in the last row at row height instead of stretching them across the full width. -->
-        <span class="grow-[100000]" aria-hidden="true"></span>
+        <span class="grow-100000" aria-hidden="true"></span>
       </div>
       @if (visiblePhotos < photos.length) {
         <div class="flex justify-center pb-6">

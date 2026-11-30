@@ -32,7 +32,6 @@
               "node_modules/@fontsource/inter/600.css",
               "node_modules/@fontsource/inter/700.css",
               "node_modules/@fontsource/inter/800.css",
-              "node_modules/material-icons/iconfont/filled.css",
               "src/styles.css"
             ],
             "scripts": [],
@@ -86,7 +85,6 @@
               "node_modules/@fontsource/inter/600.css",
               "node_modules/@fontsource/inter/700.css",
               "node_modules/@fontsource/inter/800.css",
-              "node_modules/material-icons/iconfont/filled.css",
               "src/styles.css"
             ],
             "assets": ["src/assets", "src/hvtdp.png"]

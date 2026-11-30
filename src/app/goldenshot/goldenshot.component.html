@@ -27,7 +27,7 @@
           [src]="page.imageUrl"
           [alt]="page.title"
           appZoomable
-          class="-mx-4 aspect-[3/2] w-[calc(100%+2rem)] max-w-none object-cover lg:order-2 lg:mx-0 lg:w-[580px] lg:rounded-2xl"
+          class="-mx-4 aspect-3/2 w-[calc(100%+2rem)] max-w-none object-cover lg:order-2 lg:mx-0 lg:w-[580px] lg:rounded-2xl"
         />
       }
       <div class="flex flex-1 flex-col gap-3 py-6 lg:py-0">
@@ -70,7 +70,7 @@
     [class.pb-32]="votingOpen && canVote"
   >
     <div class="grid gap-6 lg:grid-cols-[1fr_460px] lg:items-start lg:gap-8">
-      <div class="prose-hv max-w-prose" [innerHTML]="descriptionHtml"></div>
+      <div class="prose-hv max-w-article" [innerHTML]="descriptionHtml"></div>
 
       @if (page.registrationOpen) {
         <div id="anmeldung" class="scroll-mt-24 py-7 lg:sticky lg:top-28 lg:p-0">
@@ -160,7 +160,7 @@
               </div>
               <!-- Honeypot: invisible for people, filled in by bots. -->
               <input
-                class="absolute -left-[9999px] h-px w-px opacity-0"
+                class="absolute left-[-9999px] h-px w-px opacity-0"
                 formControlName="website"
                 tabindex="-1"
                 autocomplete="off"
@@ -210,7 +210,7 @@
             @for (candidate of candidates; track candidate.documentId) {
               <button
                 type="button"
-                class="flex flex-col items-center gap-2.5 rounded-2xl px-3 pb-3.5 pt-4 text-center shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md disabled:pointer-events-none"
+                class="flex flex-col items-center gap-2.5 rounded-2xl px-3 pb-3.5 pt-4 text-center shadow-xs transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md disabled:pointer-events-none"
                 [class]="
                   candidate === selected
                     ? 'border-2 border-pink-600 bg-pink-50'

@@ -4,7 +4,7 @@
     <article
       class="page-container flex flex-col items-center gap-6 pb-12 pt-2 lg:gap-8 lg:pb-16 lg:pt-8"
     >
-      <header class="flex w-full max-w-prose flex-col gap-3 lg:gap-3.5">
+      <header class="flex w-full max-w-article flex-col gap-3 lg:gap-3.5">
         <a routerLink="/news" class="link-arrow self-start"
           ><span class="material-icons text-lg">arrow_back</span> Alle Nachrichten</a
         >
@@ -20,7 +20,7 @@
       </header>
 
       @if (selectedNews.imageUrl) {
-        <div class="w-full max-w-[60rem] overflow-hidden rounded-2xl bg-gray-100">
+        <div class="w-full max-w-240 overflow-hidden rounded-2xl bg-gray-100">
           <img
             [src]="selectedNews.imageUrl"
             [alt]="selectedNews.title"
@@ -32,14 +32,14 @@
 
       <div
         #content
-        class="prose-hv w-full max-w-prose outline-none"
+        class="prose-hv w-full max-w-article outline-hidden"
         tabindex="-1"
         [innerHTML]="selectedHtml"
         (click)="openContentImage($event)"
         (keydown.enter)="openContentImage($event)"
       ></div>
 
-      <div class="flex w-full max-w-prose items-center gap-3 border-t border-gray-200 pt-6">
+      <div class="flex w-full max-w-article items-center gap-3 border-t border-gray-200 pt-6">
         <span class="text-[15px] font-semibold text-gray-900">Teilen</span>
         <button
           type="button"
@@ -129,7 +129,7 @@
         <label class="flex items-center gap-2 text-sm font-semibold text-navy-100">
           Jahr
           <select
-            class="form-select w-auto min-w-[8rem]"
+            class="form-select w-auto min-w-32"
             [value]="selectedYear ?? ''"
             (change)="selectYear($any($event.target).value || null)"
           >

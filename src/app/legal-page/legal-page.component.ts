@@ -10,7 +10,7 @@ import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 /** Placeholders like [[ZVR-Zahl]] stay visible until they are replaced in the admin. */
 const PLACEHOLDER = /\[\[([^\]]+)\]\]/g;
 const PLACEHOLDER_HTML =
-  '<mark class="rounded bg-amber-100 px-1 font-semibold text-amber-900" title="Noch zu ergänzen">$1</mark>';
+  '<mark class="rounded-sm bg-amber-100 px-1 font-semibold text-amber-900" title="Noch zu ergänzen">$1</mark>';
 
 /** Impressum and Datenschutzerklärung (`legal-page` in Strapi); the route passes the slug. */
 @Component({
