@@ -72,3 +72,7 @@ hvtdp-2014-f07f6fad2063.json
 
 .claude/worktrees
 src/assets/images/goldenshot/442464839_463063992915784_875079496746057510_n.jpg
+
+# Agent skills: installed copies are not tracked, skills-lock.json records source and commit
+/.agents/skills/
+/.claude/skills/
