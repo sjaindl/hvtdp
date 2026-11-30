@@ -174604,6 +174604,73 @@
                         },
                         {
                           "type": "frame",
+                          "id": "t2pLY",
+                          "name": "Visitor Count",
+                          "width": 320,
+                          "fill": "#ffffff1a",
+                          "cornerRadius": 16,
+                          "gap": 12,
+                          "padding": 14,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "k8Vpx",
+                              "name": "Icon Tile",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$pink-600",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "T1UtbH",
+                                  "name": "Icon visibility",
+                                  "fill": "$white",
+                                  "content": "visibility",
+                                  "lineHeight": 1,
+                                  "fontFamily": "Material Icons",
+                                  "fontSize": 22,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BYsso",
+                              "name": "Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "y4yUju",
+                                  "name": "Count",
+                                  "fill": "$pink-300",
+                                  "content": "41.147",
+                                  "lineHeight": 1.25,
+                                  "fontFamily": "Inter",
+                                  "fontSize": 24,
+                                  "fontWeight": "800"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "LAlT0",
+                                  "name": "Label",
+                                  "fill": "$navy-100",
+                                  "content": "Website-Aufrufe seit 23.07.2018",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
                           "id": "uU8IO",
                           "layout": "vertical",
                           "gap": 12,
@@ -174962,6 +175029,73 @@
                                   "fontFamily": "Inter",
                                   "fontSize": 14,
                                   "fontWeight": "normal"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "nNqd0",
+                                  "name": "Visitor Count",
+                                  "width": 320,
+                                  "fill": "#ffffff1a",
+                                  "cornerRadius": 16,
+                                  "gap": 12,
+                                  "padding": 14,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "P44Zxs",
+                                      "name": "Icon Tile",
+                                      "width": 44,
+                                      "height": 44,
+                                      "fill": "$pink-600",
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "RhaN7",
+                                          "name": "Icon visibility",
+                                          "fill": "$white",
+                                          "content": "visibility",
+                                          "lineHeight": 1,
+                                          "fontFamily": "Material Icons",
+                                          "fontSize": 22,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "EQ3zw",
+                                      "name": "Text",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "I3TRg",
+                                          "name": "Count",
+                                          "fill": "$pink-300",
+                                          "content": "41.147",
+                                          "lineHeight": 1.25,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 24,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "V8xdS",
+                                          "name": "Label",
+                                          "fill": "$navy-100",
+                                          "content": "Website-Aufrufe seit 23.07.2018",
+                                          "fontFamily": "Inter",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -182274,16 +182408,6 @@
               "children": [
                 {
                   "type": "text",
-                  "id": "o2LDcK",
-                  "fill": "$pink-600",
-                  "content": "Servus, Fans!",
-                  "lineHeight": 1.5,
-                  "fontFamily": "Inter",
-                  "fontSize": 14,
-                  "fontWeight": "600"
-                },
-                {
-                  "type": "text",
                   "id": "FM1Gb",
                   "fill": "$gray-900",
                   "content": "Spieltag",
@@ -182475,16 +182599,6 @@
               "layout": "vertical",
               "gap": 2,
               "children": [
-                {
-                  "type": "text",
-                  "id": "d6PTHZ",
-                  "fill": "$pink-600",
-                  "content": "Servus, Fans!",
-                  "lineHeight": 1.5,
-                  "fontFamily": "Inter",
-                  "fontSize": 15,
-                  "fontWeight": "600"
-                },
                 {
                   "type": "text",
                   "id": "RhU9B",
@@ -194736,7 +194850,8 @@
                           "content": "Boris",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -194787,7 +194902,8 @@
                           "content": "Philipp",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -194849,7 +194965,8 @@
                           "content": "Edin",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -194911,7 +195028,8 @@
                           "content": "Hans-Peter",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -194962,7 +195080,8 @@
                           "content": "Noah",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195024,7 +195143,8 @@
                           "content": "Daniel",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195075,7 +195195,8 @@
                           "content": "David",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195137,7 +195258,8 @@
                           "content": "Clemens",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195188,7 +195310,8 @@
                           "content": "Florian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195239,7 +195362,8 @@
                           "content": "Christian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195290,7 +195414,8 @@
                           "content": "Jakob",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195352,7 +195477,8 @@
                           "content": "Thomas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195403,7 +195529,8 @@
                           "content": "Michael",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195454,7 +195581,8 @@
                           "content": "Paul",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195505,7 +195633,8 @@
                           "content": "Erik",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195567,7 +195696,8 @@
                           "content": "Stefan",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195629,7 +195759,8 @@
                           "content": "Niklas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195680,7 +195811,8 @@
                           "content": "Klaus",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195742,7 +195874,8 @@
                           "content": "Christian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195793,7 +195926,8 @@
                           "content": "Matheo",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195855,7 +195989,8 @@
                           "content": "Rene",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195917,7 +196052,8 @@
                           "content": "Eduard",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -195968,7 +196104,8 @@
                           "content": "Alexander",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196030,7 +196167,8 @@
                           "content": "Manfred",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196081,7 +196219,8 @@
                           "content": "Michael",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196132,7 +196271,8 @@
                           "content": "Florian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196194,7 +196334,8 @@
                           "content": "Lukas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196245,7 +196386,8 @@
                           "content": "Nico",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196296,7 +196438,8 @@
                           "content": "Patrick",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196347,7 +196490,8 @@
                           "content": "Bernhard",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196398,7 +196542,8 @@
                           "content": "Robert",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196460,7 +196605,8 @@
                           "content": "Alexander",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196511,7 +196657,8 @@
                           "content": "David",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196562,7 +196709,8 @@
                           "content": "Florian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196613,7 +196761,8 @@
                           "content": "Andreas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196664,7 +196813,8 @@
                           "content": "Thomas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196726,7 +196876,8 @@
                           "content": "Jan",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -196843,7 +196994,8 @@
                           "content": "Julia",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196905,7 +197057,8 @@
                           "content": "Michaela",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -196967,7 +197120,8 @@
                           "content": "Andrea",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197018,7 +197172,8 @@
                           "content": "Gottfried",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197069,7 +197224,8 @@
                           "content": "Ingrid",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197120,7 +197276,8 @@
                           "content": "Jasmin",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197182,7 +197339,8 @@
                           "content": "Thomas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197233,7 +197391,8 @@
                           "content": "Christa",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197295,7 +197454,8 @@
                           "content": "Franz",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197346,7 +197506,8 @@
                           "content": "Gerlinde",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197408,7 +197569,8 @@
                           "content": "Anton",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197470,7 +197632,8 @@
                           "content": "Simon",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197532,7 +197695,8 @@
                           "content": "Marlene",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197594,7 +197758,8 @@
                           "content": "Erhard",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197645,7 +197810,8 @@
                           "content": "Anna",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197696,7 +197862,8 @@
                           "content": "Heinz",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197758,7 +197925,8 @@
                           "content": "Julia",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197809,7 +197977,8 @@
                           "content": "Patrick",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -197926,7 +198095,8 @@
                           "content": "Lorenz",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -197977,7 +198147,8 @@
                           "content": "Rafael",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -198039,7 +198210,8 @@
                           "content": "Lukas Alessandro",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -198101,7 +198273,8 @@
                           "content": "Cristiano",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -198152,7 +198325,8 @@
                           "content": "Fabio",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -198203,7 +198377,8 @@
                           "content": "Giulia",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -198265,7 +198440,8 @@
                           "content": "Frieda",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -198316,7 +198492,8 @@
                           "content": "Leopold",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -199129,7 +199306,8 @@
                               "content": "Boris",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199180,7 +199358,8 @@
                               "content": "Philipp",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199242,7 +199421,8 @@
                               "content": "Edin",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199304,7 +199484,8 @@
                               "content": "Hans-Peter",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199355,7 +199536,8 @@
                               "content": "Noah",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199417,7 +199599,8 @@
                               "content": "Daniel",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199468,7 +199651,8 @@
                               "content": "David",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199530,7 +199714,8 @@
                               "content": "Clemens",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199581,7 +199766,8 @@
                               "content": "Florian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199632,7 +199818,8 @@
                               "content": "Christian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199683,7 +199870,8 @@
                               "content": "Jakob",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199745,7 +199933,8 @@
                               "content": "Thomas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199796,7 +199985,8 @@
                               "content": "Michael",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199847,7 +200037,8 @@
                               "content": "Paul",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199898,7 +200089,8 @@
                               "content": "Erik",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -199960,7 +200152,8 @@
                               "content": "Stefan",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200022,7 +200215,8 @@
                               "content": "Niklas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200073,7 +200267,8 @@
                               "content": "Klaus",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200135,7 +200330,8 @@
                               "content": "Christian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200186,7 +200382,8 @@
                               "content": "Matheo",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200248,7 +200445,8 @@
                               "content": "Rene",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200310,7 +200508,8 @@
                               "content": "Eduard",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200361,7 +200560,8 @@
                               "content": "Alexander",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200423,7 +200623,8 @@
                               "content": "Manfred",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200474,7 +200675,8 @@
                               "content": "Michael",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200525,7 +200727,8 @@
                               "content": "Florian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200587,7 +200790,8 @@
                               "content": "Lukas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200638,7 +200842,8 @@
                               "content": "Nico",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200689,7 +200894,8 @@
                               "content": "Patrick",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200740,7 +200946,8 @@
                               "content": "Bernhard",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200791,7 +200998,8 @@
                               "content": "Robert",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200853,7 +201061,8 @@
                               "content": "Alexander",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200904,7 +201113,8 @@
                               "content": "David",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -200955,7 +201165,8 @@
                               "content": "Florian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201006,7 +201217,8 @@
                               "content": "Andreas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201057,7 +201269,8 @@
                               "content": "Thomas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201119,7 +201332,8 @@
                               "content": "Jan",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -201236,7 +201450,8 @@
                               "content": "Julia",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201298,7 +201513,8 @@
                               "content": "Michaela",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201360,7 +201576,8 @@
                               "content": "Andrea",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201411,7 +201628,8 @@
                               "content": "Gottfried",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201462,7 +201680,8 @@
                               "content": "Ingrid",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201513,7 +201732,8 @@
                               "content": "Jasmin",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201575,7 +201795,8 @@
                               "content": "Thomas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201626,7 +201847,8 @@
                               "content": "Christa",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201688,7 +201910,8 @@
                               "content": "Franz",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201739,7 +201962,8 @@
                               "content": "Gerlinde",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201801,7 +202025,8 @@
                               "content": "Anton",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201863,7 +202088,8 @@
                               "content": "Simon",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201925,7 +202151,8 @@
                               "content": "Marlene",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -201987,7 +202214,8 @@
                               "content": "Erhard",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202038,7 +202266,8 @@
                               "content": "Anna",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202089,7 +202318,8 @@
                               "content": "Heinz",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202151,7 +202381,8 @@
                               "content": "Julia",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202202,7 +202433,8 @@
                               "content": "Patrick",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -202319,7 +202551,8 @@
                               "content": "Lorenz",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202370,7 +202603,8 @@
                               "content": "Rafael",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202432,7 +202666,8 @@
                               "content": "Lukas Alessandro",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202494,7 +202729,8 @@
                               "content": "Cristiano",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202545,7 +202781,8 @@
                               "content": "Fabio",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202596,7 +202833,8 @@
                               "content": "Giulia",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202658,7 +202896,8 @@
                               "content": "Frieda",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -202709,7 +202948,8 @@
                               "content": "Leopold",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -211543,16 +211783,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "id": "nh7bd",
-                      "type": "ref",
-                      "ref": "q5EbcB",
-                      "descendants": {
-                        "CLLPY": {
-                          "content": "1 Video"
-                        }
-                      }
                     }
                   ]
                 },
@@ -211627,16 +211857,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "id": "vD0o8",
-                      "type": "ref",
-                      "ref": "q5EbcB",
-                      "descendants": {
-                        "CLLPY": {
-                          "content": "3 Videos"
-                        }
-                      }
                     }
                   ]
                 },
@@ -211993,16 +212213,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "id": "kg8JO",
-                      "type": "ref",
-                      "ref": "q5EbcB",
-                      "descendants": {
-                        "CLLPY": {
-                          "content": "1 Video"
-                        }
-                      }
                     }
                   ]
                 },
@@ -212097,16 +212307,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "id": "ATFJt",
-                      "type": "ref",
-                      "ref": "q5EbcB",
-                      "descendants": {
-                        "CLLPY": {
-                          "content": "3 Videos"
-                        }
-                      }
                     }
                   ]
                 },
@@ -221931,7 +222131,7 @@
       "y": -10900,
       "name": "Redesign / Fanshop Bestellen / Mobile 390",
       "width": 390,
-      "fill": "#11182799",
+      "fill": "#10182899",
       "layout": "vertical",
       "padding": [
         96,
@@ -222505,7 +222705,7 @@
       "name": "Redesign / Fanshop Bestellen / Desktop 1280",
       "width": 1280,
       "height": 1000,
-      "fill": "#11182799",
+      "fill": "#10182899",
       "justifyContent": "center",
       "alignItems": "center",
       "children": [
@@ -223803,7 +224003,7 @@
       "clip": true,
       "width": 390,
       "height": 844,
-      "fill": "#11182799",
+      "fill": "#10182899",
       "layout": "none",
       "children": [
         {
@@ -224758,16 +224958,6 @@
           "children": [
             {
               "type": "text",
-              "id": "mYcqW",
-              "fill": "$pink-600",
-              "content": "Servus, Fans!",
-              "lineHeight": 1.5,
-              "fontFamily": "Inter",
-              "fontSize": 14,
-              "fontWeight": "600"
-            },
-            {
-              "type": "text",
               "id": "ttReP",
               "fill": "$gray-900",
               "content": "Spieltag",
@@ -224828,16 +225018,6 @@
           "layout": "vertical",
           "gap": 2,
           "children": [
-            {
-              "type": "text",
-              "id": "U8TM5B",
-              "fill": "$pink-600",
-              "content": "Servus, Fans!",
-              "lineHeight": 1.5,
-              "fontFamily": "Inter",
-              "fontSize": 15,
-              "fontWeight": "600"
-            },
             {
               "type": "text",
               "id": "oJDme",
@@ -231846,16 +232026,6 @@
               "children": [
                 {
                   "type": "text",
-                  "id": "fWVJV",
-                  "fill": "$pink-300",
-                  "content": "Servus, Fans!",
-                  "lineHeight": 1.5,
-                  "fontFamily": "Inter",
-                  "fontSize": 14,
-                  "fontWeight": "600"
-                },
-                {
-                  "type": "text",
                   "id": "I2elf",
                   "fill": "$white",
                   "content": "Spieltag",
@@ -232168,16 +232338,6 @@
               "layout": "vertical",
               "gap": 2,
               "children": [
-                {
-                  "type": "text",
-                  "id": "YtZVO",
-                  "fill": "$pink-300",
-                  "content": "Servus, Fans!",
-                  "lineHeight": 1.5,
-                  "fontFamily": "Inter",
-                  "fontSize": 15,
-                  "fontWeight": "600"
-                },
                 {
                   "type": "text",
                   "id": "S6cTEo",
@@ -232529,16 +232689,6 @@
               "layout": "vertical",
               "gap": 2,
               "children": [
-                {
-                  "type": "text",
-                  "id": "K8l5C",
-                  "fill": "$pink-300",
-                  "content": "Servus, Fans!",
-                  "lineHeight": 1.5,
-                  "fontFamily": "Inter",
-                  "fontSize": 14,
-                  "fontWeight": "600"
-                },
                 {
                   "type": "text",
                   "id": "w0CDL",
@@ -233057,16 +233207,6 @@
               "layout": "vertical",
               "gap": 2,
               "children": [
-                {
-                  "type": "text",
-                  "id": "r0bM8X",
-                  "fill": "$pink-300",
-                  "content": "Servus, Fans!",
-                  "lineHeight": 1.5,
-                  "fontFamily": "Inter",
-                  "fontSize": 15,
-                  "fontWeight": "600"
-                },
                 {
                   "type": "text",
                   "id": "p8sPGM",
@@ -247870,7 +248010,8 @@
                           "content": "Boris",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -247921,7 +248062,8 @@
                           "content": "Philipp",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -247983,7 +248125,8 @@
                           "content": "Edin",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248045,7 +248188,8 @@
                           "content": "Hans-Peter",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248096,7 +248240,8 @@
                           "content": "Noah",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248158,7 +248303,8 @@
                           "content": "Daniel",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248209,7 +248355,8 @@
                           "content": "David",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248271,7 +248418,8 @@
                           "content": "Clemens",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248322,7 +248470,8 @@
                           "content": "Florian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248373,7 +248522,8 @@
                           "content": "Christian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248424,7 +248574,8 @@
                           "content": "Jakob",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248486,7 +248637,8 @@
                           "content": "Thomas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248537,7 +248689,8 @@
                           "content": "Michael",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248588,7 +248741,8 @@
                           "content": "Paul",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248639,7 +248793,8 @@
                           "content": "Erik",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248701,7 +248856,8 @@
                           "content": "Stefan",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248763,7 +248919,8 @@
                           "content": "Niklas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248814,7 +248971,8 @@
                           "content": "Klaus",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248876,7 +249034,8 @@
                           "content": "Christian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248927,7 +249086,8 @@
                           "content": "Matheo",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -248989,7 +249149,8 @@
                           "content": "Rene",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249051,7 +249212,8 @@
                           "content": "Eduard",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249102,7 +249264,8 @@
                           "content": "Alexander",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249164,7 +249327,8 @@
                           "content": "Manfred",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249215,7 +249379,8 @@
                           "content": "Michael",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249266,7 +249431,8 @@
                           "content": "Florian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249328,7 +249494,8 @@
                           "content": "Lukas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249379,7 +249546,8 @@
                           "content": "Nico",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249430,7 +249598,8 @@
                           "content": "Patrick",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249481,7 +249650,8 @@
                           "content": "Bernhard",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249532,7 +249702,8 @@
                           "content": "Robert",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249594,7 +249765,8 @@
                           "content": "Alexander",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249645,7 +249817,8 @@
                           "content": "David",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249696,7 +249869,8 @@
                           "content": "Florian",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249747,7 +249921,8 @@
                           "content": "Andreas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249798,7 +249973,8 @@
                           "content": "Thomas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -249860,7 +250036,8 @@
                           "content": "Jan",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -249979,7 +250156,8 @@
                           "content": "Julia",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250041,7 +250219,8 @@
                           "content": "Michaela",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250103,7 +250282,8 @@
                           "content": "Andrea",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250154,7 +250334,8 @@
                           "content": "Gottfried",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250205,7 +250386,8 @@
                           "content": "Ingrid",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250256,7 +250438,8 @@
                           "content": "Jasmin",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250318,7 +250501,8 @@
                           "content": "Thomas",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250369,7 +250553,8 @@
                           "content": "Christa",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250431,7 +250616,8 @@
                           "content": "Franz",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250482,7 +250668,8 @@
                           "content": "Gerlinde",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250544,7 +250731,8 @@
                           "content": "Anton",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250606,7 +250794,8 @@
                           "content": "Simon",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250668,7 +250857,8 @@
                           "content": "Marlene",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250730,7 +250920,8 @@
                           "content": "Erhard",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250781,7 +250972,8 @@
                           "content": "Anna",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250832,7 +251024,8 @@
                           "content": "Heinz",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250894,7 +251087,8 @@
                           "content": "Julia",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -250945,7 +251139,8 @@
                           "content": "Patrick",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -251064,7 +251259,8 @@
                           "content": "Lorenz",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -251115,7 +251311,8 @@
                           "content": "Rafael",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -251177,7 +251374,8 @@
                           "content": "Lukas Alessandro",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -251239,7 +251437,8 @@
                           "content": "Cristiano",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -251290,7 +251489,8 @@
                           "content": "Fabio",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -251341,7 +251541,8 @@
                           "content": "Giulia",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -251403,7 +251604,8 @@
                           "content": "Frieda",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -251454,7 +251656,8 @@
                           "content": "Leopold",
                           "lineHeight": 1.5,
                           "fontFamily": "Inter",
-                          "fontSize": 15
+                          "fontSize": 15,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -252292,7 +252495,8 @@
                               "content": "Boris",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252343,7 +252547,8 @@
                               "content": "Philipp",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252405,7 +252610,8 @@
                               "content": "Edin",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252467,7 +252673,8 @@
                               "content": "Hans-Peter",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252518,7 +252725,8 @@
                               "content": "Noah",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252580,7 +252788,8 @@
                               "content": "Daniel",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252631,7 +252840,8 @@
                               "content": "David",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252693,7 +252903,8 @@
                               "content": "Clemens",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252744,7 +252955,8 @@
                               "content": "Florian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252795,7 +253007,8 @@
                               "content": "Christian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252846,7 +253059,8 @@
                               "content": "Jakob",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252908,7 +253122,8 @@
                               "content": "Thomas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -252959,7 +253174,8 @@
                               "content": "Michael",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253010,7 +253226,8 @@
                               "content": "Paul",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253061,7 +253278,8 @@
                               "content": "Erik",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253123,7 +253341,8 @@
                               "content": "Stefan",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253185,7 +253404,8 @@
                               "content": "Niklas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253236,7 +253456,8 @@
                               "content": "Klaus",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253298,7 +253519,8 @@
                               "content": "Christian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253349,7 +253571,8 @@
                               "content": "Matheo",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253411,7 +253634,8 @@
                               "content": "Rene",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253473,7 +253697,8 @@
                               "content": "Eduard",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253524,7 +253749,8 @@
                               "content": "Alexander",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253586,7 +253812,8 @@
                               "content": "Manfred",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253637,7 +253864,8 @@
                               "content": "Michael",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253688,7 +253916,8 @@
                               "content": "Florian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253750,7 +253979,8 @@
                               "content": "Lukas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253801,7 +254031,8 @@
                               "content": "Nico",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253852,7 +254083,8 @@
                               "content": "Patrick",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253903,7 +254135,8 @@
                               "content": "Bernhard",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -253954,7 +254187,8 @@
                               "content": "Robert",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254016,7 +254250,8 @@
                               "content": "Alexander",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254067,7 +254302,8 @@
                               "content": "David",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254118,7 +254354,8 @@
                               "content": "Florian",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254169,7 +254406,8 @@
                               "content": "Andreas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254220,7 +254458,8 @@
                               "content": "Thomas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254282,7 +254521,8 @@
                               "content": "Jan",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -254401,7 +254641,8 @@
                               "content": "Julia",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254463,7 +254704,8 @@
                               "content": "Michaela",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254525,7 +254767,8 @@
                               "content": "Andrea",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254576,7 +254819,8 @@
                               "content": "Gottfried",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254627,7 +254871,8 @@
                               "content": "Ingrid",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254678,7 +254923,8 @@
                               "content": "Jasmin",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254740,7 +254986,8 @@
                               "content": "Thomas",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254791,7 +255038,8 @@
                               "content": "Christa",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254853,7 +255101,8 @@
                               "content": "Franz",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254904,7 +255153,8 @@
                               "content": "Gerlinde",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -254966,7 +255216,8 @@
                               "content": "Anton",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255028,7 +255279,8 @@
                               "content": "Simon",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255090,7 +255342,8 @@
                               "content": "Marlene",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255152,7 +255405,8 @@
                               "content": "Erhard",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255203,7 +255457,8 @@
                               "content": "Anna",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255254,7 +255509,8 @@
                               "content": "Heinz",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255316,7 +255572,8 @@
                               "content": "Julia",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255367,7 +255624,8 @@
                               "content": "Patrick",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -255486,7 +255744,8 @@
                               "content": "Lorenz",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255537,7 +255796,8 @@
                               "content": "Rafael",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255599,7 +255859,8 @@
                               "content": "Lukas Alessandro",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255661,7 +255922,8 @@
                               "content": "Cristiano",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255712,7 +255974,8 @@
                               "content": "Fabio",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255763,7 +256026,8 @@
                               "content": "Giulia",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255825,7 +256089,8 @@
                               "content": "Frieda",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -255876,7 +256141,8 @@
                               "content": "Leopold",
                               "lineHeight": 1.5,
                               "fontFamily": "Inter",
-                              "fontSize": 15
+                              "fontSize": 15,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -266209,18 +266475,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "id": "cvmxz",
-                      "type": "ref",
-                      "ref": "q5EbcB",
-                      "fill": "$dark-surface-2",
-                      "descendants": {
-                        "CLLPY": {
-                          "content": "1 Video",
-                          "fill": "$dark-muted"
-                        }
-                      }
                     }
                   ]
                 },
@@ -266309,18 +266563,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "id": "M9ZTD",
-                      "type": "ref",
-                      "ref": "q5EbcB",
-                      "fill": "$dark-surface-2",
-                      "descendants": {
-                        "CLLPY": {
-                          "content": "3 Videos",
-                          "fill": "$dark-muted"
-                        }
-                      }
                     }
                   ]
                 },
@@ -266766,18 +267008,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "id": "MyyGU",
-                      "type": "ref",
-                      "ref": "q5EbcB",
-                      "fill": "$dark-surface-2",
-                      "descendants": {
-                        "CLLPY": {
-                          "content": "1 Video",
-                          "fill": "$dark-muted"
-                        }
-                      }
                     }
                   ]
                 },
@@ -266886,18 +267116,6 @@
                           "fontWeight": "700"
                         }
                       ]
-                    },
-                    {
-                      "id": "LpPHp",
-                      "type": "ref",
-                      "ref": "q5EbcB",
-                      "fill": "$dark-surface-2",
-                      "descendants": {
-                        "CLLPY": {
-                          "content": "3 Videos",
-                          "fill": "$dark-muted"
-                        }
-                      }
                     }
                   ]
                 },
@@ -278758,7 +278976,7 @@
       "y": -28548,
       "name": "Redesign / Fanshop Bestellen Dark / Mobile 390",
       "width": 390,
-      "fill": "#11182799",
+      "fill": "#10182899",
       "layout": "vertical",
       "padding": [
         96,
@@ -279346,7 +279564,7 @@
       "name": "Redesign / Fanshop Bestellen Dark / Desktop 1280",
       "width": 1280,
       "height": 1000,
-      "fill": "#11182799",
+      "fill": "#10182899",
       "justifyContent": "center",
       "alignItems": "center",
       "children": [
@@ -280536,7 +280754,7 @@
       "clip": true,
       "width": 390,
       "height": 844,
-      "fill": "#11182799",
+      "fill": "#10182899",
       "layout": "none",
       "children": [
         {
@@ -281566,16 +281784,6 @@
           "children": [
             {
               "type": "text",
-              "id": "y4P671",
-              "fill": "$pink-400",
-              "content": "Servus, Fans!",
-              "lineHeight": 1.5,
-              "fontFamily": "Inter",
-              "fontSize": 14,
-              "fontWeight": "600"
-            },
-            {
-              "type": "text",
               "id": "Z8WnJ6",
               "fill": "$dark-text",
               "content": "Spieltag",
@@ -281811,16 +282019,6 @@
           "layout": "vertical",
           "gap": 2,
           "children": [
-            {
-              "type": "text",
-              "id": "S5qKSA",
-              "fill": "$pink-400",
-              "content": "Servus, Fans!",
-              "lineHeight": 1.5,
-              "fontFamily": "Inter",
-              "fontSize": 15,
-              "fontWeight": "600"
-            },
             {
               "type": "text",
               "id": "QI96Z",
@@ -283668,7 +283866,7 @@
                       "name": "Prompt",
                       "fill": "$dark-pink-tint",
                       "cornerRadius": 9999,
-                      "stroke": "#f472b640",
+                      "stroke": "#fb64b640",
                       "strokeWidth": 1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -283695,7 +283893,7 @@
                       "name": "Prompt",
                       "fill": "$dark-pink-tint",
                       "cornerRadius": 9999,
-                      "stroke": "#f472b640",
+                      "stroke": "#fb64b640",
                       "strokeWidth": 1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -283904,17 +284102,6 @@
             80
           ],
           "children": [
-            {
-              "type": "text",
-              "id": "kIdDa",
-              "name": "Eyebrow",
-              "fill": "$pink-300",
-              "content": "Servus, Fans!",
-              "lineHeight": 1.5,
-              "fontFamily": "Inter",
-              "fontSize": 15,
-              "fontWeight": "600"
-            },
             {
               "type": "text",
               "id": "Fffs8",
@@ -284574,7 +284761,7 @@
           "effect": {
             "type": "shadow",
             "shadowType": "outer",
-            "color": "#db277766",
+            "color": "#e6007666",
             "offset": {
               "x": 0,
               "y": 8
@@ -284667,17 +284854,6 @@
             80
           ],
           "children": [
-            {
-              "type": "text",
-              "id": "v4eDVW",
-              "name": "Eyebrow",
-              "fill": "$pink-300",
-              "content": "Servus, Fans!",
-              "lineHeight": 1.5,
-              "fontFamily": "Inter",
-              "fontSize": 15,
-              "fontWeight": "600"
-            },
             {
               "type": "text",
               "id": "Ry2GB",
@@ -285158,7 +285334,7 @@
                       "name": "Prompt",
                       "fill": "$dark-pink-tint",
                       "cornerRadius": 9999,
-                      "stroke": "#f472b640",
+                      "stroke": "#fb64b640",
                       "strokeWidth": 1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -285185,7 +285361,7 @@
                       "name": "Prompt",
                       "fill": "$dark-pink-tint",
                       "cornerRadius": 9999,
-                      "stroke": "#f472b640",
+                      "stroke": "#fb64b640",
                       "strokeWidth": 1,
                       "strokeAlignment": "inner",
                       "padding": [
@@ -285337,7 +285513,7 @@
           "effect": {
             "type": "shadow",
             "shadowType": "outer",
-            "color": "#db277766",
+            "color": "#e6007666",
             "offset": {
               "x": 0,
               "y": 8
@@ -285366,7 +285542,7 @@
   "variables": {
     "pink-600": {
       "type": "color",
-      "value": "#db2777"
+      "value": "#e60076"
     },
     "pink-50": {
       "type": "color",
@@ -285378,7 +285554,7 @@
     },
     "pink-700": {
       "type": "color",
-      "value": "#be185d"
+      "value": "#c6005c"
     },
     "white": {
       "type": "color",
@@ -285398,23 +285574,23 @@
     },
     "gray-400": {
       "type": "color",
-      "value": "#9ca3af"
+      "value": "#99a1af"
     },
     "gray-500": {
       "type": "color",
-      "value": "#6b7280"
+      "value": "#6a7282"
     },
     "gray-600": {
       "type": "color",
-      "value": "#4b5563"
+      "value": "#4a5565"
     },
     "gray-800": {
       "type": "color",
-      "value": "#1f2937"
+      "value": "#1e2939"
     },
     "gray-900": {
       "type": "color",
-      "value": "#111827"
+      "value": "#101828"
     },
     "radius-lg": {
       "type": "number",
@@ -285462,11 +285638,11 @@
     },
     "pink-300": {
       "type": "color",
-      "value": "#f9a8d4"
+      "value": "#fda5d5"
     },
     "pink-400": {
       "type": "color",
-      "value": "#f472b6"
+      "value": "#fb64b6"
     },
     "navy-50": {
       "type": "color",
@@ -285474,7 +285650,7 @@
     },
     "pink-200": {
       "type": "color",
-      "value": "#fbcfe8"
+      "value": "#fccee8"
     },
     "navy-100": {
       "type": "color",
