@@ -10,7 +10,8 @@ import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 
 interface MemberGroup {
   title: string;
-  members: string[];
+  /** Sorted by last name, shown last name first; `newLetter` marks the first name of each initial (pink). */
+  members: (Pick<Member, 'firstName' | 'lastName'> & { newLetter: boolean })[];
   /** "Stand 11.09.2026" (from the team page in Strapi), or ''. */
   asOf: string;
 }
@@ -99,9 +100,17 @@ export class MembershipComponent implements OnInit {
         a.lastName.localeCompare(b.lastName, 'de-DE') ||
         a.firstName.localeCompare(b.firstName, 'de-DE')
     );
+    // "Ö" and "O" count as the same letter, matching the sort order.
+    const initial = (i: number) => sorted[i].lastName.charAt(0);
+    const sameLetter = (i: number) =>
+      i > 0 && initial(i).localeCompare(initial(i - 1), 'de-DE', { sensitivity: 'base' }) === 0;
     this.groups[index] = {
       ...this.groups[index],
-      members: sorted.map((member) => TextUtil.titleCase(`${member.firstName} ${member.lastName}`)),
+      members: sorted.map((member, i) => ({
+        firstName: TextUtil.titleCase(member.firstName),
+        lastName: TextUtil.titleCase(member.lastName),
+        newLetter: !sameLetter(i),
+      })),
     };
   }
 }
