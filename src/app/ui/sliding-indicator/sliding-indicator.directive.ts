@@ -39,7 +39,7 @@ export class SlidingIndicatorDirective implements AfterViewInit, OnDestroy {
     this.indicator.className =
       mode === 'underline'
         ? 'sliding-indicator bg-pink-600'
-        : 'sliding-indicator rounded-full bg-gray-900';
+        : 'sliding-indicator rounded-full bg-pink-600';
     this.indicator.setAttribute('aria-hidden', 'true');
     this.indicator.style.opacity = '0';
     host.prepend(this.indicator);

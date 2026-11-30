@@ -20,7 +20,7 @@
     ></app-empty-state>
   </div>
 } @else if (tournament) {
-  <section class="bg-gray-50">
+  <section class="hero">
     <div class="page-container flex flex-col lg:flex-row lg:items-center lg:gap-12 lg:py-12">
       <img
         [src]="tournament.imageUrl"
@@ -151,7 +151,7 @@
 
       <div
         id="anmeldung"
-        class="-mx-4 scroll-mt-24 bg-gray-50 px-4 py-7 lg:sticky lg:top-28 lg:mx-0 lg:bg-transparent lg:p-0"
+        class="-mx-4 scroll-mt-24 px-4 py-7 lg:sticky lg:top-28 lg:mx-0 lg:p-0"
       >
         @if (!tournament.registrationOpen) {
           <app-empty-state

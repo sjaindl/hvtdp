@@ -7,7 +7,8 @@
 
 /*
  * HV TDP Stainz design system (see design/hvtdp-current.pen, "Design System" boards).
- * Colors: pink-600 primary, white / gray-50 surfaces, gray-800/900 for dark elements and text.
+ * Colors: pink-600 primary, the old club navy (#000080) for page heroes and the footer, white cards
+ * on a navy-50 → pink-50 page background, gray-800/900 for text. Dark mode: see the end of this file.
  * One primary button (pink) and one secondary button (outline). Cards: rounded-2xl + shadow-sm.
  */
 
@@ -17,7 +18,11 @@
   }
 
   body {
-    @apply bg-white font-sans text-gray-900 antialiased;
+    @apply bg-white font-sans text-gray-900 antialiased dark:bg-dark-bg-top dark:text-dark-text;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   a {
@@ -39,33 +44,58 @@
     @apply py-8 md:py-12;
   }
 
-  .section-muted {
-    @apply bg-gray-50;
+  /* Page background behind the main content */
+  .page-bg {
+    @apply bg-gradient-to-b from-navy-50 to-pink-50 dark:from-dark-bg-top dark:to-dark-bg-bottom;
+  }
+
+  /*
+   * Navy page header band. Text, links and outline buttons directly on it switch to light colors;
+   * cards inside it keep their normal styling.
+   */
+  .hero {
+    @apply bg-gradient-to-br from-navy-950 via-navy-900 to-navy-700;
+  }
+
+  .hero :is(.eyebrow, .link-arrow):not(:is(.card, .card-interactive) *) {
+    @apply text-pink-300 hover:text-pink-200;
+  }
+
+  .hero .page-title:not(:is(.card, .card-interactive) *) {
+    @apply text-white;
+  }
+
+  .hero :is(.page-lead, .meta):not(:is(.card, .card-interactive) *) {
+    @apply text-navy-100;
+  }
+
+  .hero .btn-secondary:not(:is(.card, .card-interactive) *) {
+    @apply border-white text-white hover:bg-white hover:text-navy-900;
   }
 
   /* Typography */
   .eyebrow {
-    @apply text-sm font-semibold text-pink-600 md:text-[15px];
+    @apply text-sm font-semibold text-pink-600 dark:text-pink-400 md:text-[15px];
   }
 
   .page-title {
-    @apply text-3xl font-extrabold leading-tight text-gray-900 md:text-4xl lg:text-[40px];
+    @apply text-3xl font-extrabold leading-tight text-gray-900 dark:text-dark-text md:text-4xl lg:text-[40px];
   }
 
   .page-lead {
-    @apply text-[15px] leading-relaxed text-gray-600 md:text-lg;
+    @apply text-[15px] leading-relaxed text-gray-600 dark:text-dark-muted md:text-lg;
   }
 
   .section-title {
-    @apply text-[22px] font-bold leading-snug text-gray-900 md:text-[26px];
+    @apply text-[22px] font-bold leading-snug text-gray-900 dark:text-dark-text md:text-[26px];
   }
 
   .card-title {
-    @apply text-lg font-bold leading-snug text-gray-900 md:text-xl;
+    @apply text-lg font-bold leading-snug text-gray-900 dark:text-dark-text md:text-xl;
   }
 
   .meta {
-    @apply text-sm font-medium text-gray-500;
+    @apply text-sm font-medium text-gray-500 dark:text-dark-muted;
   }
 
   /* Buttons: exactly one primary and one secondary style */
@@ -78,25 +108,25 @@
   }
 
   .btn-secondary {
-    @apply btn border-2 border-gray-900 bg-transparent text-gray-900 hover:bg-gray-900 hover:text-white;
+    @apply btn border-2 border-gray-900 bg-transparent text-gray-900 hover:bg-gray-900 hover:text-white dark:border-dark-text dark:text-dark-text dark:hover:bg-dark-text dark:hover:text-navy-950;
   }
 
-  /* Secondary button variant for dark (gray-800/900) surfaces */
+  /* Secondary button variant for dark (navy, gray-800/900) surfaces */
   .btn-secondary-dark {
     @apply btn border-2 border-white bg-transparent text-white hover:bg-white hover:text-gray-900;
   }
 
   .link-arrow {
-    @apply inline-flex min-h-12 items-center gap-1 text-[15px] font-semibold text-pink-600 hover:text-pink-700;
+    @apply inline-flex min-h-12 items-center gap-1 text-[15px] font-semibold text-pink-600 hover:text-pink-700 dark:text-pink-400 dark:hover:text-pink-300;
   }
 
   .icon-btn {
-    @apply inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-600;
+    @apply inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100 focus-visible:outline dark:hover:bg-dark-surface-2 focus-visible:outline-2 focus-visible:outline-pink-600;
   }
 
   /* Cards */
   .card {
-    @apply rounded-2xl border border-gray-100 bg-white shadow-sm;
+    @apply rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-dark-border dark:bg-dark-surface;
   }
 
   /* Hover micro-interaction for news cards, player profiles etc. Combine with `group`. */
@@ -109,16 +139,16 @@
   }
 
   .icon-tile {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-600;
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-600 dark:bg-dark-pink-tint dark:text-pink-400;
   }
 
   /* Chips & badges */
   .chip {
-    @apply inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:border-gray-400;
+    @apply inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:border-gray-400 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-2 dark:hover:border-dark-subtle;
   }
 
   .chip-active {
-    @apply chip border-gray-900 bg-gray-900 text-white hover:border-gray-900;
+    @apply chip border-pink-600 bg-pink-600 text-white hover:border-pink-600 dark:border-pink-600 dark:bg-pink-600 dark:text-white;
   }
 
   .badge {
@@ -126,37 +156,47 @@
   }
 
   .badge-pink {
-    @apply badge bg-pink-50 text-pink-700;
+    @apply badge bg-pink-50 text-pink-700 dark:bg-dark-pink-tint dark:text-pink-300;
   }
 
   .badge-neutral {
-    @apply badge bg-gray-100 text-gray-600;
+    @apply badge bg-gray-100 text-gray-600 dark:bg-dark-surface-2 dark:text-dark-muted;
   }
 
   .badge-dark {
-    @apply badge bg-gray-900 text-white;
+    @apply badge bg-gray-900 text-white dark:bg-dark-surface-2;
   }
 
   /* Forms */
   .form-label {
-    @apply mb-1.5 block text-sm font-semibold text-gray-900;
+    @apply mb-1.5 block text-sm font-semibold text-gray-900 dark:text-dark-text;
   }
 
   .form-input {
-    @apply block min-h-12 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 focus:border-pink-600 focus:outline-none focus:ring-1 focus:ring-pink-600;
+    @apply block min-h-12 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 focus:border-pink-600 focus:outline-none focus:ring-1 focus:ring-pink-600 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text dark:placeholder:text-dark-subtle dark:focus:border-pink-600;
   }
 
   .form-textarea {
     @apply form-input min-h-[140px] py-3.5;
   }
 
+  /* Own chevron instead of the native arrow, which sits flush against the right border. */
+  .form-select {
+    @apply form-input appearance-none bg-[length:1.25rem] bg-[right_0.875rem_center] bg-no-repeat pr-11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7280'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
+  }
+
+  .dark .form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23b4b9dc'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
+  }
+
   .form-checkbox {
-    @apply h-6 w-6 shrink-0 rounded-md border-2 border-gray-400 accent-pink-600;
+    @apply h-6 w-6 shrink-0 rounded-md border-2 border-gray-400 accent-pink-600 dark:border-dark-subtle;
   }
 
   /* Rendered Markdown (news articles). Content is sanitized by Angular's [innerHTML]. */
   .prose-hv {
-    @apply text-[17px] leading-[1.75] text-gray-800 md:text-lg;
+    @apply text-[17px] leading-[1.75] text-gray-800 dark:text-dark-text-2 md:text-lg;
   }
 
   .prose-hv > * + * {
@@ -165,31 +205,31 @@
 
   .prose-hv h1,
   .prose-hv h2 {
-    @apply mt-8 text-[22px] font-bold leading-snug text-gray-900 md:text-2xl;
+    @apply mt-8 text-[22px] font-bold leading-snug text-gray-900 dark:text-dark-text md:text-2xl;
   }
 
   .prose-hv h3 {
-    @apply mt-6 text-xl font-semibold text-gray-900;
+    @apply mt-6 text-xl font-semibold text-gray-900 dark:text-dark-text;
   }
 
   .prose-hv a {
-    @apply font-semibold text-pink-600 underline underline-offset-2 hover:text-pink-700;
+    @apply font-semibold text-pink-600 underline underline-offset-2 hover:text-pink-700 dark:text-pink-400 dark:hover:text-pink-300;
   }
 
   .prose-hv strong {
-    @apply font-bold text-gray-900;
+    @apply font-bold text-gray-900 dark:text-dark-text;
   }
 
   .prose-hv ul {
-    @apply list-disc space-y-2 pl-6 marker:text-pink-600;
+    @apply list-disc space-y-2 pl-6 marker:text-pink-600 dark:marker:text-pink-400;
   }
 
   .prose-hv ol {
-    @apply list-decimal space-y-2 pl-6 marker:font-bold marker:text-pink-600;
+    @apply list-decimal space-y-2 pl-6 marker:font-bold marker:text-pink-600 dark:marker:text-pink-400;
   }
 
   .prose-hv blockquote {
-    @apply border-l-4 border-pink-600 pl-5 font-semibold text-gray-900;
+    @apply border-l-4 border-pink-600 pl-5 font-semibold text-gray-900 dark:text-dark-text;
   }
 
   .prose-hv img {
@@ -205,11 +245,11 @@
 
   .prose-hv th,
   .prose-hv td {
-    @apply border-b border-gray-100 px-2 py-2;
+    @apply border-b border-gray-100 px-2 py-2 dark:border-dark-border;
   }
 
   .prose-hv hr {
-    @apply border-gray-200;
+    @apply border-gray-200 dark:border-dark-border;
   }
 }
 
@@ -439,4 +479,83 @@ html.vt-from-fullscreen-menu::view-transition-old(root) {
 /* Hide the Flowise chat bubble while a fullscreen overlay (image viewer, order sheet) locks the page. */
 body.overflow-hidden flowise-chatbot {
   display: none;
+}
+
+/*
+ * Dark mode for color utilities used directly in templates (design: "Redesign / <Page> Dark" frames).
+ * Mapped by role like the design: light surfaces become navy surfaces, gray text becomes light text,
+ * pink text gets brighter. :where() keeps the specificity of the utility itself, so an explicit
+ * `dark:` class in a template (e.g. `dark:bg-white` for partner logos) still wins.
+ */
+:where(.dark) .bg-white {
+  background-color: theme('colors.dark.surface');
+}
+
+:where(.dark) :is(.bg-gray-50, .bg-gray-100, .bg-gray-200) {
+  background-color: theme('colors.dark.surface-2');
+}
+
+:where(.dark) :is(.bg-pink-50, .bg-pink-100) {
+  background-color: theme('colors.dark.pink-tint');
+}
+
+:where(.dark) .text-gray-900 {
+  color: theme('colors.dark.text');
+}
+
+:where(.dark) :is(.text-gray-800, .text-gray-700) {
+  color: theme('colors.dark.text-2');
+}
+
+:where(.dark) :is(.text-gray-600, .text-gray-500) {
+  color: theme('colors.dark.muted');
+}
+
+:where(.dark) :is(.text-gray-400, .text-gray-300) {
+  color: theme('colors.dark.subtle');
+}
+
+:where(.dark) .text-pink-600 {
+  color: theme('colors.pink.400');
+}
+
+:where(.dark) .text-pink-700 {
+  color: theme('colors.pink.300');
+}
+
+:where(.dark) :is(.border-gray-100, .border-gray-200, .border-pink-100) {
+  border-color: theme('colors.dark.border');
+}
+
+:where(.dark) .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: theme('colors.dark.border');
+}
+
+:where(.dark) .border-gray-400 {
+  border-color: theme('colors.dark.subtle');
+}
+
+:where(.dark) .border-gray-900 {
+  border-color: theme('colors.dark.text');
+}
+
+:where(.dark) :is(.hover\:bg-gray-50, .hover\:bg-gray-100):hover {
+  background-color: theme('colors.dark.surface-2');
+}
+
+:where(.dark) .hover\:text-pink-600:hover {
+  color: theme('colors.pink.400');
+}
+
+:where(.dark) .hover\:text-pink-700:hover {
+  color: theme('colors.pink.300');
+}
+
+:where(.dark) .hover\:border-gray-400:hover {
+  border-color: theme('colors.dark.subtle');
+}
+
+/* Angular Material dialog (password dialog) */
+.dark {
+  --mat-dialog-container-color: theme('colors.dark.surface');
 }

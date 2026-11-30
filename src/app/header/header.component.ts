@@ -5,6 +5,7 @@ import { CLUB_NAV, HIGHLIGHTS_NAV, MAIN_NAV, NavItem, SOCIAL_LINKS } from '../sh
 import { STARTING_ELEVEN_URL } from '../shared/seasons';
 import { ScrollLockService } from '../ui/scroll-lock/scroll-lock.service';
 import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indicator.directive';
+import { ThemeService } from '../ui/theme/theme.service';
 
 @Component({
   selector: 'app-header',
@@ -16,6 +17,7 @@ export class HeaderComponent {
   private router = inject(Router);
   private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private scrollLock = inject(ScrollLockService);
+  readonly themeService = inject(ThemeService);
 
   readonly mainNav = MAIN_NAV;
   readonly highlightsNav = HIGHLIGHTS_NAV;

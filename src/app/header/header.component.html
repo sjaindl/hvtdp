@@ -95,33 +95,49 @@
       </div>
     </nav>
 
-    <a
-      [href]="startingElevenUrl"
-      target="_blank"
-      rel="noopener"
-      class="btn-primary hidden lg:inline-flex"
-    >
-      Starting 11 <span class="material-icons text-xl">open_in_new</span>
-    </a>
+    <div class="flex items-center gap-1 lg:gap-3">
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="
+          themeService.theme() === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'
+        "
+        [attr.aria-pressed]="themeService.theme() === 'dark'"
+        (click)="themeService.toggle()"
+      >
+        <span class="material-icons text-[24px] text-gray-800" animate.enter="animate-pop-in">{{
+          themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode'
+        }}</span>
+      </button>
 
-    <!-- Mobile menu button -->
-    <button
-      type="button"
-      class="icon-btn lg:hidden"
-      [attr.aria-label]="mobileMenuOpen ? 'Menü schließen' : 'Menü öffnen'"
-      [attr.aria-expanded]="mobileMenuOpen"
-      (click)="toggleMobileMenu()"
-    >
-      @if (mobileMenuOpen) {
-        <span class="material-icons text-[28px] text-gray-900" animate.enter="animate-pop-in"
-          >close</span
-        >
-      } @else {
-        <span class="material-icons text-[28px] text-gray-900" animate.enter="animate-pop-in"
-          >menu</span
-        >
-      }
-    </button>
+      <a
+        [href]="startingElevenUrl"
+        target="_blank"
+        rel="noopener"
+        class="btn-primary hidden lg:inline-flex"
+      >
+        Starting 11 <span class="material-icons text-xl">open_in_new</span>
+      </a>
+
+      <!-- Mobile menu button -->
+      <button
+        type="button"
+        class="icon-btn lg:hidden"
+        [attr.aria-label]="mobileMenuOpen ? 'Menü schließen' : 'Menü öffnen'"
+        [attr.aria-expanded]="mobileMenuOpen"
+        (click)="toggleMobileMenu()"
+      >
+        @if (mobileMenuOpen) {
+          <span class="material-icons text-[28px] text-gray-900" animate.enter="animate-pop-in"
+            >close</span
+          >
+        } @else {
+          <span class="material-icons text-[28px] text-gray-900" animate.enter="animate-pop-in"
+            >menu</span
+          >
+        }
+      </button>
+    </div>
   </div>
 
   <!-- Mobile menu -->

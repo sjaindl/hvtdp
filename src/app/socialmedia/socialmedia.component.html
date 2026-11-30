@@ -17,10 +17,10 @@
       }
     </div>
     @if (players.length) {
-      <label class="flex shrink-0 items-center gap-2 text-sm font-semibold text-gray-600">
+      <label class="flex shrink-0 items-center gap-2 text-sm font-semibold text-navy-100">
         Spieler
         <select
-          class="form-input w-auto min-w-[12rem]"
+          class="form-select w-auto min-w-[12rem]"
           [value]="player ?? ''"
           (change)="selectPlayer($any($event.target).value || null)"
         >

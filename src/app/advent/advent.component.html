@@ -1,6 +1,6 @@
 <app-page-intro eyebrow="Saison-Highlight" [title]="text.title" [lead]="text.lead">
   @if (text.note) {
-    <p class="max-w-3xl text-[15px] leading-relaxed text-gray-500">{{ text.note }}</p>
+    <p class="max-w-3xl text-[15px] leading-relaxed text-navy-100">{{ text.note }}</p>
   }
   <div class="flex gap-2" appSlidingIndicator aria-label="Jahr wählen">
     @for (item of seasons; track item) {
@@ -11,7 +11,7 @@
   </div>
   @if (openedDoors > 0) {
     <div aside class="flex flex-col gap-2.5 lg:w-[440px]">
-      <h2 class="text-base font-bold text-gray-900">Zuletzt geöffnet</h2>
+      <h2 class="text-base font-bold text-white">Zuletzt geöffnet</h2>
       <app-video-card
         [videoUrl]="video(openedDoors)"
         [poster]="poster(openedDoors)"

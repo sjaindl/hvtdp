@@ -70,7 +70,7 @@
       </div>
     </article>
 
-    <section class="bg-gray-50">
+    <section>
       <div class="page-container flex flex-col gap-4 py-8 lg:gap-6 lg:py-12">
         <h2 class="section-title">Weitere Nachrichten</h2>
         <div class="flex flex-col gap-3 lg:hidden">
@@ -126,10 +126,10 @@
             </button>
           }
         </div>
-        <label class="flex items-center gap-2 text-sm font-semibold text-gray-600">
+        <label class="flex items-center gap-2 text-sm font-semibold text-navy-100">
           Jahr
           <select
-            class="form-input w-auto min-w-[8rem]"
+            class="form-select w-auto min-w-[8rem]"
             [value]="selectedYear ?? ''"
             (change)="selectYear($any($event.target).value || null)"
           >
