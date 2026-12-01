@@ -30,5 +30,6 @@ describe('FooterComponent', () => {
     expect(FooterComponent.formatVisits(null)).toBeNull();
     expect(FooterComponent.formatVisits('')).toBeNull();
     expect(FooterComponent.formatVisits('n/a')).toBeNull();
+    expect(FooterComponent.formatVisits(0)).toBeNull();
   });
 });

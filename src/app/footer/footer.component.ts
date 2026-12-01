@@ -26,14 +26,16 @@ export class FooterComponent implements OnInit {
   currentYear = new Date().getFullYear();
 
   ngOnInit() {
-    this.statisticsService.getVisitorCount().subscribe((count) => {
-      this.visits = FooterComponent.formatVisits(count);
+    // The PHP endpoint answers plain-text errors when the DB fails: keep the card hidden then.
+    this.statisticsService.getVisitorCount().subscribe({
+      next: (count) => (this.visits = FooterComponent.formatVisits(count)),
+      error: () => (this.visits = null),
     });
   }
 
   static formatVisits(count: string | number | null): string | null {
     const value = Number(count);
-    return count !== null && count !== '' && Number.isFinite(value)
+    return count !== null && count !== '' && Number.isFinite(value) && value > 0
       ? value.toLocaleString('de-DE') // de-AT groups with a space (41 125)
       : null;
   }
