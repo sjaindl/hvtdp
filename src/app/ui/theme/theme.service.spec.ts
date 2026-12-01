@@ -13,6 +13,8 @@ describe('ThemeService', () => {
   afterEach(() => {
     localStorage.removeItem('hvtdp-theme');
     root.classList.remove('dark');
+    // The spec files share one browser: a leftover matchMedia stub breaks CDK's BreakpointObserver later on.
+    vi.restoreAllMocks();
   });
 
   it('applies a saved choice', () => {
