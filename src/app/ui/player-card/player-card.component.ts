@@ -1,13 +1,14 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Player } from '../../shared/player';
 import { ZoomableDirective } from '../image-viewer/zoomable.directive';
+import { TiltDirective } from '../tilt/tilt.directive';
 
 /** Design: "Card/Player" – photo, position, name, member since, games and goals. */
 @Component({
   selector: 'app-player-card',
   standalone: true,
-  imports: [ZoomableDirective],
-  host: { class: 'block' },
+  imports: [ZoomableDirective, TiltDirective],
+  host: { class: 'block perspective-distant' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './player-card.component.html',
 })

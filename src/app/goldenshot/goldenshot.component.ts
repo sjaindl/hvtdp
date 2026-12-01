@@ -11,6 +11,7 @@ import { PollOption } from '../shared/poll';
 import { ErrorUtil } from '../shared/utils/error.util';
 import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { ZoomableDirective } from '../ui/image-viewer/zoomable.directive';
+import { TiltDirective } from '../ui/tilt/tilt.directive';
 import { ToastService } from '../ui/toast/toast.service';
 import { VoteBarComponent } from '../ui/vote-bar/vote-bar.component';
 import { TextUtil } from '../shared/utils/text.util';
@@ -25,7 +26,13 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
   templateUrl: './goldenshot.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, EmptyStateComponent, ZoomableDirective, VoteBarComponent],
+  imports: [
+    ReactiveFormsModule,
+    EmptyStateComponent,
+    ZoomableDirective,
+    TiltDirective,
+    VoteBarComponent,
+  ],
 })
 export class GoldenshotComponent implements OnInit {
   private formBuilder = inject(FormBuilder);

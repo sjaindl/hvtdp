@@ -193,6 +193,26 @@
   @apply h-full w-full object-cover transition-transform duration-500 group-hover:scale-105;
 }
 
+@utility card-tilt {
+  /*
+   * 3D tilt toward the mouse with a glare that follows it (TiltDirective sets the variables). Put
+   * `perspective-*` on the parent. Mouse only and off for reduced motion, so touch keeps the flat card.
+   */
+  @apply relative pointer-fine:motion-safe:rotate-x-(--tilt-x,0deg) pointer-fine:motion-safe:rotate-y-(--tilt-y,0deg) pointer-fine:motion-safe:hover:duration-150 pointer-fine:motion-safe:hover:ease-out;
+
+  &::after {
+    @apply pointer-events-none absolute inset-0 rounded-[inherit] bg-radial-[circle_at_var(--glare-x,50%)_var(--glare-y,50%)] from-white/35 to-transparent to-60% opacity-0 transition-opacity duration-300 content-[''];
+  }
+
+  @variant pointer-fine {
+    @variant motion-safe {
+      &:hover::after {
+        @apply opacity-100;
+      }
+    }
+  }
+}
+
 @utility icon-tile {
   @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-600 dark:bg-dark-pink-tint dark:text-pink-400;
 }
@@ -593,21 +613,21 @@ body.overflow-hidden flowise-chatbot {
 
   /* Like Tailwind's hover: variant, only on devices that can hover (no sticky highlight after a tap). */
   @media (hover: hover) {
-      :where(.dark) :is(.hover\:bg-gray-50, .hover\:bg-gray-100):hover {
-        background-color: var(--color-dark-surface-2);
-      }
+    :where(.dark) :is(.hover\:bg-gray-50, .hover\:bg-gray-100):hover {
+      background-color: var(--color-dark-surface-2);
+    }
 
-      :where(.dark) .hover\:text-pink-600:hover {
-        color: var(--color-pink-400);
-      }
+    :where(.dark) .hover\:text-pink-600:hover {
+      color: var(--color-pink-400);
+    }
 
-      :where(.dark) .hover\:text-pink-700:hover {
-        color: var(--color-pink-300);
-      }
+    :where(.dark) .hover\:text-pink-700:hover {
+      color: var(--color-pink-300);
+    }
 
-      :where(.dark) .hover\:border-gray-400:hover {
-        border-color: var(--color-dark-subtle);
-      }
+    :where(.dark) .hover\:border-gray-400:hover {
+      border-color: var(--color-dark-subtle);
+    }
   }
 }
 

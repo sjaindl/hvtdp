@@ -18,6 +18,7 @@ import { ContentSwapDirective } from '../ui/content-swap/content-swap.directive'
 import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indicator.directive';
+import { TiltDirective } from '../ui/tilt/tilt.directive';
 import { ToastService } from '../ui/toast/toast.service';
 import { VoteBarComponent } from '../ui/vote-bar/vote-bar.component';
 import { TextUtil } from '../shared/utils/text.util';
@@ -35,6 +36,7 @@ const PLAYER_OF_SEASON_VOTING_COOKIE_KEY = 'player_of_season_voted';
     PageIntroComponent,
     VoteBarComponent,
     SlidingIndicatorDirective,
+    TiltDirective,
     ContentSwapDirective,
   ],
 })
