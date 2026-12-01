@@ -32,11 +32,11 @@
     <div aside class="grid grid-cols-3 gap-2.5 lg:w-[560px]">
       @for (
         stat of [
-          { value: squadPlayers.length, label: 'Spieler im Kader' },
-          { value: foundingMembers, label: 'seit der Gründung 2014 dabei' },
+          { value: squadPlayers().length, label: 'Spieler im Kader' },
+          { value: foundingMembers(), label: 'seit der Gründung 2014 dabei' },
           {
-            value: topScorer?.goals,
-            label: 'Tore von ' + topScorer?.firstName + ' ' + topScorer?.lastName,
+            value: topScorer()?.goals,
+            label: 'Tore von ' + topScorer()?.firstName + ' ' + topScorer()?.lastName,
           },
         ];
         track stat.label
@@ -69,7 +69,7 @@
     </app-empty-state>
   }
 
-  @for (group of visibleGroups; track group.position) {
+  @for (group of visibleGroups(); track group.position) {
     <section class="flex flex-col gap-3.5 lg:gap-5">
       <div class="flex items-center gap-2.5">
         <h2 class="section-title">{{ group.title }}</h2>

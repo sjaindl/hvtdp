@@ -4,6 +4,7 @@ import {
   OnInit,
   inject,
   ChangeDetectionStrategy,
+  computed,
   signal,
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
@@ -52,7 +53,9 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
   readonly seasons = signal<Season[]>([]);
   readonly season = signal('');
   /** League and notes of the season shown. */
-  readonly seasonInfo = signal<Season | null>(null);
+  readonly seasonInfo = computed(
+    () => this.seasons().find((season) => season.key === this.season()) ?? null
+  );
   readonly standings = signal<Standing[]>([]);
   readonly scorers = signal<Scorer[]>([]);
   readonly results = signal<MatchInfo[]>([]);
@@ -121,7 +124,6 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
       next: ([params, seasons]) => {
         this.seasons.set(seasons);
         this.season.set(params['season'] ?? seasons[0]?.key ?? '');
-        this.seasonInfo.set(seasons.find((season) => season.key === this.season()) ?? null);
         this.load();
       },
       error: (error: unknown) => this.showError(error),

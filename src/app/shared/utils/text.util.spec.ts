@@ -43,4 +43,10 @@ describe('TextUtil', () => {
     expect(TextUtil.readingMinutes('kurz')).toBe(1);
     expect(TextUtil.readingMinutes(Array(600).fill('Wort').join(' '))).toBe(3);
   });
+
+  it('sorts names by last name, then by full name', () => {
+    expect(
+      ['Stefan Jaindl', 'Anna Huber', 'Max Jaindl', 'Ömer Ast'].sort(TextUtil.compareByLastName)
+    ).toEqual(['Ömer Ast', 'Anna Huber', 'Max Jaindl', 'Stefan Jaindl']);
+  });
 });

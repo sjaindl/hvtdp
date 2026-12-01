@@ -4,6 +4,7 @@ import {
   OnInit,
   inject,
   ChangeDetectionStrategy,
+  computed,
   signal,
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
@@ -20,6 +21,7 @@ import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indic
 import { ToastService } from '../ui/toast/toast.service';
 import { VoteBarComponent } from '../ui/vote-bar/vote-bar.component';
 import { VideoCardComponent } from '../video-card/video-card.component';
+import { TextUtil } from '../shared/utils/text.util';
 
 const GOAL_OF_SEASON_VOTING_COOKIE_KEY = 'goal_of_season_voted';
 
@@ -48,8 +50,8 @@ export class GoalOfTheSeasonComponent implements OnInit, OnDestroy {
 
   /** Years with a voting, newest first. */
   readonly polls = signal<Poll[]>([]);
-  readonly poll = signal<Poll | null>(null);
   readonly season = signal('');
+  readonly poll = computed(() => this.polls().find((poll) => poll.year === this.season()) ?? null);
   /** Nominated goals (options with a video). */
   readonly candidates = signal<PollOption[]>([]);
   /** Options without a nominated video. */
@@ -99,7 +101,6 @@ export class GoalOfTheSeasonComponent implements OnInit, OnDestroy {
         switchMap(([params, polls]) => {
           this.polls.set(polls);
           this.season.set(params['season'] ?? polls[0]?.year ?? '');
-          this.poll.set(polls.find((poll) => poll.year === this.season()) ?? null);
           this.selected.set(null);
           return this.poll() ? this.pollService.getOptions('goalOfTheYear', this.season()) : of([]);
         })
@@ -117,7 +118,7 @@ export class GoalOfTheSeasonComponent implements OnInit, OnDestroy {
           this.optionsWithoutVideo.set(
             options
               .filter((option) => !option.video)
-              .sort((a, b) => this.lastName(a.name).localeCompare(this.lastName(b.name), 'de-DE'))
+              .sort((a, b) => TextUtil.compareByLastName(a.name, b.name))
           );
           this.loaded.set(true);
           this.loading.set(false);
@@ -165,9 +166,5 @@ export class GoalOfTheSeasonComponent implements OnInit, OnDestroy {
       ? (candidate.match.title ?? `${candidate.match.homeTeam} – ${candidate.match.awayTeam}`)
       : '';
     return [goal, match].filter(Boolean).join(' · ');
-  }
-
-  private lastName(fullName: string): string {
-    return fullName.split(' ').slice(-1)[0] ?? fullName;
   }
 }

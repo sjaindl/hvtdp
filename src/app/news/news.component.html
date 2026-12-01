@@ -11,7 +11,7 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="badge-pink">{{ selectedNews.category ?? 'News' }}</span>
           <span class="text-sm font-medium text-gray-500"
-            >{{ weekdayDate }} · {{ readingMinutes }} Min. Lesezeit</span
+            >{{ weekdayDate() }} · {{ readingMinutes() }} Min. Lesezeit</span
           >
         </div>
         <h1 class="text-[28px] font-extrabold leading-tight text-gray-900 lg:text-[44px]">
@@ -74,12 +74,12 @@
       <div class="page-container flex flex-col gap-4 py-8 lg:gap-6 lg:py-12">
         <h2 class="section-title">Weitere Nachrichten</h2>
         <div class="flex flex-col gap-3 lg:hidden">
-          @for (item of relatedNews; track item.newsId) {
+          @for (item of relatedNews(); track item.newsId) {
             <app-news-row [news]="item"></app-news-row>
           }
         </div>
         <div class="hidden gap-6 lg:grid lg:grid-cols-3">
-          @for (item of relatedNews; track item.newsId) {
+          @for (item of relatedNews(); track item.newsId) {
             <app-news-card [news]="item"></app-news-card>
           }
         </div>
@@ -145,7 +145,7 @@
 
   <section
     class="page-container flex flex-col gap-3 py-6 lg:gap-6 lg:py-10"
-    [appContentSwap]="filterKey"
+    [appContentSwap]="filterKey()"
   >
     @if (failed()) {
       <app-empty-state
@@ -158,7 +158,7 @@
           Erneut versuchen <span class="material-icons text-xl">refresh</span>
         </button>
       </app-empty-state>
-    } @else if (loaded() && !filteredNews.length) {
+    } @else if (loaded() && !filteredNews().length) {
       <app-empty-state
         icon="article"
         title="Keine Nachrichten gefunden"
@@ -172,7 +172,7 @@
 
     <!-- Mobile: featured card + compact rows -->
     <div class="flex flex-col gap-3 lg:hidden">
-      @for (item of visibleNews; track item.newsId; let first = $first; let i = $index) {
+      @for (item of visibleNews(); track item.newsId; let first = $first; let i = $index) {
         @if (first) {
           <app-news-card class="animate-stagger-in" [style.--i]="0" [news]="item"></app-news-card>
         } @else {
@@ -187,7 +187,7 @@
 
     <!-- Desktop: card grid -->
     <div class="hidden gap-6 lg:grid lg:grid-cols-3">
-      @for (item of visibleNews; track item.newsId; let i = $index) {
+      @for (item of visibleNews(); track item.newsId; let i = $index) {
         <app-news-card
           class="animate-stagger-in"
           [style.--i]="i % pageSize"
@@ -196,7 +196,7 @@
       }
     </div>
 
-    @if (visibleNews.length < filteredNews.length) {
+    @if (visibleNews().length < filteredNews().length) {
       <div class="flex justify-center pt-2 lg:pt-4">
         <button type="button" class="btn-secondary w-full lg:w-auto" (click)="showMore()">
           Ältere Nachrichten laden

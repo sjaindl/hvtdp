@@ -13,11 +13,13 @@ import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { ZoomableDirective } from '../ui/image-viewer/zoomable.directive';
 import { ToastService } from '../ui/toast/toast.service';
 import { VoteBarComponent } from '../ui/vote-bar/vote-bar.component';
+import { TextUtil } from '../shared/utils/text.util';
 
 const GOLDENSHOT_VOTING_COOKIE_KEY = 'goldenshot_voted';
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 /** Torschuss Challenge (Golden Shot): info, registration with photo, voting and result – all from Strapi. */
+
 @Component({
   selector: 'app-goldenshot',
   templateUrl: './goldenshot.component.html',
@@ -128,13 +130,8 @@ export class GoldenshotComponent implements OnInit {
       .subscribe({
         next: (options) => {
           // Alphabetical by last name, as announced on the page.
-          const lastName = (name: string) => name.split(' ').slice(-1)[0] ?? name;
           this.candidates.set(
-            [...options].sort(
-              (a, b) =>
-                lastName(a.name).localeCompare(lastName(b.name), 'de-DE') ||
-                a.name.localeCompare(b.name, 'de-DE')
-            )
+            [...options].sort((a, b) => TextUtil.compareByLastName(a.name, b.name))
           );
           this.loaded.set(true);
         },
@@ -177,15 +174,17 @@ export class GoldenshotComponent implements OnInit {
   }
 
   updateErrors(showAll = false) {
+    const errors: Record<string, string> = {};
     for (const field of Object.keys(this.formErrors())) {
       const control = this.form.get(field);
-      this.formErrors()[field] =
+      errors[field] =
         control && (control.dirty || showAll) && control.invalid
           ? Object.keys(control.errors ?? {})
               .map((key) => this.validationMessages[field][key])
               .join(' ')
           : '';
     }
+    this.formErrors.set(errors);
   }
 
   onPhotoSelected(event: Event) {

@@ -1,6 +1,6 @@
 import { AsyncPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { Meta, Title } from '@angular/platform-browser';
@@ -50,14 +50,21 @@ export class ContactComponent implements OnInit {
   submitted = false;
   /** Google Maps is only loaded after the visitor asks for it ("Karte laden", see the privacy policy). */
   apiLoaded?: Observable<boolean>;
-  mapOptions: google.maps.MapOptions = {};
+  readonly mapOptions: google.maps.MapOptions = {
+    center: STADIUM,
+    zoom: 15,
+    disableDefaultUI: true,
+    zoomControl: true,
+    // Neutral map so it fits the pink/gray palette.
+    styles: [{ stylers: [{ saturation: -100 }] }],
+  };
 
-  formErrors: Record<string, string> = {
+  readonly formErrors = signal<Record<string, string>>({
     firstname: '',
     lastname: '',
     email: '',
     agreeGDPR: '',
-  };
+  });
 
   validationMessages: Record<string, Record<string, string>> = {
     firstname: {
@@ -95,33 +102,25 @@ export class ContactComponent implements OnInit {
     this.apiLoaded ??= this.httpClient
       .jsonp('https://maps.googleapis.com/maps/api/js?key=' + GOOGLE_MAPS_API_KEY, 'callback')
       .pipe(
-        map(() => {
-          this.mapOptions = {
-            center: STADIUM,
-            zoom: 15,
-            disableDefaultUI: true,
-            zoomControl: true,
-            // Neutral map so it fits the pink/gray palette.
-            styles: [{ stylers: [{ saturation: -100 }] }],
-          };
-          return true;
-        }),
+        map(() => true),
         catchError(() => of(false)),
         shareReplay(1)
       );
   }
 
   updateErrors(showAll = false) {
-    for (const field of Object.keys(this.formErrors)) {
-      this.formErrors[field] = '';
+    const errors: Record<string, string> = {};
+    for (const field of Object.keys(this.formErrors())) {
+      errors[field] = '';
       const control = this.feedbackForm.get(field);
       if (control && (control.dirty || showAll) && !control.valid) {
         const messages = this.validationMessages[field];
-        this.formErrors[field] = Object.keys(control.errors ?? {})
+        errors[field] = Object.keys(control.errors ?? {})
           .map((key) => messages[key] ?? messages['required'])
           .join(' ');
       }
     }
+    this.formErrors.set(errors);
   }
 
   onSubmit() {

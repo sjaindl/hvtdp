@@ -14,7 +14,7 @@
         <p class="hidden max-w-xs text-sm leading-relaxed text-gray-400 lg:block">
           Der Hobbyfußballverein aus Stainz. Gemeinschaft, Sport und jede Menge Spaß seit 2014.
         </p>
-        @if (visits()) {
+        @if (visits(); as visits) {
           <div class="flex max-w-xs items-center gap-3 rounded-2xl bg-white/10 p-3.5">
             <span
               class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-600 text-white"
@@ -22,9 +22,7 @@
               <span class="material-icons text-[22px]">visibility</span>
             </span>
             <div class="flex flex-col">
-              <span class="text-2xl font-extrabold leading-tight text-pink-300">{{
-                visits()
-              }}</span>
+              <span class="text-2xl font-extrabold leading-tight text-pink-300">{{ visits }}</span>
               <span class="text-[13px] font-medium text-navy-100"
                 >Website-Aufrufe seit 23.07.2018</span
               >

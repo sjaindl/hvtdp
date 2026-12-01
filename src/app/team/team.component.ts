@@ -1,4 +1,11 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+  computed,
+  signal,
+} from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { Player } from '../shared/player';
@@ -83,19 +90,20 @@ export class TeamComponent implements OnInit {
       .subscribe((players) => this.activePlayers.set(this.sortPlayers(players)));
   }
 
-  get visibleGroups(): PositionGroup[] {
-    return this.selectedPosition()
-      ? this.positionGroups().filter((group) => group.position === this.selectedPosition())
+  readonly visibleGroups = computed(() => {
+    const position = this.selectedPosition();
+    return position
+      ? this.positionGroups().filter((group) => group.position === position)
       : this.positionGroups();
-  }
+  });
 
-  get foundingMembers(): number {
-    return this.squadPlayers().filter((player) => player.memberSinceYear === 2014).length;
-  }
+  readonly foundingMembers = computed(
+    () => this.squadPlayers().filter((player) => player.memberSinceYear === 2014).length
+  );
 
-  get topScorer(): Player | null {
-    return [...this.squadPlayers()].sort((a, b) => b.goals - a.goals)[0] ?? null;
-  }
+  readonly topScorer = computed(
+    () => [...this.squadPlayers()].sort((a, b) => b.goals - a.goals)[0] ?? null
+  );
 
   /** "2025-12-01" → "Stand 12/2025". */
   static formatAsOf(date: string | null | undefined): string {

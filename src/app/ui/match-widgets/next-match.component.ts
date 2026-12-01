@@ -1,6 +1,7 @@
 import {
   Component,
   Input,
+  OnChanges,
   OnDestroy,
   OnInit,
   ChangeDetectionStrategy,
@@ -17,7 +18,7 @@ import { MatchUtil } from '../../shared/utils/match.util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './next-match.component.html',
 })
-export class NextMatchComponent implements OnInit, OnDestroy {
+export class NextMatchComponent implements OnChanges, OnInit, OnDestroy {
   @Input({ required: true }) match!: MatchInfo;
 
   readonly countdown = signal<{ value: string; label: string }[] | null>(null);
@@ -31,8 +32,11 @@ export class NextMatchComponent implements OnInit, OnDestroy {
     return MatchUtil.formatDateTime(this.match);
   }
 
-  ngOnInit() {
+  ngOnChanges() {
     this.updateCountdown();
+  }
+
+  ngOnInit() {
     this.timer = setInterval(() => this.updateCountdown(), 1000);
   }
 

@@ -7,6 +7,7 @@ import {
   ViewChild,
   inject,
   ChangeDetectionStrategy,
+  computed,
   signal,
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
@@ -68,8 +69,17 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
   readonly visibleCount = signal(PAGE_SIZE);
 
   readonly newsId = signal<number | null>(null);
-  readonly selectedNews = signal<News | null>(null);
-  readonly selectedHtml = signal('');
+  readonly selectedNews = computed(() => {
+    const newsId = this.newsId();
+    return newsId ? (this.news().find((item) => item.newsId === newsId) ?? null) : null;
+  });
+  /** Rendered HTML is bound via [innerHTML], so Angular's sanitizer cleans it. */
+  readonly selectedHtml = computed(() => {
+    const selected = this.selectedNews();
+    return selected
+      ? this.markdown.parse(this.stripLeadingHeading(selected.content), { async: false })
+      : '';
+  });
   @ViewChild('content') content?: ElementRef<HTMLElement>;
   private enhancedHtml = '';
 
@@ -133,28 +143,28 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
-  get filteredNews(): News[] {
+  readonly filteredNews = computed(() => {
+    const category = this.selectedCategory();
+    const year = this.selectedYear();
     return this.news().filter(
       (item) =>
-        (!this.selectedCategory() || item.category === this.selectedCategory()) &&
-        (!this.selectedYear() || String(item.newsDate.getFullYear()) === this.selectedYear())
+        (!category || item.category === category) &&
+        (!year || String(item.newsDate.getFullYear()) === year)
     );
-  }
+  });
 
   /** Changes of the filter play the content entrance animation. */
-  get filterKey(): string {
-    return `${this.selectedCategory() ?? ''}|${this.selectedYear() ?? ''}`;
-  }
+  readonly filterKey = computed(
+    () => `${this.selectedCategory() ?? ''}|${this.selectedYear() ?? ''}`
+  );
 
-  get visibleNews(): News[] {
-    return this.filteredNews.slice(0, this.visibleCount());
-  }
+  readonly visibleNews = computed(() => this.filteredNews().slice(0, this.visibleCount()));
 
-  get relatedNews(): News[] {
-    return this.news()
+  readonly relatedNews = computed(() =>
+    this.news()
       .filter((item) => item.newsId !== this.selectedNews()?.newsId)
-      .slice(0, 3);
-  }
+      .slice(0, 3)
+  );
 
   selectCategory(category: NewsCategory | null) {
     this.selectedCategory.set(category);
@@ -175,17 +185,17 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.visibleCount.update((count) => count + PAGE_SIZE);
   }
 
-  get readingMinutes(): number {
-    return TextUtil.readingMinutes(this.selectedNews()?.content ?? '');
-  }
+  readonly readingMinutes = computed(() =>
+    TextUtil.readingMinutes(this.selectedNews()?.content ?? '')
+  );
 
-  get weekdayDate(): string {
+  readonly weekdayDate = computed(() => {
     const date = this.selectedNews()?.newsDate;
     if (!date) {
       return '';
     }
     return `${date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')}, ${DateUtil.formatDate(date)}`;
-  }
+  });
 
   async copyLink() {
     try {
@@ -240,22 +250,10 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   private selectNews(newsIdParam: string | undefined) {
     this.newsId.set(newsIdParam ? +newsIdParam : null);
-    this.selectedNews.set(
-      this.newsId() ? (this.news().find((item) => item.newsId === this.newsId()) ?? null) : null
-    );
-
     const selected = this.selectedNews();
-    if (selected) {
-      // Rendered HTML is bound via [innerHTML], so Angular's sanitizer cleans it.
-      this.selectedHtml.set(
-        this.markdown.parse(this.stripLeadingHeading(selected.content), {
-          async: false,
-        })
-      );
-      this.titleService.setTitle(`HV TDP Stainz: ${selected.title}`);
-    } else {
-      this.titleService.setTitle('HV TDP Stainz: News');
-    }
+    this.titleService.setTitle(
+      selected ? `HV TDP Stainz: ${selected.title}` : 'HV TDP Stainz: News'
+    );
   }
 
   /** The page shows the CMS title already, so a leading "# Title" in the body would duplicate it. */

@@ -41,11 +41,11 @@ describe('NewsComponent', () => {
       news(1, '2025-09-20', 'Veranstaltung'),
     ]);
     component.selectCategory('Spielbericht');
-    expect(component.filteredNews.map((item) => item.newsId)).toEqual([4, 2]);
+    expect(component.filteredNews().map((item) => item.newsId)).toEqual([4, 2]);
     component.selectYear('2025');
-    expect(component.filteredNews.map((item) => item.newsId)).toEqual([2]);
-    expect(component.filterKey).toBe('Spielbericht|2025');
+    expect(component.filteredNews().map((item) => item.newsId)).toEqual([2]);
+    expect(component.filterKey()).toBe('Spielbericht|2025');
     component.resetFilters();
-    expect(component.filteredNews.length).toBe(4);
+    expect(component.filteredNews().length).toBe(4);
   });
 });

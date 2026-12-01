@@ -103,8 +103,8 @@
               placeholder="z. B. Max"
               autocomplete="given-name"
             />
-            @if (formErrors.firstname) {
-              <p class="mt-1 text-sm text-pink-700">{{ formErrors.firstname }}</p>
+            @if (formErrors().firstname) {
+              <p class="mt-1 text-sm text-pink-700">{{ formErrors().firstname }}</p>
             }
           </div>
           <div>
@@ -116,8 +116,8 @@
               placeholder="z. B. Mustermann"
               autocomplete="family-name"
             />
-            @if (formErrors.lastname) {
-              <p class="mt-1 text-sm text-pink-700">{{ formErrors.lastname }}</p>
+            @if (formErrors().lastname) {
+              <p class="mt-1 text-sm text-pink-700">{{ formErrors().lastname }}</p>
             }
           </div>
         </div>
@@ -131,8 +131,8 @@
             placeholder="name@beispiel.at"
             autocomplete="email"
           />
-          @if (formErrors.email) {
-            <p class="mt-1 text-sm text-pink-700">{{ formErrors.email }}</p>
+          @if (formErrors().email) {
+            <p class="mt-1 text-sm text-pink-700">{{ formErrors().email }}</p>
           }
         </div>
         <div>
@@ -159,8 +159,8 @@
               gelesen und akzeptiere sie.</span
             >
           </label>
-          @if (formErrors.agreeGDPR) {
-            <p class="text-sm text-pink-700">{{ formErrors.agreeGDPR }}</p>
+          @if (formErrors().agreeGDPR) {
+            <p class="text-sm text-pink-700">{{ formErrors().agreeGDPR }}</p>
           }
         </div>
         <button type="submit" class="btn-primary sm:self-start">

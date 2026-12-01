@@ -32,8 +32,8 @@
       </label>
     }
   </div>
-  @if (player()) {
-    <p class="meta">Alle Tore von {{ player() }} aus allen Saisonen</p>
+  @if (player(); as player) {
+    <p class="meta">Alle Tore von {{ player }} aus allen Saisonen</p>
   }
 </app-page-intro>
 

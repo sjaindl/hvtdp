@@ -37,4 +37,10 @@ export class TextUtil {
     const words = (markdown ?? '').split(/\s+/).filter(Boolean).length;
     return Math.max(1, Math.round(words / 200));
   }
+
+  /** Sorts "Vorname Nachname" alphabetically by last name, then by the full name. */
+  static compareByLastName(a: string, b: string): number {
+    const lastName = (name: string) => name.split(' ').slice(-1)[0] ?? name;
+    return lastName(a).localeCompare(lastName(b), 'de-DE') || a.localeCompare(b, 'de-DE');
+  }
 }

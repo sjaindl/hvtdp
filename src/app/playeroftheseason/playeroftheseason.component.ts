@@ -4,6 +4,7 @@ import {
   OnInit,
   inject,
   ChangeDetectionStrategy,
+  computed,
   signal,
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
@@ -19,6 +20,7 @@ import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indicator.directive';
 import { ToastService } from '../ui/toast/toast.service';
 import { VoteBarComponent } from '../ui/vote-bar/vote-bar.component';
+import { TextUtil } from '../shared/utils/text.util';
 
 const PLAYER_OF_SEASON_VOTING_COOKIE_KEY = 'player_of_season_voted';
 
@@ -46,8 +48,8 @@ export class PlayerOfTheSeasonComponent implements OnInit, OnDestroy {
 
   /** Years with a voting, newest first. */
   readonly polls = signal<Poll[]>([]);
-  readonly poll = signal<Poll | null>(null);
   readonly season = signal('');
+  readonly poll = computed(() => this.polls().find((poll) => poll.year === this.season()) ?? null);
   readonly candidates = signal<PollOption[]>([]);
   readonly selected = signal<PollOption | null>(null);
   readonly canVote = signal(false);
@@ -90,7 +92,6 @@ export class PlayerOfTheSeasonComponent implements OnInit, OnDestroy {
         switchMap(([params, polls]) => {
           this.polls.set(polls);
           this.season.set(params['season'] ?? polls[0]?.year ?? '');
-          this.poll.set(polls.find((poll) => poll.year === this.season()) ?? null);
           this.selected.set(null);
           return this.poll()
             ? this.pollService.getOptions('playerOfTheYear', this.season())
@@ -99,13 +100,8 @@ export class PlayerOfTheSeasonComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (options) => {
-          const lastName = (name: string) => name.split(' ').slice(-1)[0] ?? name;
           this.candidates.set(
-            [...options].sort(
-              (a, b) =>
-                lastName(a.name).localeCompare(lastName(b.name), 'de-DE') ||
-                a.name.localeCompare(b.name)
-            )
+            [...options].sort((a, b) => TextUtil.compareByLastName(a.name, b.name))
           );
           this.loaded.set(true);
           this.loading.set(false);

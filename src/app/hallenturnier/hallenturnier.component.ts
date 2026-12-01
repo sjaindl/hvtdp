@@ -105,15 +105,17 @@ export class HallenturnierComponent implements OnInit {
   }
 
   updateErrors(showAll = false) {
+    const errors: Record<string, string> = {};
     for (const field of Object.keys(this.formErrors())) {
       const control = this.form.get(field);
-      this.formErrors()[field] =
+      errors[field] =
         control && (control.dirty || showAll) && control.invalid
           ? Object.keys(control.errors ?? {})
               .map((key) => this.validationMessages[field][key])
               .join(' ')
           : '';
     }
+    this.formErrors.set(errors);
   }
 
   scrollToForm() {
