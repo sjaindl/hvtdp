@@ -12,7 +12,7 @@
     (touchstart)="onTouchStart($event)"
     (touchend)="onTouchEnd($event)"
   >
-    <div class="flex items-center justify-between pl-4 pr-2 pt-3">
+    <div class="flex items-center justify-between pl-safe-4 pr-safe-2 pt-3">
       <span class="text-[15px] font-semibold text-white">
         @if (count > 1) {
           {{ viewer.index() + 1 }} / {{ count }}
@@ -44,7 +44,9 @@
         (error)="loadedSrc = image.src"
       />
     </div>
-    <div class="flex min-h-[76px] items-center justify-between gap-3 px-4 pb-7">
+    <div
+      class="flex min-h-[76px] items-center justify-between gap-3 px-safe-4 pb-[max(1.75rem,env(safe-area-inset-bottom))]"
+    >
       @if (count > 1) {
         <button
           type="button"

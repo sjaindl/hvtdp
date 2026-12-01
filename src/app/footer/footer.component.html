@@ -1,7 +1,9 @@
 <footer
   class="navy-glow text-white [--glow-to:var(--color-navy-900)] [--glow-via:var(--color-navy-950)] [--glow:0.6]"
 >
-  <div class="mx-auto flex max-w-page flex-col gap-8 px-4 pb-8 pt-10 lg:gap-10 lg:px-8 lg:pt-14">
+  <div
+    class="mx-auto flex max-w-page flex-col gap-8 px-safe-4 pb-8 pt-10 lg:gap-10 lg:px-safe-8 lg:pt-14"
+  >
     <div class="flex flex-col gap-8 lg:flex-row lg:justify-between">
       <div class="flex flex-col gap-4">
         <div class="flex items-center gap-3">
@@ -85,15 +87,19 @@
       class="flex flex-col gap-1 border-t border-white/10 pt-6 text-sm text-gray-400 lg:flex-row lg:justify-between"
     >
       <p>© 2014–{{ currentYear }} HV TDP Stainz</p>
-      <p>
-        <a routerLink="/impressum" class="hover:text-white">Impressum</a> ·
-        <a routerLink="/datenschutz" class="hover:text-white">Datenschutz</a> ·
-        <button type="button" class="hover:text-white" (click)="cookieConsent.reopen()">
+      <!-- Mobile: full-height tap targets without the dots; desktop: one inline row. -->
+      <p class="flex flex-wrap items-center gap-x-5 lg:gap-x-1">
+        <a routerLink="/impressum" class="legal-link">Impressum</a>
+        <span class="max-lg:hidden" aria-hidden="true">·</span>
+        <a routerLink="/datenschutz" class="legal-link">Datenschutz</a>
+        <span class="max-lg:hidden" aria-hidden="true">·</span>
+        <button type="button" class="legal-link" (click)="cookieConsent.reopen()">
           Cookie-Einstellungen
         </button>
-        ·
-        <a routerLink="/contact" class="hover:text-white">Kontakt</a> ·
-        <a href="https://github.com/sjaindl" target="_blank" rel="noopener" class="hover:text-white"
+        <span class="max-lg:hidden" aria-hidden="true">·</span>
+        <a routerLink="/contact" class="legal-link">Kontakt</a>
+        <span class="max-lg:hidden" aria-hidden="true">·</span>
+        <a href="https://github.com/sjaindl" target="_blank" rel="noopener" class="legal-link"
           >Website: Stefan Jaindl</a
         >
       </p>

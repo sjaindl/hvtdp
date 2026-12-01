@@ -32,6 +32,13 @@
     @apply text-inherit no-underline;
   }
 
+  /* Touch feedback comes from the `press` utility and the controls' own active states. */
+  a,
+  button,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .material-icons {
     @apply select-none;
   }
@@ -90,9 +97,59 @@
   }
 }
 
+/*
+ * Horizontal padding that never gets smaller than the device's safe area (notch and rounded corners
+ * of phones in landscape; the page runs edge to edge with viewport-fit=cover): px-safe-4 = px-4 or
+ * the inset, whichever is larger.
+ */
+@utility px-safe-* {
+  padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+  padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+@utility pl-safe-* {
+  padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+}
+
+@utility pr-safe-* {
+  padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+/*
+ * Touch targets: tap-area grows the hit box of a smaller control to at least 48 × 48px without
+ * changing its look (pointer-coarse only, so mouse hit boxes stay exact); press shrinks a control
+ * slightly while a finger presses it (instead of the browser's grey tap flash, see the base layer).
+ */
+@utility tap-area {
+  @variant pointer-coarse {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 3rem) / 2));
+    }
+  }
+}
+
+@utility press {
+  @variant pointer-coarse {
+    @variant motion-safe {
+      &:active {
+        scale: var(--press-scale, 0.96);
+      }
+    }
+  }
+}
+
+@utility legal-link {
+  /* Footer legal links: 48px tap targets on small screens, an inline text row from lg on. */
+  @apply inline-flex min-h-12 items-center hover:text-white lg:min-h-0;
+}
+
 /* Layout */
 @utility page-container {
-  @apply mx-auto w-full max-w-page px-4 md:px-8;
+  @apply mx-auto w-full max-w-page px-safe-4 md:px-safe-8;
 }
 
 @utility section {
@@ -164,11 +221,11 @@
 }
 
 @utility page-title {
-  @apply text-3xl font-extrabold leading-tight text-gray-900 dark:text-dark-text md:text-4xl md:leading-10 lg:text-[40px];
+  @apply text-balance text-3xl font-extrabold leading-tight text-gray-900 dark:text-dark-text md:text-4xl md:leading-10 lg:text-[40px];
 }
 
 @utility page-lead {
-  @apply text-[15px] leading-relaxed text-gray-600 dark:text-dark-muted md:text-lg md:leading-7;
+  @apply text-pretty text-[15px] leading-relaxed text-gray-600 dark:text-dark-muted md:text-lg md:leading-7;
 }
 
 @utility meta {
@@ -180,16 +237,16 @@
 }
 
 @utility section-title {
-  @apply text-[22px] font-bold leading-snug text-gray-900 dark:text-dark-text md:text-[26px];
+  @apply text-balance text-[22px] font-bold leading-snug text-gray-900 dark:text-dark-text md:text-[26px];
 }
 
 @utility card-title {
-  @apply text-lg font-bold leading-snug text-gray-900 dark:text-dark-text md:text-xl md:leading-7;
+  @apply text-balance text-lg font-bold leading-snug text-gray-900 dark:text-dark-text md:text-xl md:leading-7;
 }
 
 /* Buttons: exactly one primary and one secondary style */
 @utility btn {
-  @apply inline-flex min-h-12 select-none items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold leading-6 transition-all duration-300 ease-in-out focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:pointer-events-none disabled:opacity-50;
+  @apply press inline-flex min-h-12 select-none items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold leading-6 transition-all duration-300 ease-in-out focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:pointer-events-none disabled:opacity-50;
 }
 
 @utility btn-primary {
@@ -202,7 +259,7 @@
 }
 
 @utility icon-btn {
-  @apply inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100 focus-visible:outline-solid dark:hover:bg-dark-surface-2 focus-visible:outline-2 focus-visible:outline-pink-600;
+  @apply tap-area press inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100 focus-visible:outline-solid dark:hover:bg-dark-surface-2 focus-visible:outline-2 focus-visible:outline-pink-600;
 }
 
 /* Cards */
@@ -212,7 +269,8 @@
 
 @utility card-interactive {
   /* Hover micro-interaction for news cards, player profiles etc. Combine with `group`. */
-  @apply card overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-navy-900/10 dark:inset-ring dark:inset-ring-white/5 dark:hover:shadow-black/40;
+  --press-scale: 0.98;
+  @apply press card overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-navy-900/10 dark:inset-ring dark:inset-ring-white/5 dark:hover:shadow-black/40;
 }
 
 @utility card-media {
@@ -272,7 +330,7 @@
 
 /* Chips & badges */
 @utility chip {
-  @apply inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:border-gray-400 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-2 dark:hover:border-dark-subtle;
+  @apply tap-area press inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:border-gray-400 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-2 dark:hover:border-dark-subtle;
 }
 
 @utility chip-active {
@@ -305,7 +363,8 @@
 }
 
 @utility form-textarea {
-  @apply form-input min-h-[140px] py-3.5;
+  /* Grows with the text while typing (field-sizing; other browsers keep the fixed height). */
+  @apply form-input field-sizing-content min-h-[140px] max-h-[60dvh] py-3.5;
 }
 
 @utility form-select {
@@ -328,6 +387,10 @@
 
   & > * + * {
     @apply mt-5;
+  }
+
+  & p {
+    @apply text-pretty;
   }
 
   & :is(h1, h2) {
@@ -382,7 +445,10 @@
   /*
    * Horizontal chip rows on small screens: chips fade out under the edges, which shows that the row
    * scrolls. The fades are as wide as the row's padding, so the first and last chip stay crisp.
+   * Chips snap to the center (like the sliding indicator centers the active one), and the 4px
+   * vertical padding leaves room for the chips' 48px tap area (a scroller clips it otherwise).
    */
+  @apply max-lg:-my-1 max-lg:snap-x max-lg:snap-proximity max-lg:py-1 max-lg:*:snap-center;
   mask-image: linear-gradient(
     to right,
     transparent,
