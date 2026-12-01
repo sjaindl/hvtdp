@@ -16,7 +16,6 @@
             },
             "index": "src/index.html",
             "tsConfig": "tsconfig.app.json",
-            "polyfills": ["src/polyfills.ts"],
             "assets": [
               "src/assets",
               "src/hvtdp.png",
@@ -83,7 +82,6 @@
             "tsConfig": "tsconfig.spec.json",
             "reporters": ["default"],
             "coverageReporters": ["html", "lcovonly"],
-            "setupFiles": ["src/test.ts"],
             "buildTarget": ":build:testing",
             "runner": "vitest",
             "browsers": ["ChromiumHeadless"]

@@ -36,7 +36,7 @@ ng generate service src/app/services/<name>
 
 ## Architecture
 
-**Framework**: Angular 22 (esbuild `@angular/build:application` builder, TypeScript 6.0, Node >= 24.15, see `.nvmrc`) with Angular Material and Tailwind CSS 4. Components still use `ChangeDetectionStrategy.Eager` (added by the v22 migration to keep the old default); the `prefer-on-push` lint rule is off until they move to OnPush.
+**Framework**: Angular 22 (esbuild `@angular/build:application` builder, TypeScript 6.0, Node >= 24.15, see `.nvmrc`) with Angular Material and Tailwind CSS 4. The app runs zoneless (no zone.js) and every component uses `ChangeDetectionStrategy.OnPush` (enforced by lint): state that changes asynchronously (HTTP results, router events, timers) must live in signals — a plain field set in a `subscribe` callback won't re-render. In templates, alias nullable signals with `@if (x(); as x)`.
 
 **Routing**: Hash-based (`#`) routing defined in `src/app/app-routing/routes.ts` with 30+ routes.
 
