@@ -60,7 +60,7 @@ Season/year lists (chips, newest-first) are derived from the Strapi data; routes
 
 **Data models**: Shared TypeScript interfaces live in `src/app/shared/` (MatchInfo, Standing, Scorer, Season, News with category, Album, Poll, Player, Member, page models, etc.).
 
-**Components**: standalone components, bootstrapped with `bootstrapApplication` (`src/main.ts`); app-wide providers (router, HTTP, animations) live in `src/app/app.config.ts`, services are `providedIn: 'root'`. Each feature (e.g. gallery, tournament, team) has its own directory under `src/app/`.
+**Components**: standalone components, bootstrapped with `bootstrapApplication` (`src/main.ts`); app-wide providers (router, HTTP) live in `src/app/app.config.ts`, services are `providedIn: 'root'`. Each feature (e.g. gallery, tournament, team) has its own directory under `src/app/`.
 
 **Deployment**: Production is served as static files by nginx (CloudPanel) on the VPS. Run `npm run build` and upload the *contents* of `dist/hvtdp/browser/` (`index.html`, hashed `*.js`/`*.css`, `assets/`, `media/`) directly into the site's document root, keeping the existing `api/` folder (remaining PHP endpoints). Strapi changes (content types, migrations, SMTP/password settings) are deployed separately, see `DEPLOY-VPS.md` in the Strapi repo — its checklist in section 5b comes before the website deploy. Verify with `curl -I https://www.hvtdpstainz.at/<main-[hash].js>` — a 404 means the files went to the wrong folder.
 
