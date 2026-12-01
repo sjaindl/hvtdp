@@ -33,7 +33,7 @@ describe('MembershipComponent', () => {
         kidsMembersAsOf: '2026-10-23',
       },
     });
-    expect(component.groups.map((group) => group.asOf)).toEqual([
+    expect(component.groups().map((group) => group.asOf)).toEqual([
       'Stand 11.09.2026',
       '',
       'Stand 23.10.2026',
@@ -55,7 +55,7 @@ describe('MembershipComponent', () => {
         { firstName: 'Paul', lastName: 'Pichler' },
       ])
     );
-    expect(component.groups[0].members.map(({ initial, rest }) => [initial, rest])).toEqual([
+    expect(component.groups()[0].members.map(({ initial, rest }) => [initial, rest])).toEqual([
       ['H', 'uber'],
       ['', 'Huber'],
       ['O', 'berer'],

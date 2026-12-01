@@ -1,4 +1,11 @@
-import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+  signal,
+} from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
@@ -18,7 +25,7 @@ import { VideoCardComponent } from '../video-card/video-card.component';
   selector: 'app-socialmedia',
   templateUrl: './socialmedia.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterModule,
     EmptyStateComponent,
@@ -38,19 +45,19 @@ export class SocialmediaComponent implements OnInit, OnDestroy {
   readonly formatSeason = formatSeason;
 
   /** Seasons that have videos, newest first. */
-  seasons: string[] = [];
-  season = '';
+  readonly seasons = signal<string[]>([]);
+  readonly season = signal('');
   /** Everyone with a goal video, by last name, with the number of videos. */
-  players: { name: string; count: number }[] = [];
+  readonly players = signal<{ name: string; count: number }[]>([]);
   /** Player filter (`?spieler=`): his goals from all seasons instead of one season. */
-  player: string | null = null;
-  items: MatchVideos[] = [];
-  loaded = false;
-  failed = false;
-  loading = false;
+  readonly player = signal<string | null>(null);
+  readonly items = signal<MatchVideos[]>([]);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly loading = signal(false);
   /** Season of the content on screen; changing it plays the content entrance animation. */
-  contentKey = '';
-  errorText = '';
+  readonly contentKey = signal('');
+  readonly errorText = signal('');
 
   private sub?: Subscription;
 
@@ -69,8 +76,8 @@ export class SocialmediaComponent implements OnInit, OnDestroy {
 
   load() {
     this.sub?.unsubscribe();
-    this.loading = true;
-    this.failed = false;
+    this.loading.set(true);
+    this.failed.set(false);
     // Without a season in the URL (/social) the newest season is shown.
     this.sub = combineLatest([
       this.route.params,
@@ -78,30 +85,34 @@ export class SocialmediaComponent implements OnInit, OnDestroy {
       this.videoService.getMatchVideos(),
     ]).subscribe({
       next: ([params, queryParams, all]) => {
-        this.seasons = [...new Set(all.map((item) => item.match.season))].sort().reverse();
-        this.season = params['season'] ?? this.seasons[0] ?? '';
-        this.players = SocialmediaComponent.playersOf(all);
-        this.player = this.players.some((entry) => entry.name === queryParams['spieler'])
-          ? queryParams['spieler']
-          : null;
-        const player = this.player;
-        this.items = player
-          ? all
-              .map((item) => ({
-                ...item,
-                videos: item.videos.filter((video) => video.scorer === player),
-              }))
-              .filter((item) => item.videos.length)
-          : all.filter((item) => item.match.season === this.season);
-        this.loaded = true;
-        this.loading = false;
-        this.contentKey = player ? `player:${player}` : this.season;
+        this.seasons.set([...new Set(all.map((item) => item.match.season))].sort().reverse());
+        this.season.set(params['season'] ?? this.seasons()[0] ?? '');
+        this.players.set(SocialmediaComponent.playersOf(all));
+        this.player.set(
+          this.players().some((entry) => entry.name === queryParams['spieler'])
+            ? queryParams['spieler']
+            : null
+        );
+        const player = this.player();
+        this.items.set(
+          player
+            ? all
+                .map((item) => ({
+                  ...item,
+                  videos: item.videos.filter((video) => video.scorer === player),
+                }))
+                .filter((item) => item.videos.length)
+            : all.filter((item) => item.match.season === this.season())
+        );
+        this.loaded.set(true);
+        this.loading.set(false);
+        this.contentKey.set(player ? `player:${player}` : this.season());
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.loading = false;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.loading.set(false);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
   }

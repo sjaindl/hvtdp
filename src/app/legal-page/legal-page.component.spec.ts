@@ -38,11 +38,11 @@ describe('LegalPageComponent', () => {
       ],
       meta: { pagination: { page: 1, pageCount: 1 } },
     });
-    expect(component.page?.asOf).toBe('Stand 23.11.2026');
-    expect(component.incomplete).toBeTrue();
-    expect(component.html).toContain('<h2>Medieninhaber</h2>');
-    expect(component.html).toContain('<mark');
-    expect(component.html).toContain('ZVR-Zahl</mark>');
-    expect(component.html).not.toContain('[[');
+    expect(component.page()?.asOf).toBe('Stand 23.11.2026');
+    expect(component.incomplete()).toBe(true);
+    expect(component.html()).toContain('<h2>Medieninhaber</h2>');
+    expect(component.html()).toContain('<mark');
+    expect(component.html()).toContain('ZVR-Zahl</mark>');
+    expect(component.html()).not.toContain('[[');
   });
 });

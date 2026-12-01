@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
 import { Marked } from 'marked';
@@ -13,16 +13,18 @@ import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { ZoomableDirective } from '../ui/image-viewer/zoomable.directive';
 import { ToastService } from '../ui/toast/toast.service';
 import { VoteBarComponent } from '../ui/vote-bar/vote-bar.component';
+import { TextUtil } from '../shared/utils/text.util';
 
 const GOLDENSHOT_VOTING_COOKIE_KEY = 'goldenshot_voted';
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 /** Torschuss Challenge (Golden Shot): info, registration with photo, voting and result – all from Strapi. */
+
 @Component({
   selector: 'app-goldenshot',
   templateUrl: './goldenshot.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, EmptyStateComponent, ZoomableDirective, VoteBarComponent],
 })
 export class GoldenshotComponent implements OnInit {
@@ -36,23 +38,28 @@ export class GoldenshotComponent implements OnInit {
 
   private readonly markdown = new Marked({ breaks: true, gfm: true });
 
-  page: GoldenShotPage | null = null;
-  descriptionHtml = '';
-  candidates: PollOption[] = [];
-  selected: PollOption | null = null;
-  canVote = false;
-  voting = false;
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly page = signal<GoldenShotPage | null>(null);
+  readonly descriptionHtml = signal('');
+  readonly candidates = signal<PollOption[]>([]);
+  readonly selected = signal<PollOption | null>(null);
+  readonly canVote = signal(false);
+  readonly voting = signal(false);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
 
   form: FormGroup;
-  photo: File | null = null;
-  photoError = '';
-  submitted = false;
-  busy = false;
+  readonly photo = signal<File | null>(null);
+  readonly photoError = signal('');
+  readonly submitted = signal(false);
+  readonly busy = signal(false);
 
-  formErrors: Record<string, string> = { firstName: '', lastName: '', email: '', phone: '' };
+  readonly formErrors = signal<Record<string, string>>({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+  });
   validationMessages: Record<string, Record<string, string>> = {
     firstName: {
       required: 'Der Vorname ist verpflichtend.',
@@ -95,7 +102,7 @@ export class GoldenshotComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.canVote = !this.cookieService.check(GOLDENSHOT_VOTING_COOKIE_KEY);
+    this.canVote.set(!this.cookieService.check(GOLDENSHOT_VOTING_COOKIE_KEY));
     this.titleService.setTitle('HV TDP Stainz: Torschuss Challenge');
     this.metaTagService.updateTag({
       name: 'description',
@@ -105,13 +112,13 @@ export class GoldenshotComponent implements OnInit {
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.pageService
       .getGoldenShot()
       .pipe(
         switchMap((page) => {
-          this.page = page;
-          this.descriptionHtml = page ? (this.markdown.parse(page.description) as string) : '';
+          this.page.set(page);
+          this.descriptionHtml.set(page ? (this.markdown.parse(page.description) as string) : '');
           if (page?.active) {
             this.titleService.setTitle(`HV TDP Stainz: ${page.title}`);
           }
@@ -123,70 +130,71 @@ export class GoldenshotComponent implements OnInit {
       .subscribe({
         next: (options) => {
           // Alphabetical by last name, as announced on the page.
-          const lastName = (name: string) => name.split(' ').slice(-1)[0] ?? name;
-          this.candidates = [...options].sort(
-            (a, b) =>
-              lastName(a.name).localeCompare(lastName(b.name), 'de-DE') ||
-              a.name.localeCompare(b.name, 'de-DE')
+          this.candidates.set(
+            [...options].sort((a, b) => TextUtil.compareByLastName(a.name, b.name))
           );
-          this.loaded = true;
+          this.loaded.set(true);
         },
         error: (error: unknown) => {
-          this.loaded = true;
-          this.failed = true;
-          this.errorText = ErrorUtil.message(error);
+          this.loaded.set(true);
+          this.failed.set(true);
+          this.errorText.set(ErrorUtil.message(error));
         },
       });
   }
 
   get votingOpen(): boolean {
-    return !!this.page?.poll?.open;
+    return !!this.page()?.poll?.open;
   }
 
   choose(option: PollOption) {
-    if (this.votingOpen && this.canVote) {
-      this.selected = option;
+    if (this.votingOpen && this.canVote()) {
+      this.selected.set(option);
     }
   }
 
   vote() {
-    if (!this.selected) {
+    const selected = this.selected();
+    if (!selected) {
       return;
     }
-    this.voting = true;
-    this.pollService.vote(this.selected).subscribe({
+    this.voting.set(true);
+    this.pollService.vote(selected).subscribe({
       next: () => {
         this.cookieService.set(GOLDENSHOT_VOTING_COOKIE_KEY, 'true', 1 / 24); // expires after 1 hour
-        this.canVote = false;
-        this.voting = false;
+        this.canVote.set(false);
+        this.voting.set(false);
         this.toastService.show('Deine Stimme wurde gezählt');
       },
       error: (error: unknown) => {
-        this.voting = false;
+        this.voting.set(false);
         this.toastService.showError('Senden fehlgeschlagen', error, 'Erneut', () => this.vote());
       },
     });
   }
 
   updateErrors(showAll = false) {
-    for (const field of Object.keys(this.formErrors)) {
+    const errors: Record<string, string> = {};
+    for (const field of Object.keys(this.formErrors())) {
       const control = this.form.get(field);
-      this.formErrors[field] =
+      errors[field] =
         control && (control.dirty || showAll) && control.invalid
           ? Object.keys(control.errors ?? {})
               .map((key) => this.validationMessages[field][key])
               .join(' ')
           : '';
     }
+    this.formErrors.set(errors);
   }
 
   onPhotoSelected(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0] ?? null;
-    this.photoError =
+    this.photoError.set(
       file && (!file.type.startsWith('image/') || file.size > MAX_PHOTO_BYTES)
         ? 'Bitte ein Bild (JPG, PNG, WebP, HEIC) mit höchstens 10 MB wählen.'
-        : '';
-    this.photo = this.photoError ? null : file;
+        : ''
+    );
+    this.photo.set(this.photoError() ? null : file);
   }
 
   scrollToForm() {
@@ -194,7 +202,7 @@ export class GoldenshotComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.form.invalid || this.photoError) {
+    if (this.form.invalid || this.photoError()) {
       this.form.markAllAsTouched();
       this.updateErrors(true);
       return;
@@ -203,17 +211,18 @@ export class GoldenshotComponent implements OnInit {
     for (const [key, value] of Object.entries(this.form.value as Record<string, string>)) {
       data.append(key, value ?? '');
     }
-    if (this.photo) {
-      data.append('photo', this.photo, this.photo.name);
+    const photo = this.photo();
+    if (photo) {
+      data.append('photo', photo, photo.name);
     }
-    this.busy = true;
+    this.busy.set(true);
     this.pageService.registerGoldenShot(data).subscribe({
       next: () => {
-        this.busy = false;
-        this.submitted = true;
+        this.busy.set(false);
+        this.submitted.set(true);
       },
       error: (error: unknown) => {
-        this.busy = false;
+        this.busy.set(false);
         this.toastService.showError('Senden fehlgeschlagen', error, 'Erneut', () =>
           this.onSubmit()
         );

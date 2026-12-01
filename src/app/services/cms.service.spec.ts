@@ -24,9 +24,13 @@ describe('CmsService', () => {
   });
 
   it('collects all pages of a collection with the given query', () => {
-    let result: { id: number }[] = [];
+    let result: {
+      id: number;
+    }[] = [];
     service
-      .getCollection<{ id: number }>('players', { 'sort[0]': 'lastName:asc' })
+      .getCollection<{
+        id: number;
+      }>('players', { 'sort[0]': 'lastName:asc' })
       .subscribe((r) => (result = r));
 
     const first = http.expectOne(
@@ -57,7 +61,11 @@ describe('CmsService', () => {
 
   it('requests the remaining pages in parallel after the first one', () => {
     let count = 0;
-    service.getCollection<{ id: number }>('photos').subscribe((r) => (count = r.length));
+    service
+      .getCollection<{
+        id: number;
+      }>('photos')
+      .subscribe((r) => (count = r.length));
     http
       .expectOne((request) => request.params.get('pagination[page]') === '1')
       .flush(page([{ id: 1 }], 1, 3));
@@ -77,7 +85,7 @@ describe('CmsService', () => {
     http
       .expectOne((request) => request.url === `${api}/documents`)
       .flush('down', { status: 503, statusText: 'Service Unavailable' });
-    expect(failed).toBeTrue();
+    expect(failed).toBe(true);
 
     let result: unknown[] = [];
     service.getCollection('documents').subscribe((r) => (result = r));

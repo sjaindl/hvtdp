@@ -44,7 +44,7 @@ describe('PageService', () => {
         link: ['/gallery', '2026', '16-stainzer-hallenturnier'],
         title: '16. Stainzer Hallenturnier',
       });
-      expect(tournament.registrationOpen).toBeTrue();
+      expect(tournament.registrationOpen).toBe(true);
     });
 
     it('shows cents only when the fee has some and leaves out empty facts', () => {
@@ -57,16 +57,16 @@ describe('PageService', () => {
     });
 
     it('closes the registration after the deadline day or when switched off', () => {
-      expect(toHallenturnier(entry, new Date(2027, 0, 5, 23, 0)).registrationOpen).toBeTrue();
-      expect(toHallenturnier(entry, new Date(2027, 0, 6)).registrationOpen).toBeFalse();
+      expect(toHallenturnier(entry, new Date(2027, 0, 5, 23, 0)).registrationOpen).toBe(true);
+      expect(toHallenturnier(entry, new Date(2027, 0, 6)).registrationOpen).toBe(false);
       expect(
         toHallenturnier({ ...entry, registrationOpen: false }, new Date(2026, 10, 23))
           .registrationOpen
-      ).toBeFalse();
+      ).toBe(false);
       expect(
         toHallenturnier({ ...entry, registrationDeadline: null }, new Date(2030, 0, 1))
           .registrationOpen
-      ).toBeTrue();
+      ).toBe(true);
     });
   });
 
@@ -86,19 +86,19 @@ describe('PageService', () => {
 
     it('opens registration and voting by switch, deadline and voting end', () => {
       const before = toGoldenShot(page, new Date(2027, 3, 1));
-      expect(before.registrationOpen).toBeTrue();
-      expect(before.poll?.open).toBeTrue();
+      expect(before.registrationOpen).toBe(true);
+      expect(before.poll?.open).toBe(true);
       expect(before.finalDate).toBe('Sa, 05.06.2027');
 
       const after = toGoldenShot(page, new Date(2027, 4, 20));
-      expect(after.registrationOpen).toBeFalse();
-      expect(after.poll?.open).toBeFalse();
+      expect(after.registrationOpen).toBe(false);
+      expect(after.poll?.open).toBe(false);
     });
 
     it('keeps everything closed while the page is inactive', () => {
-      expect(
-        toGoldenShot({ ...page, active: false }, new Date(2027, 3, 1)).registrationOpen
-      ).toBeFalse();
+      expect(toGoldenShot({ ...page, active: false }, new Date(2027, 3, 1)).registrationOpen).toBe(
+        false
+      );
     });
   });
 
@@ -135,9 +135,9 @@ describe('PageService', () => {
         '3 € pro Ente',
       ]);
       expect(event.units).toBe('Enten');
-      expect(event.phoneRequired).toBeTrue();
+      expect(event.phoneRequired).toBe(true);
       expect(event.bank?.reference).toBe('Entenrennen 2025 + Name');
-      expect(event.registrationOpen).toBeTrue();
+      expect(event.registrationOpen).toBe(true);
     });
 
     it('team events show the fee per team, free events no bank data, and close after the deadline', () => {
@@ -146,7 +146,7 @@ describe('PageService', () => {
         new Date(2025, 8, 20)
       );
       expect(team.facts.map((fact) => fact.value)).toContain('20 € pro Team');
-      expect(team.registrationOpen).toBeFalse();
+      expect(team.registrationOpen).toBe(false);
       expect(toClubEvent({ ...ducks, formType: 'team', price: null }).bank).toBeNull();
     });
   });

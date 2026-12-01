@@ -17,7 +17,7 @@ const CONSENT_COOKIE = 'cookieconsent_status';
   selector: 'app-cookie-banner',
   standalone: true,
   imports: [RouterModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cookie-banner.component.html',
 })
 export class CookieBannerComponent implements OnInit {

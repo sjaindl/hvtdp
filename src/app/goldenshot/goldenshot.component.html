@@ -1,17 +1,17 @@
-@if (failed) {
+@if (failed()) {
   <div class="page-container py-10">
     <app-empty-state
       icon="error_outline"
       tone="error"
       title="Daten konnten nicht geladen werden"
-      [text]="errorText"
+      [text]="errorText()"
     >
       <button type="button" class="btn-primary" (click)="load()">
         Erneut versuchen <span class="material-icons text-xl">refresh</span>
       </button>
     </app-empty-state>
   </div>
-} @else if (loaded && !page?.active) {
+} @else if (loaded() && !page()?.active) {
   <div class="page-container py-10">
     <app-empty-state
       icon="sports_soccer"
@@ -19,7 +19,7 @@
       text="Sobald die nächste Torschuss Challenge feststeht, findest du hier alle Infos, die Anmeldung und das Voting."
     ></app-empty-state>
   </div>
-} @else if (page) {
+} @else if (page(); as page) {
   <section class="hero">
     <div class="page-container flex flex-col lg:flex-row lg:items-center lg:gap-12 lg:py-12">
       @if (page.imageUrl) {
@@ -39,7 +39,7 @@
             }
           } @else if (votingOpen) {
             <span class="badge-pink">{{
-              canVote ? 'Voting läuft' : 'Danke für deine Stimme'
+              canVote() ? 'Voting läuft' : 'Danke für deine Stimme'
             }}</span>
           } @else if (page.poll) {
             <span class="badge-neutral">Voting beendet</span>
@@ -67,14 +67,14 @@
 
   <div
     class="page-container flex flex-col gap-8 py-6 lg:py-10"
-    [class.pb-32]="votingOpen && canVote"
+    [class.pb-32]="votingOpen && canVote()"
   >
     <div class="grid gap-6 lg:grid-cols-[1fr_460px] lg:items-start lg:gap-8">
-      <div class="prose-hv max-w-article" [innerHTML]="descriptionHtml"></div>
+      <div class="prose-hv max-w-article" [innerHTML]="descriptionHtml()"></div>
 
       @if (page.registrationOpen) {
         <div id="anmeldung" class="scroll-mt-24 py-7 lg:sticky lg:top-28 lg:p-0">
-          @if (submitted) {
+          @if (submitted()) {
             <app-empty-state
               icon="check_circle"
               tone="pink"
@@ -101,8 +101,8 @@
                     formControlName="firstName"
                     autocomplete="given-name"
                   />
-                  @if (formErrors['firstName']) {
-                    <p class="mt-1 text-sm text-pink-700">{{ formErrors['firstName'] }}</p>
+                  @if (formErrors()['firstName']) {
+                    <p class="mt-1 text-sm text-pink-700">{{ formErrors()['firstName'] }}</p>
                   }
                 </div>
                 <div>
@@ -113,8 +113,8 @@
                     formControlName="lastName"
                     autocomplete="family-name"
                   />
-                  @if (formErrors['lastName']) {
-                    <p class="mt-1 text-sm text-pink-700">{{ formErrors['lastName'] }}</p>
+                  @if (formErrors()['lastName']) {
+                    <p class="mt-1 text-sm text-pink-700">{{ formErrors()['lastName'] }}</p>
                   }
                 </div>
               </div>
@@ -128,8 +128,8 @@
                   placeholder="name@beispiel.at"
                   autocomplete="email"
                 />
-                @if (formErrors['email']) {
-                  <p class="mt-1 text-sm text-pink-700">{{ formErrors['email'] }}</p>
+                @if (formErrors()['email']) {
+                  <p class="mt-1 text-sm text-pink-700">{{ formErrors()['email'] }}</p>
                 }
               </div>
               <div>
@@ -141,8 +141,8 @@
                   formControlName="phone"
                   autocomplete="tel"
                 />
-                @if (formErrors['phone']) {
-                  <p class="mt-1 text-sm text-pink-700">{{ formErrors['phone'] }}</p>
+                @if (formErrors()['phone']) {
+                  <p class="mt-1 text-sm text-pink-700">{{ formErrors()['phone'] }}</p>
                 }
               </div>
               <div>
@@ -154,8 +154,8 @@
                   class="block w-full text-sm text-gray-600 file:mr-3 file:rounded-xl file:border-0 file:bg-pink-50 file:px-4 file:py-2.5 file:font-semibold file:text-pink-700"
                   (change)="onPhotoSelected($event)"
                 />
-                @if (photoError) {
-                  <p class="mt-1 text-sm text-pink-700">{{ photoError }}</p>
+                @if (photoError()) {
+                  <p class="mt-1 text-sm text-pink-700">{{ photoError() }}</p>
                 }
               </div>
               <!-- Honeypot: invisible for people, filled in by bots. -->
@@ -166,7 +166,7 @@
                 autocomplete="off"
                 aria-hidden="true"
               />
-              <button type="submit" class="btn-primary w-full" [disabled]="busy">
+              <button type="submit" class="btn-primary w-full" [disabled]="busy()">
                 Anmeldung absenden <span class="material-icons text-xl">send</span>
               </button>
             </form>
@@ -181,7 +181,7 @@
           <h2 class="section-title">Voting</h2>
           @if (votingOpen) {
             <p class="text-[15px] text-gray-600">
-              {{ candidates.length }} Teilnehmer stehen zur Wahl – nur die Top 3 schaffen es ins
+              {{ candidates().length }} Teilnehmer stehen zur Wahl – nur die Top 3 schaffen es ins
               Finale. Du kannst einmal pro Stunde abstimmen.
               @if (page.poll.closesAt) {
                 Votingende: {{ page.poll.closesAt }}.
@@ -207,18 +207,18 @@
             role="radiogroup"
             aria-label="Teilnehmer auswählen"
           >
-            @for (candidate of candidates; track candidate.documentId) {
+            @for (candidate of candidates(); track candidate.documentId) {
               <button
                 type="button"
                 class="flex flex-col items-center gap-2.5 rounded-2xl px-3 pb-3.5 pt-4 text-center shadow-xs transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md disabled:pointer-events-none"
                 [class]="
-                  candidate === selected
+                  candidate === selected()
                     ? 'border-2 border-pink-600 bg-pink-50'
                     : 'border border-gray-100 bg-white'
                 "
                 role="radio"
-                [attr.aria-checked]="candidate === selected"
-                [disabled]="!votingOpen || !canVote"
+                [attr.aria-checked]="candidate === selected()"
+                [disabled]="!votingOpen || !canVote()"
                 (click)="choose(candidate)"
               >
                 <span class="h-[88px] w-[88px] overflow-hidden rounded-full bg-gray-100">
@@ -238,7 +238,7 @@
                 </span>
                 <span
                   class="text-[15px] font-bold leading-snug"
-                  [class]="candidate === selected ? 'text-pink-700' : 'text-gray-900'"
+                  [class]="candidate === selected() ? 'text-pink-700' : 'text-gray-900'"
                   >{{ candidate.name }}</span
                 >
               </button>
@@ -248,8 +248,12 @@
       </section>
     }
 
-    @if (votingOpen && canVote && loaded) {
-      <app-vote-bar [choice]="selected?.name ?? ''" [busy]="voting" (voted)="vote()"></app-vote-bar>
+    @if (votingOpen && canVote() && loaded()) {
+      <app-vote-bar
+        [choice]="selected()?.name ?? ''"
+        [busy]="voting()"
+        (voted)="vote()"
+      ></app-vote-bar>
     }
   </div>
 }

@@ -1,5 +1,13 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Injector,
+  OnInit,
+  afterNextRender,
+  inject,
+  ChangeDetectionStrategy,
+  signal,
+} from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { MysqlService } from '../services/mysql.service';
 
@@ -11,7 +19,7 @@ const SURVEYHERO_SCRIPT = /^https:\/\/embed-cdn\.surveyhero\.com\/js\/user\/embe
   templateUrl: './surveys.component.html',
   styleUrls: ['./surveys.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
 })
 export class SurveysComponent implements OnInit {
@@ -19,17 +27,20 @@ export class SurveysComponent implements OnInit {
   private document = inject(DOCUMENT);
   private titleService = inject(Title);
   private metaTagService = inject(Meta);
+  private injector = inject(Injector);
 
-  surveyLink: string = '';
-  surveyId: string = '';
+  readonly surveyLink = signal<string>('');
+  readonly surveyId = signal<string>('');
 
   ngOnInit() {
     this.mysqlService.getSurveyLink().subscribe((surveys) => {
       if (surveys.length > 0) {
-        this.surveyLink = surveys[0].link;
-        this.surveyId = surveys[0].id;
+        this.surveyLink.set(surveys[0].link);
+        this.surveyId.set(surveys[0].id);
         // The embed script looks for its container, so it is added once the container is rendered.
-        setTimeout(() => this.loadSurveyScript(this.surveyLink));
+        afterNextRender(() => this.loadSurveyScript(this.surveyLink()), {
+          injector: this.injector,
+        });
       }
     });
 

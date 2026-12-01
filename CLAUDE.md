@@ -17,17 +17,14 @@ npm start
 # Production build (output: dist/hvtdp/browser)
 npm run build
 
-# Run unit tests (Karma/Jasmine)
+# Run unit tests (Vitest in headless Chromium via Playwright; once per machine: npx playwright install chromium)
 npm test
 
-# Run unit tests once in headless Chrome (no watch)
+# Run unit tests once (no watch)
 npm run test:ci
 
 # Lint
 npm run lint
-
-# SSR server (port 4000)
-npm run serve:ssr:hvtdp
 
 # Move PHP API data into Strapi (downloads the PHP JSON, runs the Strapi migration scripts; safe to re-run)
 scripts/migrate-to-strapi.sh [area ...]      # --list shows the areas, --help the options
@@ -39,7 +36,7 @@ ng generate service src/app/services/<name>
 
 ## Architecture
 
-**Framework**: Angular 22 (esbuild `@angular/build:application` builder, TypeScript 6.0, Node >= 24.15, see `.nvmrc`) with Angular Material and Tailwind CSS 4 (an Express SSR setup exists, see Deployment). Components still use `ChangeDetectionStrategy.Eager` (added by the v22 migration to keep the old default); the `prefer-on-push` lint rule is off until they move to OnPush.
+**Framework**: Angular 22 (esbuild `@angular/build:application` builder, TypeScript 6.0, Node >= 24.15, see `.nvmrc`) with Angular Material and Tailwind CSS 4. The app runs zoneless (no zone.js) and every component uses `ChangeDetectionStrategy.OnPush` (enforced by lint): state that changes asynchronously (HTTP results, router events, timers) must live in signals — a plain field set in a `subscribe` callback won't re-render. In templates, alias nullable signals with `@if (x(); as x)`.
 
 **Routing**: Hash-based (`#`) routing defined in `src/app/app-routing/routes.ts` with 30+ routes.
 
@@ -63,9 +60,9 @@ Season/year lists (chips, newest-first) are derived from the Strapi data; routes
 
 **Data models**: Shared TypeScript interfaces live in `src/app/shared/` (MatchInfo, Standing, Scorer, Season, News with category, Album, Poll, Player, Member, page models, etc.).
 
-**Components**: 47 feature components declared in `AppModule` (`src/app/app.module.ts`). Each feature (e.g. gallery, tournament, team) has its own directory under `src/app/`.
+**Components**: standalone components, bootstrapped with `bootstrapApplication` (`src/main.ts`); app-wide providers (router, HTTP) live in `src/app/app.config.ts`, services are `providedIn: 'root'`. Each feature (e.g. gallery, tournament, team) has its own directory under `src/app/`.
 
-**Deployment**: Production is served as static files by nginx (CloudPanel) on the VPS. Run `npm run build` and upload the *contents* of `dist/hvtdp/browser/` (`index.html`, hashed `*.js`/`*.css`, `assets/`, `media/`) directly into the site's document root, keeping the existing `api/` folder (remaining PHP endpoints). Strapi changes (content types, migrations, SMTP/password settings) are deployed separately, see `DEPLOY-VPS.md` in the Strapi repo — its checklist in section 5b comes before the website deploy. Verify with `curl -I https://www.hvtdpstainz.at/<main-[hash].js>` — a 404 means the files went to the wrong folder. `server.ts` (Express SSR, `npm run serve:ssr:hvtdp`) exists but is not used in production.
+**Deployment**: Production is served as static files by nginx (CloudPanel) on the VPS. Run `npm run build` and upload the *contents* of `dist/hvtdp/browser/` (`index.html`, hashed `*.js`/`*.css`, `assets/`, `media/`) directly into the site's document root, keeping the existing `api/` folder (remaining PHP endpoints). Strapi changes (content types, migrations, SMTP/password settings) are deployed separately, see `DEPLOY-VPS.md` in the Strapi repo — its checklist in section 5b comes before the website deploy. Verify with `curl -I https://www.hvtdpstainz.at/<main-[hash].js>` — a 404 means the files went to the wrong folder.
 
 **Third-party integrations and privacy**:
 - Flowise AI chatbot (`src/assets/js/chatbot.js`, loaded in `src/index.html`; the embed script is served from this site via the npm package `flowise-embed`, see `angular.json` assets)
@@ -95,7 +92,7 @@ Video generation takes 15–45 minutes. Auth state is stored in `~/.notebooklm/`
 
 ## Key Conventions
 
-- All new routes must be added to both `src/app/app-routing/routes.ts` and declared/imported in `src/app/app.module.ts`.
+- New routes go into `src/app/app-routing/routes.ts` (components are standalone, no module registration).
 - Photo album import tooling lives in `scripts/` — shell scripts produce CSV data consumed by the backend.
 - Angular Material is the primary component library; Tailwind is used for layout/spacing utilities.
 - Tailwind 4 is configured in `src/styles.css` (no `tailwind.config.js`): `@theme` holds the navy/dark colors (the gray/pink palettes are Tailwind 4's own); hex copies of them live in `src/assets/js/chatbot.js`, `theme.service.ts` and the `theme-color` meta tag; PostCSS via `.postcssrc.json` (the Angular builder reads only JSON configs). Global third-party CSS (Material theme, Material Icons) is imported into `layer(base)` there — unlayered CSS would override every utility. Component classes are `@utility` blocks; the dark-mode color mappings sit in `@layer utilities`.

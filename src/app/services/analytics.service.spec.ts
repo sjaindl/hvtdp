@@ -33,15 +33,15 @@ describe('AnalyticsService', () => {
     expect(scripts().length).toBe(1);
     expect(scripts()[0].src).toContain('id=G-FNF110XEHW');
     const events = (win['dataLayer'] as IArguments[]).map((entry) => Array.from(entry));
-    expect(
-      events.some(([command, name]) => command === 'event' && name === 'page_view')
-    ).toBeTrue();
+    expect(events.some(([command, name]) => command === 'event' && name === 'page_view')).toBe(
+      true
+    );
   });
 
   it('stops tracking and removes the Analytics cookies when consent is withdrawn', () => {
     document.cookie = '_ga=GA1.1.123; path=/';
     TestBed.inject(AnalyticsService).disable();
-    expect(win['ga-disable-G-FNF110XEHW']).toBeTrue();
+    expect(win['ga-disable-G-FNF110XEHW']).toBe(true);
     expect(document.cookie).not.toContain('_ga=');
   });
 });

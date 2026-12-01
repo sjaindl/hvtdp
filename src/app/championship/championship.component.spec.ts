@@ -42,9 +42,9 @@ describe('ChampionshipComponent', () => {
           { key: '2025-2026', league: 'Liga B', preface: null, postResults: null },
         ])
       );
-    expect(component.season).toBe('2026-2027');
-    expect(component.seasonInfo?.league).toBe('Liga B');
-    expect(component.paragraphs(component.seasonInfo?.preface)).toEqual([
+    expect(component.season()).toBe('2026-2027');
+    expect(component.seasonInfo()?.league).toBe('Liga B');
+    expect(component.paragraphs(component.seasonInfo()?.preface)).toEqual([
       'Play-off am Saisonende.',
       'Zweiter Absatz.',
     ]);
@@ -54,7 +54,7 @@ describe('ChampionshipComponent', () => {
       expect(request.request.params.get('filters[season][key][$eq]')).toBe('2026-2027');
       request.flush(page([]));
     }
-    expect(component.loaded).toBeTrue();
+    expect(component.loaded()).toBe(true);
   });
 
   it('links results to their newest match report', () => {

@@ -1,5 +1,5 @@
 <!-- SurveyHero fills this container; its script is loaded only on this page (see the component). -->
-@if (surveyId) {
+@if (surveyId(); as surveyId) {
   <div class="page-container py-6">
     <div [id]="surveyId"></div>
   </div>

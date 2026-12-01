@@ -11,7 +11,7 @@ import { FittedImageComponent } from '../fitted-image/fitted-image.component';
   standalone: true,
   imports: [RouterModule, FittedImageComponent],
   host: { class: 'block' },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './news-card.component.html',
 })
 export class NewsCardComponent {

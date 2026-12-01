@@ -1,10 +1,10 @@
 <app-page-intro
-  [eyebrow]="asOf"
+  [eyebrow]="asOf()"
   title="Unser Team"
   lead="Vom Gründungsmitglied bis zum Neuzugang – das ist der Kader des HV TDP Stainz."
   [alignEnd]="true"
 >
-  @if (positionGroups.length) {
+  @if (positionGroups().length) {
     <div
       class="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0"
       appSlidingIndicator
@@ -12,31 +12,31 @@
     >
       <button
         type="button"
-        [class]="selectedPosition === null ? 'chip-active' : 'chip'"
-        (click)="selectedPosition = null"
+        [class]="selectedPosition() === null ? 'chip-active' : 'chip'"
+        (click)="selectedPosition.set(null)"
       >
         Alle
       </button>
-      @for (group of positionGroups; track group.position) {
+      @for (group of positionGroups(); track group.position) {
         <button
           type="button"
-          [class]="selectedPosition === group.position ? 'chip-active' : 'chip'"
-          (click)="selectedPosition = group.position"
+          [class]="selectedPosition() === group.position ? 'chip-active' : 'chip'"
+          (click)="selectedPosition.set(group.position)"
         >
           {{ group.title }}
         </button>
       }
     </div>
   }
-  @if (squadPlayers.length) {
+  @if (squadPlayers().length) {
     <div aside class="grid grid-cols-3 gap-2.5 lg:w-[560px]">
       @for (
         stat of [
-          { value: squadPlayers.length, label: 'Spieler im Kader' },
-          { value: foundingMembers, label: 'seit der Gründung 2014 dabei' },
+          { value: squadPlayers().length, label: 'Spieler im Kader' },
+          { value: foundingMembers(), label: 'seit der Gründung 2014 dabei' },
           {
-            value: topScorer?.goals,
-            label: 'Tore von ' + topScorer?.firstName + ' ' + topScorer?.lastName,
+            value: topScorer()?.goals,
+            label: 'Tore von ' + topScorer()?.firstName + ' ' + topScorer()?.lastName,
           },
         ];
         track stat.label
@@ -54,14 +54,14 @@
 
 <div
   class="page-container flex flex-col gap-10 py-7 lg:gap-14 lg:py-10"
-  [appContentSwap]="selectedPosition"
+  [appContentSwap]="selectedPosition()"
 >
-  @if (failed) {
+  @if (failed()) {
     <app-empty-state
       icon="error_outline"
       tone="error"
       title="Kader konnte nicht geladen werden"
-      [text]="errorText"
+      [text]="errorText()"
     >
       <button type="button" class="btn-primary" (click)="load()">
         Erneut versuchen <span class="material-icons text-xl">refresh</span>
@@ -69,7 +69,7 @@
     </app-empty-state>
   }
 
-  @for (group of visibleGroups; track group.position) {
+  @for (group of visibleGroups(); track group.position) {
     <section class="flex flex-col gap-3.5 lg:gap-5">
       <div class="flex items-center gap-2.5">
         <h2 class="section-title">{{ group.title }}</h2>
@@ -88,14 +88,14 @@
     </section>
   }
 
-  @if (!selectedPosition && activePlayers.length) {
+  @if (!selectedPosition() && activePlayers().length) {
     <section class="flex flex-col gap-3.5 lg:gap-5">
       <div class="flex items-center gap-2.5">
         <h2 class="section-title">Weitere aktive Vereinsmitglieder</h2>
-        <span class="badge-neutral">{{ activePlayers.length }}</span>
+        <span class="badge-neutral">{{ activePlayers().length }}</span>
       </div>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-        @for (player of activePlayers; track player.firstName + player.lastName; let i = $index) {
+        @for (player of activePlayers(); track player.firstName + player.lastName; let i = $index) {
           <app-player-card
             class="animate-stagger-in"
             [style.--i]="i"

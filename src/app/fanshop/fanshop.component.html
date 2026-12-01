@@ -19,8 +19,7 @@
       <p class="flex items-center gap-2.5 text-[15px] font-medium text-gray-800">
         <span
           class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pink-600 text-[13px] font-bold text-white"
-          >{{ i + 1 }}</span
-        >{{ step }}
+          >{{ i + 1 }}</span>{{ step }}
       </p>
     }
     <p class="text-[13px] font-medium text-gray-500">
@@ -32,7 +31,7 @@
 <section class="page-container flex flex-col gap-4 py-6 lg:gap-6 lg:py-8">
   <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
     <div class="flex flex-wrap gap-2" appSlidingIndicator aria-label="Kategorie wählen">
-      @for (category of categories; track category) {
+      @for (category of categories(); track category) {
         <button
           type="button"
           [class]="category === selectedCategory ? 'chip-active' : 'chip'"
@@ -42,17 +41,17 @@
         </button>
       }
     </div>
-    @if (loaded && !failed) {
+    @if (loaded() && !failed()) {
       <p class="meta">{{ filteredItems.length }} Artikel</p>
     }
   </div>
 
-  @if (failed) {
+  @if (failed()) {
     <app-empty-state
       icon="error_outline"
       tone="error"
       title="Artikel konnten nicht geladen werden"
-      [text]="errorText"
+      [text]="errorText()"
     >
       <button type="button" class="btn-primary" (click)="load()">
         Erneut versuchen <span class="material-icons text-xl">refresh</span>

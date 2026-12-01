@@ -28,12 +28,12 @@
 </app-page-intro>
 
 <div class="page-container flex flex-col gap-8 py-8 lg:gap-10 lg:py-12">
-  @if (failed) {
+  @if (failed()) {
     <app-empty-state
       icon="error_outline"
       tone="error"
       title="Spenden konnten nicht geladen werden"
-      [text]="errorText"
+      [text]="errorText()"
     >
       <button type="button" class="btn-primary" (click)="load()">
         Erneut versuchen <span class="material-icons text-xl">refresh</span>
@@ -91,7 +91,7 @@
     </section>
   }
 
-  @if (!showAll && years.length > visibleYears.length) {
+  @if (!showAll && years().length > visibleYears.length) {
     <div class="flex justify-center">
       <button type="button" class="btn-secondary w-full lg:w-auto" (click)="showAll = true">
         Ältere Matchballspenden anzeigen

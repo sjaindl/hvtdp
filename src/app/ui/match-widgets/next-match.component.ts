@@ -1,4 +1,12 @@
-import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  ChangeDetectionStrategy,
+  signal,
+} from '@angular/core';
 import { MatchInfo } from '../../shared/match-info';
 import { MatchUtil } from '../../shared/utils/match.util';
 
@@ -7,13 +15,13 @@ import { MatchUtil } from '../../shared/utils/match.util';
   selector: 'app-next-match',
   standalone: true,
   host: { class: 'block' },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './next-match.component.html',
 })
-export class NextMatchComponent implements OnInit, OnDestroy {
+export class NextMatchComponent implements OnChanges, OnInit, OnDestroy {
   @Input({ required: true }) match!: MatchInfo;
 
-  countdown: { value: string; label: string }[] | null = null;
+  readonly countdown = signal<{ value: string; label: string }[] | null>(null);
   private timer?: ReturnType<typeof setInterval>;
 
   get isHome(): boolean {
@@ -24,8 +32,11 @@ export class NextMatchComponent implements OnInit, OnDestroy {
     return MatchUtil.formatDateTime(this.match);
   }
 
-  ngOnInit() {
+  ngOnChanges() {
     this.updateCountdown();
+  }
+
+  ngOnInit() {
     this.timer = setInterval(() => this.updateCountdown(), 1000);
   }
 
@@ -37,16 +48,16 @@ export class NextMatchComponent implements OnInit, OnDestroy {
     const kickoff = this.match.kickoff;
     const diff = kickoff ? kickoff.getTime() - Date.now() : -1;
     if (diff <= 0) {
-      this.countdown = null;
+      this.countdown.set(null);
       return;
     }
     const pad = (n: number) => String(n).padStart(2, '0');
     const seconds = Math.floor(diff / 1000);
-    this.countdown = [
+    this.countdown.set([
       { value: pad(Math.floor(seconds / 86400)), label: 'Tage' },
       { value: pad(Math.floor((seconds % 86400) / 3600)), label: 'Std' },
       { value: pad(Math.floor((seconds % 3600) / 60)), label: 'Min' },
       { value: pad(seconds % 60), label: 'Sek' },
-    ];
+    ]);
   }
 }

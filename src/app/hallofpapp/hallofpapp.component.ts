@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { PappFan } from '../shared/papp';
@@ -10,7 +10,7 @@ import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
   selector: 'app-hallofpapp',
   templateUrl: './hallofpapp.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageIntroComponent, ZoomableDirective],
 })
 export class HallofpappComponent implements OnInit {
@@ -19,10 +19,10 @@ export class HallofpappComponent implements OnInit {
   private metaTagService = inject(Meta);
 
   readonly titleCase = TextUtil.titleCase;
-  pappfans: PappFan[] = [];
+  readonly pappfans = signal<PappFan[]>([]);
 
   ngOnInit() {
-    this.clubService.getPappFans().subscribe((fans) => (this.pappfans = fans));
+    this.clubService.getPappFans().subscribe((fans) => this.pappfans.set(fans));
     this.titleService.setTitle('HV TDP Stainz: Papp-Fans');
     this.metaTagService.updateTag({ name: 'description', content: 'Papp-Fans des HV TDP Stainz.' });
   }

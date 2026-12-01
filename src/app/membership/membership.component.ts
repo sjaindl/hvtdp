@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { DocumentService } from '../services/document.service';
@@ -23,7 +23,7 @@ interface MemberGroup {
   selector: 'app-membership',
   templateUrl: './membership.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageIntroComponent],
 })
 export class MembershipComponent implements OnInit {
@@ -33,7 +33,7 @@ export class MembershipComponent implements OnInit {
   private metaTagService = inject(Meta);
 
   /** The membership form is the Strapi document with the slug 'beitrittserklaerung'. */
-  formUrl: string | null = null;
+  readonly formUrl = signal<string | null>(null);
   readonly mailUrl = `mailto:${CLUB_EMAIL}?subject=${encodeURIComponent('Mitgliedschaft HV TDP Stainz')}`;
   readonly email = CLUB_EMAIL;
 
@@ -67,11 +67,11 @@ export class MembershipComponent implements OnInit {
     },
   ];
 
-  groups: MemberGroup[] = [
+  readonly groups = signal<MemberGroup[]>([
     { title: 'Aktive Mitglieder', members: [], asOf: '' },
     { title: 'Fördernde Mitglieder', members: [], asOf: '' },
     { title: 'Kids Corner', members: [], asOf: '' },
-  ];
+  ]);
 
   ngOnInit() {
     this.titleService.setTitle('HV TDP Stainz: Mitgliedschaft');
@@ -82,15 +82,12 @@ export class MembershipComponent implements OnInit {
 
     this.documentService
       .getDocument('beitrittserklaerung')
-      .subscribe((document) => (this.formUrl = document?.url ?? null));
+      .subscribe((document) => this.formUrl.set(document?.url ?? null));
     // Each list has its own "as of" date, maintained on the team page in Strapi.
     this.clubService.getTeamPage().subscribe((page) => {
       [page?.activeMembersAsOf, page?.supportingMembersAsOf, page?.kidsMembersAsOf].forEach(
         (date, index) =>
-          (this.groups[index] = {
-            ...this.groups[index],
-            asOf: date ? `Stand ${DateUtil.formatDate(date)}` : '',
-          })
+          this.patchGroup(index, { asOf: date ? `Stand ${DateUtil.formatDate(date)}` : '' })
       );
     });
     this.clubService.getMembers('Aktiv').subscribe((members) => this.setGroup(0, members));
@@ -102,8 +99,7 @@ export class MembershipComponent implements OnInit {
     // Strapi sorts by last name. NFC keeps "Ö" one character even if it is stored decomposed.
     const clean = (name: string) => TextUtil.titleCase((name ?? '').normalize('NFC').trim());
     let previous = '';
-    this.groups[index] = {
-      ...this.groups[index],
+    this.patchGroup(index, {
       members: (members ?? []).map((member) => {
         const lastName = clean(member.lastName);
         const [first = ''] = lastName;
@@ -116,6 +112,12 @@ export class MembershipComponent implements OnInit {
           rest: newLetter ? lastName.slice(first.length) : lastName,
         };
       }),
-    };
+    });
+  }
+
+  private patchGroup(index: number, patch: Partial<MemberGroup>) {
+    this.groups.update((groups) =>
+      groups.map((group, i) => (i === index ? { ...group, ...patch } : group))
+    );
   }
 }

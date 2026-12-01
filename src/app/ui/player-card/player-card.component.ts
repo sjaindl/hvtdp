@@ -8,7 +8,7 @@ import { ZoomableDirective } from '../image-viewer/zoomable.directive';
   standalone: true,
   imports: [ZoomableDirective],
   host: { class: 'block' },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './player-card.component.html',
 })
 export class PlayerCardComponent {

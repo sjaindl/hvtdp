@@ -2,7 +2,6 @@
 
 # compiled output
 /dist
-/dist-server
 /tmp
 /out-tsc
 
@@ -29,15 +28,12 @@
 /.sass-cache
 /connect.lock
 /coverage
+/.vitest
 /libpeerconnection.log
 npm-debug.log
 testem.log
 /typings
 .angular
-
-# e2e
-/e2e/*.js
-/e2e/*.map
 
 # System Files
 .DS_Store

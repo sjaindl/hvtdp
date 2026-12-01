@@ -10,7 +10,7 @@ import { MatchUtil } from '../../shared/utils/match.util';
   standalone: true,
   imports: [RouterModule, NgTemplateOutlet],
   host: { class: 'block' },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './last-result.component.html',
 })
 export class LastResultComponent {

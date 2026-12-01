@@ -5,6 +5,7 @@ import {
   HostListener,
   inject,
   ChangeDetectionStrategy,
+  signal,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
@@ -18,7 +19,7 @@ import { ThemeService } from '../ui/theme/theme.service';
   selector: 'app-header',
   templateUrl: './header.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterModule, SlidingIndicatorDirective],
 })
 export class HeaderComponent {
@@ -33,24 +34,24 @@ export class HeaderComponent {
   readonly socialLinks = SOCIAL_LINKS;
   readonly startingElevenUrl = STARTING_ELEVEN_URL;
 
-  mobileMenuOpen = false;
-  moreMenuOpen = false;
-  currentUrl = '';
+  readonly mobileMenuOpen = signal(false);
+  readonly moreMenuOpen = signal(false);
+  readonly currentUrl = signal('');
   /** Set when a navigation closes a menu: the route transition animates it out instead (see styles.css). */
   private closeWithoutAnimation = false;
 
   constructor() {
-    this.currentUrl = this.router.url;
+    this.currentUrl.set(this.router.url);
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event) => {
-        this.currentUrl = (event as NavigationEnd).urlAfterRedirects;
+        this.currentUrl.set((event as NavigationEnd).urlAfterRedirects);
         this.closeMenus(true);
       });
   }
 
   isActive(item: NavItem): boolean {
-    return this.currentUrl === item.match || this.currentUrl.startsWith(item.match + '/');
+    return this.currentUrl() === item.match || this.currentUrl().startsWith(item.match + '/');
   }
 
   get moreActive(): boolean {
@@ -58,8 +59,8 @@ export class HeaderComponent {
   }
 
   toggleMobileMenu() {
-    this.mobileMenuOpen = !this.mobileMenuOpen;
-    if (this.mobileMenuOpen) {
+    this.mobileMenuOpen.set(!this.mobileMenuOpen());
+    if (this.mobileMenuOpen()) {
       this.scrollLock.lock(this);
     } else {
       this.scrollLock.unlock(this);
@@ -67,9 +68,9 @@ export class HeaderComponent {
   }
 
   closeMenus(forNavigation = false) {
-    this.closeWithoutAnimation = forNavigation && (this.mobileMenuOpen || this.moreMenuOpen);
-    this.mobileMenuOpen = false;
-    this.moreMenuOpen = false;
+    this.closeWithoutAnimation = forNavigation && (this.mobileMenuOpen() || this.moreMenuOpen());
+    this.mobileMenuOpen.set(false);
+    this.moreMenuOpen.set(false);
     this.scrollLock.unlock(this);
   }
 
@@ -91,8 +92,8 @@ export class HeaderComponent {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent) {
-    if (this.moreMenuOpen && !this.elementRef.nativeElement.contains(event.target as Node)) {
-      this.moreMenuOpen = false;
+    if (this.moreMenuOpen() && !this.elementRef.nativeElement.contains(event.target as Node)) {
+      this.moreMenuOpen.set(false);
     }
   }
 }

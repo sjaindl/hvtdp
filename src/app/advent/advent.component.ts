@@ -5,6 +5,7 @@ import {
   OnInit,
   inject,
   ChangeDetectionStrategy,
+  signal,
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -21,7 +22,7 @@ import { VideoCardComponent } from '../video-card/video-card.component';
   selector: 'app-advent',
   templateUrl: './advent.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterModule,
     PageIntroComponent,
@@ -40,10 +41,10 @@ export class AdventComponent implements OnInit, OnDestroy {
   readonly days = Array.from({ length: 24 }, (_, index) => index + 1);
 
   /** Years with a calendar, newest first. */
-  seasons: string[] = [];
-  season = '';
-  calendar: AdventCalendar | null = null;
-  openDay: number | null = null;
+  readonly seasons = signal<string[]>([]);
+  readonly season = signal('');
+  readonly calendar = signal<AdventCalendar | null>(null);
+  readonly openDay = signal<number | null>(null);
   private sub?: Subscription;
 
   ngOnInit() {
@@ -51,15 +52,15 @@ export class AdventComponent implements OnInit, OnDestroy {
     this.sub = combineLatest([this.route.params, this.pageService.getAdventYears()])
       .pipe(
         switchMap(([params, years]) => {
-          this.seasons = years;
-          this.season = params['season'] ?? years[0] ?? '';
+          this.seasons.set(years);
+          this.season.set(params['season'] ?? years[0] ?? '');
           this.close();
-          return this.season ? this.pageService.getAdventCalendar(this.season) : of(null);
+          return this.season() ? this.pageService.getAdventCalendar(this.season()) : of(null);
         })
       )
       .subscribe({
-        next: (calendar) => (this.calendar = calendar),
-        error: () => (this.calendar = null),
+        next: (calendar) => this.calendar.set(calendar),
+        error: () => this.calendar.set(null),
       });
     this.titleService.setTitle('HV TDP Stainz: Adventkalender');
     this.metaTagService.updateTag({
@@ -74,13 +75,13 @@ export class AdventComponent implements OnInit, OnDestroy {
   }
 
   get text() {
-    return this.calendar ?? { title: 'Adventkalender', lead: '', note: '' };
+    return this.calendar() ?? { title: 'Adventkalender', lead: '', note: '' };
   }
 
   /** Doors open on their day in December of the season year; past calendars are fully open. */
   get openedDoors(): number {
     const now = new Date();
-    const year = Number(this.season);
+    const year = Number(this.season());
     if (now.getFullYear() < year || (now.getFullYear() === year && now.getMonth() < 11)) {
       return 0;
     }
@@ -99,18 +100,18 @@ export class AdventComponent implements OnInit, OnDestroy {
   }
 
   private door(day: number) {
-    return this.calendar?.doors.find((door) => door.day === day);
+    return this.calendar()?.doors.find((door) => door.day === day);
   }
 
   open(day: number) {
     if (day <= this.openedDoors) {
-      this.openDay = day;
+      this.openDay.set(day);
       this.scrollLock.lock(this);
     }
   }
 
   close() {
-    this.openDay = null;
+    this.openDay.set(null);
     this.scrollLock.unlock(this);
   }
 

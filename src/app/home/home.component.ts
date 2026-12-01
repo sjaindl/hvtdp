@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { forkJoin, of, switchMap } from 'rxjs';
@@ -20,7 +20,7 @@ import { NewsRowComponent } from '../ui/news-row/news-row.component';
   selector: 'app-home',
   templateUrl: './home.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterModule,
     AnnouncementBarComponent,
@@ -38,15 +38,15 @@ export class HomeComponent implements OnInit {
   private titleService = inject(Title);
   private metaTagService = inject(Meta);
 
-  news: News[] = [];
-  newsLoaded = false;
-  newsErrorText = '';
-  lastResult: MatchInfo | null = null;
-  nextMatch: MatchInfo | null = null;
-  matchesLoaded = false;
+  readonly news = signal<News[]>([]);
+  readonly newsLoaded = signal(false);
+  readonly newsErrorText = signal('');
+  readonly lastResult = signal<MatchInfo | null>(null);
+  readonly nextMatch = signal<MatchInfo | null>(null);
+  readonly matchesLoaded = signal(false);
   /** News id of the report of the last result. */
-  reportNewsId: number | null = null;
-  announcement = '';
+  readonly reportNewsId = signal<number | null>(null);
+  readonly announcement = signal('');
 
   ngOnInit() {
     this.loadNews();
@@ -54,8 +54,8 @@ export class HomeComponent implements OnInit {
     // A failed request or an inactive announcement just leaves the announcement bar hidden.
     this.cmsService.getSingle<Announcement>('announcement').subscribe({
       next: (announcement) =>
-        (this.announcement = announcement?.active ? (announcement.text ?? '').trim() : ''),
-      error: () => (this.announcement = ''),
+        this.announcement.set(announcement?.active ? (announcement.text ?? '').trim() : ''),
+      error: () => this.announcement.set(''),
     });
 
     // Only the matches the widgets show are requested, not all seasons.
@@ -64,11 +64,11 @@ export class HomeComponent implements OnInit {
       nextMatch: this.championshipService.getNextMatch(),
     }).subscribe({
       next: ({ lastResult, nextMatch }) => {
-        this.lastResult = lastResult;
-        this.nextMatch = nextMatch;
-        this.matchesLoaded = true;
+        this.lastResult.set(lastResult);
+        this.nextMatch.set(nextMatch);
+        this.matchesLoaded.set(true);
       },
-      error: () => (this.matchesLoaded = true),
+      error: () => this.matchesLoaded.set(true),
     });
 
     // The report link is optional: without one the last result shows no link.
@@ -76,8 +76,8 @@ export class HomeComponent implements OnInit {
       .getLastResult()
       .pipe(switchMap((match) => (match ? this.cmsService.getMatchReport(match.id) : of(null))))
       .subscribe({
-        next: (newsId) => (this.reportNewsId = newsId),
-        error: () => (this.reportNewsId = null),
+        next: (newsId) => this.reportNewsId.set(newsId),
+        error: () => this.reportNewsId.set(null),
       });
 
     this.titleService.setTitle('Fußballverein Stainz. HVTDP Stainz.');
@@ -93,26 +93,26 @@ export class HomeComponent implements OnInit {
   }
 
   loadNews() {
-    this.newsLoaded = false;
-    this.newsErrorText = '';
+    this.newsLoaded.set(false);
+    this.newsErrorText.set('');
     // The home page shows the latest news and four more.
     this.cmsService.getNews(5).subscribe({
       next: (news) => {
-        this.news = news;
-        this.newsLoaded = true;
+        this.news.set(news);
+        this.newsLoaded.set(true);
       },
       error: (error: unknown) => {
-        this.newsLoaded = true;
-        this.newsErrorText = ErrorUtil.message(error);
+        this.newsLoaded.set(true);
+        this.newsErrorText.set(ErrorUtil.message(error));
       },
     });
   }
 
   get latestNews(): News | null {
-    return this.news[0] ?? null;
+    return this.news()[0] ?? null;
   }
 
   get moreNews(): News[] {
-    return this.news.slice(1, 5);
+    return this.news().slice(1, 5);
   }
 }

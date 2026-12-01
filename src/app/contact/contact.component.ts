@@ -1,12 +1,11 @@
 import { AsyncPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { catchError, map, shareReplay } from 'rxjs/operators';
+import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
+import { Observable, from } from 'rxjs';
 import { Feedback } from '../shared/feedback';
 import { GOOGLE_MAPS_API_KEY } from '../shared/keys';
 import { CLUB_EMAIL } from '../shared/seasons';
@@ -15,11 +14,24 @@ import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 
 const STADIUM = { lat: 46.899395, lng: 15.248251 };
 
+/** Loads the Maps JavaScript API once per page load; resolves to false if it fails. */
+let mapsApi: Promise<boolean> | undefined;
+function loadMapsApi(): Promise<boolean> {
+  if (!mapsApi) {
+    setOptions({ key: GOOGLE_MAPS_API_KEY });
+    mapsApi = importLibrary('maps').then(
+      () => true,
+      () => false
+    );
+  }
+  return mapsApi;
+}
+
 @Component({
   selector: 'app-contact',
   templateUrl: './contact.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AsyncPipe,
     ReactiveFormsModule,
@@ -33,7 +45,6 @@ export class ContactComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private titleService = inject(Title);
   private metaTagService = inject(Meta);
-  private httpClient = inject(HttpClient);
 
   readonly email = CLUB_EMAIL;
   readonly stadium = STADIUM;
@@ -50,14 +61,21 @@ export class ContactComponent implements OnInit {
   submitted = false;
   /** Google Maps is only loaded after the visitor asks for it ("Karte laden", see the privacy policy). */
   apiLoaded?: Observable<boolean>;
-  mapOptions: google.maps.MapOptions = {};
+  readonly mapOptions: google.maps.MapOptions = {
+    center: STADIUM,
+    zoom: 15,
+    disableDefaultUI: true,
+    zoomControl: true,
+    // Neutral map so it fits the pink/gray palette.
+    styles: [{ stylers: [{ saturation: -100 }] }],
+  };
 
-  formErrors: Record<string, string> = {
+  readonly formErrors = signal<Record<string, string>>({
     firstname: '',
     lastname: '',
     email: '',
     agreeGDPR: '',
-  };
+  });
 
   validationMessages: Record<string, Record<string, string>> = {
     firstname: {
@@ -92,36 +110,22 @@ export class ContactComponent implements OnInit {
   }
 
   loadMap() {
-    this.apiLoaded ??= this.httpClient
-      .jsonp('https://maps.googleapis.com/maps/api/js?key=' + GOOGLE_MAPS_API_KEY, 'callback')
-      .pipe(
-        map(() => {
-          this.mapOptions = {
-            center: STADIUM,
-            zoom: 15,
-            disableDefaultUI: true,
-            zoomControl: true,
-            // Neutral map so it fits the pink/gray palette.
-            styles: [{ stylers: [{ saturation: -100 }] }],
-          };
-          return true;
-        }),
-        catchError(() => of(false)),
-        shareReplay(1)
-      );
+    this.apiLoaded ??= from(loadMapsApi());
   }
 
   updateErrors(showAll = false) {
-    for (const field of Object.keys(this.formErrors)) {
-      this.formErrors[field] = '';
+    const errors: Record<string, string> = {};
+    for (const field of Object.keys(this.formErrors())) {
+      errors[field] = '';
       const control = this.feedbackForm.get(field);
       if (control && (control.dirty || showAll) && !control.valid) {
         const messages = this.validationMessages[field];
-        this.formErrors[field] = Object.keys(control.errors ?? {})
+        errors[field] = Object.keys(control.errors ?? {})
           .map((key) => messages[key] ?? messages['required'])
           .join(' ');
       }
     }
+    this.formErrors.set(errors);
   }
 
   onSubmit() {

@@ -36,8 +36,8 @@ describe('GoalOfTheSeasonComponent', () => {
           { type: 'goalOfTheYear', year: '2023', open: false, surveyUrl: 'https://survey' },
         ])
       );
-    expect(component.season).toBe('2026');
-    expect(component.votingOpen).toBeTrue();
+    expect(component.season()).toBe('2026');
+    expect(component.votingOpen).toBe(true);
     expect(component.surveyLink).toBeNull();
 
     const request = http.expectOne((r) => r.url === `${api}/poll-options`);
@@ -60,8 +60,8 @@ describe('GoalOfTheSeasonComponent', () => {
         },
       ])
     );
-    expect(component.candidates.map((option) => option.documentId)).toEqual(['b']);
-    expect(component.optionsWithoutVideo.map((option) => option.name)).toEqual([
+    expect(component.candidates().map((option) => option.documentId)).toEqual(['b']);
+    expect(component.optionsWithoutVideo().map((option) => option.name)).toEqual([
       'Christian Maderthoner',
     ]);
   });

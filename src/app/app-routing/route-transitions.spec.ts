@@ -20,7 +20,7 @@ describe('route transitions', () => {
   const transition = () => {
     let finish!: () => void;
     const finished = new Promise<void>((resolve) => (finish = resolve));
-    return { skipTransition: jasmine.createSpy('skipTransition'), finished, finish };
+    return { skipTransition: vi.fn().mockName('skipTransition'), finished, finish };
   };
 
   const run = (from: Route, to: Route, viewTransition: ReturnType<typeof transition>) =>
@@ -37,8 +37,8 @@ describe('route transitions', () => {
 
   it('finds the page that is actually shown', () => {
     expect(leafRoute(snapshot(teamPage)).routeConfig).toBe(teamPage);
-    expect(isSamePage(snapshot(seasonPage), snapshot(seasonPage))).toBeTrue();
-    expect(isSamePage(snapshot(seasonPage), snapshot(teamPage))).toBeFalse();
+    expect(isSamePage(snapshot(seasonPage), snapshot(seasonPage))).toBe(true);
+    expect(isSamePage(snapshot(seasonPage), snapshot(teamPage))).toBe(false);
   });
 
   it('skips the transition when only the season changes', () => {

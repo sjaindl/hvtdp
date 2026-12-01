@@ -1,17 +1,17 @@
-@if (failed) {
+@if (failed()) {
   <div class="page-container py-10">
     <app-empty-state
       icon="error_outline"
       tone="error"
       title="Daten konnten nicht geladen werden"
-      [text]="errorText"
+      [text]="errorText()"
     >
       <button type="button" class="btn-primary" (click)="load()">
         Erneut versuchen <span class="material-icons text-xl">refresh</span>
       </button>
     </app-empty-state>
   </div>
-} @else if (loaded && !tournament) {
+} @else if (loaded() && !tournament()) {
   <div class="page-container py-10">
     <app-empty-state
       icon="sports_soccer"
@@ -19,7 +19,7 @@
       text="Sobald das nächste Turnier feststeht, findest du hier alle Infos und die Anmeldung."
     ></app-empty-state>
   </div>
-} @else if (tournament) {
+} @else if (tournament(); as tournament) {
   <section class="hero">
     <div class="page-container flex flex-col lg:flex-row lg:items-center lg:gap-12 lg:py-12">
       <img
@@ -156,7 +156,7 @@
             title="Die Anmeldung ist geschlossen"
             text="Das Teilnehmerfeld ist voll oder der Anmeldeschluss vorbei. Bei Fragen erreichst du uns über die Kontaktwege auf dieser Seite."
           ></app-empty-state>
-        } @else if (submitted) {
+        } @else if (submitted()) {
           <app-empty-state
             icon="check_circle"
             tone="pink"
@@ -186,8 +186,8 @@
                 placeholder="Vor- und Nachname"
                 autocomplete="name"
               />
-              @if (formErrors.name) {
-                <p class="mt-1 text-sm text-pink-700">{{ formErrors.name }}</p>
+              @if (formErrors().name) {
+                <p class="mt-1 text-sm text-pink-700">{{ formErrors().name }}</p>
               }
             </div>
             <div>
@@ -200,8 +200,8 @@
                 placeholder="name@beispiel.at"
                 autocomplete="email"
               />
-              @if (formErrors.email) {
-                <p class="mt-1 text-sm text-pink-700">{{ formErrors.email }}</p>
+              @if (formErrors().email) {
+                <p class="mt-1 text-sm text-pink-700">{{ formErrors().email }}</p>
               }
             </div>
             <div>
@@ -212,8 +212,8 @@
                 formControlName="teamname"
                 placeholder="z. B. Die Hallenhelden"
               />
-              @if (formErrors.teamname) {
-                <p class="mt-1 text-sm text-pink-700">{{ formErrors.teamname }}</p>
+              @if (formErrors().teamname) {
+                <p class="mt-1 text-sm text-pink-700">{{ formErrors().teamname }}</p>
               }
             </div>
             <!-- Honeypot: invisible for people, filled in by bots. -->
@@ -224,7 +224,7 @@
               autocomplete="off"
               aria-hidden="true"
             />
-            <button type="submit" class="btn-primary w-full" [disabled]="busy">
+            <button type="submit" class="btn-primary w-full" [disabled]="busy()">
               Anmeldung absenden <span class="material-icons text-xl">send</span>
             </button>
           </form>

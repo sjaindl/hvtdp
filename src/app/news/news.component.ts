@@ -7,6 +7,8 @@ import {
   ViewChild,
   inject,
   ChangeDetectionStrategy,
+  computed,
+  signal,
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -33,7 +35,7 @@ const PAGE_SIZE = 12;
   selector: 'app-news',
   templateUrl: './news.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterModule,
     EmptyStateComponent,
@@ -53,22 +55,31 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
   private toastService = inject(ToastService);
   private imageViewer = inject(ImageViewerService);
 
-  news: News[] = [];
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly news = signal<News[]>([]);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
 
   readonly categories = NEWS_CATEGORIES;
   /** Category chips (main filter) and year select. */
-  selectedCategory: NewsCategory | null = null;
-  years: string[] = [];
-  selectedYear: string | null = null;
+  readonly selectedCategory = signal<NewsCategory | null>(null);
+  readonly years = signal<string[]>([]);
+  readonly selectedYear = signal<string | null>(null);
   readonly pageSize = PAGE_SIZE;
-  visibleCount = PAGE_SIZE;
+  readonly visibleCount = signal(PAGE_SIZE);
 
-  newsId: number | null = null;
-  selectedNews: News | null = null;
-  selectedHtml = '';
+  readonly newsId = signal<number | null>(null);
+  readonly selectedNews = computed(() => {
+    const newsId = this.newsId();
+    return newsId ? (this.news().find((item) => item.newsId === newsId) ?? null) : null;
+  });
+  /** Rendered HTML is bound via [innerHTML], so Angular's sanitizer cleans it. */
+  readonly selectedHtml = computed(() => {
+    const selected = this.selectedNews();
+    return selected
+      ? this.markdown.parse(this.stripLeadingHeading(selected.content), { async: false })
+      : '';
+  });
   @ViewChild('content') content?: ElementRef<HTMLElement>;
   private enhancedHtml = '';
 
@@ -115,74 +126,76 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.cmsService.getNews().subscribe({
       next: (news) => {
-        this.news = news;
-        this.years = [...new Set(news.map((item) => String(item.newsDate.getFullYear())))];
-        this.loaded = true;
+        this.news.set(news);
+        this.years.set([...new Set(news.map((item) => String(item.newsDate.getFullYear())))]);
+        this.loaded.set(true);
         this.sub?.unsubscribe();
         this.sub = this.route.params.subscribe((params) => this.selectNews(params['newsId']));
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
   }
 
-  get filteredNews(): News[] {
-    return this.news.filter(
+  readonly filteredNews = computed(() => {
+    const category = this.selectedCategory();
+    const year = this.selectedYear();
+    return this.news().filter(
       (item) =>
-        (!this.selectedCategory || item.category === this.selectedCategory) &&
-        (!this.selectedYear || String(item.newsDate.getFullYear()) === this.selectedYear)
+        (!category || item.category === category) &&
+        (!year || String(item.newsDate.getFullYear()) === year)
     );
-  }
+  });
 
   /** Changes of the filter play the content entrance animation. */
-  get filterKey(): string {
-    return `${this.selectedCategory ?? ''}|${this.selectedYear ?? ''}`;
-  }
+  readonly filterKey = computed(
+    () => `${this.selectedCategory() ?? ''}|${this.selectedYear() ?? ''}`
+  );
 
-  get visibleNews(): News[] {
-    return this.filteredNews.slice(0, this.visibleCount);
-  }
+  readonly visibleNews = computed(() => this.filteredNews().slice(0, this.visibleCount()));
 
-  get relatedNews(): News[] {
-    return this.news.filter((item) => item.newsId !== this.selectedNews?.newsId).slice(0, 3);
-  }
+  readonly relatedNews = computed(() =>
+    this.news()
+      .filter((item) => item.newsId !== this.selectedNews()?.newsId)
+      .slice(0, 3)
+  );
 
   selectCategory(category: NewsCategory | null) {
-    this.selectedCategory = category;
-    this.visibleCount = PAGE_SIZE;
+    this.selectedCategory.set(category);
+    this.visibleCount.set(PAGE_SIZE);
   }
 
   selectYear(year: string | null) {
-    this.selectedYear = year;
-    this.visibleCount = PAGE_SIZE;
+    this.selectedYear.set(year);
+    this.visibleCount.set(PAGE_SIZE);
   }
 
   resetFilters() {
-    this.selectedCategory = null;
+    this.selectedCategory.set(null);
     this.selectYear(null);
   }
 
   showMore() {
-    this.visibleCount += PAGE_SIZE;
+    this.visibleCount.update((count) => count + PAGE_SIZE);
   }
 
-  get readingMinutes(): number {
-    return TextUtil.readingMinutes(this.selectedNews?.content ?? '');
-  }
+  readonly readingMinutes = computed(() =>
+    TextUtil.readingMinutes(this.selectedNews()?.content ?? '')
+  );
 
-  get weekdayDate(): string {
-    const date = this.selectedNews?.newsDate;
+  readonly weekdayDate = computed(() => {
+    const date = this.selectedNews()?.newsDate;
     if (!date) {
       return '';
     }
     return `${date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')}, ${DateUtil.formatDate(date)}`;
-  }
+  });
 
   async copyLink() {
     try {
@@ -195,10 +208,10 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   /** Makes the images inside the rendered Markdown reachable by keyboard once the HTML is in the DOM. */
   ngAfterViewChecked() {
-    if (!this.content || this.enhancedHtml === this.selectedHtml) {
+    if (!this.content || this.enhancedHtml === this.selectedHtml()) {
       return;
     }
-    this.enhancedHtml = this.selectedHtml;
+    this.enhancedHtml = this.selectedHtml();
     for (const image of this.contentImages()) {
       image.tabIndex = 0;
       image.setAttribute('role', 'button');
@@ -227,7 +240,7 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   get whatsappUrl(): string {
     return (
-      'https://wa.me/?text=' + encodeURIComponent(`${this.selectedNews?.title} ${location.href}`)
+      'https://wa.me/?text=' + encodeURIComponent(`${this.selectedNews()?.title} ${location.href}`)
     );
   }
 
@@ -236,20 +249,11 @@ export class NewsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   private selectNews(newsIdParam: string | undefined) {
-    this.newsId = newsIdParam ? +newsIdParam : null;
-    this.selectedNews = this.newsId
-      ? (this.news.find((item) => item.newsId === this.newsId) ?? null)
-      : null;
-
-    if (this.selectedNews) {
-      // Rendered HTML is bound via [innerHTML], so Angular's sanitizer cleans it.
-      this.selectedHtml = this.markdown.parse(this.stripLeadingHeading(this.selectedNews.content), {
-        async: false,
-      });
-      this.titleService.setTitle(`HV TDP Stainz: ${this.selectedNews.title}`);
-    } else {
-      this.titleService.setTitle('HV TDP Stainz: News');
-    }
+    this.newsId.set(newsIdParam ? +newsIdParam : null);
+    const selected = this.selectedNews();
+    this.titleService.setTitle(
+      selected ? `HV TDP Stainz: ${selected.title}` : 'HV TDP Stainz: News'
+    );
   }
 
   /** The page shows the CMS title already, so a leading "# Title" in the body would duplicate it. */

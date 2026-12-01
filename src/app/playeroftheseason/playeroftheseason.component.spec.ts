@@ -31,8 +31,8 @@ describe('PlayerOfTheSeasonComponent', () => {
     http
       .expectOne((r) => r.url === `${api}/polls`)
       .flush(page([{ type: 'playerOfTheYear', year: '2026', open: false, surveyUrl: null }]));
-    expect(component.season).toBe('2026');
-    expect(component.votingOpen).toBeFalse();
+    expect(component.season()).toBe('2026');
+    expect(component.votingOpen).toBe(false);
 
     http
       .expectOne((r) => r.url === `${api}/poll-options`)
@@ -52,7 +52,7 @@ describe('PlayerOfTheSeasonComponent', () => {
           },
         ])
       );
-    expect(component.candidates.map((option) => option.name)).toEqual([
+    expect(component.candidates().map((option) => option.name)).toEqual([
       'Stefan Jaindl',
       'Manfred Paschek',
     ]);

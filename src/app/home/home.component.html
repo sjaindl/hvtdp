@@ -1,4 +1,4 @@
-<app-announcement-bar [text]="announcement"></app-announcement-bar>
+<app-announcement-bar [text]="announcement()"></app-announcement-bar>
 
 <!-- Priority 1–3: last result, next match, latest news -->
 <section class="hero">
@@ -6,12 +6,12 @@
     <h1 class="page-title">Spieltag</h1>
 
     <div class="grid gap-4 lg:grid-cols-3 lg:gap-6">
-      @if (lastResult) {
-        <app-last-result [match]="lastResult" [reportNewsId]="reportNewsId"></app-last-result>
+      @if (lastResult(); as lastResult) {
+        <app-last-result [match]="lastResult" [reportNewsId]="reportNewsId()"></app-last-result>
       }
-      @if (nextMatch) {
+      @if (nextMatch(); as nextMatch) {
         <app-next-match [match]="nextMatch"></app-next-match>
-      } @else if (matchesLoaded) {
+      } @else if (matchesLoaded()) {
         <article class="card flex h-full flex-col gap-3 p-5">
           <h2 class="text-base font-bold text-gray-900">Nächstes Spiel</h2>
           <p class="text-[15px] leading-relaxed text-gray-600">
@@ -41,12 +41,12 @@
     >
   </div>
 
-  @if (newsErrorText) {
+  @if (newsErrorText()) {
     <app-empty-state
       icon="error_outline"
       tone="error"
       title="Nachrichten konnten nicht geladen werden"
-      [text]="newsErrorText"
+      [text]="newsErrorText()"
     >
       <button type="button" class="btn-primary" (click)="loadNews()">
         Erneut versuchen <span class="material-icons text-xl">refresh</span>

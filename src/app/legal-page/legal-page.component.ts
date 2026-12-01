@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { Marked } from 'marked';
@@ -17,7 +17,7 @@ const PLACEHOLDER_HTML =
   selector: 'app-legal-page',
   templateUrl: './legal-page.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EmptyStateComponent],
 })
 export class LegalPageComponent implements OnInit {
@@ -28,29 +28,31 @@ export class LegalPageComponent implements OnInit {
 
   private readonly markdown = new Marked({ breaks: true, gfm: true });
 
-  page: LegalPage | null = null;
-  html = '';
+  readonly page = signal<LegalPage | null>(null);
+  readonly html = signal('');
   /** True while the text still contains placeholders. */
-  incomplete = false;
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly incomplete = signal(false);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
 
   ngOnInit() {
     this.load();
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.pageService.getLegalPage(this.route.snapshot.data['slug'] ?? '').subscribe({
       next: (page) => {
-        this.page = page;
-        this.incomplete = !!page && PLACEHOLDER.test(page.content);
+        this.page.set(page);
+        this.incomplete.set(!!page && PLACEHOLDER.test(page.content));
         PLACEHOLDER.lastIndex = 0;
-        this.html = page
-          ? (this.markdown.parse(page.content) as string).replace(PLACEHOLDER, PLACEHOLDER_HTML)
-          : '';
-        this.loaded = true;
+        this.html.set(
+          page
+            ? (this.markdown.parse(page.content) as string).replace(PLACEHOLDER, PLACEHOLDER_HTML)
+            : ''
+        );
+        this.loaded.set(true);
         if (page) {
           this.titleService.setTitle(`HV TDP Stainz: ${page.title}`);
           this.metaTagService.updateTag({
@@ -60,9 +62,9 @@ export class LegalPageComponent implements OnInit {
         }
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
   }

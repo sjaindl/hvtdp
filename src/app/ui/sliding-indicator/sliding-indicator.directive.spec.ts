@@ -5,7 +5,7 @@ import { SlidingIndicatorDirective } from './sliding-indicator.directive';
 @Component({
   standalone: true,
   imports: [SlidingIndicatorDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div id="chips" class="flex gap-2" appSlidingIndicator>
       @for (item of items; track item) {

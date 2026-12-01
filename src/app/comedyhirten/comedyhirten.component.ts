@@ -7,7 +7,7 @@ import { Title, Meta } from '@angular/platform-browser';
   templateUrl: './comedyhirten.component.html',
   styleUrls: ['./comedyhirten.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
 })
 export class ComedyhirtenComponent implements OnInit {

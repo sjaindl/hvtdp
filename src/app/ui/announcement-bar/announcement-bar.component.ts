@@ -9,7 +9,7 @@ const DISMISSED_KEY = 'hvtdp-announcement-dismissed';
 @Component({
   selector: 'app-announcement-bar',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './announcement-bar.component.html',
 })
 export class AnnouncementBarComponent {

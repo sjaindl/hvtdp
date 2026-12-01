@@ -6,7 +6,7 @@ import { ZoomableDirective } from '../ui/image-viewer/zoomable.directive';
   templateUrl: './hvtdp-image.component.html',
   styleUrls: ['./hvtdp-image.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ZoomableDirective],
 })
 export class HvtdpImageComponent {
