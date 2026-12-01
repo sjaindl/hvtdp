@@ -193,7 +193,7 @@
 }
 
 @utility btn-primary {
-  @apply btn bg-pink-600 text-white hover:-translate-y-0.5 hover:bg-pink-700 hover:shadow-md active:translate-y-0 active:shadow-xs;
+  @apply btn bg-pink-600 text-white inset-shadow-xs inset-shadow-white/20 hover:-translate-y-0.5 hover:bg-pink-700 hover:shadow-lg hover:shadow-pink-600/30 active:translate-y-0 active:shadow-xs dark:hover:shadow-pink-500/25;
 }
 
 @utility btn-secondary-dark {
@@ -212,7 +212,7 @@
 
 @utility card-interactive {
   /* Hover micro-interaction for news cards, player profiles etc. Combine with `group`. */
-  @apply card overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1.5 hover:shadow-xl;
+  @apply card overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-navy-900/10 dark:inset-ring dark:inset-ring-white/5 dark:hover:shadow-black/40;
 }
 
 @utility card-media {
@@ -301,7 +301,7 @@
 }
 
 @utility form-input {
-  @apply block min-h-12 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 focus:border-pink-600 focus:outline-hidden focus:ring-1 focus:ring-pink-600 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text dark:placeholder:text-dark-subtle dark:focus:border-pink-600;
+  @apply block min-h-12 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 inset-shadow-2xs focus:border-pink-600 focus:outline-hidden focus:ring-4 focus:ring-pink-600/15 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text dark:placeholder:text-dark-subtle dark:focus:border-pink-600;
 }
 
 @utility form-textarea {
@@ -375,6 +375,24 @@
 
   & hr {
     @apply border-gray-200 dark:border-dark-border;
+  }
+}
+
+@utility scroll-fade {
+  /*
+   * Horizontal chip rows on small screens: chips fade out under the edges, which shows that the row
+   * scrolls. The fades are as wide as the row's padding, so the first and last chip stay crisp.
+   */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 1rem,
+    black calc(100% - 1rem),
+    transparent
+  );
+
+  @variant lg {
+    mask-image: none;
   }
 }
 
