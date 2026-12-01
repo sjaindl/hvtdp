@@ -1,12 +1,11 @@
 import { AsyncPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { catchError, map, shareReplay } from 'rxjs/operators';
+import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
+import { Observable, from } from 'rxjs';
 import { Feedback } from '../shared/feedback';
 import { GOOGLE_MAPS_API_KEY } from '../shared/keys';
 import { CLUB_EMAIL } from '../shared/seasons';
@@ -14,6 +13,19 @@ import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 
 const STADIUM = { lat: 46.899395, lng: 15.248251 };
+
+/** Loads the Maps JavaScript API once per page load; resolves to false if it fails. */
+let mapsApi: Promise<boolean> | undefined;
+function loadMapsApi(): Promise<boolean> {
+  if (!mapsApi) {
+    setOptions({ key: GOOGLE_MAPS_API_KEY });
+    mapsApi = importLibrary('maps').then(
+      () => true,
+      () => false
+    );
+  }
+  return mapsApi;
+}
 
 @Component({
   selector: 'app-contact',
@@ -33,7 +45,6 @@ export class ContactComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private titleService = inject(Title);
   private metaTagService = inject(Meta);
-  private httpClient = inject(HttpClient);
 
   readonly email = CLUB_EMAIL;
   readonly stadium = STADIUM;
@@ -99,13 +110,7 @@ export class ContactComponent implements OnInit {
   }
 
   loadMap() {
-    this.apiLoaded ??= this.httpClient
-      .jsonp('https://maps.googleapis.com/maps/api/js?key=' + GOOGLE_MAPS_API_KEY, 'callback')
-      .pipe(
-        map(() => true),
-        catchError(() => of(false)),
-        shareReplay(1)
-      );
+    this.apiLoaded ??= from(loadMapsApi());
   }
 
   updateErrors(showAll = false) {

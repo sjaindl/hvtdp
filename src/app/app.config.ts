@@ -1,4 +1,4 @@
-import { provideHttpClient, withJsonpSupport } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig } from '@angular/core';
 import { provideRouter, withHashLocation, withViewTransitions } from '@angular/router';
 
@@ -15,6 +15,6 @@ export const appConfig: ApplicationConfig = {
         onViewTransitionCreated: onRouteViewTransition,
       })
     ),
-    provideHttpClient(withJsonpSupport()),
+    provideHttpClient(),
   ],
 };
