@@ -5,7 +5,8 @@
   <div class="page-container flex flex-col gap-4 pb-8 pt-6 lg:gap-6 lg:pb-14 lg:pt-12">
     <h1 class="page-title">Spieltag</h1>
 
-    <div class="grid gap-4 lg:grid-cols-3 lg:gap-6">
+    <!-- grid-cols-1 (minmax(0, 1fr)): a wide card can't stretch the column past the screen. -->
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
       @if (lastResult(); as lastResult) {
         <app-last-result [match]="lastResult" [reportNewsId]="reportNewsId()"></app-last-result>
       }

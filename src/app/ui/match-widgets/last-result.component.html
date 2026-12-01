@@ -1,5 +1,5 @@
 <ng-template #team let-name="name">
-  <div class="flex w-[104px] flex-col items-center gap-2 text-center">
+  <div class="flex max-w-[104px] min-w-0 flex-1 flex-col items-center gap-2 text-center">
     @if (isOwn(name)) {
       <span class="flex h-14 w-14 items-center justify-center rounded-full bg-pink-50">
         <img src="hvtdp.png" alt="" class="h-[42px] w-[34px] object-contain" />
@@ -10,7 +10,9 @@
         >{{ initials(name) }}</span
       >
     }
-    <span class="text-sm font-semibold leading-tight text-gray-900">{{ name }}</span>
+    <span class="text-sm font-semibold leading-tight wrap-break-word text-gray-900">{{
+      name
+    }}</span>
   </div>
 </ng-template>
 
@@ -23,17 +25,17 @@
   </div>
   <p class="-mt-2 text-[13px] font-medium text-gray-500">{{ meta }}</p>
 
-  <div class="flex items-center justify-between">
+  <div class="flex items-center justify-between gap-2">
     <ng-container *ngTemplateOutlet="team; context: { name: match.homeTeam }"></ng-container>
-    <div class="flex items-center gap-1.5" aria-label="Ergebnis">
+    <div class="flex shrink-0 items-center gap-1.5" aria-label="Ergebnis">
       <span
-        class="text-5xl font-extrabold leading-none"
+        class="text-4xl font-extrabold leading-none min-[380px]:text-5xl"
         [class]="isOwn(match.homeTeam) ? 'text-pink-600' : 'text-gray-900'"
         >{{ match.homeScore }}</span
       >
-      <span class="text-4xl font-bold leading-none text-gray-400">:</span>
+      <span class="text-3xl font-bold leading-none text-gray-400 min-[380px]:text-4xl">:</span>
       <span
-        class="text-5xl font-extrabold leading-none"
+        class="text-4xl font-extrabold leading-none min-[380px]:text-5xl"
         [class]="isOwn(match.awayTeam) ? 'text-pink-600' : 'text-gray-900'"
         >{{ match.awayScore }}</span
       >
@@ -48,14 +50,13 @@
     </div>
   }
 
-  <div class="mt-auto flex gap-2.5">
+  <!-- Side by side where both fit, stacked on narrow phones. -->
+  <div class="mt-auto flex flex-wrap gap-2.5">
     @if (reportNewsId) {
-      <a [routerLink]="['/news', reportNewsId]" class="btn-primary flex-1"
+      <a [routerLink]="['/news', reportNewsId]" class="btn-primary grow"
         >Spielbericht <span class="material-icons text-xl">article</span></a
       >
     }
-    <a [routerLink]="['/championship', match.season]" class="btn-secondary flex-1"
-      >Alle Ergebnisse</a
-    >
+    <a [routerLink]="['/championship', match.season]" class="btn-secondary grow">Alle Ergebnisse</a>
   </div>
 </article>
