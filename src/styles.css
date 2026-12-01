@@ -32,6 +32,13 @@
     @apply text-inherit no-underline;
   }
 
+  /* Touch feedback comes from the `press` utility and the controls' own active states. */
+  a,
+  button,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .material-icons {
     @apply select-none;
   }
@@ -106,6 +113,38 @@
 
 @utility pr-safe-* {
   padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+/*
+ * Touch targets: tap-area grows the hit box of a smaller control to at least 48 × 48px without
+ * changing its look (pointer-coarse only, so mouse hit boxes stay exact); press shrinks a control
+ * slightly while a finger presses it (instead of the browser's grey tap flash, see the base layer).
+ */
+@utility tap-area {
+  @variant pointer-coarse {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 3rem) / 2));
+    }
+  }
+}
+
+@utility press {
+  @variant pointer-coarse {
+    @variant motion-safe {
+      &:active {
+        scale: var(--press-scale, 0.96);
+      }
+    }
+  }
+}
+
+@utility legal-link {
+  /* Footer legal links: 48px tap targets on small screens, an inline text row from lg on. */
+  @apply inline-flex min-h-12 items-center hover:text-white lg:min-h-0;
 }
 
 /* Layout */
@@ -207,7 +246,7 @@
 
 /* Buttons: exactly one primary and one secondary style */
 @utility btn {
-  @apply inline-flex min-h-12 select-none items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold leading-6 transition-all duration-300 ease-in-out focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:pointer-events-none disabled:opacity-50;
+  @apply press inline-flex min-h-12 select-none items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold leading-6 transition-all duration-300 ease-in-out focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:pointer-events-none disabled:opacity-50;
 }
 
 @utility btn-primary {
@@ -220,7 +259,7 @@
 }
 
 @utility icon-btn {
-  @apply inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100 focus-visible:outline-solid dark:hover:bg-dark-surface-2 focus-visible:outline-2 focus-visible:outline-pink-600;
+  @apply tap-area press inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100 focus-visible:outline-solid dark:hover:bg-dark-surface-2 focus-visible:outline-2 focus-visible:outline-pink-600;
 }
 
 /* Cards */
@@ -230,7 +269,8 @@
 
 @utility card-interactive {
   /* Hover micro-interaction for news cards, player profiles etc. Combine with `group`. */
-  @apply card overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-navy-900/10 dark:inset-ring dark:inset-ring-white/5 dark:hover:shadow-black/40;
+  --press-scale: 0.98;
+  @apply press card overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-navy-900/10 dark:inset-ring dark:inset-ring-white/5 dark:hover:shadow-black/40;
 }
 
 @utility card-media {
@@ -290,7 +330,7 @@
 
 /* Chips & badges */
 @utility chip {
-  @apply inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:border-gray-400 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-2 dark:hover:border-dark-subtle;
+  @apply tap-area press inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:border-gray-400 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-2 dark:hover:border-dark-subtle;
 }
 
 @utility chip-active {
@@ -400,7 +440,10 @@
   /*
    * Horizontal chip rows on small screens: chips fade out under the edges, which shows that the row
    * scrolls. The fades are as wide as the row's padding, so the first and last chip stay crisp.
+   * Chips snap to the center (like the sliding indicator centers the active one), and the 4px
+   * vertical padding leaves room for the chips' 48px tap area (a scroller clips it otherwise).
    */
+  @apply max-lg:-my-1 max-lg:snap-x max-lg:snap-proximity max-lg:py-1 max-lg:*:snap-center;
   mask-image: linear-gradient(
     to right,
     transparent,
