@@ -60,7 +60,7 @@ Season/year lists (chips, newest-first) are derived from the Strapi data; routes
 
 **Data models**: Shared TypeScript interfaces live in `src/app/shared/` (MatchInfo, Standing, Scorer, Season, News with category, Album, Poll, Player, Member, page models, etc.).
 
-**Components**: 47 feature components declared in `AppModule` (`src/app/app.module.ts`). Each feature (e.g. gallery, tournament, team) has its own directory under `src/app/`.
+**Components**: standalone components, bootstrapped with `bootstrapApplication` (`src/main.ts`); app-wide providers (router, HTTP, animations) live in `src/app/app.config.ts`, services are `providedIn: 'root'`. Each feature (e.g. gallery, tournament, team) has its own directory under `src/app/`.
 
 **Deployment**: Production is served as static files by nginx (CloudPanel) on the VPS. Run `npm run build` and upload the *contents* of `dist/hvtdp/browser/` (`index.html`, hashed `*.js`/`*.css`, `assets/`, `media/`) directly into the site's document root, keeping the existing `api/` folder (remaining PHP endpoints). Strapi changes (content types, migrations, SMTP/password settings) are deployed separately, see `DEPLOY-VPS.md` in the Strapi repo — its checklist in section 5b comes before the website deploy. Verify with `curl -I https://www.hvtdpstainz.at/<main-[hash].js>` — a 404 means the files went to the wrong folder.
 
@@ -92,7 +92,7 @@ Video generation takes 15–45 minutes. Auth state is stored in `~/.notebooklm/`
 
 ## Key Conventions
 
-- All new routes must be added to both `src/app/app-routing/routes.ts` and declared/imported in `src/app/app.module.ts`.
+- New routes go into `src/app/app-routing/routes.ts` (components are standalone, no module registration).
 - Photo album import tooling lives in `scripts/` — shell scripts produce CSV data consumed by the backend.
 - Angular Material is the primary component library; Tailwind is used for layout/spacing utilities.
 - Tailwind 4 is configured in `src/styles.css` (no `tailwind.config.js`): `@theme` holds the navy/dark colors (the gray/pink palettes are Tailwind 4's own); hex copies of them live in `src/assets/js/chatbot.js`, `theme.service.ts` and the `theme-color` meta tag; PostCSS via `.postcssrc.json` (the Angular builder reads only JSON configs). Global third-party CSS (Material theme, Material Icons) is imported into `layer(base)` there — unlayered CSS would override every utility. Component classes are `@utility` blocks; the dark-mode color mappings sit in `@layer utilities`.

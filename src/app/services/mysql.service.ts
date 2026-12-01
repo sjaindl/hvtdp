@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Survey } from '../shared/survey';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class MysqlService {
   private http = inject(HttpClient);
 
