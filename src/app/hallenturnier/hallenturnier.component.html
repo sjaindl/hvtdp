@@ -26,7 +26,7 @@
         [src]="tournament.imageUrl"
         [alt]="tournament.title"
         appZoomable
-        class="-mx-4 aspect-[3/2] w-[calc(100%+2rem)] max-w-none object-cover lg:order-2 lg:mx-0 lg:w-[580px] lg:rounded-2xl"
+        class="-mx-4 aspect-3/2 w-[calc(100%+2rem)] max-w-none object-cover lg:order-2 lg:mx-0 lg:w-[580px] lg:rounded-2xl"
       />
       <div class="flex flex-1 flex-col gap-3 py-6 lg:py-0">
         <div class="flex items-center gap-2.5">
@@ -218,7 +218,7 @@
             </div>
             <!-- Honeypot: invisible for people, filled in by bots. -->
             <input
-              class="absolute -left-[9999px] h-px w-px opacity-0"
+              class="absolute left-[-9999px] h-px w-px opacity-0"
               formControlName="website"
               tabindex="-1"
               autocomplete="off"

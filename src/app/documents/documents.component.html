@@ -31,7 +31,7 @@
 
   @for (group of groups; track group.title) {
     <section class="flex flex-col gap-2.5 lg:gap-3.5">
-      <h2 class="text-xl font-bold text-gray-900 lg:text-[22px]">{{ group.title }}</h2>
+      <h2 class="text-xl font-bold text-gray-900 lg:text-[22px] lg:leading-7">{{ group.title }}</h2>
       <div class="grid gap-2.5 lg:grid-cols-2 lg:gap-4">
         @for (item of group.items; track item.document.title + item.document.date) {
           <button

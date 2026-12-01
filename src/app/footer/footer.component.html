@@ -5,13 +5,30 @@
         <div class="flex items-center gap-3">
           <img src="hvtdp.png" alt="" class="h-[50px] w-10 object-contain" />
           <div>
-            <p class="text-lg font-extrabold leading-tight lg:text-xl">HV TDP Stainz</p>
+            <p class="text-lg font-extrabold leading-tight lg:text-xl lg:leading-7">
+              HV TDP Stainz
+            </p>
             <p class="text-[13px] text-gray-400 lg:hidden">Hobbyfußball seit 2014</p>
           </div>
         </div>
         <p class="hidden max-w-xs text-sm leading-relaxed text-gray-400 lg:block">
           Der Hobbyfußballverein aus Stainz. Gemeinschaft, Sport und jede Menge Spaß seit 2014.
         </p>
+        @if (visits) {
+          <div class="flex max-w-xs items-center gap-3 rounded-2xl bg-white/10 p-3.5">
+            <span
+              class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-pink-600 text-white"
+            >
+              <span class="material-icons text-[22px]">visibility</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="text-2xl font-extrabold leading-tight text-pink-300">{{ visits }}</span>
+              <span class="text-[13px] font-medium text-navy-100"
+                >Website-Aufrufe seit 23.07.2018</span
+              >
+            </div>
+          </div>
+        }
       </div>
 
       <nav class="hidden flex-col gap-3 lg:flex" aria-label="Verein">
@@ -65,12 +82,7 @@
     <div
       class="flex flex-col gap-1 border-t border-white/10 pt-6 text-sm text-gray-400 lg:flex-row lg:justify-between"
     >
-      <p>
-        © 2014–{{ currentYear }} HV TDP Stainz
-        @if (sessions) {
-          <span class="hidden sm:inline"> · {{ sessions }} Website-Aufrufe seit 23.07.2018</span>
-        }
-      </p>
+      <p>© 2014–{{ currentYear }} HV TDP Stainz</p>
       <p>
         <a routerLink="/impressum" class="hover:text-white">Impressum</a> ·
         <a routerLink="/datenschutz" class="hover:text-white">Datenschutz</a> ·

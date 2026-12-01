@@ -7,15 +7,15 @@ const COLORS = {
   light: {
     window: '#ffffff',
     botMessage: '#eef0ff',
-    botText: '#1f2937',
+    botText: '#1e2939',
     input: '#ffffff',
-    inputText: '#111827',
-    muted: '#6b7280',
-    tooltip: '#111827',
+    inputText: '#101828',
+    muted: '#6a7282',
+    tooltip: '#101828',
     tooltipText: '#ffffff',
     prompt: '#fdf2f8',
-    promptText: '#be185d',
-    promptBorder: '#fbcfe8',
+    promptText: '#c6005c',
+    promptBorder: '#fccee8',
   },
   dark: {
     window: '#141a3f',
@@ -27,11 +27,11 @@ const COLORS = {
     tooltip: '#222a5c',
     tooltipText: '#f1f2ff',
     prompt: '#3a1534',
-    promptText: '#f9a8d4',
+    promptText: '#fda5d5',
     promptBorder: 'rgb(244 114 182 / 0.25)',
   },
 };
-const PINK = '#db2777';
+const PINK = '#e60076';
 const NAVY = '#000080';
 
 const isDark = () => document.documentElement.classList.contains('dark');

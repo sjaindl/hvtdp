@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { StatisticsService } from '../services/statistics.service';
 import { CLUB_NAV, PARTNERS, SOCIAL_LINKS } from '../shared/navigation';
@@ -8,6 +8,7 @@ import { CookieConsentService } from '../ui/cookie-banner/cookie-consent.service
   selector: 'app-footer',
   templateUrl: './footer.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterModule],
 })
 export class FooterComponent implements OnInit {
@@ -20,12 +21,22 @@ export class FooterComponent implements OnInit {
     ['/about', '/membership', '/fanshop', '/contact'].includes(item.path)
   );
 
-  sessions: string | null = null;
+  /** Website visits since 23.07.2018, with thousands separators (41.125). */
+  visits: string | null = null;
   currentYear = new Date().getFullYear();
 
   ngOnInit() {
-    this.statisticsService.getVisitorCount().subscribe((sessions) => {
-      this.sessions = sessions;
+    // The PHP endpoint answers plain-text errors when the DB fails: keep the card hidden then.
+    this.statisticsService.getVisitorCount().subscribe({
+      next: (count) => (this.visits = FooterComponent.formatVisits(count)),
+      error: () => (this.visits = null),
     });
+  }
+
+  static formatVisits(count: string | number | null): string | null {
+    const value = Number(count);
+    return count !== null && count !== '' && Number.isFinite(value) && value > 0
+      ? value.toLocaleString('de-DE') // de-AT groups with a space (41 125)
+      : null;
   }
 }

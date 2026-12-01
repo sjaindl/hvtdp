@@ -1,4 +1,11 @@
-import { Component, ElementRef, ViewChild, effect, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  ViewChild,
+  effect,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { ImageViewerService } from './image-viewer.service';
@@ -6,6 +13,7 @@ import { ImageViewerService } from './image-viewer.service';
 @Component({
   selector: 'app-image-viewer-host',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './image-viewer-host.component.html',
 })
 export class ImageViewerHostComponent {

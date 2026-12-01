@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Meta, Title } from '@angular/platform-browser';
 import { PassworddialogComponent } from '../passworddialog/passworddialog.component';
@@ -34,6 +34,7 @@ interface DocumentGroup {
   selector: 'app-documents',
   templateUrl: './documents.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatDialogModule, EmptyStateComponent, PageIntroComponent],
 })
 export class DocumentsComponent implements OnInit {

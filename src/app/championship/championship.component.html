@@ -1,5 +1,8 @@
 <app-page-intro
-  [eyebrow]="'STT-Meisterschaft' + (seasonInfo?.league ? ' · ' + seasonInfo?.league : '')"
+  [eyebrow]="
+    'STT-Meisterschaft' +
+    (seasonInfo?.league ? ' · ' + seasonInfo?.league : '')
+  "
   [title]="'Meisterschaft ' + formatSeason(season)"
   [alignEnd]="true"
 >
@@ -58,7 +61,7 @@
         <ol class="flex flex-col gap-2.5 lg:hidden">
           @for (row of standings; track row.team) {
             <li
-              class="flex items-center gap-3.5 rounded-2xl p-4 shadow-sm"
+              class="flex items-center gap-3.5 rounded-2xl p-4 shadow-xs"
               [class]="
                 isOwn(row.team)
                   ? 'border-2 border-pink-600 bg-pink-50'
@@ -92,7 +95,7 @@
         <!-- Desktop: table -->
         @if (standings.length) {
           <div
-            class="hidden overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm lg:block"
+            class="hidden overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xs lg:block"
           >
             <table class="w-full text-left">
               <thead
@@ -150,9 +153,7 @@
       </section>
 
       <!-- Next match + scorers -->
-      <aside
-        class="flex flex-col gap-4 py-4 lg:gap-6 lg:p-0"
-      >
+      <aside class="flex flex-col gap-4 py-4 lg:gap-6 lg:p-0">
         @if (nextMatch) {
           <app-next-match [match]="nextMatch"></app-next-match>
         }

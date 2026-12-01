@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
@@ -19,6 +19,7 @@ const PLAYER_OF_SEASON_VOTING_COOKIE_KEY = 'player_of_season_voted';
   selector: 'app-player-of-the-season',
   templateUrl: './playeroftheseason.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RouterModule,
     EmptyStateComponent,

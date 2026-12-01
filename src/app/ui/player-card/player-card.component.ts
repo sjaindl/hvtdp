@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Player } from '../../shared/player';
 import { ZoomableDirective } from '../image-viewer/zoomable.directive';
 
@@ -8,6 +8,7 @@ import { ZoomableDirective } from '../image-viewer/zoomable.directive';
   standalone: true,
   imports: [ZoomableDirective],
   host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './player-card.component.html',
 })
 export class PlayerCardComponent {

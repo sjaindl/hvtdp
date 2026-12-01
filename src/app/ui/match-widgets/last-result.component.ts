@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MatchInfo } from '../../shared/match-info';
 import { MatchUtil } from '../../shared/utils/match.util';
@@ -10,6 +10,7 @@ import { MatchUtil } from '../../shared/utils/match.util';
   standalone: true,
   imports: [RouterModule, NgTemplateOutlet],
   host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './last-result.component.html',
 })
 export class LastResultComponent {

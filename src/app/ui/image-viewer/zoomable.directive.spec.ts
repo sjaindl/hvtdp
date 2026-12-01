@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImageViewerService, ViewerImage } from './image-viewer.service';
 import { ZoomableDirective } from './zoomable.directive';
@@ -6,6 +6,7 @@ import { ZoomableDirective } from './zoomable.directive';
 @Component({
   standalone: true,
   imports: [ZoomableDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <img
       id="single"

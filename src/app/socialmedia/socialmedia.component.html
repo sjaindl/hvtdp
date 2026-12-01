@@ -20,7 +20,7 @@
       <label class="flex shrink-0 items-center gap-2 text-sm font-semibold text-navy-100">
         Spieler
         <select
-          class="form-select w-auto min-w-[12rem]"
+          class="form-select w-auto min-w-48"
           [value]="player ?? ''"
           (change)="selectPlayer($any($event.target).value || null)"
         >
@@ -63,22 +63,17 @@
 
   @for (item of items; track item.match.id) {
     <section class="flex flex-col gap-3 lg:gap-4">
-      <div class="flex items-end justify-between gap-3">
-        <div class="min-w-0">
-          <p class="text-[13px] font-semibold text-pink-600">{{ meta(item.match) }}</p>
-          <h2 class="text-[19px] font-bold leading-snug text-gray-900 lg:text-[22px]">
-            {{ title(item.match) }}
-            @if (scoreLabel(item.match)) {
-              <span class="ml-1 whitespace-nowrap">{{ scoreLabel(item.match) }}</span>
-            }
-          </h2>
-          @if (item.match.additionalInfo) {
-            <p class="text-sm text-gray-600">{{ item.match.additionalInfo }}</p>
+      <div>
+        <p class="text-[13px] font-semibold text-pink-600">{{ meta(item.match) }}</p>
+        <h2 class="text-[19px] font-bold leading-snug text-gray-900 lg:text-[22px]">
+          {{ title(item.match) }}
+          @if (scoreLabel(item.match)) {
+            <span class="ml-1 whitespace-nowrap">{{ scoreLabel(item.match) }}</span>
           }
-        </div>
-        <span class="badge-neutral shrink-0"
-          >{{ item.videos.length }} {{ item.videos.length === 1 ? 'Video' : 'Videos' }}</span
-        >
+        </h2>
+        @if (item.match.additionalInfo) {
+          <p class="text-sm text-gray-600">{{ item.match.additionalInfo }}</p>
+        }
       </div>
       <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         @for (video of item.videos; track video.url) {

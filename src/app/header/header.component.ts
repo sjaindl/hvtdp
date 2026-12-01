@@ -1,4 +1,11 @@
-import { AnimationCallbackEvent, Component, ElementRef, HostListener, inject } from '@angular/core';
+import {
+  AnimationCallbackEvent,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
 import { CLUB_NAV, HIGHLIGHTS_NAV, MAIN_NAV, NavItem, SOCIAL_LINKS } from '../shared/navigation';
@@ -11,6 +18,7 @@ import { ThemeService } from '../ui/theme/theme.service';
   selector: 'app-header',
   templateUrl: './header.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterModule, SlidingIndicatorDirective],
 })
 export class HeaderComponent {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ViewerImage } from '../image-viewer/image-viewer.service';
 import { ZoomableDirective } from '../image-viewer/zoomable.directive';
 
@@ -12,6 +12,7 @@ import { ZoomableDirective } from '../image-viewer/zoomable.directive';
   standalone: true,
   imports: [ZoomableDirective],
   host: { class: 'relative block h-full w-full overflow-hidden bg-gray-100' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './fitted-image.component.html',
 })
 export class FittedImageComponent {

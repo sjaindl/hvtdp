@@ -21,7 +21,7 @@
   </div>
 } @else if (page) {
   <article class="page-container flex flex-col items-center gap-6 pb-12 pt-6 lg:pb-16 lg:pt-10">
-    <header class="flex w-full max-w-prose flex-col gap-2">
+    <header class="flex w-full max-w-article flex-col gap-2">
       <h1 class="page-title">{{ page.title }}</h1>
       @if (page.asOf) {
         <p class="meta">{{ page.asOf }}</p>
@@ -35,6 +35,6 @@
         </p>
       }
     </header>
-    <div class="prose-hv w-full max-w-prose" [innerHTML]="html"></div>
+    <div class="prose-hv w-full max-w-article" [innerHTML]="html"></div>
   </article>
 }

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { EMPTY, Subject, Subscription, catchError, combineLatest, forkJoin, switchMap } from 'rxjs';
@@ -21,6 +21,7 @@ import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indic
   selector: 'app-championship',
   templateUrl: './championship.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RouterModule,
     EmptyStateComponent,

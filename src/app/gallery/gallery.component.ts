@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Observable, Subscription, combineLatest, switchMap } from 'rxjs';
@@ -19,6 +19,7 @@ const PHOTO_PAGE_SIZE = 24;
   selector: 'app-gallery',
   templateUrl: './gallery.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RouterModule,
     EmptyStateComponent,

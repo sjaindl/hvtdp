@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Route, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
 import { leafRoute } from './app-routing/route-transitions';
@@ -12,6 +12,7 @@ import { ToastHostComponent } from './ui/toast/toast-host.component';
   selector: 'app-root',
   templateUrl: './app.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RouterModule,
     HeaderComponent,

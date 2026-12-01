@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
@@ -20,6 +20,7 @@ const GOAL_OF_SEASON_VOTING_COOKIE_KEY = 'goal_of_season_voted';
   selector: 'app-goal-of-the-season',
   templateUrl: './goaloftheseason.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     RouterModule,
     EmptyStateComponent,

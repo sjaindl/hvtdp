@@ -28,10 +28,10 @@
     <h2 class="section-title">Alle 24 Türchen</h2>
     <div class="flex gap-4 text-[13px] font-medium text-gray-600">
       <span class="flex items-center gap-1.5"
-        ><span class="h-3.5 w-3.5 rounded bg-gray-800"></span>Geöffnet</span
+        ><span class="h-3.5 w-3.5 rounded-sm bg-gray-800"></span>Geöffnet</span
       >
       <span class="flex items-center gap-1.5"
-        ><span class="h-3.5 w-3.5 rounded border-2 border-pink-100 bg-pink-50"></span>Noch
+        ><span class="h-3.5 w-3.5 rounded-sm border-2 border-pink-100 bg-pink-50"></span>Noch
         verschlossen</span
       >
     </div>
@@ -71,7 +71,7 @@
 
 @if (openDay !== null) {
   <div
-    class="fixed inset-0 z-[70] flex flex-col bg-gray-900"
+    class="fixed inset-0 z-70 flex flex-col bg-gray-900"
     role="dialog"
     aria-modal="true"
     [attr.aria-label]="'Türchen ' + openDay"

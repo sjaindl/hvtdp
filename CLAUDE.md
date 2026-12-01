@@ -14,7 +14,7 @@ Angular website for the HV TDP Stainz football club. Covers news, team info, cha
 # Development server (http://localhost:4200)
 npm start
 
-# Production build (output: dist/hvtdp)
+# Production build (output: dist/hvtdp/browser)
 npm run build
 
 # Run unit tests (Karma/Jasmine)
@@ -39,7 +39,7 @@ ng generate service src/app/services/<name>
 
 ## Architecture
 
-**Framework**: Angular 21 with Angular Material and Tailwind CSS (an Express SSR setup exists, see Deployment).
+**Framework**: Angular 22 (esbuild `@angular/build:application` builder, TypeScript 6.0, Node >= 24.15, see `.nvmrc`) with Angular Material and Tailwind CSS 4 (an Express SSR setup exists, see Deployment). Components still use `ChangeDetectionStrategy.Eager` (added by the v22 migration to keep the old default); the `prefer-on-push` lint rule is off until they move to OnPush.
 
 **Routing**: Hash-based (`#`) routing defined in `src/app/app-routing/routes.ts` with 30+ routes.
 
@@ -65,14 +65,14 @@ Season/year lists (chips, newest-first) are derived from the Strapi data; routes
 
 **Components**: 47 feature components declared in `AppModule` (`src/app/app.module.ts`). Each feature (e.g. gallery, tournament, team) has its own directory under `src/app/`.
 
-**Deployment**: Production is served as static files by nginx (CloudPanel) on the VPS. Run `npm run build` and upload the *contents* of `dist/hvtdp/` (`index.html`, hashed `*.js`/`*.css`, `assets/`) directly into the site's document root, keeping the existing `api/` folder (remaining PHP endpoints). Strapi changes (content types, migrations, SMTP/password settings) are deployed separately, see `DEPLOY-VPS.md` in the Strapi repo — its checklist in section 5b comes before the website deploy. Verify with `curl -I https://www.hvtdpstainz.at/<main.[hash].js>` — a 404 means the files went to the wrong folder. `server.ts` (Express SSR, `npm run serve:ssr:hvtdp`) exists but is not used in production.
+**Deployment**: Production is served as static files by nginx (CloudPanel) on the VPS. Run `npm run build` and upload the *contents* of `dist/hvtdp/browser/` (`index.html`, hashed `*.js`/`*.css`, `assets/`, `media/`) directly into the site's document root, keeping the existing `api/` folder (remaining PHP endpoints). Strapi changes (content types, migrations, SMTP/password settings) are deployed separately, see `DEPLOY-VPS.md` in the Strapi repo — its checklist in section 5b comes before the website deploy. Verify with `curl -I https://www.hvtdpstainz.at/<main-[hash].js>` — a 404 means the files went to the wrong folder. `server.ts` (Express SSR, `npm run serve:ssr:hvtdp`) exists but is not used in production.
 
 **Third-party integrations and privacy**:
 - Flowise AI chatbot (`src/assets/js/chatbot.js`, loaded in `src/index.html`; the embed script is served from this site via the npm package `flowise-embed`, see `angular.json` assets)
 - Google Analytics 4 is loaded by `src/app/services/analytics.service.ts` **only after consent** in the cookie banner (`cookieconsent_status` cookie); never add tracking snippets to `index.html`
 - SurveyHero surveys: the embed script is loaded only on `/surveys` (`SurveysComponent`)
 - Google Maps on the contact page loads only after "Karte laden"; YouTube videos use youtube-nocookie and load on play
-- Fonts (Inter, Material Icons) are self-hosted via npm (`@fontsource/inter`, `material-icons` in `angular.json` styles) — no Google Fonts
+- Fonts (Inter, Material Icons) are self-hosted via npm (`@fontsource/inter` in `angular.json` styles, `material-icons` imported in `src/styles.css`) — no Google Fonts
 - Impressum and Datenschutzerklärung are Strapi `legal-page` entries (`/impressum`, `/datenschutz`); update the privacy text when adding a new third-party service
 
 ## NotebookLM Skill
@@ -98,5 +98,6 @@ Video generation takes 15–45 minutes. Auth state is stored in `~/.notebooklm/`
 - All new routes must be added to both `src/app/app-routing/routes.ts` and declared/imported in `src/app/app.module.ts`.
 - Photo album import tooling lives in `scripts/` — shell scripts produce CSV data consumed by the backend.
 - Angular Material is the primary component library; Tailwind is used for layout/spacing utilities.
+- Tailwind 4 is configured in `src/styles.css` (no `tailwind.config.js`): `@theme` holds the navy/dark colors (the gray/pink palettes are Tailwind 4's own); hex copies of them live in `src/assets/js/chatbot.js`, `theme.service.ts` and the `theme-color` meta tag; PostCSS via `.postcssrc.json` (the Angular builder reads only JSON configs). Global third-party CSS (Material theme, Material Icons) is imported into `layer(base)` there — unlayered CSS would override every utility. Component classes are `@utility` blocks; the dark-mode color mappings sit in `@layer utilities`.
 - Dark mode: `ThemeService` (`src/app/ui/theme/`) sets `dark` on `<html>` (header toggle, saved as `hvtdp-theme` in localStorage, otherwise the system setting; `src/assets/js/theme-init.js`, loaded blocking in `index.html`, applies it before the first paint). Component classes in `src/styles.css` carry their own `dark:` colors; gray/white/pink color utilities in templates are mapped centrally at the end of `styles.css`. Add an explicit `dark:` class only where an element should keep a different color (e.g. `dark:bg-white` for partner logos).
 - Cookie consent is handled by `CookieBannerComponent` (`src/app/ui/cookie-banner/`), which switches Analytics on or off.
