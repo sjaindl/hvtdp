@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -22,7 +22,7 @@ const PHONE = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]*$/;
   selector: 'app-club-event',
   templateUrl: './club-event.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, EmptyStateComponent, ZoomableDirective],
 })
 export class ClubEventComponent implements OnInit {
@@ -36,16 +36,16 @@ export class ClubEventComponent implements OnInit {
   private readonly markdown = new Marked({ breaks: true, gfm: true });
   readonly clubEmail = CLUB_EMAIL;
 
-  event: ClubEvent | null = null;
-  descriptionHtml = '';
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly event = signal<ClubEvent | null>(null);
+  readonly descriptionHtml = signal('');
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
 
   form: FormGroup;
-  submitted = false;
-  busy = false;
-  formErrors: Record<string, string> = {};
+  readonly submitted = signal(false);
+  readonly busy = signal(false);
+  readonly formErrors = signal<Record<string, string>>({});
 
   private readonly messages: Record<string, Record<string, string>> = {
     name: {
@@ -95,24 +95,24 @@ export class ClubEventComponent implements OnInit {
   }
 
   get isOrder(): boolean {
-    return this.event?.formType === 'order';
+    return this.event()?.formType === 'order';
   }
 
   /** "15 €" for 5 ducks à 3 €. */
   get total(): string {
     const quantity = Number(this.form.value.quantity) || 0;
-    const price = this.event?.price ?? 0;
+    const price = this.event()?.price ?? 0;
     const sum = quantity * price;
     return Number.isInteger(sum) ? `${sum} €` : formatPrice(sum);
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.pageService.getEvent(this.slug).subscribe({
       next: (event) => {
-        this.event = event;
-        this.descriptionHtml = event ? (this.markdown.parse(event.description) as string) : '';
-        this.loaded = true;
+        this.event.set(event);
+        this.descriptionHtml.set(event ? (this.markdown.parse(event.description) as string) : '');
+        this.loaded.set(true);
         if (event) {
           this.configureForm(event);
           this.titleService.setTitle(`HV TDP Stainz: ${event.title}`);
@@ -123,9 +123,9 @@ export class ClubEventComponent implements OnInit {
         }
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
   }
@@ -158,7 +158,7 @@ export class ClubEventComponent implements OnInit {
           .join(' ');
       }
     }
-    this.formErrors = errors;
+    this.formErrors.set(errors);
   }
 
   scrollToForm() {
@@ -175,16 +175,17 @@ export class ClubEventComponent implements OnInit {
   }
 
   onSubmit() {
-    if (!this.event || this.form.invalid) {
+    const event = this.event();
+    if (!event || this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateErrors(true);
       return;
     }
     const value = this.form.value;
-    this.busy = true;
+    this.busy.set(true);
     this.pageService
       .registerEvent({
-        event: this.event.slug,
+        event: event.slug,
         name: value.name,
         email: value.email,
         phone: value.phone ?? '',
@@ -195,11 +196,11 @@ export class ClubEventComponent implements OnInit {
       })
       .subscribe({
         next: () => {
-          this.busy = false;
-          this.submitted = true;
+          this.busy.set(false);
+          this.submitted.set(true);
         },
         error: (error: unknown) => {
-          this.busy = false;
+          this.busy.set(false);
           this.toastService.showError('Senden fehlgeschlagen', error, 'Erneut', () =>
             this.onSubmit()
           );

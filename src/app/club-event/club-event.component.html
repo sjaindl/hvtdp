@@ -1,17 +1,17 @@
-@if (failed) {
+@if (failed()) {
   <div class="page-container py-10">
     <app-empty-state
       icon="error_outline"
       tone="error"
       title="Daten konnten nicht geladen werden"
-      [text]="errorText"
+      [text]="errorText()"
     >
       <button type="button" class="btn-primary" (click)="load()">
         Erneut versuchen <span class="material-icons text-xl">refresh</span>
       </button>
     </app-empty-state>
   </div>
-} @else if (loaded && !event?.active) {
+} @else if (loaded() && !event()?.active) {
   <div class="page-container py-10">
     <app-empty-state
       icon="event"
@@ -19,7 +19,7 @@
       text="Sobald der nächste Termin feststeht, findest du hier alle Infos und die Anmeldung."
     ></app-empty-state>
   </div>
-} @else if (event) {
+} @else if (event(); as event) {
   <section class="hero">
     <div class="page-container flex flex-col lg:flex-row lg:items-center lg:gap-12 lg:py-12">
       @if (event.imageUrl) {
@@ -76,8 +76,8 @@
 
     <div class="grid gap-4 lg:grid-cols-[1fr_460px] lg:items-start lg:gap-8">
       <div class="flex flex-col gap-4">
-        @if (descriptionHtml) {
-          <div class="prose-hv max-w-article" [innerHTML]="descriptionHtml"></div>
+        @if (descriptionHtml()) {
+          <div class="prose-hv max-w-article" [innerHTML]="descriptionHtml()"></div>
         }
 
         @if (event.bank; as bank) {
@@ -119,8 +119,7 @@
 
         <p class="text-sm text-gray-600">
           Fragen? Schreib uns an
-          <a class="font-semibold text-pink-600" [href]="'mailto:' + clubEmail">{{ clubEmail }}</a
-          >.
+          <a class="font-semibold text-pink-600" [href]="'mailto:' + clubEmail">{{ clubEmail }}</a>.
         </p>
       </div>
 
@@ -131,7 +130,7 @@
             [title]="isOrder ? 'Die Bestellung ist geschlossen' : 'Die Anmeldung ist geschlossen'"
             text="Bei Fragen erreichst du uns per E-Mail."
           ></app-empty-state>
-        } @else if (submitted) {
+        } @else if (submitted()) {
           <app-empty-state
             icon="check_circle"
             tone="pink"
@@ -157,8 +156,8 @@
                 placeholder="Vor- und Nachname"
                 autocomplete="name"
               />
-              @if (formErrors['name']) {
-                <p class="mt-1 text-sm text-pink-700">{{ formErrors['name'] }}</p>
+              @if (formErrors()['name']) {
+                <p class="mt-1 text-sm text-pink-700">{{ formErrors()['name'] }}</p>
               }
             </div>
             <div>
@@ -171,8 +170,8 @@
                 placeholder="name@beispiel.at"
                 autocomplete="email"
               />
-              @if (formErrors['email']) {
-                <p class="mt-1 text-sm text-pink-700">{{ formErrors['email'] }}</p>
+              @if (formErrors()['email']) {
+                <p class="mt-1 text-sm text-pink-700">{{ formErrors()['email'] }}</p>
               }
             </div>
             <div>
@@ -186,8 +185,8 @@
                 formControlName="phone"
                 autocomplete="tel"
               />
-              @if (formErrors['phone']) {
-                <p class="mt-1 text-sm text-pink-700">{{ formErrors['phone'] }}</p>
+              @if (formErrors()['phone']) {
+                <p class="mt-1 text-sm text-pink-700">{{ formErrors()['phone'] }}</p>
               }
             </div>
             @if (isOrder) {
@@ -200,8 +199,8 @@
                   placeholder="Straße, PLZ Ort"
                   autocomplete="street-address"
                 />
-                @if (formErrors['address']) {
-                  <p class="mt-1 text-sm text-pink-700">{{ formErrors['address'] }}</p>
+                @if (formErrors()['address']) {
+                  <p class="mt-1 text-sm text-pink-700">{{ formErrors()['address'] }}</p>
                 }
               </div>
               <div>
@@ -214,8 +213,8 @@
                   class="form-input"
                   formControlName="quantity"
                 />
-                @if (formErrors['quantity']) {
-                  <p class="mt-1 text-sm text-pink-700">{{ formErrors['quantity'] }}</p>
+                @if (formErrors()['quantity']) {
+                  <p class="mt-1 text-sm text-pink-700">{{ formErrors()['quantity'] }}</p>
                 }
                 @if (event.price) {
                   <p class="mt-1.5 text-sm font-semibold text-gray-700">Summe: {{ total }}</p>
@@ -230,8 +229,8 @@
                   formControlName="teamName"
                   placeholder="z. B. Die Kugelblitze"
                 />
-                @if (formErrors['teamName']) {
-                  <p class="mt-1 text-sm text-pink-700">{{ formErrors['teamName'] }}</p>
+                @if (formErrors()['teamName']) {
+                  <p class="mt-1 text-sm text-pink-700">{{ formErrors()['teamName'] }}</p>
                 }
               </div>
             }
@@ -243,7 +242,7 @@
               autocomplete="off"
               aria-hidden="true"
             />
-            <button type="submit" class="btn-primary w-full" [disabled]="busy">
+            <button type="submit" class="btn-primary w-full" [disabled]="busy()">
               {{ isOrder ? 'Kostenpflichtig bestellen' : 'Anmeldung absenden' }}
               <span class="material-icons text-xl">send</span>
             </button>

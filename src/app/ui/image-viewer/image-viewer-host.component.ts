@@ -13,7 +13,7 @@ import { ImageViewerService } from './image-viewer.service';
 @Component({
   selector: 'app-image-viewer-host',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './image-viewer-host.component.html',
 })
 export class ImageViewerHostComponent {

@@ -27,8 +27,8 @@ describe('AdventComponent', () => {
     http
       .expectOne((r) => r.url === url && r.params.get('fields[0]') === 'year')
       .flush(page([{ year: '2023' }, { year: '2021' }]));
-    expect(component.season).toBe('2023');
-    expect(component.seasons).toEqual(['2023', '2021']);
+    expect(component.season()).toBe('2023');
+    expect(component.seasons()).toEqual(['2023', '2021']);
     const request = http.expectOne((r) => r.url === url && r.params.has('filters[year][$eq]'));
     expect(request.request.params.get('filters[year][$eq]')).toBe('2023');
     request.flush(

@@ -7,7 +7,7 @@ import { Title, Meta } from '@angular/platform-browser';
   templateUrl: './stadionfest.component.html',
   styleUrls: ['./stadionfest.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
 })
 export class StadionFestComponent implements OnInit {

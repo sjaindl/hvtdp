@@ -8,52 +8,52 @@
       appSlidingIndicator
       aria-label="Saison wählen"
     >
-      @for (item of seasons; track item) {
+      @for (item of seasons(); track item) {
         <a
           [routerLink]="['/social', item]"
-          [class]="!player && item === season ? 'chip-active' : 'chip'"
+          [class]="!player() && item === season() ? 'chip-active' : 'chip'"
           >{{ formatSeason(item) }}</a
         >
       }
     </div>
-    @if (players.length) {
+    @if (players().length) {
       <label class="flex shrink-0 items-center gap-2 text-sm font-semibold text-navy-100">
         Spieler
         <select
           class="form-select w-auto min-w-48"
-          [value]="player ?? ''"
+          [value]="player() ?? ''"
           (change)="selectPlayer($any($event.target).value || null)"
         >
           <option value="">Alle Spieler</option>
-          @for (entry of players; track entry.name) {
+          @for (entry of players(); track entry.name) {
             <option [value]="entry.name">{{ entry.name }} ({{ entry.count }})</option>
           }
         </select>
       </label>
     }
   </div>
-  @if (player) {
-    <p class="meta">Alle Tore von {{ player }} aus allen Saisonen</p>
+  @if (player()) {
+    <p class="meta">Alle Tore von {{ player() }} aus allen Saisonen</p>
   }
 </app-page-intro>
 
 <div
   class="page-container flex flex-col gap-8 py-6 lg:gap-12 lg:py-10"
-  [appContentSwap]="contentKey"
-  [busy]="loading"
+  [appContentSwap]="contentKey()"
+  [busy]="loading()"
 >
-  @if (failed) {
+  @if (failed()) {
     <app-empty-state
       icon="error_outline"
       tone="error"
       title="Videos konnten nicht geladen werden"
-      [text]="errorText"
+      [text]="errorText()"
     >
       <button type="button" class="btn-primary" (click)="load()">
         Erneut versuchen <span class="material-icons text-xl">refresh</span>
       </button>
     </app-empty-state>
-  } @else if (loaded && !items.length) {
+  } @else if (loaded() && !items().length) {
     <app-empty-state
       icon="smart_display"
       title="Noch keine Videos"
@@ -61,7 +61,7 @@
     ></app-empty-state>
   }
 
-  @for (item of items; track item.match.id) {
+  @for (item of items(); track item.match.id) {
     <section class="flex flex-col gap-3 lg:gap-4">
       <div>
         <p class="text-[13px] font-semibold text-pink-600">{{ meta(item.match) }}</p>

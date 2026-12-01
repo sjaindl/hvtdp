@@ -5,7 +5,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
   selector: 'app-vote-bar',
   standalone: true,
   host: { class: 'block' },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vote-bar.component.html',
 })
 export class VoteBarComponent {

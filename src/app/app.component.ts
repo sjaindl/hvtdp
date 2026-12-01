@@ -12,7 +12,7 @@ import { ToastHostComponent } from './ui/toast/toast-host.component';
   selector: 'app-root',
   templateUrl: './app.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterModule,
     HeaderComponent,

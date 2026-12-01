@@ -6,6 +6,7 @@ import {
   ViewChild,
   inject,
   ChangeDetectionStrategy,
+  signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
@@ -35,7 +36,7 @@ interface Order {
   selector: 'app-fanshop',
   templateUrl: './fanshop.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     EmptyStateComponent,
@@ -57,12 +58,12 @@ export class FanshopComponent implements OnInit, OnDestroy {
   readonly priceLabel = priceLabel;
   readonly formatPrice = formatPrice;
 
-  items: Item[] = [];
-  categories: string[] = [];
+  readonly items = signal<Item[]>([]);
+  readonly categories = signal<string[]>([]);
   selectedCategory = 'Alle';
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
 
   order: Order | null = null;
   @ViewChild('orderBackdrop') orderBackdrop?: ElementRef<HTMLElement>;
@@ -83,25 +84,25 @@ export class FanshopComponent implements OnInit, OnDestroy {
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.shopService.getItems().subscribe({
       next: (items) => {
-        this.items = items;
-        this.categories = ['Alle', ...new Set(this.items.map((item) => item.category))];
-        this.loaded = true;
+        this.items.set(items);
+        this.categories.set(['Alle', ...new Set(this.items().map((item) => item.category))]);
+        this.loaded.set(true);
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
   }
 
   get filteredItems(): Item[] {
     return this.selectedCategory === 'Alle'
-      ? this.items
-      : this.items.filter((item) => item.category === this.selectedCategory);
+      ? this.items()
+      : this.items().filter((item) => item.category === this.selectedCategory);
   }
 
   openOrder(item: Item) {

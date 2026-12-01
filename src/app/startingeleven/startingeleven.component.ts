@@ -11,7 +11,7 @@ const REDIRECT_DELAY_MS = 3000;
   templateUrl: './startingeleven.component.html',
   styleUrls: ['./startingeleven.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterModule],
 })
 export class StartingelevenComponent implements OnInit, OnDestroy {

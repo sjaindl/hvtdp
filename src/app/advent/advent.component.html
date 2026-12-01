@@ -3,8 +3,8 @@
     <p class="max-w-3xl text-[15px] leading-relaxed text-navy-100">{{ text.note }}</p>
   }
   <div class="flex gap-2" appSlidingIndicator aria-label="Jahr wählen">
-    @for (item of seasons; track item) {
-      <a [routerLink]="['/advent', item]" [class]="item === season ? 'chip-active' : 'chip'"
+    @for (item of seasons(); track item) {
+      <a [routerLink]="['/advent', item]" [class]="item === season() ? 'chip-active' : 'chip'"
         >Advent {{ item }}</a
       >
     }
@@ -16,14 +16,14 @@
         [videoUrl]="video(openedDoors)"
         [poster]="poster(openedDoors)"
         [title]="'Türchen ' + openedDoors"
-        [meta]="'Adventkalender ' + season"
+        [meta]="'Adventkalender ' + season()"
         [badge]="openedDoors === 24 ? 'Finale' : 'Neu'"
       ></app-video-card>
     </div>
   }
 </app-page-intro>
 
-<section class="page-container flex flex-col gap-4 py-7 lg:py-10" [appContentSwap]="season">
+<section class="page-container flex flex-col gap-4 py-7 lg:py-10" [appContentSwap]="season()">
   <div class="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between">
     <h2 class="section-title">Alle 24 Türchen</h2>
     <div class="flex gap-4 text-[13px] font-medium text-gray-600">
@@ -69,15 +69,15 @@
   </div>
 </section>
 
-@if (openDay !== null) {
+@if (openDay(); as day) {
   <div
     class="fixed inset-0 z-70 flex flex-col bg-gray-900"
     role="dialog"
     aria-modal="true"
-    [attr.aria-label]="'Türchen ' + openDay"
+    [attr.aria-label]="'Türchen ' + day"
   >
     <div class="flex items-center justify-between pl-4 pr-2 pt-3">
-      <span class="text-[15px] font-semibold text-white">Türchen {{ openDay }}</span>
+      <span class="text-[15px] font-semibold text-white">Türchen {{ day }}</span>
       <button
         type="button"
         class="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white"
@@ -90,8 +90,8 @@
     <div class="flex flex-1 items-center justify-center p-4">
       <video
         class="max-h-full w-full max-w-5xl rounded-xl"
-        [src]="video(openDay)"
-        [poster]="poster(openDay)"
+        [src]="video(day)"
+        [poster]="poster(day)"
         controls
         autoplay
         playsinline

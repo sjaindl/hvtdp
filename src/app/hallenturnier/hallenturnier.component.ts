@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -14,7 +14,7 @@ import { ToastService } from '../ui/toast/toast.service';
   selector: 'app-hallenturnier',
   templateUrl: './hallenturnier.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterModule, EmptyStateComponent, ZoomableDirective],
 })
 export class HallenturnierComponent implements OnInit {
@@ -25,10 +25,10 @@ export class HallenturnierComponent implements OnInit {
   private toastService = inject(ToastService);
 
   /** The current tournament from Strapi (null until loaded or when none is entered). */
-  tournament: Hallenturnier | null = null;
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly tournament = signal<Hallenturnier | null>(null);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
   readonly channels = [
     { icon: 'call', label: 'Telefon', value: '0664 4310021', href: 'tel:+436644310021' },
     { icon: 'mail', label: 'E-Mail', value: CLUB_EMAIL, href: `mailto:${CLUB_EMAIL}` },
@@ -47,10 +47,10 @@ export class HallenturnierComponent implements OnInit {
   ];
 
   form: FormGroup;
-  submitted = false;
-  busy = false;
+  readonly submitted = signal(false);
+  readonly busy = signal(false);
 
-  formErrors: Record<string, string> = { name: '', email: '', teamname: '' };
+  readonly formErrors = signal<Record<string, string>>({ name: '', email: '', teamname: '' });
   validationMessages: Record<string, Record<string, string>> = {
     name: {
       required: 'Der Name ist verpflichtend.',
@@ -87,27 +87,27 @@ export class HallenturnierComponent implements OnInit {
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.pageService.getHallenturnier().subscribe({
       next: (tournament) => {
-        this.tournament = tournament;
-        this.loaded = true;
+        this.tournament.set(tournament);
+        this.loaded.set(true);
         if (tournament) {
           this.titleService.setTitle(`HV TDP Stainz: ${tournament.title}`);
         }
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
   }
 
   updateErrors(showAll = false) {
-    for (const field of Object.keys(this.formErrors)) {
+    for (const field of Object.keys(this.formErrors())) {
       const control = this.form.get(field);
-      this.formErrors[field] =
+      this.formErrors()[field] =
         control && (control.dirty || showAll) && control.invalid
           ? Object.keys(control.errors ?? {})
               .map((key) => this.validationMessages[field][key])
@@ -136,14 +136,14 @@ export class HallenturnierComponent implements OnInit {
       return;
     }
     const { name, email, teamname, website } = this.form.value;
-    this.busy = true;
+    this.busy.set(true);
     this.pageService.register({ name, email, teamName: teamname, website }).subscribe({
       next: () => {
-        this.busy = false;
-        this.submitted = true;
+        this.busy.set(false);
+        this.submitted.set(true);
       },
       error: (error: unknown) => {
-        this.busy = false;
+        this.busy.set(false);
         this.toastService.showError('Senden fehlgeschlagen', error, 'Erneut', () =>
           this.onSubmit()
         );

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { Chef } from '../shared/chefs';
@@ -10,7 +10,7 @@ import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
   selector: 'app-about',
   templateUrl: './about.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageIntroComponent, FittedImageComponent, ZoomableDirective],
 })
 export class AboutComponent implements OnInit {
@@ -83,11 +83,11 @@ export class AboutComponent implements OnInit {
     alt: 'Mannschaftsfoto ' + season,
   }));
 
-  board: Chef[] = [];
+  readonly board = signal<Chef[]>([]);
 
   ngOnInit() {
     // Sorted by the order maintained in Strapi.
-    this.clubService.getBoard().subscribe((board) => (this.board = board));
+    this.clubService.getBoard().subscribe((board) => this.board.set(board));
 
     this.titleService.setTitle('HV TDP Stainz: Über uns');
     this.metaTagService.updateTag({

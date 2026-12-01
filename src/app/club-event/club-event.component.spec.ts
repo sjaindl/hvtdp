@@ -75,7 +75,7 @@ describe('ClubEventComponent', () => {
       expect.objectContaining({ event: 'entenrennen', quantity: 5, teamName: '' })
     );
     request.flush({ ok: true });
-    expect(component.submitted).toBe(true);
+    expect(component.submitted()).toBe(true);
   });
 
   it('team registrations need a team name instead', () => {

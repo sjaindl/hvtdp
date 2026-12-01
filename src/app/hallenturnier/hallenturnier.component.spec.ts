@@ -43,7 +43,7 @@ describe('HallenturnierComponent', () => {
 
   it('loads the tournament and posts the registration to Strapi', () => {
     flush(entry);
-    expect(component.tournament?.registrationOpen).toBe(true);
+    expect(component.tournament()?.registrationOpen).toBe(true);
     component.form.setValue({
       name: 'Max Muster',
       email: 'max@example.com',
@@ -56,11 +56,11 @@ describe('HallenturnierComponent', () => {
     );
     expect(request.request.body.teamName).toBe('Die Hallenhelden');
     request.flush({ ok: true });
-    expect(component.submitted).toBe(true);
+    expect(component.submitted()).toBe(true);
   });
 
   it('knows when the registration is closed (the form is replaced by a note)', () => {
     flush({ ...entry, registrationOpen: false });
-    expect(component.tournament?.registrationOpen).toBe(false);
+    expect(component.tournament()?.registrationOpen).toBe(false);
   });
 });

@@ -57,13 +57,13 @@ describe('DocumentsComponent', () => {
       });
 
     expect(
-      component.groups.map((group) => [group.title, group.items.map((item) => item.title)])
+      component.groups().map((group) => [group.title, group.items.map((item) => item.title)])
     ).toEqual([
       ['Für Mitglieder & Fans', ['Beitrittserklärung', 'Statuten']],
       ['Turnierergebnisse', ['Endergebnis Hallenturnier']],
       ['Protokolle & Vereinsdokumente', ['Protokoll Jahreshauptversammlung', 'Sitzungsprotokoll']],
     ]);
-    const minutes = component.groups[2].items[0];
+    const minutes = component.groups()[2].items[0];
     expect(minutes.date).toBe('23.09.2026');
     expect(minutes.locked).toBe(true);
   });

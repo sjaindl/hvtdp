@@ -5,7 +5,7 @@ import { ContentSwapDirective } from './content-swap.directive';
 @Component({
   standalone: true,
   imports: [ContentSwapDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<section [appContentSwap]="season()" [busy]="loading()">Inhalt</section>`,
 })
 class HostComponent {

@@ -47,7 +47,7 @@ describe('NextMatchComponent', () => {
 
   it('counts down days, hours, minutes and seconds to kickoff', () => {
     const component = create(new Date(2026, 8, 19, 15, 30));
-    expect(component.countdown?.map((part) => `${part.value} ${part.label}`)).toEqual([
+    expect(component.countdown()?.map((part) => `${part.value} ${part.label}`)).toEqual([
       '01 Tage',
       '03 Std',
       '30 Min',
@@ -58,13 +58,13 @@ describe('NextMatchComponent', () => {
   it('updates the countdown every second', () => {
     const component = create(new Date(2026, 8, 19, 15, 30));
     vi.advanceTimersByTime(1000);
-    expect(component.countdown?.[3].value).toBe('59');
+    expect(component.countdown()?.[3].value).toBe('59');
   });
 
   it('shows no countdown once the match has started or without a date', () => {
-    expect(create(new Date(2026, 8, 18, 11, 0)).countdown).toBeNull();
+    expect(create(new Date(2026, 8, 18, 11, 0)).countdown()).toBeNull();
     fixture.destroy();
-    expect(create(null).countdown).toBeNull();
+    expect(create(null).countdown()).toBeNull();
   });
 
   it('knows whether the own team plays at home', () => {

@@ -23,7 +23,7 @@ const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
   selector: 'app-clamped-text',
   standalone: true,
   host: { class: 'block' },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './clamped-text.component.html',
 })
 export class ClampedTextComponent implements AfterViewInit, OnChanges, OnDestroy {

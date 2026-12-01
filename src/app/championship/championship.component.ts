@@ -1,4 +1,11 @@
-import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+  signal,
+} from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { EMPTY, Subject, Subscription, catchError, combineLatest, forkJoin, switchMap } from 'rxjs';
@@ -21,7 +28,7 @@ import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indic
   selector: 'app-championship',
   templateUrl: './championship.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterModule,
     EmptyStateComponent,
@@ -42,23 +49,23 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
   readonly goalsLabel = (goals: MatchGoal[]) => MatchUtil.goalsLabel(goals);
 
   /** Seasons from Strapi, newest first (season chips). */
-  seasons: Season[] = [];
-  season = '';
+  readonly seasons = signal<Season[]>([]);
+  readonly season = signal('');
   /** League and notes of the season shown. */
-  seasonInfo: Season | null = null;
-  standings: Standing[] = [];
-  scorers: Scorer[] = [];
-  results: MatchInfo[] = [];
-  nextMatch: MatchInfo | null = null;
-  loaded = false;
-  failed = false;
-  loading = false;
+  readonly seasonInfo = signal<Season | null>(null);
+  readonly standings = signal<Standing[]>([]);
+  readonly scorers = signal<Scorer[]>([]);
+  readonly results = signal<MatchInfo[]>([]);
+  readonly nextMatch = signal<MatchInfo | null>(null);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly loading = signal(false);
   /** Season of the content on screen; changing it plays the content entrance animation. */
-  contentKey = '';
-  errorText = '';
+  readonly contentKey = signal('');
+  readonly errorText = signal('');
 
   /** Match id → news id of its report (newest report wins). */
-  private reports = new Map<number, number>();
+  private readonly reports = signal(new Map<number, number>());
   /** Each request cancels the previous one, so a slow earlier season never replaces the one shown. */
   private loads = new Subject<string>();
   private sub?: Subscription;
@@ -68,14 +75,15 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
     // Report links are optional: without news the results just show no link.
     this.cmsService.getNews().subscribe({
       next: (news) => {
-        this.reports = new Map();
+        const reports = new Map<number, number>();
         for (const item of news) {
-          if (item.matchId !== null && !this.reports.has(item.matchId)) {
-            this.reports.set(item.matchId, item.newsId);
+          if (item.matchId !== null && !reports.has(item.matchId)) {
+            reports.set(item.matchId, item.newsId);
           }
         }
+        this.reports.set(reports);
       },
-      error: () => (this.reports = new Map()),
+      error: () => this.reports.set(new Map()),
     });
 
     this.loadSub = this.loads
@@ -94,15 +102,15 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
         )
       )
       .subscribe(({ standings, scorers, matches }) => {
-        this.standings = standings;
-        this.scorers = scorers;
-        this.results = MatchUtil.sortNewestFirst(
-          matches.filter((match) => MatchUtil.hasScore(match))
+        this.standings.set(standings);
+        this.scorers.set(scorers);
+        this.results.set(
+          MatchUtil.sortNewestFirst(matches.filter((match) => MatchUtil.hasScore(match)))
         );
-        this.nextMatch = MatchUtil.nextMatch(matches);
-        this.loaded = true;
-        this.loading = false;
-        this.contentKey = this.season;
+        this.nextMatch.set(MatchUtil.nextMatch(matches));
+        this.loaded.set(true);
+        this.loading.set(false);
+        this.contentKey.set(this.season());
       });
 
     // Without a season in the URL (/championship) the newest season is shown.
@@ -111,9 +119,9 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
       this.championshipService.getSeasons(true),
     ]).subscribe({
       next: ([params, seasons]) => {
-        this.seasons = seasons;
-        this.season = params['season'] ?? seasons[0]?.key ?? '';
-        this.seasonInfo = seasons.find((season) => season.key === this.season) ?? null;
+        this.seasons.set(seasons);
+        this.season.set(params['season'] ?? seasons[0]?.key ?? '');
+        this.seasonInfo.set(seasons.find((season) => season.key === this.season()) ?? null);
         this.load();
       },
       error: (error: unknown) => this.showError(error),
@@ -133,12 +141,12 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
   }
 
   load() {
-    if (!this.season) {
+    if (!this.season()) {
       return;
     }
-    this.loading = true;
-    this.failed = false;
-    this.loads.next(this.season);
+    this.loading.set(true);
+    this.failed.set(false);
+    this.loads.next(this.season());
   }
 
   /** Season notes may contain several paragraphs (blank lines). */
@@ -150,10 +158,10 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
   }
 
   private showError(error: unknown) {
-    this.loaded = true;
-    this.loading = false;
-    this.failed = true;
-    this.errorText = ErrorUtil.message(error);
+    this.loaded.set(true);
+    this.loading.set(false);
+    this.failed.set(true);
+    this.errorText.set(ErrorUtil.message(error));
   }
 
   isOwn(team: string): boolean {
@@ -170,7 +178,7 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
   }
 
   reportFor(match: MatchInfo): number | null {
-    return this.reports.get(match.id) ?? null;
+    return this.reports().get(match.id) ?? null;
   }
 
   additionalInfo(match: MatchInfo): string {
@@ -188,6 +196,6 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
   }
 
   get standingsNote(): string {
-    return this.standings.length ? 'Aktueller Tabellenstand' : '';
+    return this.standings().length ? 'Aktueller Tabellenstand' : '';
   }
 }

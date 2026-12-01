@@ -1,4 +1,11 @@
-import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+  signal,
+} from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Observable, Subscription, combineLatest, switchMap } from 'rxjs';
@@ -19,7 +26,7 @@ const PHOTO_PAGE_SIZE = 24;
   selector: 'app-gallery',
   templateUrl: './gallery.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterModule,
     EmptyStateComponent,
@@ -39,19 +46,19 @@ export class GalleryComponent implements OnInit, OnDestroy {
   readonly formatDate = DateUtil.formatDate;
 
   /** Years with albums, newest first (season chips). */
-  seasons: string[] = [];
-  albums: Album[] = [];
-  season = '';
-  selectedAlbum: AlbumWithPhotos | null = null;
-  selectedAlbumSlug: string | null = null;
-  loaded = false;
-  failed = false;
-  loading = false;
+  readonly seasons = signal<string[]>([]);
+  readonly albums = signal<Album[]>([]);
+  readonly season = signal('');
+  readonly selectedAlbum = signal<AlbumWithPhotos | null>(null);
+  readonly selectedAlbumSlug = signal<string | null>(null);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly loading = signal(false);
   /** Season of the content on screen; changing it plays the content entrance animation. */
-  contentKey = '';
-  errorText = '';
+  readonly contentKey = signal('');
+  readonly errorText = signal('');
 
-  visiblePhotos = PHOTO_PAGE_SIZE;
+  readonly visiblePhotos = signal(PHOTO_PAGE_SIZE);
 
   private sub?: Subscription;
 
@@ -70,16 +77,16 @@ export class GalleryComponent implements OnInit, OnDestroy {
   }
 
   get photos(): Photo[] {
-    return this.selectedAlbum?.photos ?? [];
+    return this.selectedAlbum()?.photos ?? [];
   }
 
   showMorePhotos() {
-    this.visiblePhotos += PHOTO_PAGE_SIZE;
+    this.visiblePhotos.update((count) => count + PHOTO_PAGE_SIZE);
   }
 
   /** Opens the photo in the fullscreen viewer, browsable through the whole album. */
   openPhoto(index: number) {
-    const album = this.selectedAlbum?.name ?? '';
+    const album = this.selectedAlbum()?.name ?? '';
     const images: ViewerImage[] = this.photos.map((photo) => ({
       src: photo.fullUrl,
       alt: photo.caption || album,
@@ -90,45 +97,47 @@ export class GalleryComponent implements OnInit, OnDestroy {
 
   loadAlbums() {
     this.sub?.unsubscribe();
-    this.loading = true;
-    this.failed = false;
+    this.loading.set(true);
+    this.failed.set(false);
     // Without a year in the URL (/gallery) the newest year is shown.
     this.sub = combineLatest([this.route.params, this.galleryService.getYears()])
       .pipe(
         switchMap(([params, years]): Observable<Album[] | AlbumWithPhotos | null> => {
-          this.seasons = years;
-          this.season = params['season'] ?? years[0] ?? '';
-          this.selectedAlbumSlug = params['albumId'] ? decodeURIComponent(params['albumId']) : null;
-          this.visiblePhotos = PHOTO_PAGE_SIZE;
-          this.loading = true;
-          return this.selectedAlbumSlug
-            ? this.galleryService.getAlbum(this.season, this.selectedAlbumSlug)
-            : this.galleryService.getAlbums(this.season);
+          this.seasons.set(years);
+          this.season.set(params['season'] ?? years[0] ?? '');
+          this.selectedAlbumSlug.set(
+            params['albumId'] ? decodeURIComponent(params['albumId']) : null
+          );
+          this.visiblePhotos.set(PHOTO_PAGE_SIZE);
+          this.loading.set(true);
+          const albumSlug = this.selectedAlbumSlug();
+          return albumSlug
+            ? this.galleryService.getAlbum(this.season(), albumSlug)
+            : this.galleryService.getAlbums(this.season());
         })
       )
       .subscribe({
         next: (result) => {
           if (Array.isArray(result)) {
-            this.albums = result;
-            this.selectedAlbum = null;
+            this.albums.set(result);
+            this.selectedAlbum.set(null);
           } else {
-            this.selectedAlbum = result;
+            this.selectedAlbum.set(result);
           }
           // Back in the year view (or for a missing album) the album name must not stay in the title.
+          const album = this.selectedAlbum();
           this.titleService.setTitle(
-            this.selectedAlbum
-              ? `HV TDP Stainz: ${this.selectedAlbum.name}`
-              : 'HV TDP Stainz: Galerie'
+            album ? `HV TDP Stainz: ${album.name}` : 'HV TDP Stainz: Galerie'
           );
-          this.loaded = true;
-          this.loading = false;
-          this.contentKey = this.selectedAlbumSlug ?? this.season;
+          this.loaded.set(true);
+          this.loading.set(false);
+          this.contentKey.set(this.selectedAlbumSlug() ?? this.season());
         },
         error: (error: unknown) => {
-          this.loaded = true;
-          this.loading = false;
-          this.failed = true;
-          this.errorText = ErrorUtil.message(error);
+          this.loaded.set(true);
+          this.loading.set(false);
+          this.failed.set(true);
+          this.errorText.set(ErrorUtil.message(error));
         },
       });
   }

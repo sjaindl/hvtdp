@@ -20,7 +20,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
   styleUrls: ['./imageslider.component.css'],
   standalone: true,
   imports: [CommonModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [
     trigger('slideAnimation', [
       // swipe right

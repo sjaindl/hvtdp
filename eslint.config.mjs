@@ -34,9 +34,6 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': 'error',
       '@typescript-eslint/no-wrapper-object-types': 'error',
       '@angular-eslint/prefer-standalone': 'error',
-      // Components still use ChangeDetectionStrategy.Eager (added by the Angular 22 migration to keep
-      // the pre-v22 default); moving them to OnPush is a separate refactor.
-      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
     },
   },
   {

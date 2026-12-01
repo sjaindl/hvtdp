@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { Donation } from '../shared/donations';
@@ -21,7 +21,7 @@ const INITIAL_YEARS = 2;
   selector: 'app-donations',
   templateUrl: './donations.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EmptyStateComponent, PageIntroComponent, FittedImageComponent, ZoomableDirective],
 })
 export class DonationsComponent implements OnInit {
@@ -32,11 +32,11 @@ export class DonationsComponent implements OnInit {
   readonly formatDate = DateUtil.formatDate;
   readonly mailUrl = `mailto:${CLUB_EMAIL}?subject=${encodeURIComponent('Matchballspende')}`;
 
-  years: DonationYear[] = [];
+  readonly years = signal<DonationYear[]>([]);
   showAll = false;
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
 
   ngOnInit() {
     this.load();
@@ -48,7 +48,7 @@ export class DonationsComponent implements OnInit {
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.clubService.getDonations().subscribe({
       next: (donations) => {
         const sorted = [...donations].sort((a, b) => b.date.localeCompare(a.date));
@@ -57,18 +57,18 @@ export class DonationsComponent implements OnInit {
           const year = donation.date.slice(0, 4);
           byYear.set(year, [...(byYear.get(year) ?? []), donation]);
         });
-        this.years = [...byYear.entries()].map(([year, items]) => ({ year, donations: items }));
-        this.loaded = true;
+        this.years.set([...byYear.entries()].map(([year, items]) => ({ year, donations: items })));
+        this.loaded.set(true);
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
   }
 
   get visibleYears(): DonationYear[] {
-    return this.showAll ? this.years : this.years.slice(0, INITIAL_YEARS);
+    return this.showAll ? this.years() : this.years().slice(0, INITIAL_YEARS);
   }
 }

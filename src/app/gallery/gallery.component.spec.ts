@@ -33,8 +33,8 @@ describe('GalleryComponent', () => {
   it('shows the albums of the newest year without a year in the URL', () => {
     fixture.detectChanges();
     years();
-    expect(component.season).toBe('2026');
-    expect(component.seasons).toEqual(['2026', '2023']);
+    expect(component.season()).toBe('2026');
+    expect(component.seasons()).toEqual(['2026', '2023']);
     const request = http.expectOne(
       (r) => r.url === albumsUrl && r.params.has('filters[year][$eq]')
     );
@@ -42,8 +42,8 @@ describe('GalleryComponent', () => {
     request.flush(
       page([{ name: 'Boccia', slug: 'boccia', year: '2026', date: null, cover: null, photos: [] }])
     );
-    expect(component.albums.map((album) => album.slug)).toEqual(['boccia']);
-    expect(component.selectedAlbum).toBeNull();
+    expect(component.albums().map((album) => album.slug)).toEqual(['boccia']);
+    expect(component.selectedAlbum()).toBeNull();
   });
 
   it('opens an album by year and slug', () => {
@@ -68,7 +68,7 @@ describe('GalleryComponent', () => {
         },
       ])
     );
-    expect(component.selectedAlbum?.name).toBe('Weihnachtsfeier 2023');
+    expect(component.selectedAlbum()?.name).toBe('Weihnachtsfeier 2023');
     expect(component.photos.length).toBe(1);
   });
 
@@ -79,8 +79,8 @@ describe('GalleryComponent', () => {
     http
       .expectOne((r) => r.url === albumsUrl && r.params.has('filters[slug][$eq]'))
       .flush(page([]));
-    expect(component.loaded).toBe(true);
-    expect(component.selectedAlbumSlug).toBe('gibt-es-nicht');
-    expect(component.selectedAlbum).toBeNull();
+    expect(component.loaded()).toBe(true);
+    expect(component.selectedAlbumSlug()).toBe('gibt-es-nicht');
+    expect(component.selectedAlbum()).toBeNull();
   });
 });

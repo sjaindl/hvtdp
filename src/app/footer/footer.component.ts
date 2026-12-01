@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { StatisticsService } from '../services/statistics.service';
 import { CLUB_NAV, PARTNERS, SOCIAL_LINKS } from '../shared/navigation';
@@ -8,7 +8,7 @@ import { CookieConsentService } from '../ui/cookie-banner/cookie-consent.service
   selector: 'app-footer',
   templateUrl: './footer.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterModule],
 })
 export class FooterComponent implements OnInit {
@@ -22,14 +22,14 @@ export class FooterComponent implements OnInit {
   );
 
   /** Website visits since 23.07.2018, with thousands separators (41.125). */
-  visits: string | null = null;
+  readonly visits = signal<string | null>(null);
   currentYear = new Date().getFullYear();
 
   ngOnInit() {
     // The PHP endpoint answers plain-text errors when the DB fails: keep the card hidden then.
     this.statisticsService.getVisitorCount().subscribe({
-      next: (count) => (this.visits = FooterComponent.formatVisits(count)),
-      error: () => (this.visits = null),
+      next: (count) => this.visits.set(FooterComponent.formatVisits(count)),
+      error: () => this.visits.set(null),
     });
   }
 

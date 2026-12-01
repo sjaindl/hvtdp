@@ -4,7 +4,7 @@ import { ToastService } from './toast.service';
 @Component({
   selector: 'app-toast-host',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './toast-host.component.html',
 })
 export class ToastHostComponent {

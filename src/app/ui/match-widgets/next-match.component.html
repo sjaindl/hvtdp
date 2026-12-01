@@ -16,9 +16,9 @@
       </p>
     }
   </div>
-  @if (countdown) {
+  @if (countdown()) {
     <div class="mt-auto grid grid-cols-4 gap-2" aria-label="Countdown bis zum Anpfiff">
-      @for (unit of countdown; track unit.label) {
+      @for (unit of countdown(); track unit.label) {
         <div class="flex flex-col items-center gap-0.5 rounded-xl bg-pink-50 py-3">
           <!-- Re-created when the value changes, so each new value fades in. -->
           @for (value of [unit.value]; track value) {

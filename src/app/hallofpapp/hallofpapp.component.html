@@ -10,7 +10,7 @@
       </span>
       <div>
         <p class="text-2xl font-extrabold leading-tight text-white lg:text-[28px]">
-          {{ pappfans.length }}
+          {{ pappfans().length }}
         </p>
         <p class="text-sm font-medium text-navy-100">unglaubliche Unterstützer</p>
       </div>
@@ -27,7 +27,7 @@
 
 <section class="page-container flex flex-col gap-4 py-6 lg:py-10">
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
-    @for (fan of pappfans; track fan.name) {
+    @for (fan of pappfans(); track fan.name) {
       <article class="card-interactive group flex flex-col">
         <div class="aspect-4/5 overflow-hidden bg-gray-100">
           @if (fan.imageUrl) {

@@ -7,7 +7,7 @@ import { Title, Meta } from '@angular/platform-browser';
   templateUrl: './zehnjahresfeier.component.html',
   styleUrls: ['./zehnjahresfeier.component.css'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
 })
 export class ZehnjahresfeierComponent implements OnInit {

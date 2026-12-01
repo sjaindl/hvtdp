@@ -32,28 +32,28 @@
         >
       }
 
-      <div class="relative flex" [attr.data-active]="moreActive || moreMenuOpen ? 'true' : null">
+      <div class="relative flex" [attr.data-active]="moreActive || moreMenuOpen() ? 'true' : null">
         <button
           type="button"
           class="flex items-center gap-0.5 pl-3 pr-2 text-[15px] transition-colors duration-200"
           [class]="
-            moreActive || moreMenuOpen
+            moreActive || moreMenuOpen()
               ? 'font-semibold text-pink-600'
               : 'font-medium text-gray-800 hover:text-pink-600'
           "
-          [attr.aria-expanded]="moreMenuOpen"
+          [attr.aria-expanded]="moreMenuOpen()"
           aria-haspopup="true"
-          (click)="moreMenuOpen = !moreMenuOpen"
+          (click)="moreMenuOpen.set(!moreMenuOpen())"
         >
           Mehr
           <span
             class="material-icons text-xl transition-transform duration-200"
-            [class.rotate-180]="moreMenuOpen"
+            [class.rotate-180]="moreMenuOpen()"
             >expand_more</span
           >
         </button>
 
-        @if (moreMenuOpen) {
+        @if (moreMenuOpen()) {
           <div
             class="vt-nav-menu absolute right-0 top-full mt-6 flex gap-6 rounded-2xl border border-gray-100 bg-white p-5 shadow-xl"
             data-nav-menu
@@ -123,11 +123,11 @@
       <button
         type="button"
         class="icon-btn lg:hidden"
-        [attr.aria-label]="mobileMenuOpen ? 'Menü schließen' : 'Menü öffnen'"
-        [attr.aria-expanded]="mobileMenuOpen"
+        [attr.aria-label]="mobileMenuOpen() ? 'Menü schließen' : 'Menü öffnen'"
+        [attr.aria-expanded]="mobileMenuOpen()"
         (click)="toggleMobileMenu()"
       >
-        @if (mobileMenuOpen) {
+        @if (mobileMenuOpen()) {
           <span class="material-icons text-[28px] text-gray-900" animate.enter="animate-pop-in"
             >close</span
           >
@@ -141,7 +141,7 @@
   </div>
 
   <!-- Mobile menu -->
-  @if (mobileMenuOpen) {
+  @if (mobileMenuOpen()) {
     <div
       class="vt-nav-menu fixed inset-x-0 bottom-0 top-16 overflow-y-auto bg-white lg:hidden"
       data-nav-menu="fullscreen"

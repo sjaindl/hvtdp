@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Meta, Title } from '@angular/platform-browser';
 import { PassworddialogComponent } from '../passworddialog/passworddialog.component';
@@ -34,7 +34,7 @@ interface DocumentGroup {
   selector: 'app-documents',
   templateUrl: './documents.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatDialogModule, EmptyStateComponent, PageIntroComponent],
 })
 export class DocumentsComponent implements OnInit {
@@ -44,10 +44,10 @@ export class DocumentsComponent implements OnInit {
   private dialog = inject(MatDialog);
   private toastService = inject(ToastService);
 
-  groups: DocumentGroup[] = [];
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly groups = signal<DocumentGroup[]>([]);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
 
   ngOnInit() {
     this.load();
@@ -59,16 +59,16 @@ export class DocumentsComponent implements OnInit {
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.documentService.getDocuments().subscribe({
       next: (documents) => {
-        this.groups = this.group(documents.map((document) => this.toItem(document)));
-        this.loaded = true;
+        this.groups.set(this.group(documents.map((document) => this.toItem(document))));
+        this.loaded.set(true);
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
   }

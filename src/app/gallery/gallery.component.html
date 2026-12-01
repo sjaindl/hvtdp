@@ -1,4 +1,4 @@
-@if (selectedAlbumSlug === null || !loaded || failed) {
+@if (selectedAlbumSlug() === null || !loaded() || failed()) {
   <app-page-intro
     title="Fotos"
     lead="Für unsere Fans haben wir alle HV TDP-Veranstaltungen archiviert. Viel Spaß beim Durchstöbern!"
@@ -8,8 +8,8 @@
       appSlidingIndicator
       aria-label="Saison wählen"
     >
-      @for (item of seasons; track item) {
-        <a [routerLink]="['/gallery', item]" [class]="item === season ? 'chip-active' : 'chip'">{{
+      @for (item of seasons(); track item) {
+        <a [routerLink]="['/gallery', item]" [class]="item === season() ? 'chip-active' : 'chip'">{{
           item
         }}</a>
       }
@@ -17,25 +17,25 @@
   </app-page-intro>
 }
 
-<div [appContentSwap]="contentKey" [busy]="loading">
-  @if (failed) {
+<div [appContentSwap]="contentKey()" [busy]="loading()">
+  @if (failed()) {
     <div class="page-container py-10">
       <app-empty-state
         icon="error_outline"
         tone="error"
         title="Alben konnten nicht geladen werden"
-        [text]="errorText"
+        [text]="errorText()"
       >
         <button type="button" class="btn-primary" (click)="loadAlbums()">
           Erneut versuchen <span class="material-icons text-xl">refresh</span>
         </button>
       </app-empty-state>
     </div>
-  } @else if (selectedAlbum) {
+  } @else if (selectedAlbum(); as selectedAlbum) {
     <!-- Album -->
     <section class="hero">
       <div class="page-container flex flex-col gap-2 pb-6 pt-4 lg:py-8">
-        <a [routerLink]="['/gallery', season]" class="link-arrow self-start"
+        <a [routerLink]="['/gallery', season()]" class="link-arrow self-start"
           ><span class="material-icons text-lg">arrow_back</span> Alle Alben</a
         >
         <h1 class="text-[28px] font-extrabold leading-tight text-white lg:text-4xl lg:leading-10">
@@ -45,8 +45,7 @@
           <span class="material-icons text-base">event</span
           >{{ selectedAlbum.date ? formatDate(selectedAlbum.date) : '' }}
           <span>·</span>
-          <span class="material-icons text-base">photo_library</span
-          >{{ photos.length }} Fotos
+          <span class="material-icons text-base">photo_library</span>{{ photos.length }} Fotos
         </p>
       </div>
     </section>
@@ -58,7 +57,7 @@
       <div
         class="flex flex-wrap gap-2 [--row-h:120px] sm:[--row-h:170px] lg:gap-3 lg:[--row-h:240px]"
       >
-        @for (photo of photos.slice(0, visiblePhotos); track photo.url; let i = $index) {
+        @for (photo of photos.slice(0, visiblePhotos()); track photo.url; let i = $index) {
           <button
             type="button"
             class="group cursor-zoom-in overflow-hidden rounded-xl bg-gray-100"
@@ -78,36 +77,36 @@
         <!-- Keeps the photos in the last row at row height instead of stretching them across the full width. -->
         <span class="grow-100000" aria-hidden="true"></span>
       </div>
-      @if (visiblePhotos < photos.length) {
+      @if (visiblePhotos() < photos.length) {
         <div class="flex justify-center pb-6">
           <button type="button" class="btn-secondary w-full lg:w-auto" (click)="showMorePhotos()">
-            Weitere Fotos laden ({{ photos.length - visiblePhotos }})
+            Weitere Fotos laden ({{ photos.length - visiblePhotos() }})
           </button>
         </div>
       }
     </section>
-  } @else if (loaded) {
+  } @else if (loaded()) {
     <!-- Overview -->
     <section class="page-container flex flex-col gap-4 py-6 lg:gap-6 lg:py-10">
-      @if (selectedAlbumSlug) {
+      @if (selectedAlbumSlug()) {
         <app-empty-state
           icon="photo_library"
           title="Album nicht gefunden"
           text="Dieses Album gibt es in der gewählten Saison nicht."
         ></app-empty-state>
-      } @else if (!albums.length) {
+      } @else if (!albums().length) {
         <app-empty-state
           icon="photo_library"
           title="Noch keine Alben"
           text="Für diese Saison gibt es noch keine Fotos. Schau später wieder vorbei."
         ></app-empty-state>
       } @else {
-        <p class="meta hidden lg:block">Saison {{ season }} · {{ albums.length }} Alben</p>
+        <p class="meta hidden lg:block">Saison {{ season() }} · {{ albums().length }} Alben</p>
       }
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-        @for (album of albums; track album.slug; let i = $index) {
+        @for (album of albums(); track album.slug; let i = $index) {
           <a
-            [routerLink]="['/gallery', season, album.slug]"
+            [routerLink]="['/gallery', season(), album.slug]"
             class="card-interactive group flex flex-col animate-stagger-in"
             [style.--i]="i"
           >

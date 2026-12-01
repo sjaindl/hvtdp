@@ -63,9 +63,9 @@ describe('SocialmediaComponent', () => {
           }),
         ])
       );
-    expect(component.seasons).toEqual(['2026-2027', '2021-2022', '2017-2018']);
-    expect(component.season).toBe('2026-2027');
-    const [item] = component.items;
+    expect(component.seasons()).toEqual(['2026-2027', '2021-2022', '2017-2018']);
+    expect(component.season()).toBe('2026-2027');
+    const [item] = component.items();
     expect(component.title(item.match)).toBe('HV TDP Stainz – STT Pichler');
     expect(component.meta(item.match)).toBe('3. Runde · Sa, 12.09.2026');
     expect(component.scoreLabel(item.match)).toBe('3:1');
@@ -96,16 +96,16 @@ describe('SocialmediaComponent', () => {
           match(3, '2026-2027', { date: '2026-09-04', videos: [goal('e', jaindl)] }),
         ])
       );
-    expect(component.players).toEqual([
+    expect(component.players()).toEqual([
       { name: 'Daniel Fabian', count: 2 },
       { name: 'Stefan Jaindl', count: 2 },
     ]);
 
     TestBed.inject(Router).navigate([], { queryParams: { spieler: 'Daniel Fabian' } });
     return fixture.whenStable().then(() => {
-      expect(component.player).toBe('Daniel Fabian');
+      expect(component.player()).toBe('Daniel Fabian');
       expect(
-        component.items.map((item) => [item.match.id, item.videos.map((video) => video.url)])
+        component.items().map((item) => [item.match.id, item.videos.map((video) => video.url)])
       ).toEqual([
         [2, ['d']],
         [1, ['a']],

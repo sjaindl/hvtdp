@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ClubService } from '../services/club.service';
 import { Player } from '../shared/player';
@@ -27,7 +27,7 @@ const GROUP_TITLES: Record<string, string> = {
   selector: 'app-team',
   templateUrl: './team.component.html',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EmptyStateComponent,
     PageIntroComponent,
@@ -41,16 +41,16 @@ export class TeamComponent implements OnInit {
   private titleService = inject(Title);
   private metaTagService = inject(Meta);
 
-  squadPlayers: Player[] = [];
-  activePlayers: Player[] = [];
-  positionGroups: PositionGroup[] = [];
-  selectedPosition: string | null = null;
-  loaded = false;
-  failed = false;
-  errorText = '';
+  readonly squadPlayers = signal<Player[]>([]);
+  readonly activePlayers = signal<Player[]>([]);
+  readonly positionGroups = signal<PositionGroup[]>([]);
+  readonly selectedPosition = signal<string | null>(null);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
 
   /** "Stand 12/2025", from the squad list date maintained in Strapi (team page). */
-  asOf = '';
+  readonly asOf = signal('');
 
   ngOnInit() {
     this.load();
@@ -62,39 +62,39 @@ export class TeamComponent implements OnInit {
   }
 
   load() {
-    this.failed = false;
+    this.failed.set(false);
     this.clubService
       .getTeamPage()
-      .subscribe((page) => (this.asOf = TeamComponent.formatAsOf(page?.squadAsOf)));
+      .subscribe((page) => this.asOf.set(TeamComponent.formatAsOf(page?.squadAsOf)));
     this.clubService.getPlayers('Kader').subscribe({
       next: (players) => {
-        this.squadPlayers = this.sortPlayers(players);
-        this.positionGroups = this.buildPositionGroups(this.squadPlayers);
-        this.loaded = true;
+        this.squadPlayers.set(this.sortPlayers(players));
+        this.positionGroups.set(this.buildPositionGroups(this.squadPlayers()));
+        this.loaded.set(true);
       },
       error: (error: unknown) => {
-        this.loaded = true;
-        this.failed = true;
-        this.errorText = ErrorUtil.message(error);
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
       },
     });
     this.clubService
       .getPlayers('Aktiv')
-      .subscribe((players) => (this.activePlayers = this.sortPlayers(players)));
+      .subscribe((players) => this.activePlayers.set(this.sortPlayers(players)));
   }
 
   get visibleGroups(): PositionGroup[] {
-    return this.selectedPosition
-      ? this.positionGroups.filter((group) => group.position === this.selectedPosition)
-      : this.positionGroups;
+    return this.selectedPosition()
+      ? this.positionGroups().filter((group) => group.position === this.selectedPosition())
+      : this.positionGroups();
   }
 
   get foundingMembers(): number {
-    return this.squadPlayers.filter((player) => player.memberSinceYear === 2014).length;
+    return this.squadPlayers().filter((player) => player.memberSinceYear === 2014).length;
   }
 
   get topScorer(): Player | null {
-    return [...this.squadPlayers].sort((a, b) => b.goals - a.goals)[0] ?? null;
+    return [...this.squadPlayers()].sort((a, b) => b.goals - a.goals)[0] ?? null;
   }
 
   /** "2025-12-01" → "Stand 12/2025". */

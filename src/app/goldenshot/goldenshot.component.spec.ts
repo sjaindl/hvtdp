@@ -36,7 +36,7 @@ describe('GoldenshotComponent', () => {
 
   it('shows the participants of the voting alphabetically by last name', () => {
     http.expectOne((r) => r.url === `${api}/golden-shot`).flush({ data: page });
-    expect(component.descriptionHtml).toContain('<strong>Mittellinie</strong>');
+    expect(component.descriptionHtml()).toContain('<strong>Mittellinie</strong>');
     const request = http.expectOne((r) => r.url === `${api}/poll-options`);
     expect(request.request.params.get('filters[poll][type][$eq]')).toBe('goldenShot');
     request.flush({
@@ -52,8 +52,11 @@ describe('GoldenshotComponent', () => {
       ],
       meta: { pagination: { page: 1, pageCount: 1 } },
     });
-    expect(component.candidates.map((option) => option.name)).toEqual(['Max Berger', 'Anna Zach']);
-    expect(component.candidates[0].imageUrl).toBe(`${environment.cmsUrl}/uploads/b.jpg`);
+    expect(component.candidates().map((option) => option.name)).toEqual([
+      'Max Berger',
+      'Anna Zach',
+    ]);
+    expect(component.candidates()[0].imageUrl).toBe(`${environment.cmsUrl}/uploads/b.jpg`);
     expect(component.votingOpen).toBe(true);
   });
 
@@ -75,14 +78,14 @@ describe('GoldenshotComponent', () => {
     expect(body.get('lastName')).toBe('Muster');
     expect((body.get('photo') as File).name).toBe('max.jpg');
     request.flush({ ok: true });
-    expect(component.submitted).toBe(true);
+    expect(component.submitted()).toBe(true);
   });
 
   it('rejects files that are not images', () => {
     component.onPhotoSelected({
       target: { files: [new File(['x'], 'doc.pdf', { type: 'application/pdf' })] },
     } as unknown as Event);
-    expect(component.photo).toBeNull();
-    expect(component.photoError).toContain('Bild');
+    expect(component.photo()).toBeNull();
+    expect(component.photoError()).toContain('Bild');
   });
 });

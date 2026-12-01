@@ -6,7 +6,7 @@ import { STARTING_ELEVEN_URL } from '../../shared/seasons';
   selector: 'app-starting-eleven-cta',
   standalone: true,
   host: { class: 'block' },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './starting-eleven-cta.component.html',
 })
 export class StartingElevenCtaComponent {

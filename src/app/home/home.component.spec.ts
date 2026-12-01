@@ -70,8 +70,8 @@ describe('HomeComponent', () => {
   });
 
   it('links the last result to its match report', () => {
-    expect(component.lastResult?.id).toBe(71);
+    expect(component.lastResult()?.id).toBe(71);
     expect(cms.getMatchReport).toHaveBeenCalledWith(71);
-    expect(component.reportNewsId).toBe(8);
+    expect(component.reportNewsId()).toBe(8);
   });
 });

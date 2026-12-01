@@ -6,7 +6,7 @@ import { ZoomableDirective } from './zoomable.directive';
 @Component({
   standalone: true,
   imports: [ZoomableDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <img
       id="single"
