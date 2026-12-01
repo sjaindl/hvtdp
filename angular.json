@@ -56,13 +56,15 @@
               "optimization": false,
               "extractLicenses": false,
               "assets": ["src/assets", "src/hvtdp.png"]
-            }
-          }
+            },
+            "development": {}
+          },
+          "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "hvtdp:build"
+            "buildTarget": "hvtdp:build:development"
           },
           "configurations": {
             "production": {
