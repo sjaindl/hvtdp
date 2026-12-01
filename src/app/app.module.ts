@@ -20,12 +20,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-  withJsonpSupport,
-  withXhr,
-} from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withJsonpSupport } from '@angular/common/http';
 import { ApplicationRef, CUSTOM_ELEMENTS_SCHEMA, DoBootstrap, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideRouter, withHashLocation, withViewTransitions } from '@angular/router';
@@ -142,7 +137,7 @@ import { VideoCardComponent } from './video-card/video-card.component';
       })
     ),
     { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { duration: 2500 } },
-    provideHttpClient(withXhr(), withInterceptorsFromDi(), withJsonpSupport()),
+    provideHttpClient(withInterceptorsFromDi(), withJsonpSupport()),
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
