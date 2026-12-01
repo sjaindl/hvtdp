@@ -60,7 +60,7 @@
         @for (photo of photos.slice(0, visiblePhotos()); track photo.url; let i = $index) {
           <button
             type="button"
-            class="group cursor-zoom-in overflow-hidden rounded-xl bg-gray-100"
+            class="reveal group cursor-zoom-in overflow-hidden rounded-xl bg-gray-100"
             [style.flex]="photo.ratio * 100 + ' 1 calc(' + photo.ratio + ' * var(--row-h))'"
             [attr.aria-label]="'Foto ' + (i + 1) + ' öffnen'"
             (click)="openPhoto(i)"

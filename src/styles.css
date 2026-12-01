@@ -404,6 +404,43 @@
   }
 }
 
+@utility reveal {
+  /*
+   * Rises into view while it scrolls into the viewport (scroll-driven, no JS). Items already on screen
+   * are past the range and show normally; browsers without view timelines skip the effect.
+   */
+  @supports (animation-timeline: view()) {
+    @variant motion-safe {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@utility header-scroll {
+  /*
+   * Sticky header: frosted and lifted once the page scrolls. The backdrop-filter makes the header the
+   * containing block of fixed children, so it is off while the full-screen mobile menu is open (the
+   * menu covers the page then anyway).
+   */
+  @supports (animation-timeline: scroll()) {
+    @variant motion-safe {
+      animation: header-scrolled linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 96px;
+
+      .dark & {
+        animation-name: header-scrolled-dark;
+      }
+
+      &:has(.vt-nav-menu.fixed) {
+        animation: none;
+      }
+    }
+  }
+}
+
 @utility animate-content-in {
   /* Motion: short, transform/opacity only. Used with Angular's animate.enter / animate.leave. */
   animation: content-in 240ms ease-out backwards;
@@ -466,6 +503,29 @@
 @keyframes highlight-spin {
   to {
     --highlight-angle: 360deg;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+}
+
+@keyframes header-scrolled {
+  to {
+    background-color: color-mix(in oklab, var(--color-white) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 10px 30px -16px rgb(0 0 77 / 0.25);
+  }
+}
+
+@keyframes header-scrolled-dark {
+  to {
+    background-color: color-mix(in oklab, var(--color-dark-surface) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 10px 30px -16px rgb(0 0 0 / 0.6);
   }
 }
 
