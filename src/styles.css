@@ -101,7 +101,33 @@
 
 /* Page background behind the main content */
 @utility page-bg {
-  @apply bg-linear-to-b from-navy-50 to-pink-50 dark:from-dark-bg-top dark:to-dark-bg-bottom;
+  @apply bg-linear-to-b/oklch from-navy-50 to-pink-50 dark:from-dark-bg-top dark:to-dark-bg-bottom;
+}
+
+/*
+ * Glowing navy band (page heroes, footer): a pink glow top right and a blue one bottom left over
+ * the navy gradient, blended in OKLCH so the mid-tones stay vivid. --glow sets their strength,
+ * --glow-via/--glow-to darken the gradient (footer).
+ */
+@utility navy-glow {
+  background-color: var(--color-navy-900);
+  background-image:
+    radial-gradient(
+      55% 85% at 100% 0%,
+      color-mix(in oklab, var(--color-pink-600) calc(var(--glow, 1) * 38%), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 75% at 0% 100%,
+      color-mix(in oklab, var(--color-blue-600) calc(var(--glow, 1) * 40%), transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      to bottom right in oklch,
+      var(--color-navy-950),
+      var(--glow-via, var(--color-navy-900)),
+      var(--glow-to, var(--color-navy-700))
+    );
 }
 
 @utility hero {
@@ -109,21 +135,21 @@
    * Navy page header band. Text, links and outline buttons directly on it switch to light colors;
    * cards inside it keep their normal styling.
    */
-  @apply bg-linear-to-br from-navy-950 via-navy-900 to-navy-700;
+  @apply navy-glow;
 
-  & :is(.eyebrow, .link-arrow):not(:is(.card, .card-interactive) *) {
+  & :is(.eyebrow, .link-arrow):not(:is(.card, .card-interactive, .card-highlight) *) {
     @apply text-pink-300 hover:text-pink-200;
   }
 
-  & .page-title:not(:is(.card, .card-interactive) *) {
-    @apply text-white;
+  & .page-title:not(:is(.card, .card-interactive, .card-highlight) *) {
+    @apply text-white text-shadow-md text-shadow-navy-950/40;
   }
 
-  & :is(.page-lead, .meta):not(:is(.card, .card-interactive) *) {
+  & :is(.page-lead, .meta):not(:is(.card, .card-interactive, .card-highlight) *) {
     @apply text-navy-100;
   }
 
-  & .btn-secondary:not(:is(.card, .card-interactive) *) {
+  & .btn-secondary:not(:is(.card, .card-interactive, .card-highlight) *) {
     @apply border-white text-white hover:bg-white hover:text-navy-900;
   }
 }
@@ -210,6 +236,33 @@
         @apply opacity-100;
       }
     }
+  }
+}
+
+@utility card-highlight {
+  /*
+   * Featured card (next match on Home): a pink/blue gradient border that slowly circles the card.
+   * The inner background layer must match the card surface, hence the dark variant.
+   */
+  @apply rounded-2xl border-2 border-transparent shadow-xs;
+  --highlight-surface: var(--color-white);
+  background:
+    linear-gradient(var(--highlight-surface), var(--highlight-surface)) padding-box,
+    conic-gradient(
+        from var(--highlight-angle) in oklch,
+        var(--color-pink-600),
+        var(--color-blue-600),
+        var(--color-pink-400),
+        var(--color-pink-600)
+      )
+      border-box;
+
+  .dark & {
+    --highlight-surface: var(--color-dark-surface);
+  }
+
+  @variant motion-safe {
+    animation: highlight-spin 8s linear infinite;
   }
 }
 
@@ -384,6 +437,18 @@
   /* Staggered entrance for list items: set --i (0, 1, 2 …) on each item. */
   animation: content-in 260ms ease-out backwards;
   animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
+
+@property --highlight-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes highlight-spin {
+  to {
+    --highlight-angle: 360deg;
+  }
 }
 
 @keyframes content-in {
