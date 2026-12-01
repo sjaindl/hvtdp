@@ -51,6 +51,12 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ]
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false,
+              "assets": ["src/assets", "src/hvtdp.png"]
             }
           }
         },
@@ -72,22 +78,15 @@
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "karmaConfig": "./karma.conf.js",
-            "polyfills": ["src/polyfills.ts"],
             "tsConfig": "tsconfig.spec.json",
-            "scripts": [],
-            "styles": [
-              "node_modules/@fontsource/inter/400.css",
-              "node_modules/@fontsource/inter/500.css",
-              "node_modules/@fontsource/inter/600.css",
-              "node_modules/@fontsource/inter/700.css",
-              "node_modules/@fontsource/inter/800.css",
-              "src/styles.css"
-            ],
-            "assets": ["src/assets", "src/hvtdp.png"]
+            "reporters": ["default"],
+            "coverageReporters": ["html", "lcovonly"],
+            "setupFiles": ["src/test.ts"],
+            "buildTarget": ":build:testing",
+            "runner": "vitest",
+            "browsers": ["ChromiumHeadless"]
           }
         },
         "lint": {

@@ -65,6 +65,6 @@ describe('DocumentsComponent', () => {
     ]);
     const minutes = component.groups[2].items[0];
     expect(minutes.date).toBe('23.09.2026');
-    expect(minutes.locked).toBeTrue();
+    expect(minutes.locked).toBe(true);
   });
 });

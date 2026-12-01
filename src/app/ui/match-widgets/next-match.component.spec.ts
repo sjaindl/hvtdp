@@ -36,13 +36,13 @@ describe('NextMatchComponent', () => {
       imports: [NextMatchComponent],
       providers: provideTestDependencies(),
     }).compileComponents();
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date(2026, 8, 18, 12, 0, 0));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 8, 18, 12, 0, 0));
   });
 
   afterEach(() => {
     fixture.destroy();
-    jasmine.clock().uninstall();
+    vi.useRealTimers();
   });
 
   it('counts down days, hours, minutes and seconds to kickoff', () => {
@@ -57,7 +57,7 @@ describe('NextMatchComponent', () => {
 
   it('updates the countdown every second', () => {
     const component = create(new Date(2026, 8, 19, 15, 30));
-    jasmine.clock().tick(1000);
+    vi.advanceTimersByTime(1000);
     expect(component.countdown?.[3].value).toBe('59');
   });
 
@@ -69,7 +69,7 @@ describe('NextMatchComponent', () => {
 
   it('knows whether the own team plays at home', () => {
     const component = create(new Date(2026, 8, 19, 15, 30));
-    expect(component.isHome).toBeTrue();
+    expect(component.isHome).toBe(true);
     expect(component.dateLabel).toBe('Sa, 19.09.2026 · 15:30 Uhr');
   });
 });

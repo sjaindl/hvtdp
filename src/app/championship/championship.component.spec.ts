@@ -54,7 +54,7 @@ describe('ChampionshipComponent', () => {
       expect(request.request.params.get('filters[season][key][$eq]')).toBe('2026-2027');
       request.flush(page([]));
     }
-    expect(component.loaded).toBeTrue();
+    expect(component.loaded).toBe(true);
   });
 
   it('links results to their newest match report', () => {

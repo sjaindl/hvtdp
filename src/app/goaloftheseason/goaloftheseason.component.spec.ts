@@ -37,7 +37,7 @@ describe('GoalOfTheSeasonComponent', () => {
         ])
       );
     expect(component.season).toBe('2026');
-    expect(component.votingOpen).toBeTrue();
+    expect(component.votingOpen).toBe(true);
     expect(component.surveyLink).toBeNull();
 
     const request = http.expectOne((r) => r.url === `${api}/poll-options`);

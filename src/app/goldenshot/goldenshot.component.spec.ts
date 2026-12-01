@@ -54,7 +54,7 @@ describe('GoldenshotComponent', () => {
     });
     expect(component.candidates.map((option) => option.name)).toEqual(['Max Berger', 'Anna Zach']);
     expect(component.candidates[0].imageUrl).toBe(`${environment.cmsUrl}/uploads/b.jpg`);
-    expect(component.votingOpen).toBeTrue();
+    expect(component.votingOpen).toBe(true);
   });
 
   it('sends the registration as multipart with the photo', () => {
@@ -75,7 +75,7 @@ describe('GoldenshotComponent', () => {
     expect(body.get('lastName')).toBe('Muster');
     expect((body.get('photo') as File).name).toBe('max.jpg');
     request.flush({ ok: true });
-    expect(component.submitted).toBeTrue();
+    expect(component.submitted).toBe(true);
   });
 
   it('rejects files that are not images', () => {

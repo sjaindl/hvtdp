@@ -23,9 +23,9 @@ const match = (overrides: Partial<MatchInfo> = {}): MatchInfo => ({
 
 describe('MatchUtil', () => {
   it('knows whether a match has been played', () => {
-    expect(MatchUtil.hasScore(match({ homeScore: 2, awayScore: 0 }))).toBeTrue();
-    expect(MatchUtil.hasScore(match({ homeScore: 0, awayScore: 0 }))).toBeTrue();
-    expect(MatchUtil.hasScore(match({ homeScore: 2, awayScore: null }))).toBeFalse();
+    expect(MatchUtil.hasScore(match({ homeScore: 2, awayScore: 0 }))).toBe(true);
+    expect(MatchUtil.hasScore(match({ homeScore: 0, awayScore: 0 }))).toBe(true);
+    expect(MatchUtil.hasScore(match({ homeScore: 2, awayScore: null }))).toBe(false);
   });
 
   describe('outcome', () => {

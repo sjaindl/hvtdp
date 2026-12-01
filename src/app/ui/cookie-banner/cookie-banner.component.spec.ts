@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CookieService } from 'ngx-cookie-service';
 import { AnalyticsService } from '../../services/analytics.service';
@@ -9,8 +10,8 @@ import { CookieConsentService } from './cookie-consent.service';
 describe('CookieBannerComponent', () => {
   const CONSENT_COOKIE = 'cookieconsent_status';
   let fixture: ComponentFixture<CookieBannerComponent>;
-  let cookies: jasmine.SpyObj<CookieService>;
-  let analytics: jasmine.SpyObj<AnalyticsService>;
+  let cookies: Pick<MockedObject<CookieService>, 'get' | 'set'>;
+  let analytics: Pick<MockedObject<AnalyticsService>, 'enable' | 'disable'>;
   const banner = () => (fixture.nativeElement as HTMLElement).querySelector('div.fixed');
   const button = (label: string) =>
     Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find((b) =>
@@ -18,14 +19,20 @@ describe('CookieBannerComponent', () => {
     );
 
   const create = (status: string) => {
-    cookies.get.and.returnValue(status);
+    cookies.get.mockReturnValue(status);
     fixture = TestBed.createComponent(CookieBannerComponent);
     fixture.detectChanges();
   };
 
   beforeEach(async () => {
-    cookies = jasmine.createSpyObj<CookieService>('CookieService', ['get', 'set']);
-    analytics = jasmine.createSpyObj<AnalyticsService>('AnalyticsService', ['enable', 'disable']);
+    cookies = {
+      get: vi.fn().mockName('CookieService.get'),
+      set: vi.fn().mockName('CookieService.set'),
+    };
+    analytics = {
+      enable: vi.fn().mockName('AnalyticsService.enable'),
+      disable: vi.fn().mockName('AnalyticsService.disable'),
+    };
     await TestBed.configureTestingModule({
       imports: [CookieBannerComponent],
       providers: [
@@ -60,7 +67,7 @@ describe('CookieBannerComponent', () => {
     expect(cookies.set).toHaveBeenCalledWith(
       CONSENT_COOKIE,
       'allow',
-      jasmine.objectContaining({ expires: 365, path: '/', sameSite: 'Lax' })
+      expect.objectContaining({ expires: 365, path: '/', sameSite: 'Lax' })
     );
     expect(banner()).toBeNull();
     expect(analytics.enable).toHaveBeenCalled();
@@ -69,7 +76,7 @@ describe('CookieBannerComponent', () => {
   it('keeps Google Analytics off when declined', () => {
     create('');
     button('Nur notwendige')?.click();
-    expect(cookies.set).toHaveBeenCalledWith(CONSENT_COOKIE, 'deny', jasmine.any(Object));
+    expect(cookies.set).toHaveBeenCalledWith(CONSENT_COOKIE, 'deny', expect.any(Object));
     expect(analytics.enable).not.toHaveBeenCalled();
     expect(analytics.disable).toHaveBeenCalled();
   });
@@ -88,7 +95,7 @@ describe('CookieBannerComponent', () => {
 
     button('Nur notwendige')?.click();
     fixture.detectChanges();
-    expect(cookies.set).toHaveBeenCalledWith(CONSENT_COOKIE, 'deny', jasmine.any(Object));
+    expect(cookies.set).toHaveBeenCalledWith(CONSENT_COOKIE, 'deny', expect.any(Object));
     expect(analytics.disable).toHaveBeenCalled();
     expect(banner()).toBeNull();
   });

@@ -81,14 +81,14 @@ describe('ChampionshipService', () => {
 
     const [test, cup] = matches;
     expect(test.kickoff).toEqual(new Date(2026, 7, 30, 15, 0));
-    expect(test.hasTime).toBeTrue();
+    expect(test.hasTime).toBe(true);
     expect(test.label).toBe('Testspiel');
     expect(test.goals).toEqual([
       { name: 'Paschek', count: 2 },
       { name: 'Eigentor', count: 1 },
     ]);
     expect(cup.kickoff).toEqual(new Date(2026, 9, 17));
-    expect(cup.hasTime).toBeFalse();
+    expect(cup.hasTime).toBe(false);
     expect(cup.label).toBe('Cup Achtelfinale');
     expect(cup.goals).toEqual([]);
   });

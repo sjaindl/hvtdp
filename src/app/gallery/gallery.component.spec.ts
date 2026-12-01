@@ -79,7 +79,7 @@ describe('GalleryComponent', () => {
     http
       .expectOne((r) => r.url === albumsUrl && r.params.has('filters[slug][$eq]'))
       .flush(page([]));
-    expect(component.loaded).toBeTrue();
+    expect(component.loaded).toBe(true);
     expect(component.selectedAlbumSlug).toBe('gibt-es-nicht');
     expect(component.selectedAlbum).toBeNull();
   });

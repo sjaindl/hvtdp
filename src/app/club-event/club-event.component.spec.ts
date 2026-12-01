@@ -65,24 +65,24 @@ describe('ClubEventComponent', () => {
     flush();
     component.form.patchValue({ name: 'Max Muster', email: 'max@example.com', quantity: 5 });
     expect(component.total).toBe('15 €');
-    expect(component.form.valid).toBeFalse();
+    expect(component.form.valid).toBe(false);
     component.form.patchValue({ phone: '0664 1234567', address: 'Hauptplatz 1, 8510 Stainz' });
-    expect(component.form.valid).toBeTrue();
+    expect(component.form.valid).toBe(true);
 
     component.onSubmit();
     const request = http.expectOne(`${api}/club-event-registrations/register`);
     expect(request.request.body).toEqual(
-      jasmine.objectContaining({ event: 'entenrennen', quantity: 5, teamName: '' })
+      expect.objectContaining({ event: 'entenrennen', quantity: 5, teamName: '' })
     );
     request.flush({ ok: true });
-    expect(component.submitted).toBeTrue();
+    expect(component.submitted).toBe(true);
   });
 
   it('team registrations need a team name instead', () => {
     flush({ formType: 'team', price: 20 });
     component.form.patchValue({ name: 'Max Muster', email: 'max@example.com' });
-    expect(component.form.valid).toBeFalse();
+    expect(component.form.valid).toBe(false);
     component.form.patchValue({ teamName: 'Die Kugelblitze' });
-    expect(component.form.valid).toBeTrue();
+    expect(component.form.valid).toBe(true);
   });
 });

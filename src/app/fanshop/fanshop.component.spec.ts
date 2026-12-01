@@ -69,12 +69,12 @@ describe('FanshopComponent', () => {
   it('asks for required options before the order can be sent', () => {
     component.openOrder(cap);
     expect(component.missingOptions).toEqual(['Ausführung', 'Größe']);
-    expect(component.canSend).toBeFalse();
+    expect(component.canSend).toBe(false);
 
     component.choose(0, 'Mit Logo');
     component.choose(1, 'L/XL');
     expect(component.missingOptions).toEqual([]);
-    expect(component.canSend).toBeTrue();
+    expect(component.canSend).toBe(true);
   });
 
   it('uses the price of the chosen option and multiplies it by the quantity', () => {
@@ -101,9 +101,9 @@ describe('FanshopComponent', () => {
 
   it('takes the voucher amount from the text field and shows no fixed price', () => {
     component.openOrder(voucher);
-    expect(component.canSend).toBeFalse();
+    expect(component.canSend).toBe(false);
     component.order!.values[0] = '30 €';
-    expect(component.canSend).toBeTrue();
+    expect(component.canSend).toBe(true);
     expect(component.unitPrice).toBeNull();
     expect(component.body).toContain('Betrag: 30 €');
     expect(component.body).not.toContain('Preis:');
@@ -123,6 +123,6 @@ describe('FanshopComponent', () => {
       ],
     });
     expect(component.order?.values).toEqual(['Einheitsgröße']);
-    expect(component.canSend).toBeTrue();
+    expect(component.canSend).toBe(true);
   });
 });

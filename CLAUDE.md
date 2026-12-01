@@ -17,10 +17,10 @@ npm start
 # Production build (output: dist/hvtdp/browser)
 npm run build
 
-# Run unit tests (Karma/Jasmine)
+# Run unit tests (Vitest in headless Chromium via Playwright; once per machine: npx playwright install chromium)
 npm test
 
-# Run unit tests once in headless Chrome (no watch)
+# Run unit tests once (no watch)
 npm run test:ci
 
 # Lint

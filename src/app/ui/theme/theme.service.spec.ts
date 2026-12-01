@@ -19,21 +19,21 @@ describe('ThemeService', () => {
     localStorage.setItem('hvtdp-theme', 'dark');
     const service = TestBed.inject(ThemeService);
     expect(service.theme()).toBe('dark');
-    expect(root.classList.contains('dark')).toBeTrue();
+    expect(root.classList.contains('dark')).toBe(true);
   });
 
   it('toggles the theme and saves the choice', () => {
     localStorage.setItem('hvtdp-theme', 'light');
     const service = TestBed.inject(ThemeService);
-    expect(root.classList.contains('dark')).toBeFalse();
+    expect(root.classList.contains('dark')).toBe(false);
 
     service.toggle();
     expect(service.theme()).toBe('dark');
-    expect(root.classList.contains('dark')).toBeTrue();
+    expect(root.classList.contains('dark')).toBe(true);
     expect(localStorage.getItem('hvtdp-theme')).toBe('dark');
 
     service.toggle();
-    expect(root.classList.contains('dark')).toBeFalse();
+    expect(root.classList.contains('dark')).toBe(false);
     expect(localStorage.getItem('hvtdp-theme')).toBe('light');
   });
 
@@ -46,17 +46,17 @@ describe('ThemeService', () => {
         addEventListener: (_type: string, listener: typeof systemChange) =>
           (systemChange = listener),
       };
-      spyOn(window, 'matchMedia').and.returnValue(systemDark as unknown as MediaQueryList);
+      vi.spyOn(window, 'matchMedia').mockReturnValue(systemDark as unknown as MediaQueryList);
     });
 
     it('follows the system setting live', () => {
       const service = TestBed.inject(ThemeService);
       expect(service.theme()).toBe('dark');
-      expect(root.classList.contains('dark')).toBeTrue();
+      expect(root.classList.contains('dark')).toBe(true);
 
       systemChange({ matches: false });
       expect(service.theme()).toBe('light');
-      expect(root.classList.contains('dark')).toBeFalse();
+      expect(root.classList.contains('dark')).toBe(false);
     });
 
     it('ignores the system setting once a choice is saved', () => {
@@ -66,7 +66,7 @@ describe('ThemeService', () => {
 
       systemChange({ matches: true });
       expect(service.theme()).toBe('light');
-      expect(root.classList.contains('dark')).toBeFalse();
+      expect(root.classList.contains('dark')).toBe(false);
     });
   });
 

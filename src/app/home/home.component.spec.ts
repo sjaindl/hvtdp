@@ -1,3 +1,4 @@
+import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { provideTestDependencies } from '../../testing/test-providers';
@@ -9,14 +10,14 @@ import { HomeComponent } from './home.component';
 describe('HomeComponent', () => {
   let component: HomeComponent;
   let fixture: ComponentFixture<HomeComponent>;
-  let championship: jasmine.SpyObj<ChampionshipService>;
-  let cms: jasmine.SpyObj<CmsService>;
+  let championship: Pick<MockedObject<ChampionshipService>, 'getLastResult' | 'getNextMatch'>;
+  let cms: Pick<MockedObject<CmsService>, 'getNews' | 'getMatchReport' | 'getSingle'>;
 
   beforeEach(async () => {
-    championship = jasmine.createSpyObj<ChampionshipService>('ChampionshipService', [
-      'getLastResult',
-      'getNextMatch',
-    ]);
+    championship = {
+      getLastResult: vi.fn().mockName('ChampionshipService.getLastResult'),
+      getNextMatch: vi.fn().mockName('ChampionshipService.getNextMatch'),
+    };
     const lastResult: MatchInfo = {
       id: 71,
       season: '2026-2027',
@@ -35,16 +36,16 @@ describe('HomeComponent', () => {
       additionalInfo: null,
       goals: [],
     };
-    championship.getLastResult.and.returnValue(of(lastResult));
-    championship.getNextMatch.and.returnValue(of(null));
-    cms = jasmine.createSpyObj<CmsService>('CmsService', [
-      'getNews',
-      'getMatchReport',
-      'getSingle',
-    ]);
-    cms.getNews.and.returnValue(of([]));
-    cms.getMatchReport.and.returnValue(of(8));
-    cms.getSingle.and.returnValue(of(null));
+    championship.getLastResult.mockReturnValue(of(lastResult));
+    championship.getNextMatch.mockReturnValue(of(null));
+    cms = {
+      getNews: vi.fn().mockName('CmsService.getNews'),
+      getMatchReport: vi.fn().mockName('CmsService.getMatchReport'),
+      getSingle: vi.fn().mockName('CmsService.getSingle'),
+    };
+    cms.getNews.mockReturnValue(of([]));
+    cms.getMatchReport.mockReturnValue(of(8));
+    cms.getSingle.mockReturnValue(of(null));
 
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
