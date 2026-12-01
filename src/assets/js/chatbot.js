@@ -36,6 +36,16 @@ const NAVY = '#000080';
 
 const isDark = () => document.documentElement.classList.contains('dark');
 
+/** Safe-area inset in px (notch, home indicator); the page runs edge to edge with viewport-fit=cover. */
+function safeAreaInset(side) {
+  const probe = document.createElement('div');
+  probe.style.cssText = `position: fixed; visibility: hidden; padding-left: env(safe-area-inset-${side})`;
+  document.body.appendChild(probe);
+  const inset = parseFloat(getComputedStyle(probe).paddingLeft) || 0;
+  probe.remove();
+  return inset;
+}
+
 function init() {
   const c = COLORS[isDark() ? 'dark' : 'light'];
   Chatbot.init({
@@ -63,8 +73,9 @@ function init() {
     theme: {
       button: {
         backgroundColor: PINK,
-        right: 20,
-        bottom: 20,
+        // Measured once at start-up: the button keeps clear of the notch in the orientation the page loads in.
+        right: 20 + safeAreaInset('right'),
+        bottom: 20 + safeAreaInset('bottom'),
         size: 48,
         dragAndDrop: true,
         iconColor: 'white',

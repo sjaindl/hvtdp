@@ -90,9 +90,27 @@
   }
 }
 
+/*
+ * Horizontal padding that never gets smaller than the device's safe area (notch and rounded corners
+ * of phones in landscape; the page runs edge to edge with viewport-fit=cover): px-safe-4 = px-4 or
+ * the inset, whichever is larger.
+ */
+@utility px-safe-* {
+  padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+  padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+@utility pl-safe-* {
+  padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+}
+
+@utility pr-safe-* {
+  padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
 /* Layout */
 @utility page-container {
-  @apply mx-auto w-full max-w-page px-4 md:px-8;
+  @apply mx-auto w-full max-w-page px-safe-4 md:px-safe-8;
 }
 
 @utility section {
