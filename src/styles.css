@@ -32,6 +32,13 @@
     @apply text-inherit no-underline;
   }
 
+  /* Touch feedback comes from the `press` utility and the controls' own active states. */
+  a,
+  button,
+  [role='button'] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .material-icons {
     @apply select-none;
   }
@@ -90,9 +97,59 @@
   }
 }
 
+/*
+ * Horizontal padding that never gets smaller than the device's safe area (notch and rounded corners
+ * of phones in landscape; the page runs edge to edge with viewport-fit=cover): px-safe-4 = px-4 or
+ * the inset, whichever is larger.
+ */
+@utility px-safe-* {
+  padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+  padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+@utility pl-safe-* {
+  padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+}
+
+@utility pr-safe-* {
+  padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
+}
+
+/*
+ * Touch targets: tap-area grows the hit box of a smaller control to at least 48 × 48px without
+ * changing its look (pointer-coarse only, so mouse hit boxes stay exact); press shrinks a control
+ * slightly while a finger presses it (instead of the browser's grey tap flash, see the base layer).
+ */
+@utility tap-area {
+  @variant pointer-coarse {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 3rem) / 2));
+    }
+  }
+}
+
+@utility press {
+  @variant pointer-coarse {
+    @variant motion-safe {
+      &:active {
+        scale: var(--press-scale, 0.96);
+      }
+    }
+  }
+}
+
+@utility legal-link {
+  /* Footer legal links: 48px tap targets on small screens, an inline text row from lg on. */
+  @apply inline-flex min-h-12 items-center hover:text-white lg:min-h-0;
+}
+
 /* Layout */
 @utility page-container {
-  @apply mx-auto w-full max-w-page px-4 md:px-8;
+  @apply mx-auto w-full max-w-page px-safe-4 md:px-safe-8;
 }
 
 @utility section {
@@ -101,7 +158,33 @@
 
 /* Page background behind the main content */
 @utility page-bg {
-  @apply bg-linear-to-b from-navy-50 to-pink-50 dark:from-dark-bg-top dark:to-dark-bg-bottom;
+  @apply bg-linear-to-b/oklch from-navy-50 to-pink-50 dark:from-dark-bg-top dark:to-dark-bg-bottom;
+}
+
+/*
+ * Glowing navy band (page heroes, footer): a pink glow top right and a blue one bottom left over
+ * the navy gradient, blended in OKLCH so the mid-tones stay vivid. --glow sets their strength,
+ * --glow-via/--glow-to darken the gradient (footer).
+ */
+@utility navy-glow {
+  background-color: var(--color-navy-900);
+  background-image:
+    radial-gradient(
+      55% 85% at 100% 0%,
+      color-mix(in oklab, var(--color-pink-600) calc(var(--glow, 1) * 38%), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 75% at 0% 100%,
+      color-mix(in oklab, var(--color-blue-600) calc(var(--glow, 1) * 40%), transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      to bottom right in oklch,
+      var(--color-navy-950),
+      var(--glow-via, var(--color-navy-900)),
+      var(--glow-to, var(--color-navy-700))
+    );
 }
 
 @utility hero {
@@ -109,21 +192,21 @@
    * Navy page header band. Text, links and outline buttons directly on it switch to light colors;
    * cards inside it keep their normal styling.
    */
-  @apply bg-linear-to-br from-navy-950 via-navy-900 to-navy-700;
+  @apply navy-glow;
 
-  & :is(.eyebrow, .link-arrow):not(:is(.card, .card-interactive) *) {
+  & :is(.eyebrow, .link-arrow):not(:is(.card, .card-interactive, .card-highlight) *) {
     @apply text-pink-300 hover:text-pink-200;
   }
 
-  & .page-title:not(:is(.card, .card-interactive) *) {
-    @apply text-white;
+  & .page-title:not(:is(.card, .card-interactive, .card-highlight) *) {
+    @apply text-white text-shadow-md text-shadow-navy-950/40;
   }
 
-  & :is(.page-lead, .meta):not(:is(.card, .card-interactive) *) {
+  & :is(.page-lead, .meta):not(:is(.card, .card-interactive, .card-highlight) *) {
     @apply text-navy-100;
   }
 
-  & .btn-secondary:not(:is(.card, .card-interactive) *) {
+  & .btn-secondary:not(:is(.card, .card-interactive, .card-highlight) *) {
     @apply border-white text-white hover:bg-white hover:text-navy-900;
   }
 }
@@ -138,11 +221,11 @@
 }
 
 @utility page-title {
-  @apply text-3xl font-extrabold leading-tight text-gray-900 dark:text-dark-text md:text-4xl md:leading-10 lg:text-[40px];
+  @apply text-balance text-3xl font-extrabold leading-tight text-gray-900 dark:text-dark-text md:text-4xl md:leading-10 lg:text-[40px];
 }
 
 @utility page-lead {
-  @apply text-[15px] leading-relaxed text-gray-600 dark:text-dark-muted md:text-lg md:leading-7;
+  @apply text-pretty text-[15px] leading-relaxed text-gray-600 dark:text-dark-muted md:text-lg md:leading-7;
 }
 
 @utility meta {
@@ -154,20 +237,20 @@
 }
 
 @utility section-title {
-  @apply text-[22px] font-bold leading-snug text-gray-900 dark:text-dark-text md:text-[26px];
+  @apply text-balance text-[22px] font-bold leading-snug text-gray-900 dark:text-dark-text md:text-[26px];
 }
 
 @utility card-title {
-  @apply text-lg font-bold leading-snug text-gray-900 dark:text-dark-text md:text-xl md:leading-7;
+  @apply text-balance text-lg font-bold leading-snug text-gray-900 dark:text-dark-text md:text-xl md:leading-7;
 }
 
 /* Buttons: exactly one primary and one secondary style */
 @utility btn {
-  @apply inline-flex min-h-12 select-none items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold leading-6 transition-all duration-300 ease-in-out focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:pointer-events-none disabled:opacity-50;
+  @apply press inline-flex min-h-12 select-none items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold leading-6 transition-all duration-300 ease-in-out focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:pointer-events-none disabled:opacity-50;
 }
 
 @utility btn-primary {
-  @apply btn bg-pink-600 text-white hover:-translate-y-0.5 hover:bg-pink-700 hover:shadow-md active:translate-y-0 active:shadow-xs;
+  @apply btn bg-pink-600 text-white inset-shadow-xs inset-shadow-white/20 hover:-translate-y-0.5 hover:bg-pink-700 hover:shadow-lg hover:shadow-pink-600/30 active:translate-y-0 active:shadow-xs dark:hover:shadow-pink-500/25;
 }
 
 @utility btn-secondary-dark {
@@ -176,7 +259,7 @@
 }
 
 @utility icon-btn {
-  @apply inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100 focus-visible:outline-solid dark:hover:bg-dark-surface-2 focus-visible:outline-2 focus-visible:outline-pink-600;
+  @apply tap-area press inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100 focus-visible:outline-solid dark:hover:bg-dark-surface-2 focus-visible:outline-2 focus-visible:outline-pink-600;
 }
 
 /* Cards */
@@ -186,11 +269,59 @@
 
 @utility card-interactive {
   /* Hover micro-interaction for news cards, player profiles etc. Combine with `group`. */
-  @apply card overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1.5 hover:shadow-xl;
+  --press-scale: 0.98;
+  @apply press card overflow-hidden transition-all duration-300 ease-in-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-navy-900/10 dark:inset-ring dark:inset-ring-white/5 dark:hover:shadow-black/40;
 }
 
 @utility card-media {
   @apply h-full w-full object-cover transition-transform duration-500 group-hover:scale-105;
+}
+
+@utility card-tilt {
+  /*
+   * 3D tilt toward the mouse with a glare that follows it (TiltDirective sets the variables). Put
+   * `perspective-*` on the parent. Mouse only and off for reduced motion, so touch keeps the flat card.
+   */
+  @apply relative pointer-fine:motion-safe:rotate-x-(--tilt-x,0deg) pointer-fine:motion-safe:rotate-y-(--tilt-y,0deg) pointer-fine:motion-safe:hover:duration-150 pointer-fine:motion-safe:hover:ease-out;
+
+  &::after {
+    @apply pointer-events-none absolute inset-0 rounded-[inherit] bg-radial-[circle_at_var(--glare-x,50%)_var(--glare-y,50%)] from-white/35 to-transparent to-60% opacity-0 transition-opacity duration-300 content-[''];
+  }
+
+  @variant pointer-fine {
+    @variant motion-safe {
+      &:hover::after {
+        @apply opacity-100;
+      }
+    }
+  }
+}
+
+@utility card-highlight {
+  /*
+   * Featured card (next match on Home): a pink/blue gradient border that slowly circles the card.
+   * The inner background layer must match the card surface, hence the dark variant.
+   */
+  @apply rounded-2xl border-2 border-transparent shadow-xs;
+  --highlight-surface: var(--color-white);
+  background:
+    linear-gradient(var(--highlight-surface), var(--highlight-surface)) padding-box,
+    conic-gradient(
+        from var(--highlight-angle) in oklch,
+        var(--color-pink-600),
+        var(--color-blue-600),
+        var(--color-pink-400),
+        var(--color-pink-600)
+      )
+      border-box;
+
+  .dark & {
+    --highlight-surface: var(--color-dark-surface);
+  }
+
+  @variant motion-safe {
+    animation: highlight-spin 8s linear infinite;
+  }
 }
 
 @utility icon-tile {
@@ -199,7 +330,7 @@
 
 /* Chips & badges */
 @utility chip {
-  @apply inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:border-gray-400 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-2 dark:hover:border-dark-subtle;
+  @apply tap-area press inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 transition-colors duration-200 hover:border-gray-400 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text-2 dark:hover:border-dark-subtle;
 }
 
 @utility chip-active {
@@ -228,11 +359,12 @@
 }
 
 @utility form-input {
-  @apply block min-h-12 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 focus:border-pink-600 focus:outline-hidden focus:ring-1 focus:ring-pink-600 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text dark:placeholder:text-dark-subtle dark:focus:border-pink-600;
+  @apply block min-h-12 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 inset-shadow-2xs focus:border-pink-600 focus:outline-hidden focus:ring-4 focus:ring-pink-600/15 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text dark:placeholder:text-dark-subtle dark:focus:border-pink-600;
 }
 
 @utility form-textarea {
-  @apply form-input min-h-[140px] py-3.5;
+  /* Grows with the text while typing (field-sizing; other browsers keep the fixed height). */
+  @apply form-input field-sizing-content min-h-[140px] max-h-[60dvh] py-3.5;
 }
 
 @utility form-select {
@@ -255,6 +387,10 @@
 
   & > * + * {
     @apply mt-5;
+  }
+
+  & p {
+    @apply text-pretty;
   }
 
   & :is(h1, h2) {
@@ -305,11 +441,69 @@
   }
 }
 
+@utility scroll-fade {
+  /*
+   * Horizontal chip rows on small screens: chips fade out under the edges, which shows that the row
+   * scrolls. The fades are as wide as the row's padding, so the first and last chip stay crisp.
+   * Chips snap to the center (like the sliding indicator centers the active one), and the 4px
+   * vertical padding leaves room for the chips' 48px tap area (a scroller clips it otherwise).
+   */
+  @apply max-lg:-my-1 max-lg:snap-x max-lg:snap-proximity max-lg:py-1 max-lg:*:snap-center;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 1rem,
+    black calc(100% - 1rem),
+    transparent
+  );
+
+  @variant lg {
+    mask-image: none;
+  }
+}
+
 @utility scrollbar-none {
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@utility reveal {
+  /*
+   * Rises into view while it scrolls into the viewport (scroll-driven, no JS). Items already on screen
+   * are past the range and show normally; browsers without view timelines skip the effect.
+   */
+  @supports (animation-timeline: view()) {
+    @variant motion-safe {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@utility header-scroll {
+  /*
+   * Sticky header: frosted and lifted once the page scrolls. The backdrop-filter makes the header the
+   * containing block of fixed children, so it is off while the full-screen mobile menu is open (the
+   * menu covers the page then anyway).
+   */
+  @supports (animation-timeline: scroll()) {
+    @variant motion-safe {
+      animation: header-scrolled linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 96px;
+
+      .dark & {
+        animation-name: header-scrolled-dark;
+      }
+
+      &:has(.vt-nav-menu.fixed) {
+        animation: none;
+      }
+    }
   }
 }
 
@@ -364,6 +558,41 @@
   /* Staggered entrance for list items: set --i (0, 1, 2 …) on each item. */
   animation: content-in 260ms ease-out backwards;
   animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
+
+@property --highlight-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes highlight-spin {
+  to {
+    --highlight-angle: 360deg;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+}
+
+@keyframes header-scrolled {
+  to {
+    background-color: color-mix(in oklab, var(--color-white) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 10px 30px -16px rgb(0 0 77 / 0.25);
+  }
+}
+
+@keyframes header-scrolled-dark {
+  to {
+    background-color: color-mix(in oklab, var(--color-dark-surface) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: 0 10px 30px -16px rgb(0 0 0 / 0.6);
+  }
 }
 
 @keyframes content-in {
@@ -593,21 +822,21 @@ body.overflow-hidden flowise-chatbot {
 
   /* Like Tailwind's hover: variant, only on devices that can hover (no sticky highlight after a tap). */
   @media (hover: hover) {
-      :where(.dark) :is(.hover\:bg-gray-50, .hover\:bg-gray-100):hover {
-        background-color: var(--color-dark-surface-2);
-      }
+    :where(.dark) :is(.hover\:bg-gray-50, .hover\:bg-gray-100):hover {
+      background-color: var(--color-dark-surface-2);
+    }
 
-      :where(.dark) .hover\:text-pink-600:hover {
-        color: var(--color-pink-400);
-      }
+    :where(.dark) .hover\:text-pink-600:hover {
+      color: var(--color-pink-400);
+    }
 
-      :where(.dark) .hover\:text-pink-700:hover {
-        color: var(--color-pink-300);
-      }
+    :where(.dark) .hover\:text-pink-700:hover {
+      color: var(--color-pink-300);
+    }
 
-      :where(.dark) .hover\:border-gray-400:hover {
-        border-color: var(--color-dark-subtle);
-      }
+    :where(.dark) .hover\:border-gray-400:hover {
+      border-color: var(--color-dark-subtle);
+    }
   }
 }
 

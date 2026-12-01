@@ -4,7 +4,7 @@
     lead="Für unsere Fans haben wir alle HV TDP-Veranstaltungen archiviert. Viel Spaß beim Durchstöbern!"
   >
     <div
-      class="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0"
+      class="scrollbar-none scroll-fade -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0"
       appSlidingIndicator
       aria-label="Saison wählen"
     >
@@ -60,7 +60,7 @@
         @for (photo of photos.slice(0, visiblePhotos()); track photo.url; let i = $index) {
           <button
             type="button"
-            class="group cursor-zoom-in overflow-hidden rounded-xl bg-gray-100"
+            class="reveal group cursor-zoom-in overflow-hidden rounded-xl bg-gray-100"
             [style.flex]="photo.ratio * 100 + ' 1 calc(' + photo.ratio + ' * var(--row-h))'"
             [attr.aria-label]="'Foto ' + (i + 1) + ' öffnen'"
             (click)="openPhoto(i)"

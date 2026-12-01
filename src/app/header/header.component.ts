@@ -21,6 +21,8 @@ import { ThemeService } from '../ui/theme/theme.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterModule, SlidingIndicatorDirective],
+  // Sticky on the host: inside the host (only as tall as the header) the header itself could never stick.
+  host: { class: 'sticky top-0 z-40 block' },
 })
 export class HeaderComponent {
   private router = inject(Router);

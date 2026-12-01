@@ -10,7 +10,7 @@
 .slider-image {
   display: block;
   max-width: 100%; /* use full available width */
-  max-height: 60vh; /* but don't grow taller than viewport */
+  max-height: 60dvh; /* but don't grow taller than viewport */
   width: auto;
   height: auto;
   object-fit: contain; /* no cropping */

@@ -1,5 +1,5 @@
-<a [routerLink]="['/news', news.newsId]" class="card-interactive group flex h-full flex-col">
-  <div class="aspect-video overflow-hidden bg-gray-100">
+<a [routerLink]="['/news', news.newsId]" class="card-interactive reveal group flex h-full flex-col">
+  <div class="aspect-video overflow-hidden bg-gray-100 mask-b-from-80%">
     @if (news.imageUrl) {
       <app-fitted-image
         [src]="news.imageUrl"
@@ -17,9 +17,11 @@
       <span class="badge-pink">{{ news.category ?? 'News' }}</span>
       <span class="text-[13px] font-medium text-gray-500">{{ date }}</span>
     </div>
-    <h3 class="text-xl font-bold leading-snug text-gray-900">{{ news.title }}</h3>
+    <h3 class="text-balance text-xl font-bold leading-snug text-gray-900">{{ news.title }}</h3>
     @if (showExcerpt) {
-      <p class="line-clamp-3 text-[15px] leading-relaxed text-gray-600">{{ excerpt }}</p>
+      <p class="line-clamp-3 text-pretty text-[15px] leading-relaxed text-gray-600">
+        {{ excerpt }}
+      </p>
     }
     <span
       class="mt-auto inline-flex items-center gap-1 pt-2 text-[15px] font-semibold text-pink-600"
