@@ -17,9 +17,11 @@
       <span class="badge-pink">{{ news.category ?? 'News' }}</span>
       <span class="text-[13px] font-medium text-gray-500">{{ date }}</span>
     </div>
-    <h3 class="text-xl font-bold leading-snug text-gray-900">{{ news.title }}</h3>
+    <h3 class="text-balance text-xl font-bold leading-snug text-gray-900">{{ news.title }}</h3>
     @if (showExcerpt) {
-      <p class="line-clamp-3 text-[15px] leading-relaxed text-gray-600">{{ excerpt }}</p>
+      <p class="line-clamp-3 text-pretty text-[15px] leading-relaxed text-gray-600">
+        {{ excerpt }}
+      </p>
     }
     <span
       class="mt-auto inline-flex items-center gap-1 pt-2 text-[15px] font-semibold text-pink-600"

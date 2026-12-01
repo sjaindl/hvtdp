@@ -221,11 +221,11 @@
 }
 
 @utility page-title {
-  @apply text-3xl font-extrabold leading-tight text-gray-900 dark:text-dark-text md:text-4xl md:leading-10 lg:text-[40px];
+  @apply text-balance text-3xl font-extrabold leading-tight text-gray-900 dark:text-dark-text md:text-4xl md:leading-10 lg:text-[40px];
 }
 
 @utility page-lead {
-  @apply text-[15px] leading-relaxed text-gray-600 dark:text-dark-muted md:text-lg md:leading-7;
+  @apply text-pretty text-[15px] leading-relaxed text-gray-600 dark:text-dark-muted md:text-lg md:leading-7;
 }
 
 @utility meta {
@@ -237,11 +237,11 @@
 }
 
 @utility section-title {
-  @apply text-[22px] font-bold leading-snug text-gray-900 dark:text-dark-text md:text-[26px];
+  @apply text-balance text-[22px] font-bold leading-snug text-gray-900 dark:text-dark-text md:text-[26px];
 }
 
 @utility card-title {
-  @apply text-lg font-bold leading-snug text-gray-900 dark:text-dark-text md:text-xl md:leading-7;
+  @apply text-balance text-lg font-bold leading-snug text-gray-900 dark:text-dark-text md:text-xl md:leading-7;
 }
 
 /* Buttons: exactly one primary and one secondary style */
@@ -386,6 +386,10 @@
 
   & > * + * {
     @apply mt-5;
+  }
+
+  & p {
+    @apply text-pretty;
   }
 
   & :is(h1, h2) {
