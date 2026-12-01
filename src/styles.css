@@ -363,7 +363,8 @@
 }
 
 @utility form-textarea {
-  @apply form-input min-h-[140px] py-3.5;
+  /* Grows with the text while typing (field-sizing; other browsers keep the fixed height). */
+  @apply form-input field-sizing-content min-h-[140px] max-h-[60dvh] py-3.5;
 }
 
 @utility form-select {
