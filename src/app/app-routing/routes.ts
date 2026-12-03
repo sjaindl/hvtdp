@@ -15,6 +15,7 @@ import { GoalOfTheSeasonComponent } from '../goaloftheseason/goaloftheseason.com
 import { HallenturnierComponent } from '../hallenturnier/hallenturnier.component';
 import { HallofpappComponent } from '../hallofpapp/hallofpapp.component';
 import { HomeComponent } from '../home/home.component';
+import { HundredClubComponent } from '../hundred-club/hundred-club.component';
 import { MembershipComponent } from '../membership/membership.component';
 import { NewsComponent } from '../news/news.component';
 import { LegalPageComponent } from '../legal-page/legal-page.component';
@@ -46,6 +47,7 @@ export const routes: Routes = [
   { path: 'news/:newsId', component: NewsComponent },
   { path: 'team', component: TeamComponent },
   { path: 'formerplayers', component: FormerPlayersComponent },
+  { path: 'hundredclub', component: HundredClubComponent },
   // Without a season the newest season from Strapi is shown.
   { matcher: withOptionalSeason('championship'), component: ChampionshipComponent },
   // An album is its own page (page transition, scrolled to the top).
