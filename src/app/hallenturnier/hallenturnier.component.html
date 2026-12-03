@@ -22,12 +22,25 @@
 } @else if (tournament(); as tournament) {
   <section class="hero">
     <div class="page-container flex flex-col lg:flex-row lg:items-center lg:gap-12 lg:py-12">
-      <img
-        [src]="tournament.imageUrl"
-        [alt]="tournament.title"
-        appZoomable
-        class="-mx-4 aspect-3/2 w-[calc(100%+2rem)] max-w-none object-cover lg:order-2 lg:mx-0 lg:w-[580px] lg:rounded-2xl"
-      />
+      @if (tournament.videoUrl) {
+        <!-- Portrait promo video with speech: plays with sound on click, streamed (preload metadata only); the 9:16 box matches the video, so object-cover only crops the poster. -->
+        <video
+          [src]="tournament.videoUrl"
+          [poster]="tournament.imageUrl ?? ''"
+          [attr.aria-label]="tournament.title"
+          controls
+          playsinline
+          preload="metadata"
+          class="mx-auto mt-6 aspect-9/16 h-[70dvh] max-w-full rounded-2xl bg-black object-cover lg:order-2 lg:mx-0 lg:mt-0 lg:h-[560px]"
+        ></video>
+      } @else {
+        <img
+          [src]="tournament.imageUrl"
+          [alt]="tournament.title"
+          appZoomable
+          class="-mx-4 aspect-3/2 w-[calc(100%+2rem)] max-w-none object-cover lg:order-2 lg:mx-0 lg:w-[580px] lg:rounded-2xl"
+        />
+      }
       <div class="flex flex-1 flex-col gap-3 py-6 lg:py-0">
         <div class="flex items-center gap-2.5">
           @if (tournament.registrationOpen) {

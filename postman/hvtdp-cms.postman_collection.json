@@ -1820,7 +1820,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/hallenturnier?populate[image]=true&populate[prizes]=true&populate[lastEditionAlbum][fields][0]=name&populate[lastEditionAlbum][fields][1]=year&populate[lastEditionAlbum][fields][2]=slug",
+              "raw": "{{baseUrl}}/api/hallenturnier?populate[image]=true&populate[video]=true&populate[prizes]=true&populate[lastEditionAlbum][fields][0]=name&populate[lastEditionAlbum][fields][1]=year&populate[lastEditionAlbum][fields][2]=slug",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1831,6 +1831,10 @@
               "query": [
                 {
                   "key": "populate[image]",
+                  "value": "true"
+                },
+                {
+                  "key": "populate[video]",
                   "value": "true"
                 },
                 {
@@ -1865,6 +1869,10 @@
                   "pm.test('Date and fee are typed', () => {",
                   "  pm.expect(t.date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
                   "  pm.expect(t.entryFee).to.be.a('number');",
+                  "});",
+                  "pm.test('Promo video is populated (or not set)', () => {",
+                  "  pm.expect(t).to.have.property('video');",
+                  "  if (t.video) pm.expect(t.video.mime).to.match(/^video\\//);",
                   "});",
                   "pm.test('Prizes and album link', () => {",
                   "  pm.expect(t.prizes).to.be.an('array').that.is.not.empty;",

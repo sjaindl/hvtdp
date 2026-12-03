@@ -12,6 +12,7 @@ describe('HallenturnierComponent', () => {
     title: '17. Stainzer Hallenturnier 2027',
     lead: null,
     image: null,
+    video: null,
     date: '2027-01-09',
     dateHint: null,
     location: 'Mittelschule Stainz',
@@ -57,6 +58,20 @@ describe('HallenturnierComponent', () => {
     expect(request.request.body.teamName).toBe('Die Hallenhelden');
     request.flush({ ok: true });
     expect(component.submitted()).toBe(true);
+  });
+
+  it('shows the promo video instead of the image, with the image as poster', () => {
+    flush({
+      ...entry,
+      image: { url: '/uploads/h.jpg', formats: null },
+      video: { url: '/uploads/h.mp4', formats: null },
+    });
+    fixture.detectChanges();
+    const video: HTMLVideoElement = fixture.nativeElement.querySelector('video');
+    expect(video.getAttribute('src')).toBe(`${environment.cmsUrl}/uploads/h.mp4`);
+    expect(video.getAttribute('poster')).toBe(`${environment.cmsUrl}/uploads/h.jpg`);
+    expect(video.preload).toBe('metadata');
+    expect(fixture.nativeElement.querySelector('.hero img')).toBeNull();
   });
 
   it('knows when the registration is closed (the form is replaced by a note)', () => {

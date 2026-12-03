@@ -20,6 +20,7 @@ interface StrapiHallenturnier {
   title: string;
   lead: string | null;
   image: StrapiMedia | null;
+  video: StrapiMedia | null;
   date: string;
   dateHint: string | null;
   location: string | null;
@@ -100,6 +101,7 @@ export function toHallenturnier(entry: StrapiHallenturnier, now = new Date()): H
     title: entry.title,
     lead: entry.lead ?? '',
     imageUrl: mediaUrl(entry.image, 'large'),
+    videoUrl: mediaUrl(entry.video),
     deadline: formatDay(entry.registrationDeadline),
     facts: [
       { icon: 'event', label: 'Wann', value: formatDay(entry.date), hint: entry.dateHint ?? '' },
@@ -220,6 +222,7 @@ export class PageService {
     return this.cms
       .getSingle<StrapiHallenturnier>('hallenturnier', {
         'populate[image]': true,
+        'populate[video]': true,
         'populate[prizes]': true,
         'populate[lastEditionAlbum][fields][0]': 'name',
         'populate[lastEditionAlbum][fields][1]': 'year',

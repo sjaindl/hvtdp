@@ -3,6 +3,8 @@ export interface Hallenturnier {
   title: string;
   lead: string;
   imageUrl: string | null;
+  /** Promo video, shown instead of the image (which becomes its poster). */
+  videoUrl: string | null;
   /** "Di, 05.01.2027", or '' without a deadline. */
   deadline: string;
   facts: { icon: string; label: string; value: string; hint: string }[];

@@ -11,6 +11,7 @@ describe('PageService', () => {
     title: '17. Stainzer Hallenturnier 2027',
     lead: 'Anmelden und mitspielen!',
     image: { url: '/uploads/h.jpg', formats: null },
+    video: { url: '/uploads/h.mp4', formats: null },
     date: '2027-01-09',
     dateHint: 'Erweiterung auf Fr, 08.01. möglich',
     location: 'Mittelschule Stainz',
@@ -45,6 +46,7 @@ describe('PageService', () => {
         title: '16. Stainzer Hallenturnier',
       });
       expect(tournament.registrationOpen).toBe(true);
+      expect(tournament.videoUrl).toBe(`${environment.cmsUrl}/uploads/h.mp4`);
     });
 
     it('shows cents only when the fee has some and leaves out empty facts', () => {
