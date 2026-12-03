@@ -15,6 +15,7 @@ interface StrapiPlayer {
   position: string | null;
   squad: PlayerStatus;
   memberSinceYear: number | null;
+  leftYear: number | null;
   games: number | null;
   goals: number | null;
   image: StrapiMedia | null;
@@ -67,6 +68,7 @@ export class ClubService {
               position: player.position ?? '',
               squad: player.squad,
               memberSinceYear: player.memberSinceYear,
+              leftYear: player.leftYear ?? null,
               games: player.games ?? 0,
               goals: player.goals ?? 0,
               imageUrl: mediaUrl(player.image, PORTRAIT),

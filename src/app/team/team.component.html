@@ -105,4 +105,10 @@
       </div>
     </section>
   }
+
+  @if (!selectedPosition() && loaded() && !failed()) {
+    <a routerLink="/formerplayers" class="link-arrow self-start"
+      >Ehemalige Spieler <span class="material-icons text-base">arrow_forward</span></a
+    >
+  }
 </div>

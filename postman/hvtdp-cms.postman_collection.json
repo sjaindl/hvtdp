@@ -366,6 +366,69 @@
           "response": []
         },
         {
+          "name": "List former players",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players?filters[squad][$eq]=Ehemalig&sort[0]=lastName:asc&populate[0]=image&pagination[pageSize]=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players"
+              ],
+              "query": [
+                {
+                  "key": "filters[squad][$eq]",
+                  "value": "Ehemalig"
+                },
+                {
+                  "key": "sort[0]",
+                  "value": "lastName:asc"
+                },
+                {
+                  "key": "populate[0]",
+                  "value": "image"
+                },
+                {
+                  "key": "pagination[pageSize]",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Former players (page \"Ehemalige Spieler\"), with their last year in the club (`leftYear`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('List with the expected fields', () => {",
+                  "  pm.expect(body.data).to.be.an('array').that.is.not.empty;",
+                  "  body.data.forEach((entry) => pm.expect(entry).to.include.keys('firstName', 'lastName', 'squad'));",
+                  "});",
+                  "pm.test('Only former players with their years', () => body.data.forEach((player) => {",
+                  "  pm.expect(player.squad).to.eql('Ehemalig');",
+                  "  pm.expect(player).to.have.property('leftYear');",
+                  "}));",
+                  "pm.test('Admin titles are private', () => pm.expect(pm.response.text()).to.not.include('adminTitle'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
           "name": "Get team page",
           "request": {
             "method": "GET",

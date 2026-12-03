@@ -53,7 +53,7 @@ USE_PM2="auto"
 # `migrate`. Add new areas here and to AREAS (in migration order).
 # ---------------------------------------------------------------------------------------------
 
-AREAS=(announcement club fanshop documents championship videos championship-history gallery pages news-categories goldenshot events legal)
+AREAS=(announcement club fanshop documents championship videos championship-history former-players gallery pages news-categories goldenshot events legal)
 PHASE=download
 
 # Announcement bar on the home page (replaces the ticker).
@@ -98,6 +98,12 @@ area_videos() {
 # and videos, whose matches get the scores; run the team logo import first for the team spellings).
 area_championship-history() {
   migrate championship-history
+}
+
+# Season scorers without a player become former players ("Ehemalige Spieler"); empty years and goals of
+# former players are filled from their season scorers (after championship-history; keeps admin changes).
+area_former-players() {
+  migrate former-players
 }
 
 # Photo albums with their photos (~2,900 images; the first run takes a while).

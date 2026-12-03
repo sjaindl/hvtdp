@@ -7,6 +7,8 @@ export interface Player {
   position: string;
   squad: PlayerStatus;
   memberSinceYear: number | null;
+  /** Last year in the club (former players). */
+  leftYear: number | null;
   imageUrl: string | null;
   games: number;
   goals: number;

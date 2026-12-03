@@ -50,7 +50,8 @@ describe('ClubService', () => {
       lastName: 'Ehemaliger',
       position: null,
       squad: 'Ehemalig',
-      memberSinceYear: null,
+      memberSinceYear: 2015,
+      leftYear: 2019,
       games: 3,
       goals: 0,
       image: null,
@@ -70,6 +71,8 @@ describe('ClubService', () => {
     expect(result[1].imageUrl).toBeNull();
     expect(result[1].games).toBe(0);
     expect(result[2].position).toBe('');
+    expect(result[2]).toEqual(expect.objectContaining({ memberSinceYear: 2015, leftYear: 2019 }));
+    expect(result[0]).toEqual(expect.objectContaining({ leftYear: null }));
   });
 
   it('filters players by squad status', () => {

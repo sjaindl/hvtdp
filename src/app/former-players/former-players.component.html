@@ -1,0 +1,72 @@
+<app-page-intro
+  eyebrow="Unser Team"
+  title="Ehemalige Spieler"
+  lead="Sie haben für den HV TDP Stainz gespielt – danke für eure Tore, Spiele und Einsätze!"
+  [alignEnd]="true"
+>
+  <a routerLink="/team" class="link-arrow self-start"
+    >Zum aktuellen Kader <span class="material-icons text-base">arrow_forward</span></a
+  >
+  @if (players().length) {
+    <div aside class="grid grid-cols-3 gap-2.5 lg:w-[560px]">
+      @for (
+        stat of [
+          { value: players().length, label: 'ehemalige Spieler' },
+          { value: totalGoals(), label: 'Tore für den HV TDP' },
+          {
+            value: topScorer()?.goals,
+            label: 'Tore von ' + topScorer()?.firstName + ' ' + topScorer()?.lastName,
+          },
+        ];
+        track stat.label
+      ) {
+        <div class="card flex flex-col gap-0.5 p-3.5">
+          <span class="text-[26px] font-extrabold leading-tight text-pink-600">{{
+            stat.value
+          }}</span>
+          <span class="text-[13px] font-medium leading-snug text-gray-600">{{ stat.label }}</span>
+        </div>
+      }
+    </div>
+  }
+</app-page-intro>
+
+<div class="page-container flex flex-col gap-10 py-7 lg:gap-14 lg:py-10">
+  @if (failed()) {
+    <app-empty-state
+      icon="error_outline"
+      tone="error"
+      title="Spieler konnten nicht geladen werden"
+      [text]="errorText()"
+    >
+      <button type="button" class="btn-primary" (click)="load()">
+        Erneut versuchen <span class="material-icons text-xl">refresh</span>
+      </button>
+    </app-empty-state>
+  } @else if (loaded() && !players().length) {
+    <app-empty-state
+      icon="history"
+      title="Noch keine ehemaligen Spieler"
+      text="Hier stehen bald die Spieler, die früher für uns gespielt haben."
+    ></app-empty-state>
+  }
+
+  @if (players().length) {
+    <section class="flex flex-col gap-3.5 lg:gap-5">
+      <div class="flex items-center gap-2.5">
+        <h2 class="section-title">Spieler</h2>
+        <span class="badge-neutral">{{ players().length }}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+        @for (player of players(); track player.firstName + player.lastName; let i = $index) {
+          <app-player-card
+            class="animate-stagger-in"
+            [style.--i]="i"
+            [player]="player"
+            [position]="player.position"
+          ></app-player-card>
+        }
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,68 @@
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+  computed,
+  signal,
+} from '@angular/core';
+import { Meta, Title } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
+import { ClubService } from '../services/club.service';
+import { Player } from '../shared/player';
+import { ErrorUtil } from '../shared/utils/error.util';
+import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
+import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
+import { PlayerCardComponent } from '../ui/player-card/player-card.component';
+
+/** Players who no longer play (status "Ehemalig" in Strapi). */
+@Component({
+  selector: 'app-former-players',
+  templateUrl: './former-players.component.html',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterModule, EmptyStateComponent, PageIntroComponent, PlayerCardComponent],
+})
+export class FormerPlayersComponent implements OnInit {
+  private clubService = inject(ClubService);
+  private titleService = inject(Title);
+  private metaTagService = inject(Meta);
+
+  readonly players = signal<Player[]>([]);
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly errorText = signal('');
+
+  readonly totalGoals = computed(() =>
+    this.players().reduce((sum, player) => sum + player.goals, 0)
+  );
+
+  readonly topScorer = computed(
+    () => [...this.players()].sort((a, b) => b.goals - a.goals)[0] ?? null
+  );
+
+  ngOnInit() {
+    this.load();
+    this.titleService.setTitle('HV TDP Stainz: Ehemalige Spieler');
+    this.metaTagService.updateTag({
+      name: 'description',
+      content: 'Ehemalige Spieler des HV TDP Stainz mit ihren Toren und Jahren im Verein.',
+    });
+  }
+
+  load() {
+    this.failed.set(false);
+    this.clubService.getPlayers('Ehemalig').subscribe({
+      next: (players) => {
+        // Already sorted by last name (Strapi).
+        this.players.set(players);
+        this.loaded.set(true);
+      },
+      error: (error: unknown) => {
+        this.loaded.set(true);
+        this.failed.set(true);
+        this.errorText.set(ErrorUtil.message(error));
+      },
+    });
+  }
+}

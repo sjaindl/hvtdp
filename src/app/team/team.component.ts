@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
 import { ClubService } from '../services/club.service';
 import { Player } from '../shared/player';
 import { ErrorUtil } from '../shared/utils/error.util';
@@ -36,6 +37,7 @@ const GROUP_TITLES: Record<string, string> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterModule,
     EmptyStateComponent,
     PageIntroComponent,
     PlayerCardComponent,
