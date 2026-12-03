@@ -1,0 +1,22 @@
+<span class="flex items-center justify-center overflow-hidden rounded-full" [class]="boxClass">
+  @if (isOwn) {
+    <img
+      src="hvtdp.png"
+      alt=""
+      [class]="size === 'lg' ? 'h-[42px] w-[34px]' : 'h-5 w-4'"
+      class="object-contain"
+    />
+  } @else if (logoUrl) {
+    <img
+      [src]="logoUrl"
+      alt=""
+      loading="lazy"
+      [class]="size === 'lg' ? 'p-1.5' : 'p-0.5'"
+      class="h-full w-full object-contain"
+    />
+  } @else {
+    <span class="font-bold text-gray-600" [class]="size === 'lg' ? 'text-base' : 'text-[10px]'">{{
+      initials
+    }}</span>
+  }
+</span>

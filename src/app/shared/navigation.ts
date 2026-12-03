@@ -20,6 +20,8 @@ export const MAIN_NAV: NavItem[] = [
   },
   { label: 'Fotos', path: '/gallery', match: '/gallery', icon: 'photo_library' },
   { label: 'Videos', path: '/social', match: '/social', icon: 'smart_display' },
+  // The current event; back to HIGHLIGHTS_NAV once it is over.
+  { label: 'Hallenturnier', path: '/hallenturnier', match: '/hallenturnier', icon: 'emoji_events' },
 ];
 
 export const HIGHLIGHTS_NAV: NavItem[] = [
@@ -36,13 +38,6 @@ export const HIGHLIGHTS_NAV: NavItem[] = [
     match: '/playeroftheseason',
     icon: 'star',
     description: 'Wer war der Beste der Saison?',
-  },
-  {
-    label: 'Hallenturnier',
-    path: '/hallenturnier',
-    match: '/hallenturnier',
-    icon: 'emoji_events',
-    description: 'Unser Turnier im Winter',
   },
 ];
 

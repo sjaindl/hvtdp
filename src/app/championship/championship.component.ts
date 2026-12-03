@@ -24,6 +24,7 @@ import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { NextMatchComponent } from '../ui/match-widgets/next-match.component';
 import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indicator.directive';
+import { TeamLogoComponent } from '../ui/team-logo/team-logo.component';
 
 @Component({
   selector: 'app-championship',
@@ -37,6 +38,7 @@ import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indic
     PageIntroComponent,
     SlidingIndicatorDirective,
     ContentSwapDirective,
+    TeamLogoComponent,
   ],
 })
 export class ChampionshipComponent implements OnInit, OnDestroy {

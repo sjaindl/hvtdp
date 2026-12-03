@@ -1,15 +1,6 @@
 <ng-template #team let-name="name">
   <div class="flex max-w-[104px] min-w-0 flex-1 flex-col items-center gap-2 text-center">
-    @if (isOwn(name)) {
-      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-pink-50">
-        <img src="hvtdp.png" alt="" class="h-[42px] w-[34px] object-contain" />
-      </span>
-    } @else {
-      <span
-        class="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-base font-bold text-gray-600"
-        >{{ initials(name) }}</span
-      >
-    }
+    <app-team-logo [name]="name" size="lg"></app-team-logo>
     <span class="text-sm font-semibold leading-tight wrap-break-word text-gray-900">{{
       name
     }}</span>

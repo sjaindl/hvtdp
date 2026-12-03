@@ -70,6 +70,7 @@
                 [class]="isOwn(row.team) ? 'bg-pink-600 text-white' : 'bg-gray-100 text-gray-800'"
                 >{{ row.place }}</span
               >
+              <app-team-logo [name]="row.team"></app-team-logo>
               <div class="min-w-0 flex-1">
                 <p class="text-base font-bold leading-snug text-gray-900">{{ row.team }}</p>
                 <p class="text-[13px] font-medium text-gray-500">
@@ -128,7 +129,9 @@
                       class="text-[15px]"
                       [class]="isOwn(row.team) ? 'font-bold' : 'font-semibold text-gray-900'"
                     >
-                      {{ row.team }}
+                      <span class="flex items-center gap-3">
+                        <app-team-logo [name]="row.team"></app-team-logo>{{ row.team }}
+                      </span>
                     </td>
                     <td class="text-center">{{ row.games }}</td>
                     <td class="text-center">{{ row.wins }}</td>
@@ -215,13 +218,13 @@
                 ];
                 track $index
               ) {
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-3">
                   <span
-                    class="text-base"
+                    class="flex min-w-0 items-center gap-2.5 text-base"
                     [class]="
                       isOwn(side.team) ? 'font-bold text-gray-900' : 'font-medium text-gray-600'
                     "
-                    >{{ side.team }}</span
+                    ><app-team-logo [name]="side.team"></app-team-logo>{{ side.team }}</span
                   >
                   <span
                     class="text-lg font-extrabold"

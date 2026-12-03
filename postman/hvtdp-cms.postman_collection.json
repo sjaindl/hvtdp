@@ -1220,6 +1220,59 @@
             }
           ],
           "response": []
+        },
+        {
+          "name": "Teams with logos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams?populate[0]=logo&pagination[pageSize]=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams"
+              ],
+              "query": [
+                {
+                  "key": "populate[0]",
+                  "value": "logo"
+                },
+                {
+                  "key": "pagination[pageSize]",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Opponents with their logo. Standings and matches find a team by `name` or one of its `aliases` (one spelling per line)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Non-empty list', () => pm.expect(body.data).to.be.an('array').that.is.not.empty);",
+                  "pm.test('Name and logo', () => {",
+                  "  body.data.forEach((team) => {",
+                  "    pm.expect(team.name).to.be.a('string').that.is.not.empty;",
+                  "    if (team.logo) pm.expect(team.logo.url).to.be.a('string');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     },

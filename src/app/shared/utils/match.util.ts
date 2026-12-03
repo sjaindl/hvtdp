@@ -98,6 +98,21 @@ export class MatchUtil {
     return [match.stage, round].filter(Boolean).join(', ') || 'Meisterschaft';
   }
 
+  /**
+   * Key for matching team names with their spelling variants: case, umlauts ("ö" = "oe") and anything
+   * but letters and digits are ignored, so "STT Fürndörfler" and "STT Fuerndoerfler" share a key.
+   */
+  static teamKey(team: string): string {
+    return team
+      .normalize('NFC')
+      .toLowerCase()
+      .replace(/ä/g, 'ae')
+      .replace(/ö/g, 'oe')
+      .replace(/ü/g, 'ue')
+      .replace(/ß/g, 'ss')
+      .replace(/[^\p{L}\p{N}]/gu, '');
+  }
+
   static initials(team: string): string {
     const words = team.split(/\s+/).filter((word) => /\p{L}/u.test(word));
     return words
