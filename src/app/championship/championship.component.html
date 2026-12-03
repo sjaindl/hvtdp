@@ -1,5 +1,5 @@
 <app-page-intro
-  [eyebrow]="'STT-Meisterschaft' + (seasonInfo()?.league ? ' · ' + seasonInfo()?.league : '')"
+  [eyebrow]="competitionName"
   [title]="'Meisterschaft ' + formatSeason(season())"
   [alignEnd]="true"
 >
@@ -47,11 +47,19 @@
         }
 
         @if (!standings().length) {
-          <app-empty-state
-            icon="leaderboard"
-            title="Noch keine Tabelle"
-            text="Für diese Saison gibt es noch keinen Tabellenstand."
-          ></app-empty-state>
+          @if (isNewestSeason) {
+            <app-empty-state
+              icon="leaderboard"
+              title="Noch keine Tabelle"
+              text="Für diese Saison gibt es noch keinen Tabellenstand."
+            ></app-empty-state>
+          } @else {
+            <app-empty-state
+              icon="leaderboard"
+              title="Keine Tabelle"
+              text="Für diese Saison ist keine Tabelle vorhanden."
+            ></app-empty-state>
+          }
         }
 
         <!-- Mobile: stacked cards (no horizontal scrolling tables) -->

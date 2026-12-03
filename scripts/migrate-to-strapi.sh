@@ -53,7 +53,7 @@ USE_PM2="auto"
 # `migrate`. Add new areas here and to AREAS (in migration order).
 # ---------------------------------------------------------------------------------------------
 
-AREAS=(announcement club fanshop documents championship videos gallery pages news-categories goldenshot events legal)
+AREAS=(announcement club fanshop documents championship videos championship-history gallery pages news-categories goldenshot events legal)
 PHASE=download
 
 # Announcement bar on the home page (replaces the ticker).
@@ -92,6 +92,12 @@ area_videos() {
   fetch getGoalOfTheSeason
   fetch getPlayerOfTheSeason
   migrate videos --exports "$EXPORTS_DIR"
+}
+
+# Seasons 2014-2015 to 2020-2021 from the club's spreadsheet (data file in the Strapi repo; after championship
+# and videos, whose matches get the scores; run the team logo import first for the team spellings).
+area_championship-history() {
+  migrate championship-history
 }
 
 # Photo albums with their photos (~2,900 images; the first run takes a while).

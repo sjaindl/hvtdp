@@ -66,6 +66,7 @@ export class AboutComponent implements OnInit {
   ];
 
   readonly teamPhotos = [
+    ['2026', '2026_Mannschaft.jpg'],
     ['2025', '2025_Mannschaft.jpg'],
     ['2024', '2024_Mannschaft.jpg'],
     ['2023', '2023_Mannschaft.jpg'],
