@@ -47,7 +47,7 @@ export const routes: Routes = [
   { path: 'news/:newsId', component: NewsComponent },
   { path: 'team', component: TeamComponent },
   { path: 'formerplayers', component: FormerPlayersComponent },
-  { path: 'hundredclub', component: HundredClubComponent },
+  { path: 'club100', component: HundredClubComponent },
   // Without a season the newest season from Strapi is shown.
   { matcher: withOptionalSeason('championship'), component: ChampionshipComponent },
   // An album is its own page (page transition, scrolled to the top).

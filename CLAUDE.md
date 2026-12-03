@@ -46,7 +46,7 @@ ng generate service src/app/services/<name>
 - `poll.service.ts`: Tor des Jahres / Spieler der Saison / Torschuss Challenge votings; votes via `POST /api/poll-options/:documentId/vote` (vote counts are private in Strapi)
 - `gallery.service.ts`: photo albums (photos in the media library, `small`/`medium`/`large` formats via `shared/utils/media.util.ts`)
 - `team.service.ts`: opponents' logos (`team` collection: name, aliases, logo), matched to the free-text team names via `MatchUtil.teamKey` and shown by `TeamLogoComponent` (`ui/team-logo/`); logos are imported with the Strapi repo's `scripts/import-team-logos.js`
-- `club.service.ts`: players by status (`Kader` on `/team`, `Aktiv` below it, `Ehemalig` on `/formerplayers` with their years in the club; all statuses with ≥100 games on `/hundredclub`), board, members, Papp-Fans, match ball donations
+- `club.service.ts`: players by status (`Kader` on `/team`, `Aktiv` below it, `Ehemalig` on `/formerplayers` with their years in the club; all statuses with ≥100 games on `/club100`), board, members, Papp-Fans, match ball donations
 - `shop.service.ts`, `document.service.ts` (protected documents are downloaded with the members' password via `POST /api/documents/:documentId/download`)
 - `page.service.ts`: Hallenturnier, Torschuss Challenge, Advent calendar and event pages (`club-event`: Bocciaturnier, Kleinfeldturnier, Big Darts, Entenrennen — one `ClubEventComponent`, the route passes the slug), plus their registrations (`POST /api/hallenturnier-registrations/register`, `/api/golden-shot-registrations/register`, `/api/club-event-registrations/register` — Strapi stores them and mails the club and the registrant)
 

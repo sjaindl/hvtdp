@@ -58,8 +58,8 @@ export const CLUB_NAV: NavItem[] = [
   },
   {
     label: '100er Club',
-    path: '/hundredclub',
-    match: '/hundredclub',
+    path: '/club100',
+    match: '/club100',
     icon: 'military_tech',
     description: 'Spieler mit 100 Spielen und mehr',
   },
