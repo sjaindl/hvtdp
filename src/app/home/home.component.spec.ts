@@ -11,7 +11,10 @@ describe('HomeComponent', () => {
   let component: HomeComponent;
   let fixture: ComponentFixture<HomeComponent>;
   let championship: Pick<MockedObject<ChampionshipService>, 'getLastResult' | 'getNextMatch'>;
-  let cms: Pick<MockedObject<CmsService>, 'getNews' | 'getMatchReport' | 'getSingle'>;
+  let cms: Pick<
+    MockedObject<CmsService>,
+    'getNews' | 'getMatchReport' | 'getSingle' | 'getCollection'
+  >;
 
   beforeEach(async () => {
     championship = {
@@ -42,10 +45,13 @@ describe('HomeComponent', () => {
       getNews: vi.fn().mockName('CmsService.getNews'),
       getMatchReport: vi.fn().mockName('CmsService.getMatchReport'),
       getSingle: vi.fn().mockName('CmsService.getSingle'),
+      getCollection: vi.fn().mockName('CmsService.getCollection'),
     };
     cms.getNews.mockReturnValue(of([]));
     cms.getMatchReport.mockReturnValue(of(8));
     cms.getSingle.mockReturnValue(of(null));
+    // Team logos (TeamService).
+    cms.getCollection.mockReturnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [HomeComponent],

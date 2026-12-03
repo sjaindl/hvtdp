@@ -1,0 +1,69 @@
+<app-page-intro
+  eyebrow="Unser Team"
+  title="100er Club"
+  lead="Hundert Spiele und mehr für den HV TDP Stainz – unsere treuesten Spieler."
+  [alignEnd]="true"
+>
+  @if (members().length) {
+    <app-stat-grid aside [stats]="stats()"></app-stat-grid>
+  }
+</app-page-intro>
+
+<div class="page-container flex flex-col gap-10 py-7 lg:gap-14 lg:py-10">
+  @if (failed()) {
+    <app-empty-state
+      icon="error_outline"
+      tone="error"
+      title="Spieler konnten nicht geladen werden"
+      [text]="errorText()"
+    >
+      <button type="button" class="btn-primary" (click)="load()">
+        Erneut versuchen <span class="material-icons text-xl">refresh</span>
+      </button>
+    </app-empty-state>
+  } @else if (loaded() && !members().length) {
+    <app-empty-state
+      icon="military_tech"
+      title="Noch niemand im 100er Club"
+      text="Hier stehen die Spieler, sobald sie 100 Spiele für uns gemacht haben."
+    ></app-empty-state>
+  }
+
+  @if (members().length) {
+    <section class="flex flex-col gap-3.5 lg:gap-5">
+      <div class="flex items-center gap-2.5">
+        <h2 class="section-title">Mitglieder</h2>
+        <span class="badge-neutral">{{ members().length }}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+        @for (player of members(); track player.id; let i = $index) {
+          <app-player-card
+            class="animate-stagger-in"
+            [style.--i]="i"
+            [player]="player"
+            [position]="'Platz ' + places()[i]"
+          ></app-player-card>
+        }
+      </div>
+    </section>
+  }
+
+  @if (!failed() && candidates().length) {
+    <section class="flex flex-col gap-3.5 lg:gap-5">
+      <div class="flex items-center gap-2.5">
+        <h2 class="section-title">Bald im Club</h2>
+        <span class="badge-neutral">{{ candidates().length }}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+        @for (player of candidates(); track player.id; let i = $index) {
+          <app-player-card
+            class="animate-stagger-in"
+            [style.--i]="i"
+            [player]="player"
+            [position]="gamesToGo(player)"
+          ></app-player-card>
+        }
+      </div>
+    </section>
+  }
+</div>

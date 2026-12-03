@@ -6,12 +6,15 @@ export type MatchOutcome = 'Sieg' | 'Remis' | 'Niederlage';
 
 /** Helpers for matches (results, next match, display texts). */
 export class MatchUtil {
+  private static readonly ownTeamKey = MatchUtil.teamKey(OWN_TEAM);
+
   static hasScore(match: MatchInfo): boolean {
     return match.homeScore !== null && match.awayScore !== null;
   }
 
+  /** Also matches spelling variants such as "HV TDP-Stainz" (see `teamKey`). */
   static isOwnTeam(team: string | null | undefined): boolean {
-    return (team ?? '').trim() === OWN_TEAM;
+    return MatchUtil.teamKey(team ?? '') === MatchUtil.ownTeamKey;
   }
 
   static ownTeamPlaysHome(match: MatchInfo): boolean {
@@ -96,6 +99,21 @@ export class MatchUtil {
       return match.stage ? `Testspiel ${match.stage}` : 'Testspiel';
     }
     return [match.stage, round].filter(Boolean).join(', ') || 'Meisterschaft';
+  }
+
+  /**
+   * Key for matching team names with their spelling variants: case, umlauts ("ö" = "oe") and anything
+   * but letters and digits are ignored, so "STT Fürndörfler" and "STT Fuerndoerfler" share a key.
+   */
+  static teamKey(team: string): string {
+    return team
+      .normalize('NFC')
+      .toLowerCase()
+      .replace(/ä/g, 'ae')
+      .replace(/ö/g, 'oe')
+      .replace(/ü/g, 'ue')
+      .replace(/ß/g, 'ss')
+      .replace(/[^\p{L}\p{N}]/gu, '');
   }
 
   static initials(team: string): string {

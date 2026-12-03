@@ -24,6 +24,7 @@ import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { NextMatchComponent } from '../ui/match-widgets/next-match.component';
 import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indicator.directive';
+import { TeamLogoComponent } from '../ui/team-logo/team-logo.component';
 
 @Component({
   selector: 'app-championship',
@@ -37,6 +38,7 @@ import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indic
     PageIntroComponent,
     SlidingIndicatorDirective,
     ContentSwapDirective,
+    TeamLogoComponent,
   ],
 })
 export class ChampionshipComponent implements OnInit, OnDestroy {
@@ -117,10 +119,7 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
       });
 
     // Without a season in the URL (/championship) the newest season is shown.
-    this.sub = combineLatest([
-      this.route.params,
-      this.championshipService.getSeasons(true),
-    ]).subscribe({
+    this.sub = combineLatest([this.route.params, this.championshipService.getSeasons()]).subscribe({
       next: ([params, seasons]) => {
         this.seasons.set(seasons);
         this.season.set(params['season'] ?? seasons[0]?.key ?? '');
@@ -197,7 +196,24 @@ export class ChampionshipComponent implements OnInit, OnDestroy {
       .toUpperCase();
   }
 
+  /** The newest season is still running (or the last one played): its table is the current one. */
+  get isNewestSeason(): boolean {
+    return this.season() === this.seasons()[0]?.key;
+  }
+
+  /** "STT-Meisterschaft · Liga B"; the earlier cups (Südweststeirercup, Grenzlandcup) stand alone. */
+  get competitionName(): string {
+    const league = this.seasonInfo()?.league ?? '';
+    if (/cup/i.test(league)) {
+      return league;
+    }
+    return ['STT-Meisterschaft', league].filter(Boolean).join(' · ');
+  }
+
   get standingsNote(): string {
-    return this.standings().length ? 'Aktueller Tabellenstand' : '';
+    if (!this.standings().length) {
+      return '';
+    }
+    return this.isNewestSeason ? 'Aktueller Tabellenstand' : 'Abschlusstabelle';
   }
 }

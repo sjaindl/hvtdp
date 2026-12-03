@@ -20,6 +20,8 @@ export const MAIN_NAV: NavItem[] = [
   },
   { label: 'Fotos', path: '/gallery', match: '/gallery', icon: 'photo_library' },
   { label: 'Videos', path: '/social', match: '/social', icon: 'smart_display' },
+  // The current event; back to HIGHLIGHTS_NAV once it is over.
+  { label: 'Hallenturnier', path: '/hallenturnier', match: '/hallenturnier', icon: 'emoji_events' },
 ];
 
 export const HIGHLIGHTS_NAV: NavItem[] = [
@@ -37,13 +39,6 @@ export const HIGHLIGHTS_NAV: NavItem[] = [
     icon: 'star',
     description: 'Wer war der Beste der Saison?',
   },
-  {
-    label: 'Hallenturnier',
-    path: '/hallenturnier',
-    match: '/hallenturnier',
-    icon: 'emoji_events',
-    description: 'Unser Turnier im Winter',
-  },
 ];
 
 export const CLUB_NAV: NavItem[] = [
@@ -53,6 +48,20 @@ export const CLUB_NAV: NavItem[] = [
     match: '/about',
     icon: 'info',
     description: 'Geschichte und Vorstand',
+  },
+  {
+    label: 'Ehemalige Spieler',
+    path: '/formerplayers',
+    match: '/formerplayers',
+    icon: 'history',
+    description: 'Wer früher für uns gespielt hat',
+  },
+  {
+    label: '100er Club',
+    path: '/club100',
+    match: '/club100',
+    icon: 'military_tech',
+    description: 'Spieler mit 100 Spielen und mehr',
   },
   {
     label: 'Mitgliedschaft',

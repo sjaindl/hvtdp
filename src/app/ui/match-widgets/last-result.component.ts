@@ -3,12 +3,13 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MatchInfo } from '../../shared/match-info';
 import { MatchUtil } from '../../shared/utils/match.util';
+import { TeamLogoComponent } from '../team-logo/team-logo.component';
 
 /** Design: "Widget/LastResult" – homepage priority 1. */
 @Component({
   selector: 'app-last-result',
   standalone: true,
-  imports: [RouterModule, NgTemplateOutlet],
+  imports: [RouterModule, NgTemplateOutlet, TeamLogoComponent],
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './last-result.component.html',
@@ -31,9 +32,5 @@ export class LastResultComponent {
 
   isOwn(team: string): boolean {
     return MatchUtil.isOwnTeam(team);
-  }
-
-  initials(team: string): string {
-    return MatchUtil.initials(team);
   }
 }

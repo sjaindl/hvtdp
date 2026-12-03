@@ -366,6 +366,69 @@
           "response": []
         },
         {
+          "name": "List former players",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players?filters[squad][$eq]=Ehemalig&sort[0]=lastName:asc&populate[0]=image&pagination[pageSize]=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "players"
+              ],
+              "query": [
+                {
+                  "key": "filters[squad][$eq]",
+                  "value": "Ehemalig"
+                },
+                {
+                  "key": "sort[0]",
+                  "value": "lastName:asc"
+                },
+                {
+                  "key": "populate[0]",
+                  "value": "image"
+                },
+                {
+                  "key": "pagination[pageSize]",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Former players (page \"Ehemalige Spieler\"), with their last year in the club (`leftYear`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('List with the expected fields', () => {",
+                  "  pm.expect(body.data).to.be.an('array').that.is.not.empty;",
+                  "  body.data.forEach((entry) => pm.expect(entry).to.include.keys('firstName', 'lastName', 'squad'));",
+                  "});",
+                  "pm.test('Only former players with their years', () => body.data.forEach((player) => {",
+                  "  pm.expect(player.squad).to.eql('Ehemalig');",
+                  "  pm.expect(player).to.have.property('leftYear');",
+                  "}));",
+                  "pm.test('Admin titles are private', () => pm.expect(pm.response.text()).to.not.include('adminTitle'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
           "name": "Get team page",
           "request": {
             "method": "GET",
@@ -1220,6 +1283,59 @@
             }
           ],
           "response": []
+        },
+        {
+          "name": "Teams with logos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams?populate[0]=logo&pagination[pageSize]=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "teams"
+              ],
+              "query": [
+                {
+                  "key": "populate[0]",
+                  "value": "logo"
+                },
+                {
+                  "key": "pagination[pageSize]",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Opponents with their logo. Standings and matches find a team by `name` or one of its `aliases` (one spelling per line)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Non-empty list', () => pm.expect(body.data).to.be.an('array').that.is.not.empty);",
+                  "pm.test('Name and logo', () => {",
+                  "  body.data.forEach((team) => {",
+                  "    pm.expect(team.name).to.be.a('string').that.is.not.empty;",
+                  "    if (team.logo) pm.expect(team.logo.url).to.be.a('string');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     },
@@ -1767,7 +1883,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/hallenturnier?populate[image]=true&populate[prizes]=true&populate[lastEditionAlbum][fields][0]=name&populate[lastEditionAlbum][fields][1]=year&populate[lastEditionAlbum][fields][2]=slug",
+              "raw": "{{baseUrl}}/api/hallenturnier?populate[image]=true&populate[video]=true&populate[prizes]=true&populate[lastEditionAlbum][fields][0]=name&populate[lastEditionAlbum][fields][1]=year&populate[lastEditionAlbum][fields][2]=slug",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1778,6 +1894,10 @@
               "query": [
                 {
                   "key": "populate[image]",
+                  "value": "true"
+                },
+                {
+                  "key": "populate[video]",
                   "value": "true"
                 },
                 {
@@ -1812,6 +1932,10 @@
                   "pm.test('Date and fee are typed', () => {",
                   "  pm.expect(t.date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
                   "  pm.expect(t.entryFee).to.be.a('number');",
+                  "});",
+                  "pm.test('Promo video is populated (or not set)', () => {",
+                  "  pm.expect(t).to.have.property('video');",
+                  "  if (t.video) pm.expect(t.video.mime).to.match(/^video\\//);",
                   "});",
                   "pm.test('Prizes and album link', () => {",
                   "  pm.expect(t.prizes).to.be.an('array').that.is.not.empty;",

@@ -15,7 +15,12 @@
     <h3 class="text-balance text-base font-bold leading-snug text-gray-900 sm:text-xl sm:leading-7">
       {{ name }}
     </h3>
-    @if (player.memberSinceYear) {
+    @if (formerPeriod) {
+      <p class="flex items-center gap-1.5 text-sm font-medium text-gray-500">
+        <span class="material-icons text-base">history</span>
+        <span>{{ formerPeriod }}</span>
+      </p>
+    } @else if (player.memberSinceYear) {
       <p class="flex items-center gap-1.5 text-sm font-medium text-gray-500">
         <span class="material-icons text-base">calendar_today</span>
         <span
@@ -29,13 +34,13 @@
         @if (hasGames) {
           <span
             ><span class="text-[15px] font-extrabold text-gray-900">{{ player.games }}</span>
-            Spiele</span
+            {{ player.games === 1 ? 'Spiel' : 'Spiele' }}</span
           >
         }
         @if (hasGoals) {
           <span
             ><span class="text-[15px] font-extrabold text-gray-900">{{ player.goals }}</span>
-            Tore</span
+            {{ player.goals === 1 ? 'Tor' : 'Tore' }}</span
           >
         }
       </p>

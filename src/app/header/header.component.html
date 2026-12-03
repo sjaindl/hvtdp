@@ -5,7 +5,7 @@
     <!-- Brand -->
     <a
       routerLink="/home"
-      class="tap-area flex items-center gap-3"
+      class="tap-area flex shrink-0 items-center gap-3 whitespace-nowrap"
       aria-label="HV TDP Stainz – Startseite"
     >
       <img src="hvtdp.png" alt="" class="h-10 w-8 object-contain lg:h-12 lg:w-10" />
@@ -13,7 +13,7 @@
         <span class="text-[17px] font-extrabold leading-tight text-gray-900 lg:text-lg lg:leading-7"
           >HV TDP Stainz</span
         >
-        <span class="text-xs font-medium text-gray-500">Hobbyfußball seit 2014</span>
+        <span class="text-xs font-medium text-gray-500">Hobbyverein seit 2014</span>
       </span>
     </a>
 
@@ -27,7 +27,7 @@
       @for (item of mainNav; track item.path) {
         <a
           [routerLink]="item.path"
-          class="flex items-center px-3 text-[15px] transition-colors duration-200"
+          class="flex items-center px-2 text-[15px] transition-colors duration-200 xl:px-3"
           [class]="
             isActive(item)
               ? 'font-semibold text-pink-600'
@@ -41,7 +41,7 @@
       <div class="relative flex" [attr.data-active]="moreActive || moreMenuOpen() ? 'true' : null">
         <button
           type="button"
-          class="flex items-center gap-0.5 pl-3 pr-2 text-[15px] transition-colors duration-200"
+          class="flex items-center gap-0.5 pl-2 pr-2 text-[15px] transition-colors duration-200 xl:pl-3"
           [class]="
             moreActive || moreMenuOpen()
               ? 'font-semibold text-pink-600'
@@ -120,7 +120,7 @@
         [href]="startingElevenUrl"
         target="_blank"
         rel="noopener"
-        class="btn-primary hidden lg:inline-flex"
+        class="btn-primary hidden whitespace-nowrap lg:inline-flex"
       >
         Starting 11 <span class="material-icons text-xl">open_in_new</span>
       </a>

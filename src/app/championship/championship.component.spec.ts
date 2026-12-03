@@ -55,6 +55,21 @@ describe('ChampionshipComponent', () => {
       request.flush(page([]));
     }
     expect(component.loaded()).toBe(true);
+    expect(component.competitionName).toBe('STT-Meisterschaft · Liga B');
+  });
+
+  it('shows an earlier cup season without a table', () => {
+    component.seasons.set([
+      { key: '2026-2027', league: 'Liga B', preface: '', postResults: '' },
+      { key: '2016-2017', league: 'Südweststeirercup', preface: '', postResults: '' },
+    ]);
+    component.season.set('2016-2017');
+    component.loaded.set(true);
+    fixture.detectChanges();
+
+    expect(component.competitionName).toBe('Südweststeirercup');
+    expect(fixture.nativeElement.textContent).toContain('Keine Tabelle');
+    expect(fixture.nativeElement.textContent).not.toContain('Noch keine Tabelle');
   });
 
   it('links results to their newest match report', () => {

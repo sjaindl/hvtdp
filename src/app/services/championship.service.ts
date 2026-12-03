@@ -97,13 +97,9 @@ export function toMatchInfo(match: StrapiMatch): MatchInfo {
 export class ChampionshipService {
   private cms = inject(CmsService);
 
-  /** Newest season first; `withStandings` leaves out seasons without a table (e.g. older video seasons). */
-  getSeasons(withStandings = false): Observable<Season[]> {
-    const params: StrapiParams = { 'sort[0]': 'key:desc' };
-    if (withStandings) {
-      params['filters[standings][id][$notNull]'] = true;
-    }
-    return this.cms.getCollection<StrapiSeason>('seasons', params).pipe(
+  /** Newest season first. */
+  getSeasons(): Observable<Season[]> {
+    return this.cms.getCollection<StrapiSeason>('seasons', { 'sort[0]': 'key:desc' }).pipe(
       map((seasons) =>
         seasons.map((season) => ({
           key: season.key,

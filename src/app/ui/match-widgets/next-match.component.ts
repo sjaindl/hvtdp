@@ -9,11 +9,13 @@ import {
 } from '@angular/core';
 import { MatchInfo } from '../../shared/match-info';
 import { MatchUtil } from '../../shared/utils/match.util';
+import { TeamLogoComponent } from '../team-logo/team-logo.component';
 
 /** Design: "Widget/NextMatch" – homepage priority 2, with live countdown. */
 @Component({
   selector: 'app-next-match',
   standalone: true,
+  imports: [TeamLogoComponent],
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './next-match.component.html',

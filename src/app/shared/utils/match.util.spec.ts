@@ -136,6 +136,19 @@ describe('MatchUtil', () => {
     expect(MatchUtil.label({ competition: 'Event', round: null, stage: null })).toBe('Event');
   });
 
+  it('matches team names regardless of case, umlauts and punctuation', () => {
+    expect(MatchUtil.teamKey('STT Fürndörfler')).toBe(MatchUtil.teamKey('STT Fuerndoerfler'));
+    expect(MatchUtil.teamKey('St. Johann/Köppling')).toBe(MatchUtil.teamKey('st johann koeppling'));
+    expect(MatchUtil.teamKey('HFC Gößnitz')).toBe('hfcgoessnitz');
+  });
+
+  it('recognizes the own team in its spelling variants', () => {
+    expect(MatchUtil.isOwnTeam('HV TDP Stainz')).toBe(true);
+    expect(MatchUtil.isOwnTeam(' HV Tdp-Stainz ')).toBe(true);
+    expect(MatchUtil.isOwnTeam('HV Stainz')).toBe(false);
+    expect(MatchUtil.isOwnTeam(null)).toBe(false);
+  });
+
   it('builds team initials from the first two words with letters', () => {
     expect(MatchUtil.initials('SV Gegner')).toBe('SG');
     expect(MatchUtil.initials('1. FC Stainz Nord')).toBe('FS');
