@@ -6,12 +6,15 @@ export type MatchOutcome = 'Sieg' | 'Remis' | 'Niederlage';
 
 /** Helpers for matches (results, next match, display texts). */
 export class MatchUtil {
+  private static readonly ownTeamKey = MatchUtil.teamKey(OWN_TEAM);
+
   static hasScore(match: MatchInfo): boolean {
     return match.homeScore !== null && match.awayScore !== null;
   }
 
+  /** Also matches spelling variants such as "HV TDP-Stainz" (see `teamKey`). */
   static isOwnTeam(team: string | null | undefined): boolean {
-    return (team ?? '').trim() === OWN_TEAM;
+    return MatchUtil.teamKey(team ?? '') === MatchUtil.ownTeamKey;
   }
 
   static ownTeamPlaysHome(match: MatchInfo): boolean {

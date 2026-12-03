@@ -2,6 +2,8 @@
 export type PlayerStatus = 'Kader' | 'Aktiv' | 'Ehemalig';
 
 export interface Player {
+  /** Strapi documentId, unique also for players with the same name. */
+  id: string;
   firstName: string;
   lastName: string;
   position: string;

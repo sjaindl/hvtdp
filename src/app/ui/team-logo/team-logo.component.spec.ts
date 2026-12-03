@@ -57,4 +57,27 @@ describe('TeamLogoComponent', () => {
     expect(element.querySelector('img')).toBeNull();
     expect(element.textContent?.trim()).toBe('SG');
   });
+
+  it('requests the logos again after a failed load', () => {
+    const http = TestBed.inject(HttpTestingController);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 3, 12, 0));
+    try {
+      create('STT Fuerndoerfler');
+      http
+        .expectOne((request) => request.url === `${environment.cmsUrl}/api/teams`)
+        .flush('down', { status: 503, statusText: 'Service Unavailable' });
+      create('STT Fuerndoerfler');
+      http.expectNone((request) => request.url === `${environment.cmsUrl}/api/teams`);
+
+      vi.setSystemTime(new Date(2026, 11, 3, 12, 0, 30));
+      const element = create('STT Fuerndoerfler');
+      flushTeams();
+      expect(element.querySelector('img')?.getAttribute('src')).toBe(
+        `${environment.cmsUrl}/uploads/fuerndoerfler.gif`
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

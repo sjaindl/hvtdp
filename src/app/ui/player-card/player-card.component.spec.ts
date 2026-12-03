@@ -6,6 +6,7 @@ import { PlayerCardComponent } from './player-card.component';
 describe('PlayerCardComponent', () => {
   let fixture: ComponentFixture<PlayerCardComponent>;
   const player: Player = {
+    id: 'ademi',
     firstName: 'Albert',
     lastName: 'Ademi',
     position: '',
@@ -48,5 +49,11 @@ describe('PlayerCardComponent', () => {
     const withoutLastYear = render({ squad: 'Ehemalig', leftYear: null });
     expect(withoutLastYear).toContain('Dabei 2014');
     expect(withoutLastYear).not.toContain('Dabei ab');
+  });
+
+  it('hides unknown goals of former players and shows only the last year when the first is unknown', () => {
+    const text = render({ squad: 'Ehemalig', memberSinceYear: null, leftYear: 2019, goals: 0 });
+    expect(text).toContain('Dabei bis 2019');
+    expect(text).not.toContain('Tore');
   });
 });

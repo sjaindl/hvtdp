@@ -1,15 +1,15 @@
-<span class="flex items-center justify-center overflow-hidden rounded-full" [class]="boxClass">
-  @if (logoUrl) {
+<span class="flex items-center justify-center overflow-hidden rounded-full" [class]="boxClass()">
+  @if (logoUrl(); as logoUrl) {
     <img
       [src]="logoUrl"
       alt=""
       loading="lazy"
-      [class]="size === 'lg' ? 'p-1.5' : 'p-0.5'"
+      [class]="size() === 'lg' ? 'p-1.5' : 'p-0.5'"
       class="h-full w-full object-contain"
     />
   } @else {
-    <span class="font-bold text-gray-600" [class]="size === 'lg' ? 'text-base' : 'text-[10px]'">{{
-      initials
+    <span class="font-bold text-gray-600" [class]="size() === 'lg' ? 'text-base' : 'text-[10px]'">{{
+      initials()
     }}</span>
   }
 </span>

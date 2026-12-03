@@ -5,26 +5,7 @@
   [alignEnd]="true"
 >
   @if (members().length) {
-    <div aside class="grid grid-cols-3 gap-2.5 lg:w-[560px]">
-      @for (
-        stat of [
-          { value: members().length, label: 'Spieler im Club' },
-          { value: totalGames(), label: 'Spiele gemeinsam' },
-          {
-            value: members()[0].games,
-            label: 'Spiele von ' + members()[0].firstName + ' ' + members()[0].lastName,
-          },
-        ];
-        track stat.label
-      ) {
-        <div class="card flex flex-col gap-0.5 p-3.5">
-          <span class="text-[26px] font-extrabold leading-tight text-pink-600">{{
-            stat.value
-          }}</span>
-          <span class="text-[13px] font-medium leading-snug text-gray-600">{{ stat.label }}</span>
-        </div>
-      }
-    </div>
+    <app-stat-grid aside [stats]="stats()"></app-stat-grid>
   }
 </app-page-intro>
 
@@ -55,12 +36,12 @@
         <span class="badge-neutral">{{ members().length }}</span>
       </div>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-        @for (player of members(); track player.firstName + player.lastName; let i = $index) {
+        @for (player of members(); track player.id; let i = $index) {
           <app-player-card
             class="animate-stagger-in"
             [style.--i]="i"
             [player]="player"
-            [position]="'Platz ' + (i + 1)"
+            [position]="'Platz ' + places()[i]"
           ></app-player-card>
         }
       </div>
@@ -74,7 +55,7 @@
         <span class="badge-neutral">{{ candidates().length }}</span>
       </div>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-        @for (player of candidates(); track player.firstName + player.lastName; let i = $index) {
+        @for (player of candidates(); track player.id; let i = $index) {
           <app-player-card
             class="animate-stagger-in"
             [style.--i]="i"

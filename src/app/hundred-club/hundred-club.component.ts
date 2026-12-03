@@ -13,6 +13,7 @@ import { ErrorUtil } from '../shared/utils/error.util';
 import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 import { PlayerCardComponent } from '../ui/player-card/player-card.component';
+import { Stat, StatGridComponent } from '../ui/stat-grid/stat-grid.component';
 
 /** Players of every status with at least 100 games, plus the ones close to it. */
 @Component({
@@ -20,7 +21,7 @@ import { PlayerCardComponent } from '../ui/player-card/player-card.component';
   templateUrl: './hundred-club.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyStateComponent, PageIntroComponent, PlayerCardComponent],
+  imports: [EmptyStateComponent, PageIntroComponent, PlayerCardComponent, StatGridComponent],
 })
 export class HundredClubComponent implements OnInit {
   private clubService = inject(ClubService);
@@ -52,6 +53,21 @@ export class HundredClubComponent implements OnInit {
   readonly totalGames = computed(() =>
     this.members().reduce((sum, player) => sum + player.games, 0)
   );
+
+  /** "Platz N" per member: players with the same number of games share a place (1, 2, 2, 4). */
+  readonly places = computed(() => {
+    const members = this.members();
+    return members.map((player) => members.findIndex((other) => other.games === player.games) + 1);
+  });
+
+  readonly stats = computed<Stat[]>(() => {
+    const [top] = this.members();
+    return [
+      { value: this.members().length, label: 'Spieler im Club' },
+      { value: this.totalGames(), label: 'Spiele gemeinsam' },
+      { value: top.games, label: `Spiele von ${top.firstName} ${top.lastName}` },
+    ];
+  });
 
   ngOnInit() {
     this.load();

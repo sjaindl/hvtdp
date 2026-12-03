@@ -16,6 +16,7 @@ import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 import { PlayerCardComponent } from '../ui/player-card/player-card.component';
 import { SlidingIndicatorDirective } from '../ui/sliding-indicator/sliding-indicator.directive';
+import { Stat, StatGridComponent } from '../ui/stat-grid/stat-grid.component';
 
 interface PositionGroup {
   position: string;
@@ -43,6 +44,7 @@ const GROUP_TITLES: Record<string, string> = {
     PlayerCardComponent,
     SlidingIndicatorDirective,
     ContentSwapDirective,
+    StatGridComponent,
   ],
 })
 export class TeamComponent implements OnInit {
@@ -103,9 +105,20 @@ export class TeamComponent implements OnInit {
     () => this.squadPlayers().filter((player) => player.memberSinceYear === 2014).length
   );
 
-  readonly topScorer = computed(
-    () => [...this.squadPlayers()].sort((a, b) => b.goals - a.goals)[0] ?? null
-  );
+  /** The top scorer's card is left out while nobody has scored. */
+  readonly topScorer = computed(() => {
+    const top = [...this.squadPlayers()].sort((a, b) => b.goals - a.goals)[0];
+    return top?.goals ? top : null;
+  });
+
+  readonly stats = computed<Stat[]>(() => {
+    const top = this.topScorer();
+    return [
+      { value: this.squadPlayers().length, label: 'Spieler im Kader' },
+      { value: this.foundingMembers(), label: 'seit der Gründung 2014 dabei' },
+      ...(top ? [{ value: top.goals, label: `Tore von ${top.firstName} ${top.lastName}` }] : []),
+    ];
+  });
 
   /** "2025-12-01" → "Stand 12/2025". */
   static formatAsOf(date: string | null | undefined): string {

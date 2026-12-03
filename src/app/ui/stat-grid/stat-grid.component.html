@@ -1,0 +1,6 @@
+@for (stat of stats(); track stat.label) {
+  <div class="card flex flex-col gap-0.5 p-3.5">
+    <span class="text-[26px] font-extrabold leading-tight text-pink-600">{{ stat.value }}</span>
+    <span class="text-[13px] font-medium leading-snug text-gray-600">{{ stat.label }}</span>
+  </div>
+}

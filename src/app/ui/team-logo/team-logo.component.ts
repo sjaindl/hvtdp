@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, input } from '@angular/core';
 import { TeamService } from '../../services/team.service';
 import { MatchUtil } from '../../shared/utils/match.util';
 
@@ -16,23 +16,27 @@ import { MatchUtil } from '../../shared/utils/match.util';
 export class TeamLogoComponent {
   private teams = inject(TeamService);
 
-  @Input({ required: true }) name = '';
+  readonly name = input.required<string>();
   /** `sm`: 28px for table rows and results, `lg`: 56px for the match widgets. */
-  @Input() size: 'sm' | 'lg' = 'sm';
+  readonly size = input<'sm' | 'lg'>('sm');
 
   /** The own logo is shown like the opponents' ones, at the same size. */
-  get logoUrl(): string | null {
-    return MatchUtil.isOwnTeam(this.name) ? 'hvtdp.png' : this.teams.logoUrl(this.name);
-  }
+  readonly logoUrl = computed(() =>
+    MatchUtil.isOwnTeam(this.name()) ? 'hvtdp.png' : this.teams.logoUrl(this.name())
+  );
 
-  get boxClass(): string {
-    const size = this.size === 'lg' ? 'h-14 w-14' : 'h-7 w-7';
+  readonly boxClass = computed(() => {
+    const size = this.size() === 'lg' ? 'h-14 w-14' : 'h-7 w-7';
     // Logos keep a white background in dark mode: many are black on transparent.
-    const background = this.logoUrl ? 'bg-white ring-1 ring-gray-100 dark:bg-white' : 'bg-gray-100';
+    const background = this.logoUrl()
+      ? 'bg-white ring-1 ring-gray-100 dark:bg-white'
+      : 'bg-gray-100';
     return `${size} ${background}`;
-  }
+  });
 
-  get initials(): string {
-    return MatchUtil.initials(this.name);
+  readonly initials = computed(() => MatchUtil.initials(this.name()));
+
+  constructor() {
+    this.teams.loadLogos();
   }
 }

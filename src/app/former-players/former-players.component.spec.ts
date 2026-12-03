@@ -10,6 +10,7 @@ describe('FormerPlayersComponent', () => {
   let http: HttpTestingController;
   const page = (data: unknown[]) => ({ data, meta: { pagination: { page: 1, pageCount: 1 } } });
   const player = (lastName: string, squad: string, goals: number, leftYear: number | null) => ({
+    documentId: lastName,
     firstName: 'Max',
     lastName,
     position: null,
@@ -51,5 +52,15 @@ describe('FormerPlayersComponent', () => {
     const text: string = fixture.nativeElement.textContent;
     expect(text).toContain('Dabei 2014–2020');
     expect(text).not.toContain('Im Team seit');
+  });
+
+  it('leaves out the top scorer while no former player has goals', () => {
+    http
+      .expectOne((r) => r.url === `${environment.cmsUrl}/api/players`)
+      .flush(page([player('Ademi', 'Ehemalig', 0, 2018), player('Pichler', 'Ehemalig', 0, 2020)]));
+    fixture.detectChanges();
+
+    expect(component.topScorer()).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Tore von');
   });
 });

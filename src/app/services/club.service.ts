@@ -10,6 +10,7 @@ import { StrapiMedia, mediaUrl } from '../shared/utils/media.util';
 import { CmsService } from './cms.service';
 
 interface StrapiPlayer {
+  documentId: string;
   firstName: string;
   lastName: string;
   position: string | null;
@@ -63,6 +64,7 @@ export class ClubService {
           players
             .filter((player) => !squad || player.squad === squad)
             .map((player) => ({
+              id: player.documentId,
               firstName: player.firstName,
               lastName: player.lastName,
               position: player.position ?? '',
