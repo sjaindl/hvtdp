@@ -43,7 +43,6 @@ export class HomeComponent implements OnInit {
   readonly newsErrorText = signal('');
   readonly lastResult = signal<MatchInfo | null>(null);
   readonly nextMatch = signal<MatchInfo | null>(null);
-  readonly matchesLoaded = signal(false);
   /** News id of the report of the last result. */
   readonly reportNewsId = signal<number | null>(null);
   readonly announcement = signal('');
@@ -66,9 +65,9 @@ export class HomeComponent implements OnInit {
       next: ({ lastResult, nextMatch }) => {
         this.lastResult.set(lastResult);
         this.nextMatch.set(nextMatch);
-        this.matchesLoaded.set(true);
       },
-      error: () => this.matchesLoaded.set(true),
+      // Without matches the hero shows only the news.
+      error: () => this.nextMatch.set(null),
     });
 
     // The report link is optional: without one the last result shows no link.

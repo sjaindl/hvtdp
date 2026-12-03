@@ -40,7 +40,7 @@ describe('MembershipComponent', () => {
     ]);
   });
 
-  it('marks the first member of each last-name initial', () => {
+  it('shows title-cased names in the order from Strapi', () => {
     const http = TestBed.inject(HttpTestingController);
     const page = (data: unknown[]) => ({ data, meta: { pagination: { page: 1, pageCount: 1 } } });
     const requests = http.match((r) => r.url === `${environment.cmsUrl}/api/members`);
@@ -48,20 +48,12 @@ describe('MembershipComponent', () => {
     active.flush(
       page([
         { firstName: 'Anna', lastName: 'Huber' },
-        { firstName: 'Hans', lastName: 'Huber' },
-        { firstName: 'Otto', lastName: 'Oberer' },
-        { firstName: 'Eva', lastName: ' ÖLLER' },
-        { firstName: 'Max', lastName: 'ott' },
-        { firstName: 'Paul', lastName: 'Pichler' },
+        { firstName: 'Eva', lastName: ' ÖLLER' },
       ])
     );
-    expect(component.groups()[0].members.map(({ initial, rest }) => [initial, rest])).toEqual([
-      ['H', 'uber'],
-      ['', 'Huber'],
-      ['O', 'berer'],
-      ['', 'Öller'],
-      ['', 'ott'],
-      ['P', 'ichler'],
+    expect(component.groups()[0].members).toEqual([
+      { firstName: 'Anna', lastName: 'Huber' },
+      { firstName: 'Eva', lastName: 'Öller' },
     ]);
   });
 });
