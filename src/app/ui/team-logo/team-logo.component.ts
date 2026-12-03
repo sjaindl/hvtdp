@@ -20,22 +20,15 @@ export class TeamLogoComponent {
   /** `sm`: 28px for table rows and results, `lg`: 56px for the match widgets. */
   @Input() size: 'sm' | 'lg' = 'sm';
 
-  get isOwn(): boolean {
-    return MatchUtil.isOwnTeam(this.name);
-  }
-
+  /** The own logo is shown like the opponents' ones, at the same size. */
   get logoUrl(): string | null {
-    return this.teams.logoUrl(this.name);
+    return MatchUtil.isOwnTeam(this.name) ? 'hvtdp.png' : this.teams.logoUrl(this.name);
   }
 
   get boxClass(): string {
     const size = this.size === 'lg' ? 'h-14 w-14' : 'h-7 w-7';
     // Logos keep a white background in dark mode: many are black on transparent.
-    const background = this.isOwn
-      ? 'bg-pink-50'
-      : this.logoUrl
-        ? 'bg-white ring-1 ring-gray-100 dark:bg-white'
-        : 'bg-gray-100';
+    const background = this.logoUrl ? 'bg-white ring-1 ring-gray-100 dark:bg-white' : 'bg-gray-100';
     return `${size} ${background}`;
   }
 

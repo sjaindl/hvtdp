@@ -1,12 +1,5 @@
 <span class="flex items-center justify-center overflow-hidden rounded-full" [class]="boxClass">
-  @if (isOwn) {
-    <img
-      src="hvtdp.png"
-      alt=""
-      [class]="size === 'lg' ? 'h-[42px] w-[34px]' : 'h-5 w-4'"
-      class="object-contain"
-    />
-  } @else if (logoUrl) {
+  @if (logoUrl) {
     <img
       [src]="logoUrl"
       alt=""
