@@ -45,6 +45,8 @@ describe('PlayerCardComponent', () => {
     expect(text).not.toContain('Im Team seit');
     expect(text).not.toContain('Spiele');
     expect(text).toContain('21 Tore');
-    expect(render({ squad: 'Ehemalig', leftYear: null })).toContain('Dabei ab 2014');
+    const withoutLastYear = render({ squad: 'Ehemalig', leftYear: null });
+    expect(withoutLastYear).toContain('Dabei 2014');
+    expect(withoutLastYear).not.toContain('Dabei ab');
   });
 });

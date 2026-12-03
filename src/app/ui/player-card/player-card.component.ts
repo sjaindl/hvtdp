@@ -29,13 +29,13 @@ export class PlayerCardComponent {
     return this.player.goals !== null && this.player.goals !== undefined;
   }
 
-  /** Former players: "Dabei 2015–2019" (or "Dabei ab 2015" without a last year). */
+  /** Former players: "Dabei 2015–2019", or just "Dabei 2025" (same or unknown last year). */
   get formerPeriod(): string {
     const { memberSinceYear: from, leftYear: to } = this.player;
     if (this.player.squad !== 'Ehemalig' || !from) {
       return '';
     }
-    return to && to !== from ? `Dabei ${from}–${to}` : to ? `Dabei ${from}` : `Dabei ab ${from}`;
+    return to && to !== from ? `Dabei ${from}–${to}` : `Dabei ${from}`;
   }
 
   get name(): string {
