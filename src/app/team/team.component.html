@@ -107,13 +107,8 @@
   }
 
   @if (!selectedPosition() && loaded() && !failed()) {
-    <div class="flex flex-wrap gap-x-6 gap-y-2">
-      <a routerLink="/hundredclub" class="link-arrow"
-        >100er Club <span class="material-icons text-base">arrow_forward</span></a
-      >
-      <a routerLink="/formerplayers" class="link-arrow"
-        >Ehemalige Spieler <span class="material-icons text-base">arrow_forward</span></a
-      >
-    </div>
+    <a routerLink="/formerplayers" class="link-arrow self-start"
+      >Ehemalige Spieler <span class="material-icons text-base">arrow_forward</span></a
+    >
   }
 </div>
