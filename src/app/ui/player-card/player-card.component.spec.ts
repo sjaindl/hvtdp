@@ -40,20 +40,20 @@ describe('PlayerCardComponent', () => {
     expect(text).not.toContain('1 Tore');
   });
 
-  it('shows former players with their years and hides unknown games', () => {
+  it('shows former players with their years, games and goals', () => {
     const text = render({ squad: 'Ehemalig', leftYear: 2018, games: 0, goals: 21 });
     expect(text).toContain('Dabei 2014–2018');
     expect(text).not.toContain('Im Team seit');
-    expect(text).not.toContain('Spiele');
+    expect(text).toContain('0 Spiele');
     expect(text).toContain('21 Tore');
     const withoutLastYear = render({ squad: 'Ehemalig', leftYear: null });
     expect(withoutLastYear).toContain('Dabei 2014');
     expect(withoutLastYear).not.toContain('Dabei ab');
   });
 
-  it('hides unknown goals of former players and shows only the last year when the first is unknown', () => {
+  it('shows only the last year of former players when the first is unknown', () => {
     const text = render({ squad: 'Ehemalig', memberSinceYear: null, leftYear: 2019, goals: 0 });
     expect(text).toContain('Dabei bis 2019');
-    expect(text).not.toContain('Tore');
+    expect(text).toContain('0 Tore');
   });
 });

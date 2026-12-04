@@ -29,21 +29,15 @@
         >
       </p>
     }
-    @if (hasGames || hasGoals) {
-      <p class="mt-auto flex gap-4 pt-1.5 text-[13px] font-medium text-gray-500">
-        @if (hasGames) {
-          <span
-            ><span class="text-[15px] font-extrabold text-gray-900">{{ player.games }}</span>
-            {{ player.games === 1 ? 'Spiel' : 'Spiele' }}</span
-          >
-        }
-        @if (hasGoals) {
-          <span
-            ><span class="text-[15px] font-extrabold text-gray-900">{{ player.goals }}</span>
-            {{ player.goals === 1 ? 'Tor' : 'Tore' }}</span
-          >
-        }
-      </p>
-    }
+    <p class="mt-auto flex gap-4 pt-1.5 text-[13px] font-medium text-gray-500">
+      <span
+        ><span class="text-[15px] font-extrabold text-gray-900">{{ player.games }}</span>
+        {{ player.games === 1 ? 'Spiel' : 'Spiele' }}</span
+      >
+      <span
+        ><span class="text-[15px] font-extrabold text-gray-900">{{ player.goals }}</span>
+        {{ player.goals === 1 ? 'Tor' : 'Tore' }}</span
+      >
+    </p>
   </div>
 </article>
