@@ -50,7 +50,7 @@ ng generate service src/app/services/<name>
 - `shop.service.ts`, `document.service.ts` (protected documents are downloaded with the members' password via `POST /api/documents/:documentId/download`)
 - `page.service.ts`: Hallenturnier, Torschuss Challenge, Advent calendar and event pages (`club-event`: Bocciaturnier, Kleinfeldturnier, Big Darts, Entenrennen — one `ClubEventComponent`, the route passes the slug), plus their registrations (`POST /api/hallenturnier-registrations/register`, `/api/golden-shot-registrations/register`, `/api/club-event-registrations/register` — Strapi stores them and mails the club and the registrant)
 
-Only surveys (`src/app/services/mysql.service.ts`) and the visit statistics (`statistics.service.ts`) still use the legacy PHP endpoints at `https://www.hvtdpstainz.at/api/` (sources in `serverscripts/api/`). The other scripts left in `serverscripts/api/` are data sources of the Flowise chatbot until it reads Strapi (see `DEPLOY-VPS.md` in the Strapi repo, section 5c).
+Only surveys (`src/app/services/mysql.service.ts`) and the visit statistics (`statistics.service.ts`) still use the legacy PHP endpoints at `https://www.hvtdpstainz.at/api/` (sources in `serverscripts/api/`).
 
 Season/year lists (chips, newest-first) are derived from the Strapi data; routes like `/championship`, `/gallery`, `/social`, `/advent` without a parameter show the newest season.
 
@@ -67,7 +67,7 @@ Season/year lists (chips, newest-first) are derived from the Strapi data; routes
 **Deployment**: Production is served as static files by nginx (CloudPanel) on the VPS. Run `npm run build` and upload the *contents* of `dist/hvtdp/browser/` (`index.html`, hashed `*.js`/`*.css`, `assets/`, `media/`) directly into the site's document root, keeping the existing `api/` folder (remaining PHP endpoints). Strapi changes (content types, migrations, SMTP/password settings) are deployed separately, see `DEPLOY-VPS.md` in the Strapi repo — its checklist in section 5b comes before the website deploy. Verify with `curl -I https://www.hvtdpstainz.at/<main-[hash].js>` — a 404 means the files went to the wrong folder.
 
 **Third-party integrations and privacy**:
-- Flowise AI chatbot (`src/assets/js/chatbot.js`, loaded in `src/index.html`; the embed script is served from this site via the npm package `flowise-embed`, see `angular.json` assets)
+- Flowise AI chatbot (`src/assets/js/chatbot.js`, loaded in `src/index.html`; the embed script is served from this site via the npm package `flowise-embed`, see `angular.json` assets). Flowise and its Qdrant vector store run in Docker on the VPS (`/opt/chatbot`, proxied at `/flowise`); its tools read the public Strapi API — compose file and runbook in the Strapi repo (`deploy/chatbot/`, `DEPLOY-VPS.md` section 5d)
 - Google Analytics 4 is loaded by `src/app/services/analytics.service.ts` **only after consent** in the cookie banner (`cookieconsent_status` cookie); never add tracking snippets to `index.html`
 - SurveyHero surveys: the embed script is loaded only on `/surveys` (`SurveysComponent`)
 - Google Maps on the contact page loads only after "Karte laden"; YouTube videos use youtube-nocookie and load on play
