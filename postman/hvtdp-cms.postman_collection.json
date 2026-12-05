@@ -2770,6 +2770,136 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Chatbot",
+      "description": "Compact plain-text club data for the tools of the Flowise chatbot (`GET /api/chatbot/:topic`, Strapi `src/api/chatbot`). Topics: spieler, vorstand, mitglieder, spenden, pappfans, fanshop, veranstaltungen, tabelle, torschuetzen, spiele; the last three take `saison` (e.g. `2025-2026` or `2025/26`, default the newest season, `alle` for every season).",
+      "item": [
+        {
+          "name": "Players",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chatbot/spieler",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chatbot",
+                "spieler"
+              ]
+            },
+            "description": "All players, one line each: name | status | position | games | goals | years in the club."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Plain text', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/plain'));",
+                  "const lines = pm.response.text().split('\\n');",
+                  "pm.test('Header and one line per player', () => {",
+                  "  pm.expect(lines[0]).to.match(/^# Spieler/);",
+                  "  pm.expect(lines.length).to.be.above(10);",
+                  "  lines.slice(1).forEach((line) => pm.expect(line.split(' | ')).to.have.length(6));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Matches of a season",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chatbot/spiele?saison=2025/26",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chatbot",
+                "spiele"
+              ],
+              "query": [
+                {
+                  "key": "saison",
+                  "value": "2025/26"
+                }
+              ]
+            },
+            "description": "Matches of one season with result and the HV TDP goal scorers; `2025/26` is normalized to `2025-2026`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const text = pm.response.text();",
+                  "pm.test('Season 2025-2026 with the list of seasons', () => {",
+                  "  pm.expect(text).to.match(/^# Spiele, neueste zuerst, Saison 2025-2026 \\(verfügbar: /);",
+                  "  pm.expect(text).to.match(/\\d{2}\\.\\d{2}\\.\\d{4} .*: .* \\d+:\\d+ /);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown topic",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chatbot/unbekannt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chatbot",
+                "unbekannt"
+              ]
+            },
+            "description": "Unknown topics answer 404 with the list of topics."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Lists the topics', () => pm.expect(pm.response.json().error.message).to.include('spieler'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
