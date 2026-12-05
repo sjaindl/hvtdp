@@ -19,17 +19,13 @@
   <div class="flex items-center justify-between gap-2">
     <ng-container *ngTemplateOutlet="team; context: { name: match.homeTeam }"></ng-container>
     <div class="flex shrink-0 items-center gap-1.5" aria-label="Ergebnis">
-      <span
-        class="text-4xl font-extrabold leading-none min-[380px]:text-5xl"
-        [class]="isOwn(match.homeTeam) ? 'text-pink-600' : 'text-gray-900'"
-        >{{ match.homeScore }}</span
-      >
+      <span class="text-4xl font-extrabold leading-none text-gray-900 min-[380px]:text-5xl">{{
+        match.homeScore
+      }}</span>
       <span class="text-3xl font-bold leading-none text-gray-400 min-[380px]:text-4xl">:</span>
-      <span
-        class="text-4xl font-extrabold leading-none min-[380px]:text-5xl"
-        [class]="isOwn(match.awayTeam) ? 'text-pink-600' : 'text-gray-900'"
-        >{{ match.awayScore }}</span
-      >
+      <span class="text-4xl font-extrabold leading-none text-gray-900 min-[380px]:text-5xl">{{
+        match.awayScore
+      }}</span>
     </div>
     <ng-container *ngTemplateOutlet="team; context: { name: match.awayTeam }"></ng-container>
   </div>
