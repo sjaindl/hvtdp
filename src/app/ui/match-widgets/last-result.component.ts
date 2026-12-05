@@ -29,8 +29,4 @@ export class LastResultComponent {
     const date = MatchUtil.formatDateTime(this.match).split(' · ')[0];
     return [this.match.label, date, this.match.venue].filter(Boolean).join(' · ');
   }
-
-  isOwn(team: string): boolean {
-    return MatchUtil.isOwnTeam(team);
-  }
 }
