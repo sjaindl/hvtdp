@@ -5,9 +5,12 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:turnier": "ng serve turnier",
     "build": "ng build --configuration production",
+    "build:turnier": "ng build turnier --configuration production",
     "test": "ng test",
     "test:ci": "ng test --watch=false",
+    "test:turnier": "ng test turnier --watch=false",
     "lint": "ng lint"
   },
   "private": true,

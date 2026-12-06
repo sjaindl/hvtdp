@@ -1,0 +1,10 @@
+@import 'material-icons/iconfont/filled.css' layer(base);
+
+@import 'tailwindcss' source(none);
+
+/* Design system of the club website (tokens, component utilities, animations, dark mode). */
+@import '../../../src/styles/design-system.css';
+
+@source './**/*.{html,ts}';
+/* Shared components of the club website used here (imported via @hvtdp/ui/…). */
+@source '../../../src/app/ui/**/*.{html,ts}';

@@ -1,0 +1,39 @@
+<header class="vt-header header-scroll border-b border-gray-200 bg-white">
+  <div
+    class="mx-auto flex h-16 max-w-page items-center justify-between pl-safe-4 pr-safe-3 lg:h-20 lg:px-safe-8"
+  >
+    <a
+      routerLink="/"
+      class="tap-area flex shrink-0 items-center gap-3 whitespace-nowrap"
+      aria-label="Turnierplaner – Startseite"
+    >
+      <img src="hvtdp.png" alt="" class="h-10 w-8 object-contain lg:h-12 lg:w-10" />
+      <span class="flex flex-col">
+        <span class="text-[17px] font-extrabold leading-tight text-gray-900 lg:text-lg lg:leading-7"
+          >Turnierplaner</span
+        >
+        <span class="text-xs font-medium text-gray-500">HV TDP Stainz</span>
+      </span>
+    </a>
+
+    <div class="flex items-center gap-1 lg:gap-3">
+      <button
+        type="button"
+        class="icon-btn"
+        [attr.aria-label]="
+          themeService.theme() === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'
+        "
+        [attr.aria-pressed]="themeService.theme() === 'dark'"
+        (click)="themeService.toggle()"
+      >
+        <span class="material-icons text-[24px] text-gray-800" animate.enter="animate-pop-in">{{
+          themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode'
+        }}</span>
+      </button>
+
+      <a [href]="clubUrl" class="btn-secondary hidden whitespace-nowrap lg:inline-flex">
+        Zur Vereinsseite <span class="material-icons text-xl" aria-hidden="true">open_in_new</span>
+      </a>
+    </div>
+  </div>
+</header>

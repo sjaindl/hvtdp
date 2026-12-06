@@ -20,11 +20,16 @@ npm run build
 # Run unit tests (Vitest in headless Chromium via Playwright; once per machine: npx playwright install chromium)
 npm test
 
-# Run unit tests once (no watch)
+# Run unit tests once (no watch; both apps)
 npm run test:ci
 
-# Lint
+# Lint (both apps)
 npm run lint
+
+# Turnierplaner app (projects/turnier): dev server on http://localhost:4201, build to dist/turnier/browser, tests
+npm run start:turnier
+npm run build:turnier
+npm run test:turnier
 
 # Move PHP API data into Strapi (downloads the PHP JSON, runs the Strapi migration scripts; safe to re-run)
 scripts/migrate-to-strapi.sh [area ...]      # --list shows the areas, --help the options
@@ -71,8 +76,10 @@ Season/year lists (chips, newest-first) are derived from the Strapi data; routes
 - Google Analytics 4 is loaded by `src/app/services/analytics.service.ts` **only after consent** in the cookie banner (`cookieconsent_status` cookie); never add tracking snippets to `index.html`
 - SurveyHero surveys: the embed script is loaded only on `/surveys` (`SurveysComponent`)
 - Google Maps on the contact page loads only after "Karte laden"; YouTube videos use youtube-nocookie and load on play
-- Fonts (Inter, Material Icons) are self-hosted via npm (`@fontsource/inter` in `angular.json` styles, `material-icons` imported in `src/styles.css`) — no Google Fonts
+- Fonts (Inter, Material Icons) are self-hosted via npm (`@fontsource/inter` in `angular.json` styles, `material-icons` imported in `src/styles.css` and `projects/turnier/src/styles.css`) — no Google Fonts
 - Impressum and Datenschutzerklärung are Strapi `legal-page` entries (`/impressum`, `/datenschutz`); update the privacy text when adding a new third-party service
+
+**Turnierplaner** (`projects/turnier`, second app of this workspace; spielplan.hvtdpstainz.at, admin on spielplan-admin.hvtdpstainz.at): standalone, zoneless, OnPush and hash routing like the club site. It reuses club-site code in place through the path alias `@hvtdp/*` → `src/app/*` (e.g. `@hvtdp/ui/theme/theme.service`, `@hvtdp/ui/page-intro/…`), plus `@hvtdp/environment` and `@hvtdp/testing`; shared code must not depend on club-site-only services. Its `styles.css` adds `@source` for `src/app/ui` — import other shared folders only after adding them there. Data comes from the Strapi tournament API (see `DEPLOY-VPS.md` 5e in the Strapi repo); design: "Turnierplaner / …" frames in `design/hvtdp-current.pen` (themed `tp-*` variables).
 
 ## NotebookLM Skill
 
@@ -97,8 +104,8 @@ Video generation takes 15–45 minutes. Auth state is stored in `~/.notebooklm/`
 - New routes go into `src/app/app-routing/routes.ts` (components are standalone, no module registration).
 - Photo album import tooling lives in `scripts/` — shell scripts produce CSV data consumed by the backend.
 - Angular Material is the primary component library; Tailwind is used for layout/spacing utilities.
-- Tailwind 4 is configured in `src/styles.css` (no `tailwind.config.js`): `@theme` holds the navy/dark colors (the gray/pink palettes are Tailwind 4's own); hex copies of them live in `src/assets/js/chatbot.js`, `theme.service.ts` and the `theme-color` meta tag; PostCSS via `.postcssrc.json` (the Angular builder reads only JSON configs). Global third-party CSS (Material theme, Material Icons) is imported into `layer(base)` there — unlayered CSS would override every utility. Component classes are `@utility` blocks; the dark-mode color mappings sit in `@layer utilities`.
-- Dark mode: `ThemeService` (`src/app/ui/theme/`) sets `dark` on `<html>` (header toggle, saved as `hvtdp-theme` in localStorage, otherwise the system setting; `src/assets/js/theme-init.js`, loaded blocking in `index.html`, applies it before the first paint). Component classes in `src/styles.css` carry their own `dark:` colors; gray/white/pink color utilities in templates are mapped centrally at the end of `styles.css`. Add an explicit `dark:` class only where an element should keep a different color (e.g. `dark:bg-white` for partner logos).
-- Effects (`src/styles.css` utilities): `navy-glow` (hero/footer bands), `card-highlight` (gradient border, next match), `card-tilt` + `TiltDirective` (3D tilt; parent needs `perspective-*`), `scroll-fade` (chip rows), `reveal` and `header-scroll` (scroll-driven animations). Motion is wrapped in `motion-safe`, hover-only effects in `pointer-fine`, scroll-driven ones in `@supports (animation-timeline: …)`. Don't combine `reveal` with another `animate-*` class on the same element (both set `animation`) — put it on an inner element.
+- Tailwind 4 is configured in CSS (no `tailwind.config.js`): the design system (`@theme`, `@utility` blocks, keyframes, dark-mode mappings) lives in `src/styles/design-system.css`, shared by `src/styles.css` (club site: Material theme, legacy CSS, Flowise/dialog rules, `@source`) and `projects/turnier/src/styles.css`. `@theme` holds the navy/dark colors (the gray/pink palettes are Tailwind 4's own); hex copies of them live in `src/assets/js/chatbot.js`, `theme.service.ts` and the `theme-color` meta tag; PostCSS via `.postcssrc.json` (the Angular builder reads only JSON configs). Global third-party CSS (Material theme, Material Icons) is imported into `layer(base)` in the apps' `styles.css` — unlayered CSS would override every utility. Component classes are `@utility` blocks; the dark-mode color mappings sit in `@layer utilities`.
+- Dark mode: `ThemeService` (`src/app/ui/theme/`) sets `dark` on `<html>` (header toggle, saved as `hvtdp-theme` in localStorage, otherwise the system setting; `src/assets/js/theme-init.js`, loaded blocking in `index.html`, applies it before the first paint). Component classes in `design-system.css` carry their own `dark:` colors; gray/white/pink color utilities in templates are mapped centrally at its end. Add an explicit `dark:` class only where an element should keep a different color (e.g. `dark:bg-white` for partner logos).
+- Effects (`src/styles/design-system.css` utilities): `navy-glow` (hero/footer bands), `card-highlight` (gradient border, next match), `card-tilt` + `TiltDirective` (3D tilt; parent needs `perspective-*`), `scroll-fade` (chip rows), `reveal` and `header-scroll` (scroll-driven animations). Motion is wrapped in `motion-safe`, hover-only effects in `pointer-fine`, scroll-driven ones in `@supports (animation-timeline: …)`. Don't combine `reveal` with another `animate-*` class on the same element (both set `animation`) — put it on an inner element.
 - Mobile: the viewport uses `viewport-fit=cover`, so horizontal padding of full-width bars and containers uses `px-safe-*`/`pl-safe-*`/`pr-safe-*` (spacing or safe-area inset, whichever is larger) and fixed bottom bars `pb-[max(…,env(safe-area-inset-bottom))]`; use `dvh` instead of `vh`; scrolling overlays get `overscroll-contain`. Tap targets are ≥48px: give smaller controls `tap-area` (invisible 48px hit box on touch screens) and touch press feedback with `press` (both built into `chip`, `btn`, `icon-btn`, `card-interactive`).
 - Cookie consent is handled by `CookieBannerComponent` (`src/app/ui/cookie-banner/`), which switches Analytics on or off.
