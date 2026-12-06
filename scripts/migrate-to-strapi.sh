@@ -53,7 +53,7 @@ USE_PM2="auto"
 # `migrate`. Add new areas here and to AREAS (in migration order).
 # ---------------------------------------------------------------------------------------------
 
-AREAS=(announcement club fanshop documents championship videos championship-history former-players gallery pages news-categories goldenshot events legal)
+AREAS=(announcement club fanshop documents championship videos championship-history former-players gallery pages news-categories goldenshot events legal tournament)
 PHASE=download
 
 # Announcement bar on the home page (replaces the ticker).
@@ -115,6 +115,11 @@ area_gallery() {
 # Impressum and Datenschutzerklärung drafts (existing pages are kept; fill in the [[placeholders]] in the admin).
 area_legal() {
   migrate legal
+}
+
+# Turnierplaner: no legacy data, only the permissions (public read, role Turnier-Admin).
+area_tournament() {
+  migrate tournament
 }
 
 # Event pages with registration/order (Bocciaturnier, Kleinfeldturnier, Big Darts, Entenrennen).
