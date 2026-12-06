@@ -1,0 +1,78 @@
+@let m = match();
+@let view = live.view();
+<article
+  class="flex h-full flex-col gap-3 p-4"
+  [class]="m.status === 'live' ? 'card-highlight shadow-lg shadow-pink-600/20' : 'card'"
+>
+  <div class="flex min-h-6 items-center justify-between gap-3">
+    <p class="min-w-0 truncate text-xs font-semibold text-gray-500">
+      {{ view?.matchContext(m) }}
+    </p>
+    @switch (m.status) {
+      @case ('live') {
+        <span class="badge shrink-0 gap-1.5 bg-pink-600 font-bold text-white">
+          <span
+            class="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse"
+            aria-hidden="true"
+          ></span>
+          {{ view?.liveLabel(m, live.now()) }}
+        </span>
+      }
+      @case ('finished') {
+        <span class="badge-neutral shrink-0 text-gray-800">{{ penalties() ?? 'Beendet' }}</span>
+      }
+      @default {
+        <span class="flex shrink-0 items-center gap-1 text-[13px] font-bold text-gray-800">
+          <span class="material-icons text-sm text-gray-500" aria-hidden="true">schedule</span>
+          {{ time() }}
+        </span>
+      }
+    }
+  </div>
+
+  @for (side of sides; track side) {
+    @let lost = winner() !== null && winner() !== side;
+    @let score = side === 'home' ? m.homeScore : m.awayScore;
+    <div class="flex items-center justify-between gap-3">
+      <span
+        class="min-w-0 truncate text-[15px] leading-5"
+        [class]="
+          !m[side].team
+            ? 'font-medium italic text-gray-500'
+            : lost
+              ? 'font-medium text-gray-500'
+              : 'font-bold text-gray-900'
+        "
+        >{{ m[side].label }}</span
+      >
+      @if (m.status === 'scheduled' || score === null) {
+        <span
+          class="text-[22px] font-extrabold leading-6 text-gray-400"
+          aria-label="noch kein Ergebnis"
+          >–</span
+        >
+      } @else {
+        @for (value of [score]; track value) {
+          <span
+            class="text-[22px] font-extrabold leading-6 tabular-nums"
+            [class]="lost ? 'text-gray-500' : 'text-gray-900'"
+            animate.enter="animate-pop-in"
+            >{{ value }}</span
+          >
+        }
+      }
+    </div>
+  }
+
+  @if (eventLine(); as line) {
+    <div class="mt-auto flex flex-col gap-3">
+      <div class="h-px bg-gray-100"></div>
+      <p class="flex items-start gap-1.5 text-[13px] leading-[18px] text-gray-500">
+        <span class="material-icons mt-0.5 text-sm text-gray-400" aria-hidden="true">{{
+          line.icon
+        }}</span>
+        <span class="min-w-0">{{ line.text }}</span>
+      </p>
+    </div>
+  }
+</article>

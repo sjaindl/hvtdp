@@ -1,0 +1,68 @@
+<app-page-intro
+  eyebrow="HV TDP Stainz"
+  title="Turnierplaner"
+  lead="Teams, Auslosung, Spielplan, Live-Tabelle und Statistiken unserer Turniere."
+></app-page-intro>
+
+<div class="page-container py-8 lg:py-12">
+  @switch (list().state) {
+    @case ('loading') {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="card h-32 motion-safe:animate-pulse"></div>
+        }
+      </div>
+    }
+    @case ('error') {
+      <app-empty-state
+        icon="error_outline"
+        tone="error"
+        title="Turniere konnten nicht geladen werden"
+        text="Bitte prüfe deine Verbindung und versuche es noch einmal."
+      >
+        <button type="button" class="btn-primary" (click)="reload()">Erneut versuchen</button>
+      </app-empty-state>
+    }
+    @default {
+      @if (tournaments().length) {
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          @for (tournament of tournaments(); track tournament.slug; let i = $index) {
+            <li class="animate-stagger-in" [style.--i]="i">
+              <a
+                [routerLink]="['/', tournament.slug]"
+                class="card-interactive flex h-full items-start gap-4 p-5"
+              >
+                <span class="icon-tile" aria-hidden="true">
+                  <span class="material-icons">{{
+                    sports[tournament.sport].icon ?? 'emoji_events'
+                  }}</span>
+                </span>
+                <span class="flex min-w-0 flex-1 flex-col gap-1">
+                  <span class="card-title">{{ tournament.name }}</span>
+                  <span class="meta">{{ tournament.meta }}</span>
+                  <span
+                    class="mt-1 self-start"
+                    [class]="
+                      tournament.status === 'running'
+                        ? 'badge bg-pink-600 text-white'
+                        : 'badge-neutral'
+                    "
+                    >{{
+                      tournament.status === 'running' ? 'Live' : statusLabels[tournament.status]
+                    }}</span
+                  >
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state
+          icon="emoji_events"
+          title="Noch kein Turnier"
+          text="Sobald das nächste Turnier geplant ist, findest du hier alles dazu."
+        ></app-empty-state>
+      }
+    }
+  }
+</div>

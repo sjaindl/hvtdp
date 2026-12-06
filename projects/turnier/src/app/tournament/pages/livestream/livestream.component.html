@@ -1,0 +1,93 @@
+@if (url(); as link) {
+  <div class="page-container flex flex-col gap-6 pb-12 pt-4 lg:flex-row lg:items-start lg:pt-8">
+    <div class="flex min-w-0 flex-1 flex-col gap-4">
+      <div class="relative aspect-video overflow-hidden rounded-2xl bg-navy-950 shadow-lg">
+        @if (playing() && embedUrl(); as src) {
+          <iframe
+            class="h-full w-full"
+            [src]="src"
+            allow="
+              accelerometer;
+              autoplay;
+              clipboard-write;
+              encrypted-media;
+              gyroscope;
+              picture-in-picture;
+              web-share;
+            "
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+            [title]="'Livestream: ' + view().tournament.name"
+          ></iframe>
+        } @else if (videoId()) {
+          <button
+            type="button"
+            class="navy-glow group absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center"
+            (click)="playing.set(true)"
+          >
+            <span
+              class="flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-xl transition-transform duration-300 group-hover:scale-110"
+            >
+              <span class="material-icons text-[44px] text-pink-600" aria-hidden="true"
+                >play_arrow</span
+              >
+            </span>
+            <span class="text-lg font-bold text-white">
+              {{
+                view().tournament.venue
+                  ? 'Live aus: ' + view().tournament.venue
+                  : 'Livestream ansehen'
+              }}
+            </span>
+            <span class="text-xs text-navy-100">
+              Beim Abspielen wird YouTube (youtube-nocookie.com) geladen.
+            </span>
+          </button>
+        } @else {
+          <div
+            class="navy-glow absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center"
+          >
+            <span class="material-icons text-5xl text-pink-300" aria-hidden="true">live_tv</span>
+            <span class="text-lg font-bold text-white"
+              >Der Livestream läuft auf einer externen Seite.</span
+            >
+          </div>
+        }
+      </div>
+      <a [href]="link" target="_blank" rel="noopener" class="btn-secondary self-start">
+        <span class="material-icons text-lg" aria-hidden="true">open_in_new</span>
+        {{ videoId() ? 'Auf YouTube öffnen' : 'Livestream öffnen' }}
+      </a>
+    </div>
+
+    @if (matches().length) {
+      <aside class="flex flex-col gap-3 lg:w-95 lg:shrink-0" aria-labelledby="scores-title">
+        <div class="flex items-center gap-2">
+          <h2 id="scores-title" class="text-lg font-bold text-gray-900">
+            {{ view().live.length ? 'Spielstände' : 'Als Nächstes' }}
+          </h2>
+          @if (view().live.length) {
+            <span class="badge gap-1.5 bg-pink-600 font-bold text-white">
+              <span
+                class="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse"
+                aria-hidden="true"
+              ></span>
+              LIVE
+            </span>
+          }
+        </div>
+        @for (match of matches(); track match.id) {
+          <app-match-card [match]="match"></app-match-card>
+        }
+      </aside>
+    }
+  </div>
+} @else {
+  <div class="page-container py-10">
+    <app-empty-state
+      icon="live_tv"
+      title="Kein Livestream"
+      text="Für dieses Turnier gibt es keinen Livestream."
+    ></app-empty-state>
+  </div>
+}

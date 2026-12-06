@@ -34,7 +34,7 @@ describe('AppComponent (Turnierplaner shell)', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const toggle = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      'app-header button'
+      'app-header button[aria-pressed]'
     )!;
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
 
