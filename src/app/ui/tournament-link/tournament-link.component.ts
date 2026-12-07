@@ -4,7 +4,8 @@ import { TournamentLinkService } from '../../services/tournament-link.service';
 
 /**
  * Button from an event page to its tournament in the Turnierplaner ("Live-Spielplan" while it runs); renders
- * nothing without a public tournament. Pass the club event's slug or, for the Hallenturnier, a slug prefix.
+ * nothing without a public tournament. Pass the club event's slug or, for the Hallenturnier, a slug prefix
+ * ("hallenturnier-").
  */
 @Component({
   selector: 'app-tournament-link',

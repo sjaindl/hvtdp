@@ -2,9 +2,10 @@
  * The tournament snapshot of `GET /api/tournaments/:slug/live` (Strapi repo: src/utils/tournament/repository.js,
  * `snapshot`). Ids are Strapi documentIds; tables, KO teams and statistics are computed on the server.
  */
+import type { TournamentStatus } from '@hvtdp/shared/tournament';
 
+export type { TournamentStatus };
 export type Sport = 'football' | 'darts' | 'boccia' | 'other';
-export type TournamentStatus = 'draft' | 'registration' | 'drawn' | 'running' | 'finished';
 export type MatchStatus = 'scheduled' | 'live' | 'finished';
 export type Side = 'home' | 'away';
 export type Tiebreaker =

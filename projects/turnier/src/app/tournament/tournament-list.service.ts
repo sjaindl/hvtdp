@@ -7,26 +7,6 @@ import { TournamentSummary } from './tournament.model';
 
 const FIELDS = ['slug', 'name', 'sport', 'status', 'date', 'venue'];
 
-/** Today in Vienna as "2027-01-16". */
-export const today = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vienna' }).format(new Date());
-
-/**
- * The tournament the start page opens: the running one, else the next one that is not finished yet, else none
- * (the start page then shows the list).
- */
-export function currentTournament(
-  list: TournamentSummary[],
-  day = today()
-): TournamentSummary | null {
-  const running = list.find((entry) => entry.status === 'running');
-  if (running) return running;
-  const open = list
-    .filter((entry) => entry.status !== 'finished' && (!entry.date || entry.date >= day))
-    .sort((a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999'));
-  return open[0] ?? null;
-}
-
 /** Public list of the tournaments (newest first; drafts are hidden by Strapi). */
 @Injectable({ providedIn: 'root' })
 export class TournamentListService {

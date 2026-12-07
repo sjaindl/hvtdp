@@ -1,16 +1,27 @@
-import { environment } from '../../environments/environment';
-
-export interface NavItem {
+interface NavItemBase {
   label: string;
+  icon: string;
+  description?: string;
+  /** Also listed in the footer's "Verein" column. */
+  footer?: boolean;
+}
+
+interface InternalNavItem extends NavItemBase {
   /** Router path. Parametrised pages link to the current season. */
   path: string;
   /** Path prefix used to detect the active item (covers all seasons). */
   match: string;
-  icon: string;
-  description?: string;
-  /** `path` is a URL of another site (opened with a plain link, never active). */
-  external?: boolean;
+  external?: false;
 }
+
+/** A page of another site: opened with a plain link, never active. */
+interface ExternalNavItem extends NavItemBase {
+  /** URL of the other site. */
+  path: string;
+  external: true;
+}
+
+export type NavItem = InternalNavItem | ExternalNavItem;
 
 export const MAIN_NAV: NavItem[] = [
   { label: 'Home', path: '/home', match: '/home', icon: 'home' },
@@ -52,6 +63,7 @@ export const CLUB_NAV: NavItem[] = [
     match: '/about',
     icon: 'info',
     description: 'Geschichte und Vorstand',
+    footer: true,
   },
   {
     label: 'Ehemalige Spieler',
@@ -73,6 +85,7 @@ export const CLUB_NAV: NavItem[] = [
     match: '/membership',
     icon: 'card_membership',
     description: 'Werde Teil des HV TDP',
+    footer: true,
   },
   {
     label: 'Fanshop',
@@ -80,6 +93,7 @@ export const CLUB_NAV: NavItem[] = [
     match: '/fanshop',
     icon: 'shopping_bag',
     description: 'Trikots, Schals und mehr',
+    footer: true,
   },
   {
     label: 'Spenden',
@@ -101,15 +115,15 @@ export const CLUB_NAV: NavItem[] = [
     match: '/contact',
     icon: 'mail',
     description: 'Schreib uns eine Nachricht',
+    footer: true,
   },
-  {
-    label: 'Turnierplaner',
-    path: environment.turnierUrl,
-    match: environment.turnierUrl,
-    icon: 'scoreboard',
-    description: 'Spielpläne und Live-Ergebnisse',
-    external: true,
-  },
+  // {
+  //   label: 'Turnierplaner',
+  //   path: environment.turnierUrl,
+  //   icon: 'scoreboard',
+  //   description: 'Spielpläne und Live-Ergebnisse',
+  //   external: true,
+  // },
   {
     label: 'Hall of Papp-Fans',
     path: '/hallofpapp',

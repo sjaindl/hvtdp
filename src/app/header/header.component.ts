@@ -54,7 +54,12 @@ export class HeaderComponent {
   }
 
   isActive(item: NavItem): boolean {
+    if (item.external) return false;
     return this.currentUrl() === item.match || this.currentUrl().startsWith(item.match + '/');
+  }
+
+  mobileItemClass(item: NavItem): string {
+    return this.isActive(item) ? 'bg-pink-50 text-pink-700' : 'text-gray-900 hover:bg-gray-50';
   }
 
   get moreActive(): boolean {

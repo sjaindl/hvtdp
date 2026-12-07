@@ -3002,7 +3002,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/tournaments?filters[clubEvent][slug][$eq]={{eventSlug}}&fields[0]=slug&fields[1]=name&fields[2]=status&fields[3]=date&sort[0]=date:desc&pagination[pageSize]=5",
+              "raw": "{{baseUrl}}/api/tournaments?filters[clubEvent][slug][$eq]={{eventSlug}}&fields[0]=slug&fields[1]=name&fields[2]=status&fields[3]=date&sort[0]=date:desc&pagination[pageSize]=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3037,7 +3037,7 @@
                 },
                 {
                   "key": "pagination[pageSize]",
-                  "value": "5"
+                  "value": "10"
                 }
               ]
             },
@@ -3070,7 +3070,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/tournaments?filters[slug][$startsWith]=hallenturnier&fields[0]=slug&fields[1]=name&fields[2]=status&fields[3]=date&sort[0]=date:desc&pagination[pageSize]=5",
+              "raw": "{{baseUrl}}/api/tournaments?filters[slug][$startsWith]=hallenturnier-&fields[0]=slug&fields[1]=name&fields[2]=status&fields[3]=date&sort[0]=date:desc&pagination[pageSize]=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3081,7 +3081,7 @@
               "query": [
                 {
                   "key": "filters[slug][$startsWith]",
-                  "value": "hallenturnier"
+                  "value": "hallenturnier-"
                 },
                 {
                   "key": "fields[0]",
@@ -3105,7 +3105,7 @@
                 },
                 {
                   "key": "pagination[pageSize]",
-                  "value": "5"
+                  "value": "10"
                 }
               ]
             },
@@ -3121,7 +3121,7 @@
                   "const data = pm.response.json().data;",
                   "pm.test('Only the requested fields', () => data.forEach((t) => pm.expect(t).to.have.all.keys('id', 'documentId', 'slug', 'name', 'status', 'date')));",
                   "pm.test('No drafts', () => data.forEach((t) => pm.expect(t.status).to.not.equal('draft')));",
-                  "pm.test('Slug prefix', () => data.forEach((t) => pm.expect(t.slug).to.match(/^hallenturnier/)));"
+                  "pm.test('Slug prefix', () => data.forEach((t) => pm.expect(t.slug).to.match(/^hallenturnier-/)));"
                 ]
               }
             }

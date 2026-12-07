@@ -4,7 +4,8 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 
 import { isAdminOnlyHost } from '../admin/admin-host';
-import { TournamentListService, currentTournament } from './tournament-list.service';
+import { currentTournament } from '@hvtdp/shared/tournament';
+import { TournamentListService } from './tournament-list.service';
 
 /**
  * The start page opens the current tournament directly; without one it shows the list of all tournaments. On

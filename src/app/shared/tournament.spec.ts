@@ -1,18 +1,9 @@
-import { TournamentSummary } from './tournament.model';
-import { currentTournament } from './tournament-list.service';
+import { TournamentStatus, addDays, currentTournament, today } from './tournament';
 
-const entry = (
-  slug: string,
-  status: TournamentSummary['status'],
-  date: string | null
-): TournamentSummary => ({
-  documentId: slug,
+const entry = (slug: string, status: TournamentStatus, date: string | null) => ({
   slug,
-  name: slug,
-  sport: 'football',
   status,
   date,
-  venue: null,
 });
 
 describe('currentTournament', () => {
@@ -34,7 +25,22 @@ describe('currentTournament', () => {
     expect(currentTournament(list, '2027-01-20')?.slug).toBe('darts');
   });
 
+  it('puts undated tournaments after dated ones', () => {
+    const list = [entry('ohne', 'registration', null), entry('darts', 'drawn', '2027-03-01')];
+    expect(currentTournament(list, '2027-01-20')?.slug).toBe('darts');
+  });
+
   it('returns null when everything is over', () => {
     expect(currentTournament([entry('halle', 'finished', '2027-01-16')], '2027-01-20')).toBeNull();
+  });
+});
+
+describe('today and addDays', () => {
+  it('uses the Vienna day', () => {
+    expect(today(new Date('2027-01-15T23:30:00Z'))).toBe('2027-01-16');
+  });
+
+  it('adds days across month ends', () => {
+    expect(addDays('2027-03-01', -30)).toBe('2027-01-30');
   });
 });
