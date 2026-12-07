@@ -50,11 +50,11 @@ export const CLUB_NAV: NavItem[] = [
     description: 'Geschichte und Vorstand',
   },
   {
-    label: 'Ehemalige Spieler',
-    path: '/formerplayers',
-    match: '/formerplayers',
+    label: 'Hall of Fame',
+    path: '/halloffame',
+    match: '/halloffame',
     icon: 'history',
-    description: 'Wer früher für uns gespielt hat',
+    description: 'Ehemalige Vereinslegenden',
   },
   {
     label: '100er Club',
