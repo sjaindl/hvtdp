@@ -51,6 +51,14 @@ describe('PlayerCardComponent', () => {
     expect(withoutLastYear).not.toContain('Dabei ab');
   });
 
+  it('leaves out the years of former players when told to', () => {
+    fixture.componentRef.setInput('showFormerPeriod', false);
+    const text = render({ squad: 'Ehemalig', leftYear: 2018, goals: 21 });
+    expect(text).not.toContain('Dabei');
+    expect(text).not.toContain('Seit');
+    expect(text).toContain('21 Tore');
+  });
+
   it('shows only the last year of former players when the first is unknown', () => {
     const text = render({ squad: 'Ehemalig', memberSinceYear: null, leftYear: 2019, goals: 0 });
     expect(text).toContain('Dabei bis 2019');

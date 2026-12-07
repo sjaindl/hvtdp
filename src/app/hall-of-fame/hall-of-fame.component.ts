@@ -16,10 +16,10 @@ import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
 import { PlayerCardComponent } from '../ui/player-card/player-card.component';
 import { Stat, StatGridComponent } from '../ui/stat-grid/stat-grid.component';
 
-/** Players who no longer play (status "Ehemalig" in Strapi). */
+/** Hall of Fame: players who no longer play (status "Ehemalig" in Strapi), most games first. */
 @Component({
-  selector: 'app-former-players',
-  templateUrl: './former-players.component.html',
+  selector: 'app-hall-of-fame',
+  templateUrl: './hall-of-fame.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -30,7 +30,7 @@ import { Stat, StatGridComponent } from '../ui/stat-grid/stat-grid.component';
     StatGridComponent,
   ],
 })
-export class FormerPlayersComponent implements OnInit {
+export class HallOfFameComponent implements OnInit {
   private clubService = inject(ClubService);
   private titleService = inject(Title);
   private metaTagService = inject(Meta);
@@ -61,10 +61,10 @@ export class FormerPlayersComponent implements OnInit {
 
   ngOnInit() {
     this.load();
-    this.titleService.setTitle('HV TDP Stainz: Ehemalige Spieler');
+    this.titleService.setTitle('HV TDP Stainz: Hall of Fame');
     this.metaTagService.updateTag({
       name: 'description',
-      content: 'Ehemalige Spieler des HV TDP Stainz mit ihren Toren und Jahren im Verein.',
+      content: 'Hall of Fame des HV TDP Stainz: ehemalige Spieler mit ihren Spielen und Toren.',
     });
   }
 
@@ -72,8 +72,15 @@ export class FormerPlayersComponent implements OnInit {
     this.failed.set(false);
     this.clubService.getPlayers('Ehemalig').subscribe({
       next: (players) => {
-        // Already sorted by last name (Strapi).
-        this.players.set(players);
+        // Most games first, alphabetically (last, then first name) when equal.
+        this.players.set(
+          [...players].sort(
+            (a, b) =>
+              b.games - a.games ||
+              a.lastName.localeCompare(b.lastName, 'de') ||
+              a.firstName.localeCompare(b.firstName, 'de')
+          )
+        );
         this.loaded.set(true);
       },
       error: (error: unknown) => {

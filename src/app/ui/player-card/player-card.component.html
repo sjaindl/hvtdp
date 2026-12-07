@@ -20,7 +20,7 @@
         <span class="material-icons text-base">history</span>
         <span>{{ formerPeriod }}</span>
       </p>
-    } @else if (player.memberSinceYear) {
+    } @else if (player.memberSinceYear && player.squad !== 'Ehemalig') {
       <p class="flex items-center gap-1.5 text-sm font-medium text-gray-500">
         <span class="material-icons text-base">calendar_today</span>
         <span

@@ -8,7 +8,7 @@ import { ContactComponent } from '../contact/contact.component';
 import { DocumentsComponent } from '../documents/documents.component';
 import { DonationsComponent } from '../donations/donations.component';
 import { FanshopComponent } from '../fanshop/fanshop.component';
-import { FormerPlayersComponent } from '../former-players/former-players.component';
+import { HallOfFameComponent } from '../hall-of-fame/hall-of-fame.component';
 import { GoldenshotComponent } from '../goldenshot/goldenshot.component';
 import { GalleryComponent } from '../gallery/gallery.component';
 import { GoalOfTheSeasonComponent } from '../goaloftheseason/goaloftheseason.component';
@@ -46,7 +46,8 @@ export const routes: Routes = [
   { path: 'news', component: NewsComponent },
   { path: 'news/:newsId', component: NewsComponent },
   { path: 'team', component: TeamComponent },
-  { path: 'formerplayers', component: FormerPlayersComponent },
+  { path: 'halloffame', component: HallOfFameComponent },
+  { path: 'formerplayers', redirectTo: 'halloffame', pathMatch: 'full' },
   { path: 'club100', component: HundredClubComponent },
   // Without a season the newest season from Strapi is shown.
   { matcher: withOptionalSeason('championship'), component: ChampionshipComponent },
