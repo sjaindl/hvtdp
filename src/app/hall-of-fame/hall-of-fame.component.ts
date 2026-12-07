@@ -9,7 +9,7 @@ import {
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { ClubService } from '../services/club.service';
-import { Player } from '../shared/player';
+import { Player, byGamesThenName } from '../shared/player';
 import { ErrorUtil } from '../shared/utils/error.util';
 import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { PageIntroComponent } from '../ui/page-intro/page-intro.component';
@@ -72,15 +72,7 @@ export class HallOfFameComponent implements OnInit {
     this.failed.set(false);
     this.clubService.getPlayers('Ehemalig').subscribe({
       next: (players) => {
-        // Most games first, alphabetically (last, then first name) when equal.
-        this.players.set(
-          [...players].sort(
-            (a, b) =>
-              b.games - a.games ||
-              a.lastName.localeCompare(b.lastName, 'de') ||
-              a.firstName.localeCompare(b.firstName, 'de')
-          )
-        );
+        this.players.set([...players].sort(byGamesThenName));
         this.loaded.set(true);
       },
       error: (error: unknown) => {

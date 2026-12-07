@@ -9,7 +9,7 @@ import {
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { ClubService } from '../services/club.service';
-import { Player } from '../shared/player';
+import { Player, byGamesThenName } from '../shared/player';
 import { ErrorUtil } from '../shared/utils/error.util';
 import { ContentSwapDirective } from '../ui/content-swap/content-swap.directive';
 import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
@@ -126,10 +126,9 @@ export class TeamComponent implements OnInit {
     return match ? `Stand ${match[2]}/${match[1]}` : '';
   }
 
+  /** Most games first (also within each position group), alphabetically when equal. */
   private sortPlayers(players: Player[]): Player[] {
-    return [...(players ?? [])].sort((a, b) =>
-      (a?.lastName || '').localeCompare(b?.lastName || '', 'de-DE', { sensitivity: 'base' })
-    );
+    return [...(players ?? [])].sort(byGamesThenName);
   }
 
   private buildPositionGroups(players: Player[]): PositionGroup[] {
