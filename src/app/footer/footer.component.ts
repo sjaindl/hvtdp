@@ -17,8 +17,8 @@ export class FooterComponent implements OnInit {
 
   readonly socialLinks = SOCIAL_LINKS;
   readonly partners = PARTNERS;
-  readonly clubLinks = CLUB_NAV.filter((item) =>
-    ['/about', '/membership', '/fanshop', '/contact'].includes(item.path)
+  readonly clubLinks = CLUB_NAV.filter(
+    (item) => item.external || ['/about', '/membership', '/fanshop', '/contact'].includes(item.path)
   );
 
   /** Website visits since 23.07.2018, with thousands separators (41.125). */

@@ -56,15 +56,15 @@
         @if (tournament.lead) {
           <p class="page-lead">{{ tournament.lead }}</p>
         }
-        @if (tournament.registrationOpen) {
-          <button
-            type="button"
-            class="btn-primary mt-1 w-full sm:w-auto sm:self-start"
-            (click)="scrollToForm()"
-          >
-            Jetzt anmelden <span class="material-icons text-xl">arrow_downward</span>
-          </button>
-        }
+        <!-- Hidden while empty: the tournament link renders only for a public tournament. -->
+        <div class="mt-1 hidden flex-col gap-3 has-[a,button]:flex sm:flex-row sm:self-start">
+          @if (tournament.registrationOpen) {
+            <button type="button" class="btn-primary w-full sm:w-auto" (click)="scrollToForm()">
+              Jetzt anmelden <span class="material-icons text-xl">arrow_downward</span>
+            </button>
+          }
+          <app-tournament-link slugPrefix="hallenturnier" />
+        </div>
       </div>
     </div>
   </section>

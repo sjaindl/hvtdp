@@ -7,6 +7,7 @@ import { Hallenturnier } from '../shared/page';
 import { ErrorUtil } from '../shared/utils/error.util';
 import { CLUB_EMAIL } from '../shared/seasons';
 import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
+import { TournamentLinkComponent } from '../ui/tournament-link/tournament-link.component';
 import { ZoomableDirective } from '../ui/image-viewer/zoomable.directive';
 import { ToastService } from '../ui/toast/toast.service';
 
@@ -15,7 +16,13 @@ import { ToastService } from '../ui/toast/toast.service';
   templateUrl: './hallenturnier.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterModule, EmptyStateComponent, ZoomableDirective],
+  imports: [
+    ReactiveFormsModule,
+    RouterModule,
+    EmptyStateComponent,
+    ZoomableDirective,
+    TournamentLinkComponent,
+  ],
 })
 export class HallenturnierComponent implements OnInit {
   private formBuilder = inject(FormBuilder);

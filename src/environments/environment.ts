@@ -6,4 +6,6 @@
 export const environment = {
   production: false,
   cmsUrl: 'http://localhost:1337',
+  /** Turnierplaner (projects/turnier): schedules, tables and live results of the club's tournaments. */
+  turnierUrl: 'http://localhost:4201',
 };

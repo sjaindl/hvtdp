@@ -1,3 +1,5 @@
+import { environment } from '../../environments/environment';
+
 export interface NavItem {
   label: string;
   /** Router path. Parametrised pages link to the current season. */
@@ -6,6 +8,8 @@ export interface NavItem {
   match: string;
   icon: string;
   description?: string;
+  /** `path` is a URL of another site (opened with a plain link, never active). */
+  external?: boolean;
 }
 
 export const MAIN_NAV: NavItem[] = [
@@ -97,6 +101,14 @@ export const CLUB_NAV: NavItem[] = [
     match: '/contact',
     icon: 'mail',
     description: 'Schreib uns eine Nachricht',
+  },
+  {
+    label: 'Turnierplaner',
+    path: environment.turnierUrl,
+    match: environment.turnierUrl,
+    icon: 'scoreboard',
+    description: 'Spielpläne und Live-Ergebnisse',
+    external: true,
   },
   {
     label: 'Hall of Papp-Fans',

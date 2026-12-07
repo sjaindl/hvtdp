@@ -2992,6 +2992,143 @@
           "response": []
         },
         {
+          "name": "Tournaments of an event page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments?filters[clubEvent][slug][$eq]={{eventSlug}}&fields[0]=slug&fields[1]=name&fields[2]=status&fields[3]=date&sort[0]=date:desc&pagination[pageSize]=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments"
+              ],
+              "query": [
+                {
+                  "key": "filters[clubEvent][slug][$eq]",
+                  "value": "{{eventSlug}}"
+                },
+                {
+                  "key": "fields[0]",
+                  "value": "slug"
+                },
+                {
+                  "key": "fields[1]",
+                  "value": "name"
+                },
+                {
+                  "key": "fields[2]",
+                  "value": "status"
+                },
+                {
+                  "key": "fields[3]",
+                  "value": "date"
+                },
+                {
+                  "key": "sort[0]",
+                  "value": "date:desc"
+                },
+                {
+                  "key": "pagination[pageSize]",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "The club site's \"Live-Spielplan\" button on an event page (`TournamentLinkService`): the newest tournaments linked to the club event, it links the first unfinished one (or one finished in the last 30 days)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Only the requested fields', () => data.forEach((t) => pm.expect(t).to.have.all.keys('id', 'documentId', 'slug', 'name', 'status', 'date')));",
+                  "pm.test('No drafts', () => data.forEach((t) => pm.expect(t.status).to.not.equal('draft')));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tournaments of the Hallenturnier page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments?filters[slug][$startsWith]=hallenturnier&fields[0]=slug&fields[1]=name&fields[2]=status&fields[3]=date&sort[0]=date:desc&pagination[pageSize]=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments"
+              ],
+              "query": [
+                {
+                  "key": "filters[slug][$startsWith]",
+                  "value": "hallenturnier"
+                },
+                {
+                  "key": "fields[0]",
+                  "value": "slug"
+                },
+                {
+                  "key": "fields[1]",
+                  "value": "name"
+                },
+                {
+                  "key": "fields[2]",
+                  "value": "status"
+                },
+                {
+                  "key": "fields[3]",
+                  "value": "date"
+                },
+                {
+                  "key": "sort[0]",
+                  "value": "date:desc"
+                },
+                {
+                  "key": "pagination[pageSize]",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "The Hallenturnier page is no club event: its button finds the tournaments by slug (\"hallenturnier-2027\")."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Only the requested fields', () => data.forEach((t) => pm.expect(t).to.have.all.keys('id', 'documentId', 'slug', 'name', 'status', 'date')));",
+                  "pm.test('No drafts', () => data.forEach((t) => pm.expect(t.status).to.not.equal('draft')));",
+                  "pm.test('Slug prefix', () => data.forEach((t) => pm.expect(t.slug).to.match(/^hallenturnier/)));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
           "name": "Live snapshot",
           "request": {
             "method": "GET",
@@ -3158,6 +3295,42 @@
           "response": []
         },
         {
+          "name": "Overview needs a login",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "overview"
+              ]
+            },
+            "description": "The admin list (drafts included) is not public."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
           "name": "Admin login (local only)",
           "request": {
             "method": "POST",
@@ -3239,6 +3412,48 @@
                   "const body = pm.response.json();",
                   "pm.test('All sports', () => pm.expect(body.presets).to.include.keys('football', 'darts', 'boccia', 'other'));",
                   "pm.test('Tiebreakers', () => pm.expect(body.tiebreakers).to.include('headToHead'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Admin overview (local only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "overview"
+              ]
+            },
+            "description": "All tournaments, drafts too, with team and match counts for the admin list (`/admin`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Counts', () => data.forEach((t) => pm.expect(t).to.include.keys('documentId', 'slug', 'status', 'teams', 'matches', 'finished', 'live')));"
                 ]
               }
             }

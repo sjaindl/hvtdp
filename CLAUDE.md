@@ -54,6 +54,7 @@ ng generate service src/app/services/<name>
 - `club.service.ts`: players by status (`Kader` on `/team`, `Aktiv` below it, `Ehemalig` on `/formerplayers` with their years in the club; all statuses with ≥100 games on `/club100`), board, members, Papp-Fans, match ball donations
 - `shop.service.ts`, `document.service.ts` (protected documents are downloaded with the members' password via `POST /api/documents/:documentId/download`)
 - `page.service.ts`: Hallenturnier, Torschuss Challenge, Advent calendar and event pages (`club-event`: Bocciaturnier, Kleinfeldturnier, Big Darts, Entenrennen — one `ClubEventComponent`, the route passes the slug), plus their registrations (`POST /api/hallenturnier-registrations/register`, `/api/golden-shot-registrations/register`, `/api/club-event-registrations/register` — Strapi stores them and mails the club and the registrant)
+- `tournament-link.service.ts`: the button from the Hallenturnier and event pages to their tournament in the Turnierplaner (`ui/tournament-link/`, `environment.turnierUrl`; event pages via the tournament's club event, the Hallenturnier by slug prefix `hallenturnier`). Nav items with `external: true` (`shared/navigation.ts`, e.g. "Turnierplaner") are plain links to another site
 
 Only surveys (`src/app/services/mysql.service.ts`) and the visit statistics (`statistics.service.ts`) still use the legacy PHP endpoints at `https://www.hvtdpstainz.at/api/` (sources in `serverscripts/api/`).
 
