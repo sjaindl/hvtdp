@@ -121,6 +121,8 @@ describe('TournamentView', () => {
     );
     const match = fixtureMatch({
       status: 'live',
+      homeScore: 1,
+      awayScore: 0,
       sets: [
         { home: 3, away: 1 },
         { home: 2, away: 1 },
@@ -132,6 +134,12 @@ describe('TournamentView', () => {
     });
     expect(darts.eventLine(match)?.text).toBe('Satz 2 läuft · Legs 2:1 · 180: Kern (2)');
     expect(darts.liveLabel(match, Date.now())).toBe('LIVE · Satz 2');
+    // Right after closing a set: the next one has no legs yet.
+    const closed = { ...match, homeScore: 2 };
+    expect(darts.liveLabel(closed, Date.now())).toBe('LIVE · Satz 3');
+    expect(darts.eventLine({ ...closed, status: 'finished' })?.text).toBe(
+      'Legs 3:1 · 2:1 · 180: Kern (2)'
+    );
   });
 
   it('describes the game mode and builds the Ablauf from the schedule', () => {

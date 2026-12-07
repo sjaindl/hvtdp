@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { provideTestDependencies } from '@hvtdp/testing';
 import { fixtureMatch, fixtureSnapshot } from '../../../tournament/testing/snapshot.fixture';
+import { AdminApiService } from '../../admin-api.service';
 import { AdminSnapshot } from '../../admin.model';
 import { AdminTournamentService } from '../../admin-tournament.service';
 import { clockSeconds } from '../../../tournament/tournament-view';
@@ -65,6 +66,40 @@ describe('LiveEntryComponent', () => {
     expect(component.side()).toBe('away');
     component.field.set('Feld 1');
     expect(component.side()).toBe('home');
+  });
+
+  it('starts no empty set when closing one; the next leg starts the next set', () => {
+    const api = TestBed.inject(AdminApiService);
+    const update = vi.spyOn(api, 'updateMatch').mockResolvedValue(undefined as never);
+    vi.spyOn(store, 'load').mockResolvedValue();
+    const snapshot = fixtureSnapshot();
+    snapshot.tournament.scoring.setsMode = true;
+    snapshot.matches = [
+      fixtureMatch({
+        id: 'd',
+        status: 'live',
+        homeScore: 0,
+        awayScore: 0,
+        sets: [{ home: 3, away: 1 }],
+      }),
+    ];
+    store.snapshot.set(adminSnapshot(snapshot));
+    expect(component.currentSet()).toEqual({ home: 3, away: 1 });
+
+    component.closeSet();
+    expect(update).toHaveBeenLastCalledWith('d', { homeScore: 1, awayScore: 0 });
+
+    snapshot.matches = [{ ...snapshot.matches[0], homeScore: 1 }];
+    store.snapshot.set(adminSnapshot(snapshot));
+    expect(component.currentSet()).toBeNull();
+    expect(component.setNumber()).toBe(2);
+    component.leg('away', 1);
+    expect(update).toHaveBeenLastCalledWith('d', {
+      sets: [
+        { home: 3, away: 1 },
+        { home: 0, away: 1 },
+      ],
+    });
   });
 
   it('finishes a level KO match once penalties decide it', async () => {

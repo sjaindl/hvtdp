@@ -47,9 +47,15 @@ export class StandingsComponent {
       (this.view().tournament.status === 'finished' && this.knockoutStages().length > 0)
     );
   });
-  readonly phase = linkedSignal<'groups' | 'knockout'>(() =>
+  private readonly defaultPhase = computed<'groups' | 'knockout'>(() =>
     this.knockoutStarted() || !this.groupStages().length ? 'knockout' : 'groups'
   );
+  /** The chosen phase survives snapshot reloads; it follows the default only when that changes. */
+  readonly phase = linkedSignal<'groups' | 'knockout', 'groups' | 'knockout'>({
+    source: this.defaultPhase,
+    computation: (phase, previous) =>
+      previous && previous.source === phase ? previous.value : phase,
+  });
 
   /** Teams placed up to this rank advance (only when a stage follows). */
   qualify(stageId: string): number {

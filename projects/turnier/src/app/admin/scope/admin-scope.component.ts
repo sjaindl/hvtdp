@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -11,7 +12,10 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { AdminTournamentService } from '../admin-tournament.service';
 
-/** `/admin/:id/…`: opens the tournament of the route in the admin store and shows its pages once it is loaded. */
+/**
+ * `/admin/:id/…`: opens the tournament of the route in the admin store and shows its pages once it is loaded;
+ * leaving the tournament closes it (stream, reloads).
+ */
 @Component({
   selector: 'app-admin-scope',
   templateUrl: './admin-scope.component.html',
@@ -27,5 +31,6 @@ export class AdminScopeComponent {
       const id = this.id();
       untracked(() => this.store.open(id));
     });
+    inject(DestroyRef).onDestroy(() => this.store.close());
   }
 }

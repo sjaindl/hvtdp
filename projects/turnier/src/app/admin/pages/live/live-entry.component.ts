@@ -18,6 +18,8 @@ import {
   clockSeconds,
   formatTime,
   liveMinute,
+  runningSet,
+  setNumber,
 } from '../../../tournament/tournament-view';
 import { AdminApiService } from '../../admin-api.service';
 import { AdminTournamentService } from '../../admin-tournament.service';
@@ -145,8 +147,12 @@ export class LiveEntryComponent {
   readonly running = computed(() => !!this.current()?.clock.startedAt);
   readonly events = computed(() => [...(this.current()?.events ?? [])].reverse());
   readonly currentSet = computed(() => {
-    const sets = this.current()?.sets ?? [];
-    return sets.at(-1) ?? null;
+    const match = this.current();
+    return match ? runningSet(match) : null;
+  });
+  readonly setNumber = computed(() => {
+    const match = this.current();
+    return match ? setNumber(match) : 1;
   });
 
   constructor() {
@@ -224,14 +230,16 @@ export class LiveEntryComponent {
 
   leg(side: Side, by: 1 | -1) {
     const match = this.current()!;
+    if (by < 0 && !this.currentSet()) return;
     const sets = (match.sets ?? []).map((set) => ({ ...set }));
-    if (!sets.length) sets.push({ home: 0, away: 0 });
+    // The first leg of a set starts it.
+    if (!this.currentSet()) sets.push({ home: 0, away: 0 });
     const set = sets[sets.length - 1];
     set[side] = Math.max(0, set[side] + by);
     void this.store.run(() => this.api.updateMatch(match.id, { sets }));
   }
 
-  /** Closes the current set: its winner gets the set, a new set begins. */
+  /** Closes the current set: its winner gets the set; the next set begins with its first leg. */
   closeSet() {
     const match = this.current()!;
     const set = this.currentSet();
@@ -240,10 +248,8 @@ export class LiveEntryComponent {
       return;
     }
     const winner: Side = set.home > set.away ? 'home' : 'away';
-    const sets = [...(match.sets ?? []).map((entry) => ({ ...entry })), { home: 0, away: 0 }];
     void this.store.run(() =>
       this.api.updateMatch(match.id, {
-        sets,
         homeScore: (match.homeScore ?? 0) + (winner === 'home' ? 1 : 0),
         awayScore: (match.awayScore ?? 0) + (winner === 'away' ? 1 : 0),
         ...(match.status === 'scheduled' ? { status: 'live' as const } : {}),

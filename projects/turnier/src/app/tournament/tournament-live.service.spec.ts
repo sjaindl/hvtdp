@@ -125,6 +125,36 @@ describe('TournamentLiveService', () => {
     expect(service.connection()).toBe('push');
   });
 
+  it('opens a new stream once the old one gave up', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    await open();
+    const source = FakeEventSource.instances[0];
+    source.readyState = FakeEventSource.CLOSED;
+    source.emit('error');
+    expect(service.connection()).toBe('polling');
+
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
+    http.expectOne(LIVE_URL).flush(fixtureSnapshot());
+    await vi.waitFor(() => expect(FakeEventSource.instances).toHaveLength(2));
+    FakeEventSource.instances[1].emit('open');
+    expect(service.connection()).toBe('push');
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
+    http.expectNone(LIVE_URL);
+  });
+
+  it('resolves a load requested during a running one only after a fresh load', async () => {
+    await open();
+    void service.load();
+    const running = http.expectOne(LIVE_URL);
+    let done = false;
+    void service.load().then(() => (done = true));
+    running.flush(fixtureSnapshot());
+    const fresh = await vi.waitFor(() => http.expectOne(LIVE_URL));
+    expect(done).toBe(false);
+    fresh.flush(fixtureSnapshot());
+    await vi.waitFor(() => expect(done).toBe(true));
+  });
+
   it('loads no second time when the running load already brings the announced version', async () => {
     await open();
     const source = FakeEventSource.instances[0];

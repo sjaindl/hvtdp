@@ -134,6 +134,17 @@ export function penaltyText(match: Match, sport: Sport): string | null {
 }
 
 /** Time order of the matches, then by field; matches without a time (KO placeholders) come last. */
+/** Darts: number of the set being played (the score counts the decided sets). */
+export function setNumber(match: Match): number {
+  return (match.homeScore ?? 0) + (match.awayScore ?? 0) + 1;
+}
+
+/** Darts: legs of the set being played, null when no leg of it was entered yet. */
+export function runningSet(match: Match): { home: number; away: number } | null {
+  const sets = match.sets ?? [];
+  return sets.length >= setNumber(match) ? sets[sets.length - 1] : null;
+}
+
 export const byMatchOrder = (a: Match, b: Match) =>
   (a.scheduledAt ?? '9999').localeCompare(b.scheduledAt ?? '9999') ||
   (a.field ?? '').localeCompare(b.field ?? '', 'de');
@@ -479,7 +490,7 @@ export class TournamentView {
     const minute = liveMinute(match, now);
     if (minute !== null) return `LIVE · ${minute}'`;
     if (this.tournament.scoring.setsMode && match.sets?.length)
-      return `LIVE · Satz ${match.sets.length}`;
+      return `LIVE · Satz ${setNumber(match)}`;
     return 'LIVE';
   }
 
@@ -510,11 +521,11 @@ export class TournamentView {
 
     const parts: string[] = [];
     if (match.sets?.length) {
-      const sets = match.sets.map((set) => `${set.home}:${set.away}`);
+      const running = match.status === 'live' ? runningSet(match) : null;
       parts.push(
-        match.status === 'live'
-          ? `Satz ${sets.length} läuft · Legs ${sets[sets.length - 1]}`
-          : `Legs ${sets.join(' · ')}`
+        running
+          ? `Satz ${setNumber(match)} läuft · Legs ${running.home}:${running.away}`
+          : `Legs ${match.sets.map((set) => `${set.home}:${set.away}`).join(' · ')}`
       );
     }
     for (const type of types) {

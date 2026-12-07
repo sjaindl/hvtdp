@@ -22,7 +22,7 @@ import { SettingsBasisComponent } from './basis/settings-basis.component';
 import { StageDraft } from './format-preview';
 import { SettingsFormatComponent } from './format/settings-format.component';
 import { SettingsScoringComponent } from './scoring/settings-scoring.component';
-import { Draft, SETTING_STEPS, STEPS, Step, draftOf, emptyDraft } from './settings-draft';
+import { Draft, SETTING_STEPS, STEPS, Step, clone, draftOf, emptyDraft } from './settings-draft';
 
 const text = (value: string) => value.trim() || null;
 
@@ -32,7 +32,9 @@ const text = (value: string) => value.trim() || null;
  * steps; Teams, Auslosung and Spielplan are the other admin pages. A new tournament is created as a draft with
  * the first "Weiter". Each step is its own component (`basis/`, `format/`, `scoring/`) that edits the plain draft
  * object in place with ngModel; this page saves it. The draft is rebuilt from the snapshot
- * when another tournament opens or after saving, not on every reload, so edits survive background updates.
+ * when another tournament opens or after saving, not on every reload, so edits survive background updates;
+ * saving sends only the fields changed since then, so it does not undo changes made meanwhile elsewhere
+ * (status, pots on the draw page, another device).
  */
 @Component({
   selector: 'app-settings',
@@ -64,6 +66,8 @@ export class SettingsComponent {
   readonly draft = signal<Draft>(emptyDraft('football', undefined));
   readonly clubEvents = signal<ClubEventSummary[]>([]);
   readonly saving = signal(false);
+  /** The draft as last rebuilt from the snapshot: saving sends what differs from it. */
+  private base: Draft | null = null;
 
   constructor() {
     effect(() => {
@@ -79,8 +83,10 @@ export class SettingsComponent {
       const id = this.store.id();
       const ready = this.store.state() === 'ready';
       untracked(() => {
-        if (!id) this.draft.set(emptyDraft('football', this.auth.presets()?.presets.football));
-        else if (ready) this.reset();
+        if (!id) {
+          this.base = null;
+          this.draft.set(emptyDraft('football', this.auth.presets()?.presets.football));
+        } else if (ready) this.reset();
       });
     });
     // Phones show only part of the step bar: keep the current step in view.
@@ -109,7 +115,7 @@ export class SettingsComponent {
     }
     try {
       this.clubEvents.set(await this.api.clubEvents());
-      if (!this.creating()) this.reset();
+      if (!this.creating()) this.resolveClubEvent();
     } catch {
       // Without the list the tournament cannot be linked to an event now.
     }
@@ -117,13 +123,26 @@ export class SettingsComponent {
 
   reset() {
     const snapshot = this.store.snapshot();
-    if (snapshot) this.draft.set(draftOf(snapshot, this.clubEvents()));
+    if (!snapshot) return;
+    const draft = draftOf(snapshot, this.clubEvents());
+    this.base = clone(draft);
+    this.draft.set(draft);
+  }
+
+  /** The event list arrived after the draft was built: fill in the linked event, keeping other edits. */
+  private resolveClubEvent() {
+    const base = this.base;
+    const slug = this.store.tournament()?.clubEvent?.slug;
+    const id = this.clubEvents().find((event) => event.slug === slug)?.documentId ?? '';
+    if (!base || base.clubEvent === id) return;
+    const draft = this.draft();
+    if (draft.clubEvent === base.clubEvent) this.draft.set({ ...draft, clubEvent: id });
+    base.clubEvent = id;
   }
 
   // Saving
 
-  private input(): TournamentInput {
-    const draft = this.draft();
+  private input(draft: Draft): TournamentInput {
     return {
       name: draft.name.trim(),
       slug: draft.slug.trim(),
@@ -163,6 +182,19 @@ export class SettingsComponent {
     };
   }
 
+  /** Fields of the draft that differ from the snapshot it was built from. */
+  private changes(): Partial<TournamentInput> {
+    const current = this.input(this.draft());
+    if (!this.base) return current;
+    const before = this.input(this.base);
+    return Object.fromEntries(
+      Object.entries(current).filter(
+        ([key, value]) =>
+          JSON.stringify(value) !== JSON.stringify(before[key as keyof TournamentInput])
+      )
+    );
+  }
+
   private problem(): string | null {
     const draft = this.draft();
     if (!draft.name.trim()) return 'Bitte gib dem Turnier einen Namen.';
@@ -183,7 +215,7 @@ export class SettingsComponent {
     try {
       if (this.creating()) {
         const created = await this.store.run(async () => {
-          const tournament = await this.api.createTournament(this.input());
+          const tournament = await this.api.createTournament(this.input(this.draft()));
           try {
             for (const [index, stage] of this.draft().stages.entries()) {
               await this.api.createStage({
@@ -202,7 +234,8 @@ export class SettingsComponent {
       }
       const id = this.store.id()!;
       const done = await this.store.run(async () => {
-        await this.api.updateTournament(id, this.input());
+        const changes = this.changes();
+        if (Object.keys(changes).length) await this.api.updateTournament(id, changes);
         if (!this.store.drawn()) await this.saveStages(id);
         return true;
       }, 'Gespeichert.');
