@@ -1,0 +1,282 @@
+@let d = draft();
+
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="events-title">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="events-title" class="text-lg font-bold text-gray-900">Ereignistypen</h2>
+        <p class="text-[13px] text-gray-500">Werden live erfasst und ergeben die Statistiken.</p>
+      </div>
+      <button
+        type="button"
+        class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+        (click)="addEventType()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">add</span>
+        Typ hinzufügen
+      </button>
+    </div>
+
+    @if (d.eventTypes.length) {
+      <div
+        class="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_48px] gap-3 px-3 text-xs font-semibold text-gray-500 sm:grid"
+        aria-hidden="true"
+      >
+        <span>Typ</span>
+        <span>Wirkung</span>
+        <span>Statistik</span>
+        <span></span>
+      </div>
+    } @else {
+      <p class="rounded-xl bg-gray-50 px-4 py-5 text-center text-[15px] text-gray-500">
+        Keine Ereignisse: es werden nur Ergebnisse erfasst.
+      </p>
+    }
+
+    @for (type of d.eventTypes; track $index; let i = $index) {
+      <div class="rounded-xl bg-gray-50">
+        <div
+          class="grid grid-cols-[minmax(0,1fr)_48px] items-center gap-3 px-3 py-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_48px]"
+        >
+          <span class="flex min-w-0 items-center gap-3">
+            <span class="material-icons text-xl" [style.color]="type.color" aria-hidden="true">{{
+              type.icon || 'star'
+            }}</span>
+            <span class="truncate text-[15px] font-semibold text-gray-900">{{ type.label }}</span>
+          </span>
+          <span class="hidden text-sm text-gray-700 sm:block">{{ effectLabel(type.effect) }}</span>
+          <span class="hidden text-sm text-gray-700 sm:block">{{ type.stat || '—' }}</span>
+          <button
+            type="button"
+            class="icon-btn h-10 w-10 text-gray-500"
+            [attr.aria-label]="type.label + ' bearbeiten'"
+            [attr.aria-expanded]="editingType() === i"
+            (click)="editingType.set(editingType() === i ? null : i)"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">{{
+              editingType() === i ? 'expand_less' : 'edit'
+            }}</span>
+          </button>
+        </div>
+        @if (editingType() === i) {
+          <div
+            class="grid gap-3 border-t border-gray-200 p-3 sm:grid-cols-2"
+            animate.enter="animate-fade-in"
+          >
+            <div>
+              <label class="form-label" [for]="'type-label-' + i">Bezeichnung</label>
+              <input
+                [id]="'type-label-' + i"
+                class="form-input bg-white"
+                [(ngModel)]="type.label"
+              />
+            </div>
+            <div>
+              <label class="form-label" [for]="'type-effect-' + i">Wirkung aufs Ergebnis</label>
+              <select
+                [id]="'type-effect-' + i"
+                class="form-select bg-white"
+                [(ngModel)]="type.effect"
+              >
+                @for (effect of effects; track effect.value) {
+                  <option [value]="effect.value">{{ effect.label }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="form-label" [for]="'type-stat-' + i">Statistik</label>
+              <input
+                [id]="'type-stat-' + i"
+                class="form-input bg-white"
+                [(ngModel)]="type.stat"
+                placeholder="z. B. Torschützen, Karten"
+              />
+            </div>
+            <div>
+              <label class="form-label" [for]="'type-penalty-' + i">Fair-Play-Strafpunkte</label>
+              <input
+                [id]="'type-penalty-' + i"
+                type="number"
+                min="0"
+                class="form-input bg-white"
+                [(ngModel)]="type.penaltyPoints"
+              />
+            </div>
+            <div class="sm:col-span-2">
+              <span class="form-label">Symbol & Farbe</span>
+              <div class="flex flex-wrap items-center gap-2">
+                @for (icon of icons; track icon) {
+                  <button
+                    type="button"
+                    class="press flex h-11 w-11 items-center justify-center rounded-xl border"
+                    [class]="
+                      type.icon === icon
+                        ? 'border-2 border-pink-600 bg-white'
+                        : 'border-gray-200 bg-white'
+                    "
+                    [attr.aria-label]="'Symbol ' + icon"
+                    [attr.aria-pressed]="type.icon === icon"
+                    (click)="type.icon = icon"
+                  >
+                    <span
+                      class="material-icons text-xl"
+                      [style.color]="type.color"
+                      aria-hidden="true"
+                      >{{ icon }}</span
+                    >
+                  </button>
+                }
+                <input
+                  type="color"
+                  class="h-11 w-14 cursor-pointer rounded-xl border border-gray-200 bg-white p-1"
+                  [(ngModel)]="type.color"
+                  aria-label="Farbe"
+                />
+              </div>
+            </div>
+            <div class="flex justify-end sm:col-span-2">
+              <button
+                type="button"
+                class="btn min-h-11 px-4 text-[15px] text-pink-700 hover:bg-pink-50"
+                (click)="removeEventType(i)"
+              >
+                <span class="material-icons text-xl" aria-hidden="true">delete</span>
+                Typ entfernen
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+    @if (!creating() && store.started()) {
+      <p class="text-[13px] text-gray-500">
+        Schon erfasste Ereignisse eines entfernten Typs bleiben gespeichert, zählen aber nicht mehr.
+      </p>
+    }
+  </section>
+
+  <aside class="flex flex-col gap-6">
+    <section class="card flex flex-col gap-4 p-5" aria-labelledby="scoring-title">
+      <h2 id="scoring-title" class="text-lg font-bold text-gray-900">Wertung</h2>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="form-label" for="s-win">Sieg</label>
+          <input
+            id="s-win"
+            type="number"
+            min="0"
+            class="form-input"
+            [(ngModel)]="d.scoring.pointsWin"
+          />
+        </div>
+        <div>
+          <label class="form-label" for="s-draw">Remis</label>
+          <input
+            id="s-draw"
+            type="number"
+            min="0"
+            class="form-input"
+            [(ngModel)]="d.scoring.pointsDraw"
+            [disabled]="!d.scoring.drawsAllowed"
+          />
+        </div>
+        <div>
+          <label class="form-label" for="s-loss">Niederlage</label>
+          <input
+            id="s-loss"
+            type="number"
+            min="0"
+            class="form-input"
+            [(ngModel)]="d.scoring.pointsLoss"
+          />
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="s-unit">Ergebnis-Einheit</label>
+        <select id="s-unit" class="form-select" [(ngModel)]="d.scoring.scoreUnit">
+          @for (unit of scoreUnits; track unit) {
+            <option [value]="unit">{{ unit }}</option>
+          }
+        </select>
+      </div>
+      <label class="flex min-h-12 items-center justify-between gap-4">
+        <span class="text-[15px] font-medium text-gray-900">Remis erlaubt (Gruppenphase)</span>
+        <input
+          type="checkbox"
+          role="switch"
+          class="form-switch"
+          [(ngModel)]="d.scoring.drawsAllowed"
+        />
+      </label>
+      <label class="flex min-h-12 items-center justify-between gap-4">
+        <span class="flex flex-col">
+          <span class="text-[15px] font-medium text-gray-900">Sätze & Legs</span>
+          <span class="text-[13px] text-gray-500">Ergebnis = gewonnene Sätze (Darts)</span>
+        </span>
+        <input type="checkbox" role="switch" class="form-switch" [(ngModel)]="d.scoring.setsMode" />
+      </label>
+    </section>
+
+    <section class="card flex flex-col gap-3 p-5" aria-labelledby="tiebreak-title">
+      <div>
+        <h2 id="tiebreak-title" class="text-lg font-bold text-gray-900">
+          Reihung bei Punktgleichheit
+        </h2>
+        <p class="text-[13px] text-gray-500">Von oben nach unten.</p>
+      </div>
+      <ol class="flex flex-col gap-2">
+        @for (
+          tiebreaker of d.tiebreakers;
+          track tiebreaker;
+          let i = $index, first = $first, last = $last
+        ) {
+          <li class="flex min-h-12 items-center gap-2 rounded-xl bg-gray-50 pl-3.5 pr-1">
+            <span class="w-5 text-sm font-semibold text-gray-500">{{ i + 1 }}.</span>
+            <span class="flex-1 text-[15px] font-semibold text-gray-900">{{
+              tiebreakerName(tiebreaker)
+            }}</span>
+            <button
+              type="button"
+              class="icon-btn h-10 w-10 text-gray-500"
+              [attr.aria-label]="tiebreakerName(tiebreaker) + ' nach oben'"
+              [disabled]="first"
+              (click)="moveTiebreaker(i, -1)"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">arrow_upward</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn h-10 w-10 text-gray-500"
+              [attr.aria-label]="tiebreakerName(tiebreaker) + ' nach unten'"
+              [disabled]="last"
+              (click)="moveTiebreaker(i, 1)"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">arrow_downward</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn h-10 w-10 text-gray-500"
+              [attr.aria-label]="tiebreakerName(tiebreaker) + ' entfernen'"
+              (click)="removeTiebreaker(i)"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">close</span>
+            </button>
+          </li>
+        }
+      </ol>
+      @if (availableTiebreakers().length) {
+        <select
+          class="form-select"
+          aria-label="Kriterium hinzufügen"
+          [ngModel]="''"
+          (ngModelChange)="addTiebreaker($event)"
+        >
+          <option value="" disabled>Kriterium hinzufügen …</option>
+          @for (tiebreaker of availableTiebreakers(); track tiebreaker) {
+            <option [value]="tiebreaker">{{ tiebreakerName(tiebreaker) }}</option>
+          }
+        </select>
+      }
+    </section>
+  </aside>
+</div>

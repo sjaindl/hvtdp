@@ -1,0 +1,106 @@
+@let d = draft();
+
+<app-admin-page-header
+  [context]="creating() ? 'Turniere / Neu' : (store.tournament()?.name ?? null)"
+  [title]="creating() ? 'Neues Turnier' : 'Einstellungen'"
+>
+  <button
+    type="button"
+    class="btn min-h-11 border border-gray-200 bg-white px-5 text-gray-900 hover:border-gray-400"
+    [disabled]="saving()"
+    (click)="saveDraft()"
+  >
+    {{ creating() ? 'Entwurf speichern' : 'Speichern' }}
+  </button>
+</app-admin-page-header>
+
+<div class="flex min-w-0 flex-col gap-6 px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8">
+  <nav aria-label="Schritte" class="scrollbar-none scroll-fade -mx-4 overflow-x-auto px-4">
+    <ol class="flex items-center gap-2">
+      @for (item of steps; track item.key; let i = $index, last = $last) {
+        @let current = item.key === step();
+        @let done = stepIndex(item.key) < stepIndex(step());
+        <li class="flex shrink-0 items-center gap-2">
+          @let link = stepLink(item.key);
+          @if (link) {
+            <a
+              [routerLink]="link"
+              [queryParams]="stepQuery(item.key)"
+              class="press flex min-h-11 items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-3.5 text-[15px] font-semibold"
+              [class]="current ? 'bg-pink-50 text-pink-600' : 'text-gray-500 hover:text-gray-900'"
+              [attr.aria-current]="current ? 'step' : null"
+            >
+              <ng-container
+                [ngTemplateOutlet]="stepNumber"
+                [ngTemplateOutletContext]="{ i, current, done }"
+              ></ng-container>
+              {{ item.label }}
+            </a>
+          } @else {
+            <span
+              class="flex min-h-11 items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-3.5 text-[15px] font-semibold"
+              [class]="current ? 'bg-pink-50 text-pink-600' : 'text-gray-400'"
+              [attr.aria-current]="current ? 'step' : null"
+            >
+              <ng-container
+                [ngTemplateOutlet]="stepNumber"
+                [ngTemplateOutletContext]="{ i, current, done }"
+              ></ng-container>
+              {{ item.label }}
+            </span>
+          }
+          @if (!last) {
+            <span class="h-px w-4 bg-gray-300" aria-hidden="true"></span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <ng-template #stepNumber let-i="i" let-current="current" let-done="done">
+    <span
+      class="flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold"
+      [class]="
+        done
+          ? 'bg-pink-600 text-white'
+          : current
+            ? 'bg-pink-600 text-white'
+            : 'bg-gray-100 text-gray-600'
+      "
+      aria-hidden="true"
+    >
+      @if (done) {
+        <span class="material-icons text-base">check</span>
+      } @else {
+        {{ i + 1 }}
+      }
+    </span>
+  </ng-template>
+
+  @switch (step()) {
+    @case ('basis') {
+      <app-settings-basis [draft]="d" [creating]="creating()" [clubEvents]="clubEvents()" />
+    }
+    @case ('format') {
+      <app-settings-format [draft]="d" [creating]="creating()" />
+    }
+    @case ('wertung') {
+      <app-settings-scoring [draft]="d" [creating]="creating()" />
+    }
+  }
+
+  <div class="flex items-center justify-between gap-3">
+    <button
+      type="button"
+      class="btn min-h-12 border border-gray-200 bg-white px-5 text-gray-900 hover:border-gray-400"
+      (click)="back()"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">arrow_back</span>
+      Zurück
+    </button>
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="next()">
+      <span class="material-icons text-xl" aria-hidden="true">arrow_forward</span>
+      {{ nextLabel() }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,212 @@
+@let d = draft();
+@let locked = store.drawn();
+
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <div class="flex flex-col gap-6">
+    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="basis-title">
+      <h2 id="basis-title" class="text-lg font-bold text-gray-900">Basisdaten</h2>
+      <div>
+        <label class="form-label" for="t-name">Name</label>
+        <input
+          id="t-name"
+          class="form-input"
+          [(ngModel)]="d.name"
+          (ngModelChange)="nameChanged($event)"
+          placeholder="z. B. Hallenturnier 2027"
+          autocomplete="off"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="t-slug">Adresse</label>
+        <div class="flex items-stretch">
+          <span
+            class="flex items-center rounded-l-xl border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm text-gray-500"
+            >…/#/</span
+          >
+          <input
+            id="t-slug"
+            class="form-input rounded-l-none"
+            [(ngModel)]="d.slug"
+            (ngModelChange)="slugTouched.set(true)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        @if (!creating() && d.status !== 'draft') {
+          <p class="mt-1.5 text-[13px] text-gray-500">
+            Ändern macht geteilte Links und QR-Codes ungültig.
+          </p>
+        }
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="t-date">Datum</label>
+          <input id="t-date" type="date" class="form-input" [(ngModel)]="d.date" />
+        </div>
+        <div>
+          <label class="form-label" for="t-start">Beginn</label>
+          <input id="t-start" type="time" class="form-input" [(ngModel)]="d.startTime" />
+        </div>
+        <div>
+          <label class="form-label" for="t-venue">Ort</label>
+          <input
+            id="t-venue"
+            class="form-input"
+            [(ngModel)]="d.venue"
+            placeholder="z. B. Sporthalle Stainz"
+          />
+        </div>
+        <div>
+          <label class="form-label" for="t-status">Status</label>
+          <select id="t-status" class="form-select" [(ngModel)]="d.status">
+            @for (status of statuses; track status[0]) {
+              <option [value]="status[0]">{{ status[1] }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <p class="-mt-2 text-[13px] text-gray-500">
+        Entwürfe sind nicht öffentlich. „Ausgelost“, „Läuft“ und „Beendet“ setzt der Turnierplaner
+        selbst.
+      </p>
+      <div>
+        <label class="form-label" for="t-lead">Kurzbeschreibung</label>
+        <input
+          id="t-lead"
+          class="form-input"
+          [(ngModel)]="d.lead"
+          placeholder="Ein Satz für den Kopf der Übersicht"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="t-description">Beschreibung (Markdown)</label>
+        <textarea id="t-description" class="form-textarea" [(ngModel)]="d.description"></textarea>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="t-stream">Livestream (YouTube-Link)</label>
+          <input
+            id="t-stream"
+            type="url"
+            class="form-input"
+            [(ngModel)]="d.livestreamUrl"
+            placeholder="https://youtube.com/live/…"
+          />
+        </div>
+        <div>
+          <label class="form-label" for="t-event">Veranstaltung (Anmeldungen)</label>
+          <select id="t-event" class="form-select" [(ngModel)]="d.clubEvent">
+            <option value="">Keine</option>
+            @for (event of clubEvents(); track event.documentId) {
+              <option [value]="event.documentId">{{ event.title }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="timeline-title">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="timeline-title" class="text-lg font-bold text-gray-900">Ablauf</h2>
+          <p class="text-[13px] text-gray-500">
+            Leer lassen: der Ablauf entsteht aus dem Spielplan.
+          </p>
+        </div>
+        <button type="button" class="chip" (click)="addTimeline()">
+          <span class="material-icons mr-1 text-lg" aria-hidden="true">add</span>
+          Punkt
+        </button>
+      </div>
+      @for (item of d.timeline; track $index; let i = $index) {
+        <div
+          class="grid grid-cols-[88px_minmax(0,1fr)_auto] items-start gap-2 sm:grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)_auto]"
+        >
+          <input
+            class="form-input"
+            [(ngModel)]="item.time"
+            placeholder="09:30"
+            [attr.aria-label]="'Zeit von Punkt ' + (i + 1)"
+          />
+          <input
+            class="form-input"
+            [(ngModel)]="item.title"
+            placeholder="Titel"
+            [attr.aria-label]="'Titel von Punkt ' + (i + 1)"
+          />
+          <input
+            class="form-input col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto"
+            [(ngModel)]="item.text"
+            placeholder="Text (optional)"
+            [attr.aria-label]="'Text von Punkt ' + (i + 1)"
+          />
+          <button
+            type="button"
+            class="icon-btn h-12 w-12 text-gray-500"
+            [attr.aria-label]="'Punkt ' + (i + 1) + ' entfernen'"
+            (click)="removeTimeline(i)"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">close</span>
+          </button>
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="play-title">
+    <h2 id="play-title" class="text-lg font-bold text-gray-900">Spielbetrieb</h2>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="form-label" for="t-duration">Spielzeit (min)</label>
+        <input
+          id="t-duration"
+          type="number"
+          min="1"
+          class="form-input"
+          [(ngModel)]="d.matchDuration"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="t-break">Pause (min)</label>
+        <input
+          id="t-break"
+          type="number"
+          min="0"
+          class="form-input"
+          [(ngModel)]="d.breakDuration"
+        />
+      </div>
+    </div>
+    <div class="flex flex-col gap-2">
+      <span class="form-label mb-0">Felder</span>
+      @for (field of d.fields; track $index; let i = $index) {
+        <div class="flex items-center gap-2">
+          <input
+            class="form-input"
+            [(ngModel)]="field.name"
+            [attr.aria-label]="'Name von Feld ' + (i + 1)"
+          />
+          <button
+            type="button"
+            class="icon-btn h-12 w-12 shrink-0 text-gray-500"
+            [attr.aria-label]="field.name + ' entfernen'"
+            [disabled]="d.fields.length === 1"
+            (click)="removeField(i)"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">close</span>
+          </button>
+        </div>
+      }
+      <button type="button" class="chip self-start" (click)="addField()">
+        <span class="material-icons mr-1 text-lg" aria-hidden="true">add</span>
+        Feld
+      </button>
+    </div>
+    @if (!creating() && locked && !store.started()) {
+      <p class="rounded-xl bg-navy-50 px-3.5 py-3 text-[13px] text-gray-700">
+        Nach Änderungen an Beginn, Feldern oder Spielzeit plane die Zeiten unter „Spielplan“ → „Neu
+        erzeugen“ neu.
+      </p>
+    }
+  </section>
+</div>

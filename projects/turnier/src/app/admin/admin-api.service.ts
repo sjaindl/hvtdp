@@ -1,0 +1,165 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, firstValueFrom, map } from 'rxjs';
+
+import { environment } from '@hvtdp/environment';
+import { Side } from '../tournament/tournament.model';
+import {
+  AdminSnapshot,
+  ClubEventSummary,
+  MatchInput,
+  Presets,
+  StageInput,
+  TeamInput,
+  TournamentInput,
+  TournamentOverview,
+} from './admin.model';
+
+const API = `${environment.cmsUrl}/api`;
+
+/**
+ * Requests of the admin (role Turnier-Admin; the JWT comes from `authInterceptor`): the core CRUD of the
+ * tournament types and the actions of the Strapi repo's tournament controllers (draw, schedule, live entry).
+ * Every call resolves once Strapi has saved the change.
+ */
+@Injectable({ providedIn: 'root' })
+export class AdminApiService {
+  private http = inject(HttpClient);
+
+  private send<T>(request: Observable<T>) {
+    return firstValueFrom(request);
+  }
+
+  private data<T>(request: Observable<{ data: T }>) {
+    return this.send(request.pipe(map((response) => response.data)));
+  }
+
+  overview() {
+    return this.data(this.http.get<{ data: TournamentOverview[] }>(`${API}/tournaments/overview`));
+  }
+
+  presets() {
+    return this.send(this.http.get<Presets>(`${API}/tournaments/presets`));
+  }
+
+  snapshot(id: string) {
+    return this.send(this.http.get<AdminSnapshot>(`${API}/tournaments/${id}/admin`));
+  }
+
+  clubEvents() {
+    return this.data(
+      this.http.get<{ data: ClubEventSummary[] }>(`${API}/club-events`, {
+        params: {
+          'fields[0]': 'slug',
+          'fields[1]': 'title',
+          'sort[0]': 'title:asc',
+          'pagination[pageSize]': '100',
+        },
+      })
+    );
+  }
+
+  createTournament(data: Partial<TournamentInput>) {
+    return this.data(
+      this.http.post<{ data: { documentId: string; slug: string } }>(`${API}/tournaments`, { data })
+    );
+  }
+
+  updateTournament(id: string, data: Partial<TournamentInput>) {
+    return this.data(this.http.put<{ data: unknown }>(`${API}/tournaments/${id}`, { data }));
+  }
+
+  deleteTournament(id: string) {
+    return this.send(this.http.delete(`${API}/tournaments/${id}`));
+  }
+
+  createStage(data: StageInput) {
+    return this.data(this.http.post<{ data: unknown }>(`${API}/tournament-stages`, { data }));
+  }
+
+  updateStage(id: string, data: Partial<StageInput>) {
+    return this.data(this.http.put<{ data: unknown }>(`${API}/tournament-stages/${id}`, { data }));
+  }
+
+  deleteStage(id: string) {
+    return this.send(this.http.delete(`${API}/tournament-stages/${id}`));
+  }
+
+  createTeam(data: TeamInput) {
+    return this.data(
+      this.http.post<{ data: { documentId: string } }>(`${API}/tournament-teams`, { data })
+    );
+  }
+
+  updateTeam(id: string, data: Partial<TeamInput>) {
+    return this.data(this.http.put<{ data: unknown }>(`${API}/tournament-teams/${id}`, { data }));
+  }
+
+  deleteTeam(id: string) {
+    return this.send(this.http.delete(`${API}/tournament-teams/${id}`));
+  }
+
+  importRegistrations(id: string) {
+    return this.send(
+      this.http.post<{ created: string[] }>(`${API}/tournaments/${id}/import-registrations`, {})
+    );
+  }
+
+  drawStart(id: string, mode: 'live' | 'instant') {
+    return this.send(this.http.post(`${API}/tournaments/${id}/draw`, { mode }));
+  }
+
+  drawNext(id: string) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/draw/next`, {}));
+  }
+
+  drawUndo(id: string) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/draw/undo`, {}));
+  }
+
+  drawSwap(id: string, a: string, b: string) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/draw/swap`, { a, b }));
+  }
+
+  drawConfirm(id: string) {
+    return this.send(
+      this.http.post<{ groups: number; matches: number }>(
+        `${API}/tournaments/${id}/draw/confirm`,
+        {}
+      )
+    );
+  }
+
+  drawReset(id: string) {
+    return this.send(this.http.delete(`${API}/tournaments/${id}/draw`));
+  }
+
+  reschedule(id: string) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/schedule`, {}));
+  }
+
+  updateMatch(id: string, data: MatchInput) {
+    return this.data(this.http.put<{ data: unknown }>(`${API}/tournament-matches/${id}`, { data }));
+  }
+
+  addEvent(
+    matchId: string,
+    event: { type: string; side: Side; player: string | null; minute: number | null }
+  ) {
+    return this.data(
+      this.http.post<{ data: unknown }>(`${API}/tournament-matches/${matchId}/events`, event)
+    );
+  }
+
+  removeEvent(matchId: string, eventId: number) {
+    return this.data(
+      this.http.delete<{ data: unknown }>(`${API}/tournament-matches/${matchId}/events/${eventId}`)
+    );
+  }
+
+  clock(matchId: string, action: 'start' | 'pause' | 'reset') {
+    return this.data(
+      this.http.post<{ data: unknown }>(`${API}/tournament-matches/${matchId}/clock`, { action })
+    );
+  }
+}

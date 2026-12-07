@@ -1,0 +1,340 @@
+@let t = store.tournament();
+@let draw = this.draw();
+
+<app-admin-page-header [context]="t?.name ?? null" title="Auslosung">
+  @if (t?.status !== 'draft' && publicLink(); as link) {
+    <a
+      [href]="link"
+      target="_blank"
+      rel="noopener"
+      class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">open_in_new</span>
+      Öffentliche Ansicht
+    </a>
+  }
+</app-admin-page-header>
+
+<div class="flex flex-col gap-6 px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8">
+  @if (!stage()) {
+    <p class="card p-6 text-[15px] text-gray-700">
+      Lege zuerst unter
+      <a
+        [routerLink]="['/admin', store.id(), 'einstellungen']"
+        [queryParams]="{ schritt: 'format' }"
+        class="font-semibold text-pink-600"
+        >Einstellungen → Format</a
+      >
+      die Turnierstufen an.
+    </p>
+  } @else {
+    @if (!draw) {
+      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <section class="card flex flex-col gap-3 p-5 lg:p-6" aria-labelledby="draw-settings">
+          <h2 id="draw-settings" class="text-lg font-bold text-gray-900">Einstellungen</h2>
+          @if (groupStage()) {
+            <div>
+              <label class="form-label" for="draw-groups">Gruppen</label>
+              <select
+                id="draw-groups"
+                class="form-select"
+                [ngModel]="groupCount()"
+                (ngModelChange)="setGroupCount($event)"
+                [disabled]="store.busy()"
+              >
+                @for (n of numbers(1, 8); track n) {
+                  <option [ngValue]="n">{{ n }} {{ n === 1 ? 'Gruppe (Liga)' : 'Gruppen' }}</option>
+                }
+              </select>
+              @if (teams().length) {
+                <p class="mt-1.5 text-[13px] text-gray-500">
+                  {{ teams().length }} Teams → {{ groupSizes() }} je Gruppe
+                </p>
+              }
+            </div>
+          } @else {
+            <p class="text-[15px] text-gray-700">
+              KO-Turnier: das Los bestimmt die Setzliste ({{ teams().length }} Teams).
+            </p>
+          }
+          <label class="flex min-h-12 items-center justify-between gap-4">
+            <span class="text-[15px] font-medium text-gray-900">Lostöpfe verwenden</span>
+            <input
+              type="checkbox"
+              role="switch"
+              class="form-switch"
+              [ngModel]="t?.usePots !== false"
+              (ngModelChange)="setUsePots($event)"
+              [disabled]="store.busy()"
+            />
+          </label>
+          <p class="text-[13px] text-gray-500">
+            Topf 1 zuerst; Teams eines Topfs kommen in verschiedene Gruppen. Töpfe legst du bei den
+            Teams fest.
+          </p>
+        </section>
+
+        <section class="card flex flex-col gap-3 p-5 lg:p-6" aria-labelledby="draw-mode">
+          <h2 id="draw-mode" class="text-lg font-bold text-gray-900">Ablauf</h2>
+          <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="draw-mode">
+            @for (option of modes; track option.value) {
+              @let selected = mode() === option.value;
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="selected"
+                class="press flex items-start gap-3 rounded-2xl border p-3.5 text-left"
+                [class]="
+                  selected
+                    ? 'border-2 border-pink-600 bg-pink-50'
+                    : 'border-gray-200 bg-white hover:border-gray-400'
+                "
+                (click)="mode.set(option.value)"
+              >
+                <span
+                  class="material-icons text-xl"
+                  [class]="selected ? 'text-pink-600' : 'text-gray-400'"
+                  aria-hidden="true"
+                  >{{ selected ? 'radio_button_checked' : 'radio_button_unchecked' }}</span
+                >
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-[15px] font-bold text-gray-900">{{ option.title }}</span>
+                  <span class="text-[13px] leading-5 text-gray-600">{{ option.text }}</span>
+                </span>
+              </button>
+            }
+          </div>
+        </section>
+      </div>
+
+      <section
+        class="navy-glow flex flex-col items-start gap-4 rounded-2xl p-6 text-white sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="flex flex-col gap-1">
+          <span class="text-[13px] font-semibold text-pink-300">Bereit</span>
+          <p class="text-xl font-extrabold">
+            {{ teams().length }} Teams{{
+              groupStage()
+                ? ' in ' + groupCount() + (groupCount() === 1 ? ' Gruppe' : ' Gruppen')
+                : ''
+            }}
+          </p>
+          @if (t?.status === 'draft') {
+            <p class="text-[13px] text-navy-100">
+              Das Turnier ist ein Entwurf: öffentlich sichtbar wird die Auslosung erst mit dem
+              Status „Anmeldung“.
+            </p>
+          }
+        </div>
+        <button
+          type="button"
+          class="btn-primary"
+          [disabled]="store.busy() || teams().length < 2"
+          (click)="start()"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">casino</span>
+          Auslosung starten
+        </button>
+      </section>
+    } @else {
+      @if (!draw.confirmed) {
+        <section
+          class="navy-glow flex flex-col gap-5 rounded-2xl p-5 text-white sm:p-6 lg:flex-row lg:items-center lg:justify-between"
+          aria-live="polite"
+        >
+          <div class="flex items-center gap-5">
+            @let lot = last();
+            <span
+              class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-radial-[at_35%_30%] from-white via-pink-100 to-pink-500 text-3xl font-extrabold text-navy-950 shadow-lg shadow-pink-600/40"
+              aria-hidden="true"
+            >
+              @if (lot) {
+                <span class="motion-safe:animate-pop-in" [attr.data-lot]="draw.revealed">{{
+                  draw.revealed
+                }}</span>
+              } @else {
+                ?
+              }
+            </span>
+            <div class="flex min-w-0 flex-col gap-1">
+              <span class="text-[13px] font-semibold text-pink-300">
+                Los {{ draw.revealed }} von {{ draw.total }}
+                @if (lot && pot(lot.team); as pot) {
+                  · Topf {{ pot }}
+                }
+              </span>
+              @if (lot) {
+                <p class="text-2xl font-extrabold leading-tight">
+                  {{ teamName(lot.team) }}
+                  @if (lotGroup(lot.group); as group) {
+                    → {{ group }}
+                  } @else {
+                    → Platz {{ draw.revealed }}
+                  }
+                </p>
+              } @else {
+                <p class="text-2xl font-extrabold leading-tight">Bereit für das erste Los</p>
+              }
+              @if (nextInfo(); as info) {
+                <span class="text-[13px] text-navy-100">{{ info }}</span>
+              } @else {
+                <span class="text-[13px] text-navy-100">Alle Lose gezogen.</span>
+              }
+            </div>
+          </div>
+          <div class="flex flex-col gap-2.5 sm:flex-row lg:flex-col">
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="store.busy() || complete()"
+              (click)="next()"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">casino</span>
+              Nächstes Los ziehen
+            </button>
+            <button
+              type="button"
+              class="btn border border-white/30 bg-white/10 text-white hover:bg-white/20"
+              [disabled]="store.busy() || draw.revealed === 0"
+              (click)="undo()"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">undo</span>
+              Letztes Los zurücknehmen
+            </button>
+          </div>
+        </section>
+      } @else {
+        <section
+          class="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between lg:p-6"
+        >
+          <div class="flex items-center gap-3">
+            <span class="icon-tile" aria-hidden="true"
+              ><span class="material-icons">task_alt</span></span
+            >
+            <div class="flex flex-col">
+              <span class="text-base font-bold text-gray-900">Auslosung bestätigt</span>
+              <span class="text-[13px] text-gray-500">
+                {{ store.snapshot()?.matches?.length }} Spiele im Spielplan
+              </span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+              [disabled]="store.busy() || store.started()"
+              [title]="store.started() ? 'Es wurden schon Spiele gestartet.' : ''"
+              (click)="reset()"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">restart_alt</span>
+              Zurücksetzen
+            </button>
+            <a [routerLink]="['/admin', store.id(), 'spielplan']" class="btn-primary min-h-11 px-5">
+              Zum Spielplan
+              <span class="material-icons text-xl" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </section>
+      }
+
+      @if (groupStage()) {
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          @for (group of groups(); track group.name) {
+            <section class="card flex flex-col gap-2 p-4" [attr.aria-label]="group.name">
+              <h2 class="px-1 text-lg font-bold text-gray-900">{{ group.name }}</h2>
+              @for (team of group.teams; track team) {
+                @let isLast = !draw.confirmed && last()?.team === team;
+                @let picked = swapA() === team;
+                <button
+                  type="button"
+                  class="flex min-h-12 items-center justify-between gap-2 rounded-xl px-3 text-left text-[15px] font-semibold text-gray-900 transition-colors"
+                  [class]="
+                    picked
+                      ? 'border-2 border-navy-700 bg-navy-50'
+                      : isLast
+                        ? 'border-2 border-pink-600 bg-pink-50 motion-safe:animate-pop-in'
+                        : 'border border-transparent bg-gray-50'
+                  "
+                  [disabled]="!canSwap()"
+                  [attr.aria-pressed]="canSwap() ? picked : null"
+                  (click)="pick(team)"
+                >
+                  {{ teamName(team) }}
+                  @if (pot(team); as pot) {
+                    <span class="text-xs font-medium text-gray-500">Topf {{ pot }}</span>
+                  }
+                </button>
+              }
+              @for (slot of numbers(1, group.open); track slot) {
+                <span
+                  class="flex min-h-12 items-center rounded-xl border border-dashed border-gray-300 px-3 text-sm text-gray-400"
+                  >offen</span
+                >
+              }
+            </section>
+          }
+        </div>
+      } @else {
+        <section class="card flex flex-col gap-2 p-4" aria-label="Setzliste">
+          <h2 class="px-1 text-lg font-bold text-gray-900">Setzliste</h2>
+          <ol class="grid gap-2 sm:grid-cols-2">
+            @for (lot of revealed(); track lot.team; let i = $index) {
+              <li>
+                <button
+                  type="button"
+                  class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-semibold text-gray-900"
+                  [class]="
+                    swapA() === lot.team
+                      ? 'border-2 border-navy-700 bg-navy-50'
+                      : 'border border-transparent bg-gray-50'
+                  "
+                  [disabled]="!canSwap()"
+                  (click)="pick(lot.team)"
+                >
+                  <span class="w-6 text-sm font-bold text-gray-500">{{ i + 1 }}.</span>
+                  {{ teamName(lot.team) }}
+                </button>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+
+      @if (!draw.confirmed) {
+        <section
+          class="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+        >
+          <p class="flex items-start gap-2.5 text-sm text-gray-700">
+            <span class="material-icons text-xl text-pink-600" aria-hidden="true">info</span>
+            @if (complete()) {
+              Zum Tauschen zwei Teams nacheinander antippen. Danach bestätigen — das erzeugt den
+              Spielplan.
+            } @else {
+              Wenn alle Lose gezogen sind, lassen sich Teams noch tauschen. Danach wird der
+              Spielplan erzeugt.
+            }
+          </p>
+          <div class="flex shrink-0 flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+              [disabled]="store.busy()"
+              (click)="reset()"
+            >
+              Verwerfen
+            </button>
+            <button
+              type="button"
+              class="btn-primary min-h-11 px-5"
+              [disabled]="store.busy() || !complete()"
+              (click)="confirm()"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">check</span>
+              Bestätigen & Spielplan erzeugen
+            </button>
+          </div>
+        </section>
+      }
+    }
+  }
+</div>

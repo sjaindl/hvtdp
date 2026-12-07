@@ -1,0 +1,93 @@
+@let match = this.match();
+<app-admin-sheet
+  title="Spiel bearbeiten"
+  [subtitle]="match.home.label + ' – ' + match.away.label"
+  icon="edit_calendar"
+  (closed)="closed.emit()"
+>
+  @if (draft(); as d) {
+    <form class="flex flex-col gap-4" (ngSubmit)="save()">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label" for="match-time">Anstoß</label>
+          <input id="match-time" name="time" type="time" class="form-input" [(ngModel)]="d.time" />
+        </div>
+        <div>
+          <label class="form-label" for="match-field">Feld</label>
+          <select id="match-field" name="field" class="form-select" [(ngModel)]="d.field">
+            @for (field of fields(); track field) {
+              <option [value]="field">{{ field }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="match-status">Status</label>
+        <select id="match-status" name="status" class="form-select" [(ngModel)]="d.status">
+          @for (status of statuses; track status[0]) {
+            <option [value]="status[0]">{{ status[1] }}</option>
+          }
+        </select>
+      </div>
+      <fieldset class="flex flex-col gap-1.5">
+        <legend class="form-label">Ergebnis</legend>
+        <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+          <input
+            name="homeScore"
+            type="number"
+            min="0"
+            class="form-input text-center text-lg font-bold"
+            [(ngModel)]="d.homeScore"
+            [attr.aria-label]="match.home.label"
+          />
+          <span class="font-bold text-gray-400" aria-hidden="true">:</span>
+          <input
+            name="awayScore"
+            type="number"
+            min="0"
+            class="form-input text-center text-lg font-bold"
+            [(ngModel)]="d.awayScore"
+            [attr.aria-label]="match.away.label"
+          />
+        </div>
+      </fieldset>
+      @if (knockout()) {
+        <fieldset class="flex flex-col gap-1.5">
+          <legend class="form-label">Entscheidung (Sechsmeter), nur bei Gleichstand</legend>
+          <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+            <input
+              name="homePenalties"
+              type="number"
+              min="0"
+              class="form-input text-center"
+              [(ngModel)]="d.homePenalties"
+              [attr.aria-label]="'Sechsmeter ' + match.home.label"
+            />
+            <span class="font-bold text-gray-400" aria-hidden="true">:</span>
+            <input
+              name="awayPenalties"
+              type="number"
+              min="0"
+              class="form-input text-center"
+              [(ngModel)]="d.awayPenalties"
+              [attr.aria-label]="'Sechsmeter ' + match.away.label"
+            />
+          </div>
+        </fieldset>
+      }
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button
+          type="button"
+          class="btn border border-gray-200 bg-white text-gray-900 hover:border-gray-400"
+          (click)="closed.emit()"
+        >
+          Abbrechen
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="store.busy()">
+          <span class="material-icons text-xl" aria-hidden="true">check</span>
+          Speichern
+        </button>
+      </div>
+    </form>
+  }
+</app-admin-sheet>

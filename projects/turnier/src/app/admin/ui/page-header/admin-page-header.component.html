@@ -1,0 +1,13 @@
+<header
+  class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-safe-4 py-3.5 sm:px-safe-6 lg:min-h-[72px] lg:px-8"
+>
+  <div class="flex min-w-0 flex-col">
+    @if (context(); as context) {
+      <span class="truncate text-xs font-medium text-gray-500">{{ context }}</span>
+    }
+    <h1 class="text-[22px] font-extrabold leading-tight text-gray-900">{{ title() }}</h1>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <ng-content></ng-content>
+  </div>
+</header>

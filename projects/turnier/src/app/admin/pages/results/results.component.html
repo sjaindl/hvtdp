@@ -1,0 +1,70 @@
+@let t = store.tournament();
+
+<app-admin-page-header [context]="t?.name ?? null" title="Tabelle & Stats">
+  @if (t?.status !== 'draft' && publicLink(); as link) {
+    <a
+      [href]="link"
+      target="_blank"
+      rel="noopener"
+      class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">open_in_new</span>
+      Öffentliche Ansicht
+    </a>
+  }
+</app-admin-page-header>
+
+@if (t?.status === 'draft') {
+  <div class="px-safe-4 py-10 lg:px-8">
+    <app-empty-state
+      icon="visibility_off"
+      title="Noch ein Entwurf"
+      text="Tabellen und Statistiken erscheinen, sobald das Turnier veröffentlicht ist (Status „Anmeldung“) und Spiele laufen."
+    ></app-empty-state>
+  </div>
+} @else {
+  <div class="flex gap-2 px-safe-4 pt-6 sm:px-safe-6 lg:px-8" role="group" aria-label="Ansicht">
+    <button
+      type="button"
+      [class]="tab() === 'tabelle' ? 'chip-active' : 'chip'"
+      [attr.aria-pressed]="tab() === 'tabelle'"
+      (click)="tab.set('tabelle')"
+    >
+      Tabelle
+    </button>
+    <button
+      type="button"
+      [class]="tab() === 'statistiken' ? 'chip-active' : 'chip'"
+      [attr.aria-pressed]="tab() === 'statistiken'"
+      (click)="tab.set('statistiken')"
+    >
+      Statistiken
+    </button>
+  </div>
+  @if (live.state() === 'ready') {
+    @if (tab() === 'tabelle') {
+      <app-standings></app-standings>
+    } @else {
+      <app-stats></app-stats>
+    }
+  } @else if (live.state() === 'error') {
+    <div class="px-safe-4 py-10 lg:px-8">
+      <app-empty-state
+        icon="error_outline"
+        tone="error"
+        title="Daten konnten nicht geladen werden"
+        text="Bitte prüfe deine Verbindung und versuche es noch einmal."
+      >
+        <button type="button" class="btn-primary" (click)="live.load()">Erneut versuchen</button>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="px-safe-4 py-8 lg:px-8">
+      <div
+        class="card h-64 motion-safe:animate-pulse"
+        aria-busy="true"
+        aria-label="Wird geladen"
+      ></div>
+    </div>
+  }
+}

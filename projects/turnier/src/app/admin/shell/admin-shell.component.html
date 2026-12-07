@@ -1,0 +1,175 @@
+<ng-template #sidebar>
+  <div
+    class="flex h-full flex-col gap-5 px-3 pb-[max(--spacing(4),env(safe-area-inset-bottom))] pt-5"
+  >
+    <a routerLink="/admin" class="tap-area flex items-center gap-3 px-2">
+      <img src="hvtdp.png" alt="" class="h-10 w-8 object-contain" />
+      <span class="flex flex-col">
+        <span class="text-[17px] font-extrabold leading-tight text-white">Turnierplaner</span>
+        <span class="text-xs font-semibold text-pink-300">Admin</span>
+      </span>
+    </a>
+
+    @if (store.overview()?.length) {
+      <label
+        class="relative flex items-center gap-2 rounded-xl bg-white/8 px-3 py-2.5 ring-1 ring-white/10 focus-within:ring-2 focus-within:ring-pink-400"
+      >
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="text-[11px] font-medium text-navy-100">Aktives Turnier</span>
+          <span class="truncate text-[15px] font-bold text-white">{{
+            activeName() ?? 'Turnier wählen'
+          }}</span>
+        </span>
+        <span class="material-icons text-lg text-navy-100" aria-hidden="true">unfold_more</span>
+        <select
+          class="absolute inset-0 cursor-pointer opacity-0"
+          aria-label="Aktives Turnier wählen"
+          [value]="activeId() ?? ''"
+          (change)="switchTo($any($event.target).value)"
+        >
+          @if (!activeId()) {
+            <option value="" disabled>Turnier wählen</option>
+          }
+          @for (entry of store.overview(); track entry.documentId) {
+            <option [value]="entry.documentId">{{ entry.name }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <nav class="flex flex-col gap-1" aria-label="Admin">
+      <a
+        routerLink="/admin"
+        [routerLinkActive]="[]"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        class="press flex min-h-12 items-center gap-3.5 rounded-xl px-3.5 text-[15px] font-semibold text-navy-100 transition-colors hover:bg-white/8 aria-[current=page]:bg-pink-600 aria-[current=page]:text-white"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">emoji_events</span>
+        Turniere
+      </a>
+      @for (item of nav; track item.path) {
+        @if (activeId(); as id) {
+          <a
+            [routerLink]="['/admin', id, item.path]"
+            [routerLinkActive]="[]"
+            ariaCurrentWhenActive="page"
+            class="press flex min-h-12 items-center gap-3.5 rounded-xl px-3.5 text-[15px] font-semibold text-navy-100 transition-colors hover:bg-white/8 aria-[current=page]:bg-pink-600 aria-[current=page]:text-white"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">{{ item.icon }}</span>
+            {{ item.label }}
+          </a>
+        } @else {
+          <span
+            class="flex min-h-12 items-center gap-3.5 rounded-xl px-3.5 text-[15px] font-semibold text-navy-100/40"
+            aria-disabled="true"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">{{ item.icon }}</span>
+            {{ item.label }}
+          </span>
+        }
+      }
+    </nav>
+
+    <div class="mt-auto flex items-center gap-3 border-t border-white/10 px-2 pt-4">
+      <span
+        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pink-600 text-sm font-bold text-white"
+        aria-hidden="true"
+        >{{ initials() }}</span
+      >
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="truncate text-sm font-bold text-white">{{ auth.user()?.username }}</span>
+        <span class="whitespace-nowrap text-xs text-navy-100">Turnier-Admin</span>
+      </span>
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 text-navy-100 hover:bg-white/8"
+        [attr.aria-label]="
+          themeService.theme() === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'
+        "
+        [attr.aria-pressed]="themeService.theme() === 'dark'"
+        (click)="themeService.toggle()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">{{
+          themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode'
+        }}</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 text-navy-100 hover:bg-white/8"
+        aria-label="Abmelden"
+        (click)="logout()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">logout</span>
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<div class="page-bg min-h-dvh lg:pl-[260px]">
+  <aside
+    class="fixed inset-y-0 left-0 z-30 hidden w-[260px] overflow-y-auto bg-navy-950 lg:block"
+    aria-label="Navigation"
+  >
+    <ng-container [ngTemplateOutlet]="sidebar"></ng-container>
+  </aside>
+
+  @if (!immersive()) {
+    <header
+      class="sticky top-0 z-30 flex h-14 items-center gap-2 bg-navy-950 pl-safe-2 pr-safe-4 text-white lg:hidden"
+    >
+      <button
+        type="button"
+        class="icon-btn h-11 w-11 hover:bg-white/8"
+        aria-label="Menü öffnen"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(true)"
+      >
+        <span class="material-icons" aria-hidden="true">menu</span>
+      </button>
+      <img src="hvtdp.png" alt="" class="h-8 w-6 object-contain" />
+      <span class="flex min-w-0 flex-col">
+        <span class="text-[15px] font-extrabold leading-tight">Turnierplaner</span>
+        <span class="truncate text-[11px] font-semibold text-pink-300">{{
+          activeName() ?? 'Admin'
+        }}</span>
+      </span>
+    </header>
+  }
+
+  @if (menuOpen()) {
+    <div
+      class="fixed inset-0 z-50 lg:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menü"
+      animate.leave="animate-fade-out"
+    >
+      <button
+        type="button"
+        class="absolute inset-0 cursor-default bg-navy-950/60"
+        tabindex="-1"
+        aria-hidden="true"
+        animate.enter="animate-fade-in"
+        (click)="menuOpen.set(false)"
+      ></button>
+      <div
+        class="relative h-full w-[min(300px,85vw)] overflow-y-auto overscroll-contain bg-navy-950 pl-[env(safe-area-inset-left)]"
+        animate.enter="animate-menu-in"
+      >
+        <button
+          type="button"
+          class="icon-btn absolute right-2 top-3 h-11 w-11 text-white hover:bg-white/8"
+          aria-label="Menü schließen"
+          (click)="menuOpen.set(false)"
+        >
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+        <ng-container [ngTemplateOutlet]="sidebar"></ng-container>
+      </div>
+    </div>
+  }
+
+  <router-outlet></router-outlet>
+</div>

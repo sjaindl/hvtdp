@@ -1,0 +1,210 @@
+@let d = draft();
+@let locked = store.drawn();
+
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <div class="flex flex-col gap-6">
+    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="sport-title">
+      <div>
+        <h2 id="sport-title" class="text-lg font-bold text-gray-900">Sportart & Vorlage</h2>
+        <p class="mt-1 text-sm text-gray-600">
+          Die Vorlage setzt Wertung, Ereignistypen und Tiebreaker — alles danach anpassbar.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label="Sportart">
+        @for (sport of sports; track sport[0]) {
+          @let selected = d.sport === sport[0];
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-checked]="selected"
+            class="press flex flex-col items-start gap-1.5 rounded-2xl border p-3.5 text-left transition-colors"
+            [class]="
+              selected
+                ? 'border-2 border-pink-600 bg-pink-50'
+                : 'border-gray-200 bg-white hover:border-gray-400'
+            "
+            (click)="chooseSport(sport[0])"
+          >
+            <span
+              class="material-icons text-[22px]"
+              [class]="selected ? 'text-pink-600' : 'text-gray-500'"
+              aria-hidden="true"
+              >{{ sport[1].icon }}</span
+            >
+            <span class="text-base font-bold text-gray-900">{{
+              sport[0] === 'other' ? 'Eigene' : sport[1].label
+            }}</span>
+            <span class="text-[13px] text-gray-500">{{ sportHints[sport[0]] }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="stages-title">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="stages-title" class="text-lg font-bold text-gray-900">Turnierstufen</h2>
+        @if (canAddStage()) {
+          <button
+            type="button"
+            class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+            (click)="addStage()"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">add</span>
+            Stufe hinzufügen
+          </button>
+        }
+      </div>
+      @if (locked) {
+        <p class="rounded-xl bg-navy-50 px-3.5 py-3 text-[13px] text-gray-700">
+          Die Auslosung ist bestätigt. Um das Format zu ändern, setze sie unter „Auslosung“ zurück.
+        </p>
+      }
+      @for (stage of d.stages; track $index; let i = $index) {
+        <fieldset
+          class="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-4"
+          [disabled]="locked"
+        >
+          <div class="flex items-center gap-3">
+            <span
+              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[13px] font-bold text-white"
+              aria-hidden="true"
+              >{{ i + 1 }}</span
+            >
+            <input
+              class="form-input min-h-10 min-w-0 flex-1 bg-white font-bold"
+              [(ngModel)]="stage.name"
+              [attr.aria-label]="'Name der Stufe ' + (i + 1)"
+            />
+            @if (i > 0) {
+              <span class="badge-neutral">KO</span>
+            }
+            <button
+              type="button"
+              class="icon-btn h-10 w-10 shrink-0 text-gray-500"
+              [attr.aria-label]="stage.name + ' entfernen'"
+              [disabled]="d.stages.length === 1"
+              (click)="removeStage(i)"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          @if (i === 0) {
+            <div>
+              <label class="form-label" [for]="'stage-type-' + i">Art</label>
+              <select
+                [id]="'stage-type-' + i"
+                class="form-select bg-white"
+                [ngModel]="stage.type"
+                (ngModelChange)="setStageType(stage, $event)"
+              >
+                <option value="groups">Gruppen (jeder gegen jeden)</option>
+                <option value="knockout">KO-System</option>
+              </select>
+            </div>
+          }
+
+          @if (stage.type === 'groups') {
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div>
+                <label class="form-label" [for]="'groups-' + i">Gruppen</label>
+                <select
+                  [id]="'groups-' + i"
+                  class="form-select bg-white"
+                  [(ngModel)]="stage.groupCount"
+                >
+                  @for (n of numbers(1, 8); track n) {
+                    <option [ngValue]="n">{{ n }}</option>
+                  }
+                </select>
+              </div>
+              @if (d.stages.length > 1) {
+                <div>
+                  <label class="form-label" [for]="'advance-' + i">Weiter je Gruppe</label>
+                  <select
+                    [id]="'advance-' + i"
+                    class="form-select bg-white"
+                    [(ngModel)]="stage.advancePerGroup"
+                  >
+                    @for (n of numbers(1, 4); track n) {
+                      <option [ngValue]="n">{{ n }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" [for]="'best-' + i"
+                    >Beste {{ stage.advancePerGroup + 1 }}. weiter</label
+                  >
+                  <select
+                    [id]="'best-' + i"
+                    class="form-select bg-white"
+                    [(ngModel)]="stage.advanceBest"
+                  >
+                    @for (n of numbers(0, 4); track n) {
+                      <option [ngValue]="n">{{ n || 'keine' }}</option>
+                    }
+                  </select>
+                </div>
+              }
+            </div>
+            @if (previewText()?.groupSize; as size) {
+              <p class="-mt-1 text-[13px] text-gray-500">
+                Bei {{ teamCount() }} Teams: {{ size }} Teams je Gruppe.
+              </p>
+            }
+            <label class="flex min-h-12 items-center justify-between gap-4">
+              <span class="text-[15px] font-medium text-gray-900">Hin- und Rückspiel</span>
+              <input
+                type="checkbox"
+                role="switch"
+                class="form-switch"
+                [(ngModel)]="stage.doubleRoundRobin"
+              />
+            </label>
+          } @else {
+            @if (previewText()?.knockout; as knockout) {
+              <p class="text-[15px] text-gray-700">
+                Start: <span class="font-semibold text-gray-900">{{ knockout }}</span>. Bei
+                Gleichstand wird die Entscheidung (z. B. Sechsmeterschießen) eingetragen.
+              </p>
+            }
+            <label class="flex min-h-12 items-center justify-between gap-4">
+              <span class="text-[15px] font-medium text-gray-900">Spiel um Platz 3</span>
+              <input
+                type="checkbox"
+                role="switch"
+                class="form-switch"
+                [(ngModel)]="stage.thirdPlace"
+              />
+            </label>
+          }
+        </fieldset>
+      }
+    </section>
+  </div>
+
+  <aside class="flex flex-col gap-6">
+    <section class="navy-glow flex flex-col gap-1.5 rounded-2xl p-5 text-white" aria-live="polite">
+      <span class="text-[13px] font-semibold text-pink-300">Vorschau</span>
+      @if (previewText(); as preview) {
+        <p class="text-xl font-extrabold leading-tight">{{ preview.title }}</p>
+        <p class="text-[13px] leading-5 text-navy-100">{{ preview.text }}</p>
+      } @else {
+        <p class="text-[15px] leading-6 text-navy-100">
+          Sobald Teams eingetragen sind, steht hier, wie viele Spiele es werden und wie lange der
+          Tag dauert.
+        </p>
+      }
+    </section>
+    <section class="card flex flex-col gap-3 p-5" aria-labelledby="pots-title">
+      <h2 id="pots-title" class="text-lg font-bold text-gray-900">Auslosung</h2>
+      <label class="flex min-h-12 items-center justify-between gap-4">
+        <span class="text-[15px] font-medium text-gray-900">Lostöpfe verwenden</span>
+        <input type="checkbox" role="switch" class="form-switch" [(ngModel)]="d.usePots" />
+      </label>
+      <p class="text-[13px] text-gray-500">
+        Teams aus demselben Topf kommen in verschiedene Gruppen. Die Töpfe legst du bei den Teams
+        fest.
+      </p>
+    </section>
+  </aside>
+</div>

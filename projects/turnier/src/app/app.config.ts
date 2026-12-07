@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig } from '@angular/core';
 import {
   provideRouter,
@@ -8,6 +8,7 @@ import {
 } from '@angular/router';
 
 import { onRouteViewTransition } from '@hvtdp/app-routing/route-transitions';
+import { authInterceptor } from './admin/auth/auth.interceptor';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -21,6 +22,6 @@ export const appConfig: ApplicationConfig = {
         onViewTransitionCreated: onRouteViewTransition,
       })
     ),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
   ],
 };

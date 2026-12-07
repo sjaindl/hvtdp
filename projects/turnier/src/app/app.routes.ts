@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { adminHostMatch } from './admin/admin-host';
 import { currentTournamentGuard } from './tournament/current-tournament.guard';
 
 const page = (path: string, load: Routes[number]['loadComponent']) => ({
@@ -9,10 +10,16 @@ const page = (path: string, load: Routes[number]['loadComponent']) => ({
 
 /**
  * Hash routing like the club website, so the static nginx site needs no rewrite rules.
- * `/` opens the current tournament (or the list), `/:slug/<tab>` are the pages of a tournament.
+ * `/` opens the current tournament (or the list), `/:slug/<tab>` are the pages of a tournament, `/admin/…` is
+ * the admin (only on the admin host and locally).
  */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', canActivate: [currentTournamentGuard], children: [] },
+  {
+    path: 'admin',
+    canMatch: [adminHostMatch],
+    loadChildren: () => import('./admin/admin.routes').then((m) => m.adminRoutes),
+  },
   {
     path: 'turniere',
     loadComponent: () =>
