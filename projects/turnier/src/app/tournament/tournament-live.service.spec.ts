@@ -110,6 +110,49 @@ describe('TournamentLiveService', () => {
     http.expectNone(LIVE_URL);
   });
 
+  it('polls after a failed first load and connects once the server answers', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    service.open('hallenturnier-2027');
+    http.expectOne(LIVE_URL).flush('down', { status: 503, statusText: 'Unavailable' });
+    await vi.waitFor(() => expect(service.state()).toBe('error'));
+    expect(service.connection()).toBe('polling');
+
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
+    http.expectOne(LIVE_URL).flush(fixtureSnapshot());
+    await vi.waitFor(() => expect(service.state()).toBe('ready'));
+    expect(FakeEventSource.instances).toHaveLength(1);
+    FakeEventSource.instances[0].emit('open');
+    expect(service.connection()).toBe('push');
+  });
+
+  it('loads no second time when the running load already brings the announced version', async () => {
+    await open();
+    const source = FakeEventSource.instances[0];
+    void service.load();
+    source.emit('update', { version: 4 });
+    const updated = fixtureSnapshot();
+    updated.version = 4;
+    http.expectOne(LIVE_URL).flush(updated);
+    await vi.waitFor(() => expect(service.snapshot()?.version).toBe(4));
+    await Promise.resolve();
+    http.expectNone(LIVE_URL);
+  });
+
+  it('keeps the load guard of the next tournament when the previous one answers late', async () => {
+    service.open('alt');
+    const late = http.expectOne(`${environment.cmsUrl}/api/tournaments/alt/live`);
+    service.open('hallenturnier-2027');
+    const current = http.expectOne(LIVE_URL);
+    late.flush(fixtureSnapshot());
+    await Promise.resolve();
+    void service.load();
+    http.expectNone(LIVE_URL);
+    current.flush(fixtureSnapshot());
+    await vi.waitFor(() => expect(service.state()).toBe('ready'));
+    // The load requested meanwhile follows once the running one is done.
+    await vi.waitFor(() => http.expectOne(LIVE_URL).flush(fixtureSnapshot()));
+  });
+
   it('keeps the last data when a refresh fails', async () => {
     await open();
     FakeEventSource.instances[0].emit('update', { version: 9 });

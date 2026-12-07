@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { Match } from '../../../tournament/tournament.model';
-import { formatTime } from '../../../tournament/tournament-view';
+import { byMatchOrder, formatTime } from '../../../tournament/tournament-view';
 import { AdminApiService } from '../../admin-api.service';
 import { AdminTournamentService } from '../../admin-tournament.service';
 import { MatchEditSheetComponent } from '../../ui/match-edit/match-edit-sheet.component';
@@ -35,11 +35,7 @@ export class AdminScheduleComponent {
     const filter = this.stageFilter();
     return [...(this.store.snapshot()?.matches ?? [])]
       .filter((match) => !filter || match.stage === filter)
-      .sort(
-        (a, b) =>
-          String(a.scheduledAt).localeCompare(String(b.scheduledAt)) ||
-          String(a.field).localeCompare(String(b.field))
-      );
+      .sort(byMatchOrder);
   });
   readonly editMatch = computed(
     () => this.store.snapshot()?.matches.find((match) => match.id === this.editing()) ?? null

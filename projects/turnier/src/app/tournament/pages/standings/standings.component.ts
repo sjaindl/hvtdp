@@ -5,7 +5,7 @@ import { SlidingIndicatorDirective } from '@hvtdp/ui/sliding-indicator/sliding-i
 import { BracketComponent } from '../../../ui/bracket/bracket.component';
 import { GroupTableComponent } from '../../../ui/group-table/group-table.component';
 import { TournamentLiveService } from '../../tournament-live.service';
-import { roundName, tiebreakerLabel } from '../../tournament-view';
+import { firstKoRound, tiebreakerLabel } from '../../tournament-view';
 
 const PLACES: Record<number, string> = {
   1: 'Ersten',
@@ -88,10 +88,8 @@ export class StandingsComponent {
   private koStart(): string | null {
     const groups = this.groupStages()[0];
     if (!groups) return null;
-    const entrants =
-      (groups.groupCount ?? 1) * (groups.advancePerGroup ?? 0) + (groups.advanceBest ?? 0);
-    let size = 1;
-    while (size < entrants) size *= 2;
-    return entrants > 1 ? roundName(size / 2) : null;
+    return firstKoRound(
+      (groups.groupCount ?? 1) * (groups.advancePerGroup ?? 0) + (groups.advanceBest ?? 0)
+    );
   }
 }

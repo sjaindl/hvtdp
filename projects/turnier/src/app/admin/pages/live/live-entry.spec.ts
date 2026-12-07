@@ -1,5 +1,11 @@
+import { TestBed } from '@angular/core/testing';
+
+import { provideTestDependencies } from '@hvtdp/testing';
 import { fixtureMatch, fixtureSnapshot } from '../../../tournament/testing/snapshot.fixture';
-import { clockSeconds, clockText, lastGoalEvent } from './live-entry.component';
+import { AdminSnapshot } from '../../admin.model';
+import { AdminTournamentService } from '../../admin-tournament.service';
+import { clockSeconds } from '../../../tournament/tournament-view';
+import { LiveEntryComponent, clockText, lastGoalEvent } from './live-entry.component';
 
 describe('live entry helpers', () => {
   const types = fixtureSnapshot().tournament.eventTypes;
@@ -22,5 +28,71 @@ describe('live entry helpers', () => {
     const seconds = clockSeconds(match, Date.parse('2027-01-16T08:05:12.000Z'));
     expect(clockText(seconds)).toBe('07:12');
     expect(clockText(clockSeconds(fixtureMatch(), Date.now()))).toBe('00:00');
+  });
+});
+
+const adminSnapshot = (snapshot = fixtureSnapshot()): AdminSnapshot => ({
+  ...snapshot,
+  teams: snapshot.teams.map((team) => ({ ...team, contact: null })),
+});
+
+describe('LiveEntryComponent', () => {
+  let store: AdminTournamentService;
+  let component: LiveEntryComponent;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: provideTestDependencies() });
+    store = TestBed.inject(AdminTournamentService);
+    store.snapshot.set(adminSnapshot());
+    component = TestBed.runInInjectionContext(() => new LiveEntryComponent());
+  });
+
+  /** A snapshot reload: same content, new objects. */
+  const reload = () => store.snapshot.set(adminSnapshot());
+
+  it('keeps the chosen field across snapshot reloads', () => {
+    expect(component.field()).toBe('Feld 1');
+    component.field.set('Feld 2');
+    reload();
+    expect(component.field()).toBe('Feld 2');
+    expect(component.current()?.id).toBe('m2');
+  });
+
+  it('keeps the chosen side of the same match across reloads, not for another match', () => {
+    component.field.set('Feld 2');
+    component.side.set('away');
+    reload();
+    expect(component.side()).toBe('away');
+    component.field.set('Feld 1');
+    expect(component.side()).toBe('home');
+  });
+
+  it('finishes a level KO match once penalties decide it', async () => {
+    const snapshot = fixtureSnapshot();
+    snapshot.matches = [
+      fixtureMatch({
+        id: 'ko',
+        stage: 'ko',
+        group: null,
+        status: 'live',
+        homeScore: 2,
+        awayScore: 2,
+        homePenalties: 4,
+        awayPenalties: 3,
+      }),
+    ];
+    store.snapshot.set(adminSnapshot(snapshot));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await component.finish();
+    expect(component.editing()).toBe(false);
+    expect(confirm).toHaveBeenCalled();
+
+    store.snapshot.set({
+      ...adminSnapshot(snapshot),
+      matches: [{ ...snapshot.matches[0], homePenalties: null, awayPenalties: null }],
+    });
+    await component.finish();
+    expect(component.editing()).toBe(true);
+    confirm.mockRestore();
   });
 });

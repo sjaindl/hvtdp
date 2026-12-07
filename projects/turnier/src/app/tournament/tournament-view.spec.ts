@@ -3,6 +3,7 @@ import {
   TournamentView,
   clockTime,
   formatDay,
+  firstKoRound,
   formatTime,
   liveMinute,
   penaltyText,
@@ -44,6 +45,23 @@ describe('tournament view helpers', () => {
       [2, 'live'],
       [1, 'scheduled'],
     ]);
+  });
+
+  it('puts matches without a time after the scheduled ones', () => {
+    const snapshot = fixtureSnapshot();
+    snapshot.matches = snapshot.matches.map((match) =>
+      match.id === 'm3' ? { ...match, scheduledAt: null } : { ...match, status: 'scheduled' }
+    );
+    const view = new TournamentView(snapshot);
+    expect(view.matches.at(-1)?.id).toBe('m3');
+    expect(view.current?.id).not.toBe('m3');
+  });
+
+  it('names the first KO round by the number of qualified teams', () => {
+    expect(firstKoRound(8)).toBe('Viertelfinale');
+    expect(firstKoRound(6)).toBe('Viertelfinale');
+    expect(firstKoRound(2)).toBe('Finale');
+    expect(firstKoRound(1)).toBeNull();
   });
 
   it('hides the draw and livestream tabs without content', () => {

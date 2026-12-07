@@ -56,6 +56,18 @@ describe('AdminTournamentService', () => {
     expect(service.saveState()).toBe('saved');
   });
 
+  it('stays busy until the new snapshot is loaded', async () => {
+    await open();
+    const run = service.run(() => api.drawNext('doc-1'));
+    expect(service.busy()).toBe(true);
+    http.expectOne(`${environment.cmsUrl}/api/tournaments/doc-1/draw/next`).flush({ revealed: 1 });
+    const reload = await vi.waitFor(() => http.expectOne(ADMIN_URL));
+    expect(service.busy()).toBe(true);
+    reload.flush(fixtureSnapshot());
+    await run;
+    expect(service.busy()).toBe(false);
+  });
+
   it('shows the server message when a change is refused', async () => {
     await open();
     const toast = vi.spyOn(TestBed.inject(ToastService), 'showError');

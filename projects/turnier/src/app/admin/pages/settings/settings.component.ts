@@ -184,11 +184,17 @@ export class SettingsComponent {
       if (this.creating()) {
         const created = await this.store.run(async () => {
           const tournament = await this.api.createTournament(this.input());
-          for (const [index, stage] of this.draft().stages.entries()) {
-            await this.api.createStage({
-              ...this.stageInput(stage, index),
-              tournament: tournament.documentId,
-            });
+          try {
+            for (const [index, stage] of this.draft().stages.entries()) {
+              await this.api.createStage({
+                ...this.stageInput(stage, index),
+                tournament: tournament.documentId,
+              });
+            }
+          } catch (error) {
+            // Without its stages the new tournament is removed again, so "Weiter" can simply be retried.
+            await this.api.deleteTournament(tournament.documentId).catch(() => undefined);
+            throw error;
           }
           return tournament;
         }, 'Turnier angelegt.');

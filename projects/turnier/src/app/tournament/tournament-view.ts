@@ -100,8 +100,14 @@ export function formatDay(date: string | null, startTime?: string | null, long =
 export function liveMinute(match: Match, now: number): number | null {
   const { startedAt, elapsed } = match.clock;
   if (!startedAt && !elapsed) return null;
+  return Math.floor(clockSeconds(match, now) / 60) + 1;
+}
+
+/** Running time of a match clock in seconds. */
+export function clockSeconds(match: Match, now: number) {
+  const { startedAt, elapsed } = match.clock;
   const running = startedAt ? Math.max(0, (now - new Date(startedAt).getTime()) / 1000) : 0;
-  return Math.floor((elapsed + running) / 60) + 1;
+  return elapsed + running;
 }
 
 const hasScore = (match: Match) => match.homeScore !== null && match.awayScore !== null;
@@ -127,9 +133,10 @@ export function penaltyText(match: Match, sport: Sport): string | null {
   return `${sport === 'football' ? 'n. 6m' : 'Entscheidung'} ${match.homePenalties}:${match.awayPenalties}`;
 }
 
-const byMatchOrder = (a: Match, b: Match) =>
-  String(a.scheduledAt ?? '').localeCompare(String(b.scheduledAt ?? '')) ||
-  String(a.field ?? '').localeCompare(String(b.field ?? ''), 'de');
+/** Time order of the matches, then by field; matches without a time (KO placeholders) come last. */
+export const byMatchOrder = (a: Match, b: Match) =>
+  (a.scheduledAt ?? '9999').localeCompare(b.scheduledAt ?? '9999') ||
+  (a.field ?? '').localeCompare(b.field ?? '', 'de');
 
 /** Matches sharing one start time (a row of the schedule). */
 export interface MatchSlot {
@@ -198,6 +205,11 @@ export function roundName(matchCount: number): string {
     16: 'Sechzehntelfinale',
   };
   return names[matchCount] ?? `Runde der letzten ${matchCount * 2}`;
+}
+
+/** Name of the first KO round for a number of qualified teams (the bracket is filled up to a power of two). */
+export function firstKoRound(entrants: number): string | null {
+  return entrants > 1 ? roundName(2 ** Math.ceil(Math.log2(entrants)) / 2) : null;
 }
 
 export interface EventLine {
@@ -336,9 +348,7 @@ export class TournamentView {
         entrants = count * (stage.advancePerGroup ?? 0) + (stage.advanceBest ?? 0);
       } else {
         const first = this.matches.find((match) => match.stage === stage.id && match.round === 1);
-        let size = 1;
-        while (size < entrants) size *= 2;
-        const name = first?.roundName ?? (entrants > 1 ? roundName(size / 2) : null);
+        const name = first?.roundName ?? firstKoRound(entrants);
         parts.push(parts.length ? `KO ab ${name ?? 'Finale'}` : 'KO-System');
       }
     }

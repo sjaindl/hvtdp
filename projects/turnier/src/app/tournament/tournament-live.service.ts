@@ -42,6 +42,7 @@ export class TournamentLiveService {
   private clockTimer: ReturnType<typeof setInterval> | null = null;
   private loading: Promise<void> | null = null;
   private reloadAfterLoad = false;
+  private announced: number | null = null;
   private readonly onVisibility = () => {
     if (this.document.visibilityState === 'visible' && this.slug()) {
       this.now.set(Date.now());
@@ -57,9 +58,7 @@ export class TournamentLiveService {
     this.state.set('loading');
     this.document.addEventListener('visibilitychange', this.onVisibility);
     this.clockTimer = setInterval(() => this.now.set(Date.now()), CLOCK_INTERVAL_MS);
-    void this.load().then(() => {
-      if (this.slug() === slug && this.state() === 'ready' && !this.finished()) this.connect();
-    });
+    void this.load();
   }
 
   close() {
@@ -72,6 +71,7 @@ export class TournamentLiveService {
     this.state.set('idle');
     this.loading = null;
     this.reloadAfterLoad = false;
+    this.announced = null;
   }
 
   /** Loads the snapshot; a request while one is running loads once more afterwards (it may have missed a change). */
@@ -82,14 +82,26 @@ export class TournamentLiveService {
     }
     const slug = this.slug();
     if (!slug) return Promise.resolve();
-    this.loading = this.fetch(slug).finally(() => {
+    const loading: Promise<void> = this.fetch(slug).finally(() => {
+      // A load of a tournament that was left meanwhile must not touch the next one's state.
+      if (this.loading !== loading) return;
       this.loading = null;
-      if (this.reloadAfterLoad && this.slug() === slug) {
+      const missed = this.announced !== null && this.announced !== this.snapshot()?.version;
+      this.announced = null;
+      if (this.reloadAfterLoad || missed) {
         this.reloadAfterLoad = false;
         void this.load();
       }
     });
-    return this.loading;
+    this.loading = loading;
+    return loading;
+  }
+
+  /** A version announced by the stream: loads it, or — while a load runs — afterwards if that load missed it. */
+  private onAnnounced(version: number) {
+    if (version === this.snapshot()?.version) return;
+    if (this.loading) this.announced = version;
+    else void this.load();
   }
 
   private async fetch(slug: string) {
@@ -102,7 +114,9 @@ export class TournamentLiveService {
       if (this.slug() !== slug) return;
       this.snapshot.set(snapshot);
       this.state.set('ready');
+      // The first load (also after failed ones) opens the stream; a finished tournament needs none.
       if (this.finished()) this.disconnect();
+      else if (!this.source) this.connect();
     } catch (error) {
       if (this.slug() !== slug) return;
       if (error instanceof HttpErrorResponse && error.status === 404) {
@@ -110,8 +124,10 @@ export class TournamentLiveService {
         this.state.set('not-found');
         this.disconnect();
       } else if (!this.snapshot()) {
-        // With data on screen a failed refresh keeps the last state; the next update or poll tries again.
+        // Without data the page shows the error and polls until the server answers again. With data on
+        // screen a failed refresh keeps the last state; the next update or poll tries again.
         this.state.set('error');
+        this.startPolling();
       }
     }
   }
@@ -137,8 +153,7 @@ export class TournamentLiveService {
       this.connection.set('push');
     });
     source.addEventListener('update', (event) => {
-      const version = Number(JSON.parse((event as MessageEvent<string>).data)?.version);
-      if (version !== this.snapshot()?.version) void this.load();
+      this.onAnnounced(Number(JSON.parse((event as MessageEvent<string>).data)?.version));
     });
     // EventSource reconnects by itself (retry: 5 s); until then — or for good, when it gave up — poll.
     source.addEventListener('error', () => {

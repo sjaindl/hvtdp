@@ -13,7 +13,12 @@ import { Router, RouterLink } from '@angular/router';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { EventType, Match, MatchEvent, Side } from '../../../tournament/tournament.model';
-import { formatTime, liveMinute } from '../../../tournament/tournament-view';
+import {
+  byMatchOrder,
+  clockSeconds,
+  formatTime,
+  liveMinute,
+} from '../../../tournament/tournament-view';
 import { AdminApiService } from '../../admin-api.service';
 import { AdminTournamentService } from '../../admin-tournament.service';
 import { MatchEditSheetComponent } from '../../ui/match-edit/match-edit-sheet.component';
@@ -26,13 +31,6 @@ const other = (side: Side): Side => (side === 'home' ? 'away' : 'home');
 export function clockText(seconds: number) {
   const minutes = Math.floor(seconds / 60);
   return `${String(minutes).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-}
-
-/** Running time of a match clock in seconds. */
-export function clockSeconds(match: Match, now: number) {
-  const { startedAt, elapsed } = match.clock;
-  const running = startedAt ? Math.max(0, (now - new Date(startedAt).getTime()) / 1000) : 0;
-  return elapsed + running;
 }
 
 /**
@@ -105,16 +103,21 @@ export class LiveEntryComponent {
       null
     );
   });
-  readonly field = linkedSignal<string | null>(() => {
-    const id = this.match();
-    const match = id ? this.matches().find((entry) => entry.id === id) : null;
-    return match?.field ?? this.fields()[0] ?? null;
+  /** Resets only when its default changes (another route match or field list), not on every snapshot reload. */
+  readonly field = linkedSignal<string | null, string | null>({
+    source: () => {
+      const id = this.match();
+      const match = id ? this.matches().find((entry) => entry.id === id) : null;
+      return match?.field ?? this.fields()[0] ?? null;
+    },
+    computation: (field, previous) =>
+      previous && previous.source === field ? previous.value : field,
   });
   readonly fieldMatches = computed(() => {
     const field = this.field();
     const list = this.matches()
       .filter((match) => !field || match.field === field)
-      .sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)));
+      .sort(byMatchOrder);
     // Open matches first in time order, finished ones at the end.
     return [
       ...list.filter((match) => match.status !== 'finished'),
@@ -125,9 +128,10 @@ export class LiveEntryComponent {
     () => this.fieldMatches().find((match) => match.status === 'scheduled')?.id ?? null
   );
 
-  readonly side = linkedSignal<Side>(() => {
-    this.current();
-    return 'home';
+  /** Back to home when another match is chosen; reloads of the same match keep it (open player picker). */
+  readonly side = linkedSignal<string | null, Side>({
+    source: () => this.current()?.id ?? null,
+    computation: (id, previous) => (previous && previous.source === id ? previous.value : 'home'),
   });
   /** Event type whose player picker is open. */
   readonly picking = signal<EventType | null>(null);
@@ -286,7 +290,12 @@ export class LiveEntryComponent {
 
   async finish() {
     const match = this.current()!;
-    if (!match.group && match.homeScore === match.awayScore) {
+    const decided =
+      match.homeScore !== match.awayScore ||
+      (match.homePenalties !== null &&
+        match.awayPenalties !== null &&
+        match.homePenalties !== match.awayPenalties);
+    if (!match.group && !decided) {
       this.toast.show('Gleichstand im KO-Spiel: trage die Entscheidung ein.', 'info');
       this.editing.set(true);
       return;

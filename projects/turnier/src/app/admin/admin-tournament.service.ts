@@ -56,6 +56,7 @@ export class AdminTournamentService {
   private sourceSlug: string | null = null;
   private loading: Promise<void> | null = null;
   private reloadAfterLoad = false;
+  private announced: number | null = null;
   private readonly onVisibility = () => {
     if (this.document.visibilityState === 'visible' && this.id()) void this.load();
   };
@@ -93,6 +94,7 @@ export class AdminTournamentService {
     this.saveState.set('idle');
     this.loading = null;
     this.reloadAfterLoad = false;
+    this.announced = null;
   }
 
   /** Forgets the remembered tournament (after deleting it). */
@@ -113,19 +115,35 @@ export class AdminTournamentService {
     }
     const id = this.id();
     if (!id) return Promise.resolve();
-    this.loading = this.fetch(id).finally(() => {
+    const loading: Promise<void> = this.fetch(id).finally(() => {
+      // A load of a tournament that was closed meanwhile must not touch the next one's state.
+      if (this.loading !== loading) return;
       this.loading = null;
-      if (this.reloadAfterLoad && this.id() === id) {
+      const missed = this.announced !== null && this.announced !== this.snapshot()?.version;
+      this.announced = null;
+      if (this.reloadAfterLoad || missed) {
         this.reloadAfterLoad = false;
         void this.load();
       }
     });
-    return this.loading;
+    this.loading = loading;
+    return loading;
   }
 
   /**
-   * Runs a change and reloads the snapshot. Errors are shown as a toast with the server's message (e.g. "Es
-   * sind noch nicht alle Lose gezogen."); the result is undefined then.
+   * A version announced by the stream: loads it, or — while a load runs — loads again afterwards only if that
+   * load did not already bring it (the announcement of a change made here usually arrives during `run`'s load).
+   */
+  private onAnnounced(version: number) {
+    if (version === this.snapshot()?.version) return;
+    if (this.loading) this.announced = version;
+    else void this.load();
+  }
+
+  /**
+   * Runs a change and reloads the snapshot; `busy` lasts until the new snapshot is there, so no second tap
+   * computes from the old one. Errors are shown as a toast with the server's message (e.g. "Es sind noch
+   * nicht alle Lose gezogen."); the result is undefined then.
    */
   async run<T>(action: () => Promise<T>, success?: string): Promise<T | undefined> {
     this.busy.set(true);
@@ -140,8 +158,8 @@ export class AdminTournamentService {
       this.toast.showError('Das hat nicht geklappt.', error);
       return undefined;
     } finally {
-      this.busy.set(false);
       await this.load();
+      this.busy.set(false);
     }
   }
 
@@ -173,8 +191,7 @@ export class AdminTournamentService {
       `${environment.cmsUrl}/api/tournaments/${encodeURIComponent(slug)}/stream`
     );
     source.addEventListener('update', (event) => {
-      const version = Number(JSON.parse((event as MessageEvent<string>).data)?.version);
-      if (version !== this.snapshot()?.version) void this.load();
+      this.onAnnounced(Number(JSON.parse((event as MessageEvent<string>).data)?.version));
     });
     this.source = source;
     this.sourceSlug = slug;

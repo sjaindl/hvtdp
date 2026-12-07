@@ -1,4 +1,4 @@
-import { roundName } from '../../../tournament/tournament-view';
+import { firstKoRound } from '../../../tournament/tournament-view';
 
 export interface StageDraft {
   /** documentId; missing for a stage that is not saved yet. */
@@ -55,10 +55,9 @@ export function formatPreview(
       entrants = Math.min(teams, groups * (stage.advancePerGroup || 1) + (stage.advanceBest || 0));
     } else {
       if (entrants < 2) continue;
-      const size = 2 ** Math.ceil(Math.log2(entrants));
       matches += entrants - 1 + (stage.thirdPlace && entrants >= 4 ? 1 : 0);
       knockoutTeams = entrants;
-      knockoutStart = roundName(size / 2);
+      knockoutStart = firstKoRound(entrants);
     }
   }
 
