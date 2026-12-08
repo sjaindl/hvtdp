@@ -1,0 +1,64 @@
+<div class="page-container flex flex-col gap-6 pb-12 pt-4 lg:pt-8">
+  @if (groups().length > 1) {
+    <div
+      class="scrollbar-none scroll-fade -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0"
+      appSlidingIndicator
+      role="group"
+      aria-label="Gruppe wählen"
+    >
+      <button
+        type="button"
+        [class]="group() === null ? 'chip-active' : 'chip'"
+        [attr.aria-pressed]="group() === null"
+        (click)="group.set(null)"
+      >
+        Alle
+      </button>
+      @for (name of groups(); track name) {
+        <button
+          type="button"
+          [class]="group() === name ? 'chip-active' : 'chip'"
+          [attr.aria-pressed]="group() === name"
+          (click)="group.set(name)"
+        >
+          {{ name }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (shown().length) {
+    <ul class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+      @for (team of shown(); track team.id; let i = $index) {
+        <li class="card flex flex-col gap-4 p-5 animate-stagger-in" [style.--i]="i">
+          <div class="flex flex-col items-start gap-1">
+            <h2 class="text-[17px] font-bold leading-6 text-gray-900">{{ team.name }}</h2>
+            @if (team.group) {
+              <span class="badge-neutral py-0.5 text-gray-800">{{ team.group }}</span>
+            }
+          </div>
+          @if (team.players.length) {
+            <ul class="flex flex-col gap-0.5" [attr.aria-label]="'Spieler von ' + team.name">
+              @for (player of team.players; track $index) {
+                <li class="flex items-center gap-3 py-1">
+                  <span class="w-6 shrink-0 text-[13px] font-bold text-gray-400 tabular-nums">{{
+                    player.number ?? ''
+                  }}</span>
+                  <span class="text-sm text-gray-800">{{ player.name }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="text-sm text-gray-500">Noch keine Spieler gemeldet.</p>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state
+      icon="groups"
+      title="Noch keine Teams"
+      text="Sobald die Anmeldungen bestätigt sind, stehen die Teams hier."
+    ></app-empty-state>
+  }
+</div>

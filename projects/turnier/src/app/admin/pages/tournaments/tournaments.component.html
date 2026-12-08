@@ -1,0 +1,163 @@
+<app-admin-page-header context="Admin" title="Turniere">
+  <a routerLink="/admin/neu" class="btn-primary min-h-11 px-5">
+    <span class="material-icons text-xl" aria-hidden="true">add</span>
+    Neues Turnier
+  </a>
+</app-admin-page-header>
+
+<div class="px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8">
+  @if (store.overview(); as list) {
+    @if (list.length) {
+      <div class="card overflow-visible">
+        <div
+          class="hidden grid-cols-[minmax(0,1fr)_150px_200px_96px] items-center gap-4 rounded-t-2xl border-b border-gray-100 bg-gray-50 px-5 py-3 text-xs font-semibold text-gray-500 md:grid"
+          aria-hidden="true"
+        >
+          <span>Turnier</span>
+          <span>Status</span>
+          <span>Fortschritt</span>
+          <span></span>
+        </div>
+        <ul class="divide-y divide-gray-100">
+          @for (entry of list; track entry.documentId) {
+            <li
+              class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_150px_200px_96px] md:px-5"
+            >
+              <a
+                [routerLink]="['/admin', entry.documentId, 'einstellungen']"
+                class="flex min-w-0 items-center gap-3.5 rounded-xl"
+              >
+                <span
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-navy-900 to-navy-700 text-pink-300"
+                  aria-hidden="true"
+                >
+                  <span class="material-icons text-[22px]">{{ sports[entry.sport].icon }}</span>
+                </span>
+                <span class="flex min-w-0 flex-col">
+                  <span class="truncate text-base font-bold text-gray-900">{{ entry.name }}</span>
+                  <span class="truncate text-[13px] text-gray-500">
+                    {{ sports[entry.sport].label }} · {{ entry.teams }} Teams
+                    @if (date(entry.date); as date) {
+                      · {{ date }}
+                    }
+                  </span>
+                </span>
+              </a>
+
+              <span class="justify-self-end md:justify-self-start">
+                @switch (entry.status) {
+                  @case ('running') {
+                    <span class="badge gap-1.5 bg-pink-600 text-white">
+                      <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                      LÄUFT
+                    </span>
+                  }
+                  @case ('registration') {
+                    <span class="badge-pink">{{ statusLabels[entry.status] }}</span>
+                  }
+                  @case ('drawn') {
+                    <span class="badge-pink">{{ statusLabels[entry.status] }}</span>
+                  }
+                  @default {
+                    <span class="badge-neutral">{{ statusLabels[entry.status] }}</span>
+                  }
+                }
+              </span>
+
+              <span class="col-span-2 flex flex-col gap-1.5 md:col-span-1">
+                <span class="h-1.5 w-full max-w-45 overflow-hidden rounded-full bg-gray-100">
+                  <span
+                    class="block h-full rounded-full bg-pink-600 transition-[width] duration-500"
+                    [style.width.%]="entry.matches ? (entry.finished / entry.matches) * 100 : 0"
+                  ></span>
+                </span>
+                <span class="text-[13px] text-gray-500">{{ progress(entry) }}</span>
+              </span>
+
+              <span class="relative col-span-2 flex items-center justify-end gap-1 md:col-span-1">
+                <a
+                  [routerLink]="['/admin', entry.documentId, 'einstellungen']"
+                  class="icon-btn h-10 w-10 text-gray-500"
+                  [attr.aria-label]="entry.name + ' bearbeiten'"
+                >
+                  <span class="material-icons text-xl" aria-hidden="true">edit</span>
+                </a>
+                <button
+                  type="button"
+                  class="icon-btn h-10 w-10 text-gray-500"
+                  [attr.aria-label]="'Weitere Aktionen für ' + entry.name"
+                  [attr.aria-expanded]="menu() === entry.documentId"
+                  (click)="menu.set(menu() === entry.documentId ? null : entry.documentId)"
+                >
+                  <span class="material-icons text-xl" aria-hidden="true">more_vert</span>
+                </button>
+                @if (menu() === entry.documentId) {
+                  <span
+                    class="card absolute right-0 top-11 z-20 flex w-56 flex-col py-1.5 shadow-lg"
+                    animate.enter="animate-fade-in"
+                  >
+                    @if (entry.status !== 'draft') {
+                      <a
+                        [href]="publicLink(entry)"
+                        target="_blank"
+                        rel="noopener"
+                        class="flex min-h-11 items-center gap-3 px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                      >
+                        <span class="material-icons text-lg text-gray-500" aria-hidden="true"
+                          >open_in_new</span
+                        >
+                        Öffentliche Ansicht
+                      </a>
+                    }
+                    <a
+                      [routerLink]="['/admin', entry.documentId, 'live']"
+                      class="flex min-h-11 items-center gap-3 px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                    >
+                      <span class="material-icons text-lg text-gray-500" aria-hidden="true"
+                        >sports</span
+                      >
+                      Live-Erfassung
+                    </a>
+                    <button
+                      type="button"
+                      class="flex min-h-11 items-center gap-3 px-4 text-left text-sm font-semibold text-pink-700 hover:bg-pink-50"
+                      (click)="remove(entry)"
+                    >
+                      <span class="material-icons text-lg" aria-hidden="true">delete</span>
+                      Löschen
+                    </button>
+                  </span>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    } @else {
+      <app-empty-state
+        icon="emoji_events"
+        title="Noch keine Turniere"
+        text="Lege das erste Turnier an — Vorlage wählen, Teams eintragen, auslosen."
+      >
+        <a routerLink="/admin/neu" class="btn-primary">Neues Turnier</a>
+      </app-empty-state>
+    }
+  } @else if (store.overviewError()) {
+    <app-empty-state
+      icon="error_outline"
+      tone="error"
+      title="Turniere konnten nicht geladen werden"
+      text="Bitte prüfe deine Verbindung und versuche es noch einmal."
+    >
+      <button type="button" class="btn-primary" (click)="store.loadOverview()">
+        Erneut versuchen
+      </button>
+    </app-empty-state>
+  } @else {
+    <div
+      class="card h-72 motion-safe:animate-pulse"
+      aria-busy="true"
+      aria-label="Wird geladen"
+    ></div>
+  }
+</div>

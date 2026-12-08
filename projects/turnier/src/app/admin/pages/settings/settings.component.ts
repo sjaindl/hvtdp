@@ -1,0 +1,337 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+
+import { AdminApiService } from '../../admin-api.service';
+import { ClubEventSummary, TournamentInput } from '../../admin.model';
+import { AdminTournamentService } from '../../admin-tournament.service';
+import { AdminAuthService } from '../../auth/admin-auth.service';
+import { AdminPageHeaderComponent } from '../../ui/page-header/admin-page-header.component';
+import { SettingsBasisComponent } from './basis/settings-basis.component';
+import { StageDraft } from './format-preview';
+import { SettingsFormatComponent } from './format/settings-format.component';
+import { SettingsScoringComponent } from './scoring/settings-scoring.component';
+import { Draft, SETTING_STEPS, STEPS, Step, clone, draftOf, emptyDraft } from './settings-draft';
+
+const text = (value: string) => value.trim() || null;
+
+/**
+ * "Neues Turnier" and "Einstellungen" (design: "Turnierplaner Admin / Neues Turnier – Format"): Basisdaten,
+ * Format (sport template, stages, preview) and Wertung (points, tiebreakers, event types) as the first three
+ * steps; Teams, Auslosung and Spielplan are the other admin pages. A new tournament is created as a draft with
+ * the first "Weiter". Each step is its own component (`basis/`, `format/`, `scoring/`) that edits the plain draft
+ * object in place with ngModel; this page saves it. The draft is rebuilt from the snapshot
+ * when another tournament opens or after saving, not on every reload, so edits survive background updates;
+ * saving sends only the fields changed since then, so it does not undo changes made meanwhile elsewhere
+ * (status, pots on the draw page, another device).
+ */
+@Component({
+  selector: 'app-settings',
+  templateUrl: './settings.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    NgTemplateOutlet,
+    AdminPageHeaderComponent,
+    SettingsBasisComponent,
+    SettingsFormatComponent,
+    SettingsScoringComponent,
+  ],
+})
+export class SettingsComponent {
+  readonly store = inject(AdminTournamentService);
+  private api = inject(AdminApiService);
+  private auth = inject(AdminAuthService);
+  private router = inject(Router);
+
+  /** Step from the query (`?schritt=format`). */
+  readonly schritt = input<string>();
+  /** Route data of `/admin/neu`. */
+  readonly create = input(false);
+
+  readonly steps = STEPS;
+  readonly creating = computed(() => this.create() || !this.store.id());
+  readonly step = signal<Step>('basis');
+  readonly draft = signal<Draft>(emptyDraft('football', undefined));
+  readonly clubEvents = signal<ClubEventSummary[]>([]);
+  readonly saving = signal(false);
+  /** The draft as last rebuilt from the snapshot: saving sends what differs from it. */
+  private base: Draft | null = null;
+
+  constructor() {
+    effect(() => {
+      // The new-tournament page edits no open tournament.
+      if (this.create()) untracked(() => this.store.close());
+    });
+    effect(() => {
+      const value = this.schritt();
+      if (SETTING_STEPS.includes(value as Step)) this.step.set(value as Step);
+    });
+    // Rebuild the form when another tournament opens (or the new-tournament page), not on every reload.
+    effect(() => {
+      const id = this.store.id();
+      const ready = this.store.state() === 'ready';
+      untracked(() => {
+        if (!id) {
+          this.base = null;
+          this.draft.set(emptyDraft('football', this.auth.presets()?.presets.football));
+        } else if (ready) this.reset();
+      });
+    });
+    // Phones show only part of the step bar: keep the current step in view.
+    const host = inject(ElementRef<HTMLElement>);
+    afterRenderEffect(() => {
+      this.step();
+      host.nativeElement
+        .querySelector('[aria-current="step"]')
+        ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+    void this.loadLookups();
+  }
+
+  private async loadLookups() {
+    if (!this.auth.presets()) {
+      try {
+        this.auth.presets.set(await this.api.presets());
+        if (this.creating() && !this.draft().name) {
+          this.draft.set(
+            emptyDraft(this.draft().sport, this.auth.presets()?.presets[this.draft().sport])
+          );
+        }
+      } catch {
+        // The templates only fill in a new tournament; the server applies them as well.
+      }
+    }
+    try {
+      this.clubEvents.set(await this.api.clubEvents());
+      if (!this.creating()) this.resolveClubEvent();
+    } catch {
+      // Without the list the tournament cannot be linked to an event now.
+    }
+  }
+
+  reset() {
+    const snapshot = this.store.snapshot();
+    if (!snapshot) return;
+    const draft = draftOf(snapshot, this.clubEvents());
+    this.base = clone(draft);
+    this.draft.set(draft);
+  }
+
+  /** The event list arrived after the draft was built: fill in the linked event, keeping other edits. */
+  private resolveClubEvent() {
+    const base = this.base;
+    const slug = this.store.tournament()?.clubEvent?.slug;
+    const id = this.clubEvents().find((event) => event.slug === slug)?.documentId ?? '';
+    if (!base || base.clubEvent === id) return;
+    const draft = this.draft();
+    if (draft.clubEvent === base.clubEvent) this.draft.set({ ...draft, clubEvent: id });
+    base.clubEvent = id;
+  }
+
+  // Saving
+
+  private input(draft: Draft): TournamentInput {
+    return {
+      name: draft.name.trim(),
+      slug: draft.slug.trim(),
+      sport: draft.sport,
+      status: draft.status,
+      date: draft.date || null,
+      startTime: draft.startTime ? `${draft.startTime}:00.000` : null,
+      venue: text(draft.venue),
+      lead: text(draft.lead),
+      description: text(draft.description),
+      livestreamUrl: text(draft.livestreamUrl),
+      fields: draft.fields.map((field) => field.name.trim()).filter(Boolean),
+      matchDuration: draft.matchDuration || null,
+      breakDuration: draft.breakDuration ?? 0,
+      usePots: draft.usePots,
+      clubEvent: draft.clubEvent || null,
+      scoring: draft.scoring,
+      tiebreakers: draft.tiebreakers,
+      eventTypes: draft.eventTypes.map(
+        ({ key, label, icon, color, effect, stat, penaltyPoints }) => ({
+          key,
+          label: label.trim() || key,
+          icon,
+          color,
+          effect,
+          stat: stat?.trim() || null,
+          penaltyPoints: penaltyPoints ?? 0,
+        })
+      ),
+      timeline: draft.timeline
+        .filter((item) => item.title.trim())
+        .map((item) => ({
+          time: item.time || null,
+          title: item.title.trim(),
+          text: item.text || null,
+        })),
+    };
+  }
+
+  /** Fields of the draft that differ from the snapshot it was built from. */
+  private changes(): Partial<TournamentInput> {
+    const current = this.input(this.draft());
+    if (!this.base) return current;
+    const before = this.input(this.base);
+    return Object.fromEntries(
+      Object.entries(current).filter(
+        ([key, value]) =>
+          JSON.stringify(value) !== JSON.stringify(before[key as keyof TournamentInput])
+      )
+    );
+  }
+
+  private problem(): string | null {
+    const draft = this.draft();
+    if (!draft.name.trim()) return 'Bitte gib dem Turnier einen Namen.';
+    if (!/^[a-z0-9-]+$/.test(draft.slug.trim()))
+      return 'Die Adresse darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.';
+    if (!draft.fields.some((field) => field.name.trim())) return 'Es braucht mindestens ein Feld.';
+    return null;
+  }
+
+  /** Saves the tournament and (before the draw) its stages; creates it first on the new-tournament page. */
+  async save(): Promise<string | null> {
+    const problem = this.problem();
+    if (problem) {
+      alert(problem);
+      return null;
+    }
+    this.saving.set(true);
+    try {
+      if (this.creating()) {
+        const created = await this.store.run(async () => {
+          const tournament = await this.api.createTournament(this.input(this.draft()));
+          try {
+            for (const [index, stage] of this.draft().stages.entries()) {
+              await this.api.createStage({
+                ...this.stageInput(stage, index),
+                tournament: tournament.documentId,
+              });
+            }
+          } catch (error) {
+            // Without its stages the new tournament is removed again, so "Weiter" can simply be retried.
+            await this.api.deleteTournament(tournament.documentId).catch(() => undefined);
+            throw error;
+          }
+          return tournament;
+        }, 'Turnier angelegt.');
+        return created?.documentId ?? null;
+      }
+      const id = this.store.id()!;
+      const done = await this.store.run(async () => {
+        const changes = this.changes();
+        if (Object.keys(changes).length) await this.api.updateTournament(id, changes);
+        if (!this.store.drawn()) await this.saveStages(id);
+        return true;
+      }, 'Gespeichert.');
+      if (done) this.reset();
+      return done ? id : null;
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  private stageInput(stage: StageDraft, index: number) {
+    return {
+      name: stage.name.trim() || (stage.type === 'groups' ? 'Gruppenphase' : 'KO-Phase'),
+      type: stage.type,
+      order: index + 1,
+      groupCount: stage.type === 'groups' ? stage.groupCount : 1,
+      doubleRoundRobin: stage.doubleRoundRobin,
+      advancePerGroup: stage.advancePerGroup,
+      advanceBest: stage.advanceBest,
+      thirdPlace: stage.thirdPlace,
+    };
+  }
+
+  private async saveStages(id: string) {
+    const stages = this.draft().stages;
+    const kept = new Set(stages.map((stage) => stage.id).filter(Boolean));
+    for (const stage of this.store.snapshot()?.stages ?? []) {
+      if (!kept.has(stage.id)) await this.api.deleteStage(stage.id);
+    }
+    for (const [index, stage] of stages.entries()) {
+      const data = this.stageInput(stage, index);
+      if (stage.id) await this.api.updateStage(stage.id, data);
+      else await this.api.createStage({ ...data, tournament: id });
+    }
+  }
+
+  stepIndex(key: string) {
+    return STEPS.findIndex((step) => step.key === key);
+  }
+
+  /** Link of a step: the settings steps by query, the others are their pages (once the tournament exists). */
+  stepLink(key: string) {
+    const id = this.store.id();
+    if (!id) return null;
+    return SETTING_STEPS.includes(key as Step)
+      ? ['/admin', id, 'einstellungen']
+      : ['/admin', id, key];
+  }
+
+  /** "Speichern" in the header; a new tournament then continues on its own settings page. */
+  async saveDraft() {
+    const creating = this.creating();
+    const id = await this.save();
+    if (id && creating) {
+      await this.router.navigate(['/admin', id, 'einstellungen'], {
+        queryParams: { schritt: this.step() },
+      });
+    }
+  }
+
+  stepQuery(key: string) {
+    return SETTING_STEPS.includes(key as Step) ? { schritt: key } : null;
+  }
+
+  goTo(step: Step) {
+    this.step.set(step);
+    const id = this.store.id();
+    if (id)
+      void this.router.navigate(['/admin', id, 'einstellungen'], {
+        queryParams: { schritt: step },
+      });
+  }
+
+  async next() {
+    const index = SETTING_STEPS.indexOf(this.step());
+    const id = await this.save();
+    if (!id) return;
+    if (index < SETTING_STEPS.length - 1) {
+      const step = SETTING_STEPS[index + 1];
+      await this.router.navigate(['/admin', id, 'einstellungen'], {
+        queryParams: { schritt: step },
+      });
+      this.step.set(step);
+    } else {
+      await this.router.navigate(['/admin', id, 'teams']);
+    }
+  }
+
+  back() {
+    const index = SETTING_STEPS.indexOf(this.step());
+    if (index > 0) this.goTo(SETTING_STEPS[index - 1]);
+    else void this.router.navigate(['/admin']);
+  }
+
+  nextLabel() {
+    const index = SETTING_STEPS.indexOf(this.step());
+    return `Weiter: ${STEPS[index + 1].label}`;
+  }
+}

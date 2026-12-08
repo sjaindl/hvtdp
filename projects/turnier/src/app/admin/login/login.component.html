@@ -1,0 +1,83 @@
+<main class="navy-glow flex min-h-dvh flex-col items-center justify-center gap-6 px-safe-4 py-10">
+  <div class="card w-full max-w-[420px] p-6 shadow-2xl shadow-navy-950/40 sm:p-8">
+    <div class="flex items-center gap-3">
+      <img src="hvtdp.png" alt="" class="h-11 w-9 object-contain" />
+      <div class="flex flex-col">
+        <span class="text-lg font-extrabold leading-tight text-gray-900">Turnierplaner</span>
+        <span class="text-xs font-medium text-gray-500"
+          >Admin · spielplan-admin.hvtdpstainz.at</span
+        >
+      </div>
+    </div>
+
+    <h1 class="mt-7 text-[28px] font-extrabold leading-tight text-gray-900">Anmelden</h1>
+    <p class="mt-1 text-[15px] text-gray-600">Nur für Turnier-Admins des HV TDP Stainz.</p>
+
+    <form class="mt-6 flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div>
+        <label class="form-label" for="login-email">E-Mail</label>
+        <input
+          id="login-email"
+          class="form-input"
+          type="email"
+          autocomplete="username"
+          inputmode="email"
+          formControlName="email"
+        />
+      </div>
+
+      <div>
+        <label class="form-label" for="login-password">Passwort</label>
+        <div class="relative">
+          <input
+            id="login-password"
+            class="form-input pr-12"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            formControlName="password"
+          />
+          <button
+            type="button"
+            class="icon-btn absolute right-0 top-0 text-gray-500"
+            [attr.aria-label]="showPassword() ? 'Passwort verbergen' : 'Passwort anzeigen'"
+            [attr.aria-pressed]="showPassword()"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">{{
+              showPassword() ? 'visibility_off' : 'visibility'
+            }}</span>
+          </button>
+        </div>
+      </div>
+
+      @if (error(); as error) {
+        <p
+          class="flex items-start gap-2 rounded-xl bg-pink-50 px-3.5 py-3 text-sm font-semibold text-pink-700"
+          role="alert"
+          animate.enter="animate-fade-in"
+        >
+          <span class="material-icons text-lg" aria-hidden="true">error_outline</span>
+          {{ error }}
+        </p>
+      }
+
+      <button type="submit" class="btn-primary mt-1 w-full" [disabled]="pending()">
+        {{ pending() ? 'Anmelden …' : 'Anmelden' }}
+        <span class="material-icons text-xl" aria-hidden="true">arrow_forward</span>
+      </button>
+    </form>
+
+    <p class="mt-5 text-[13px] leading-5 text-gray-500">
+      Zugang erhältst du vom Vorstand (Konto im CMS). Passwort vergessen? Bitte beim Vorstand
+      melden.
+    </p>
+  </div>
+
+  <a
+    [href]="publicHome"
+    class="tap-area flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-pink-200"
+  >
+    <span class="material-icons text-lg text-pink-300" aria-hidden="true">arrow_back</span>
+    Zum öffentlichen Spielplan
+  </a>
+</main>

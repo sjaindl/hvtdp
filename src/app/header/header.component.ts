@@ -7,6 +7,7 @@ import {
   ChangeDetectionStrategy,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
 import { CLUB_NAV, HIGHLIGHTS_NAV, MAIN_NAV, NavItem, SOCIAL_LINKS } from '../shared/navigation';
@@ -20,7 +21,7 @@ import { ThemeService } from '../ui/theme/theme.service';
   templateUrl: './header.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterModule, SlidingIndicatorDirective],
+  imports: [RouterModule, NgTemplateOutlet, SlidingIndicatorDirective],
   // Sticky on the host: inside the host (only as tall as the header) the header itself could never stick.
   host: { class: 'sticky top-0 z-40 block' },
 })
@@ -53,7 +54,12 @@ export class HeaderComponent {
   }
 
   isActive(item: NavItem): boolean {
+    if (item.external) return false;
     return this.currentUrl() === item.match || this.currentUrl().startsWith(item.match + '/');
+  }
+
+  mobileItemClass(item: NavItem): string {
+    return this.isActive(item) ? 'bg-pink-50 text-pink-700' : 'text-gray-900 hover:bg-gray-50';
   }
 
   get moreActive(): boolean {

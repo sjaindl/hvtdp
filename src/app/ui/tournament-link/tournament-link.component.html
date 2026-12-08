@@ -1,0 +1,19 @@
+@if (link.value(); as link) {
+  <a
+    [href]="link.url"
+    class="btn-secondary w-full sm:w-auto"
+    [attr.aria-label]="link.label + ': ' + link.name"
+  >
+    @if (link.live) {
+      <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
+        <span
+          class="absolute inline-flex h-full w-full rounded-full bg-pink-500 opacity-75 motion-safe:animate-ping"
+        ></span>
+        <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-pink-600"></span>
+      </span>
+    } @else {
+      <span class="material-icons text-xl" aria-hidden="true">emoji_events</span>
+    }
+    {{ link.label }}
+  </a>
+}

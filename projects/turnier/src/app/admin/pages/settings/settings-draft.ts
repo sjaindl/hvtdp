@@ -1,0 +1,141 @@
+import {
+  EventType,
+  Scoring,
+  Sport,
+  Tiebreaker,
+  TimelineItem,
+  TournamentStatus,
+} from '../../../tournament/tournament.model';
+import { AdminSnapshot, ClubEventSummary, SportPreset } from '../../admin.model';
+import { StageDraft } from './format-preview';
+
+export type Step = 'basis' | 'format' | 'wertung';
+
+/** The settings form: a plain object edited in place with ngModel by the step components. */
+export interface Draft {
+  name: string;
+  slug: string;
+  sport: Sport;
+  status: TournamentStatus;
+  date: string;
+  /** "09:30" */
+  startTime: string;
+  venue: string;
+  lead: string;
+  description: string;
+  livestreamUrl: string;
+  fields: { name: string }[];
+  matchDuration: number;
+  breakDuration: number;
+  usePots: boolean;
+  clubEvent: string;
+  scoring: Scoring;
+  tiebreakers: Tiebreaker[];
+  eventTypes: EventType[];
+  timeline: TimelineItem[];
+  stages: StageDraft[];
+}
+
+export const STEPS: { key: Step | 'teams' | 'auslosung' | 'spielplan'; label: string }[] = [
+  { key: 'basis', label: 'Basisdaten' },
+  { key: 'format', label: 'Format' },
+  { key: 'wertung', label: 'Wertung' },
+  { key: 'teams', label: 'Teams' },
+  { key: 'auslosung', label: 'Auslosung' },
+  { key: 'spielplan', label: 'Spielplan' },
+];
+
+export const SETTING_STEPS: Step[] = ['basis', 'format', 'wertung'];
+
+export const DEFAULT_STAGES: StageDraft[] = [
+  {
+    name: 'Gruppenphase',
+    type: 'groups',
+    groupCount: 2,
+    doubleRoundRobin: false,
+    advancePerGroup: 2,
+    advanceBest: 0,
+    thirdPlace: false,
+  },
+  {
+    name: 'KO-Phase',
+    type: 'knockout',
+    groupCount: 1,
+    doubleRoundRobin: false,
+    advancePerGroup: 0,
+    advanceBest: 0,
+    thirdPlace: false,
+  },
+];
+
+export const clone = <T>(value: T): T => structuredClone(value);
+
+export function emptyDraft(sport: Sport, preset: SportPreset | undefined): Draft {
+  return {
+    name: '',
+    slug: '',
+    sport,
+    status: 'draft',
+    date: '',
+    startTime: '09:00',
+    venue: '',
+    lead: '',
+    description: '',
+    livestreamUrl: '',
+    fields: [{ name: 'Feld 1' }],
+    matchDuration: 10,
+    breakDuration: 2,
+    usePots: true,
+    clubEvent: '',
+    scoring: clone(
+      preset?.scoring ?? {
+        pointsWin: 3,
+        pointsDraw: 1,
+        pointsLoss: 0,
+        drawsAllowed: true,
+        scoreUnit: 'Tore',
+        setsMode: false,
+      }
+    ),
+    tiebreakers: clone(preset?.tiebreakers ?? ['diff', 'scored', 'headToHead', 'lots']),
+    eventTypes: clone(preset?.eventTypes ?? []),
+    timeline: [],
+    stages: clone(DEFAULT_STAGES),
+  };
+}
+
+export function draftOf(snapshot: AdminSnapshot, clubEvents: ClubEventSummary[]): Draft {
+  const { tournament } = snapshot;
+  return {
+    name: tournament.name,
+    slug: tournament.slug,
+    sport: tournament.sport,
+    status: tournament.status,
+    date: tournament.date ?? '',
+    startTime: tournament.startTime?.slice(0, 5) ?? '',
+    venue: tournament.venue ?? '',
+    lead: tournament.lead ?? '',
+    description: tournament.description ?? '',
+    livestreamUrl: tournament.livestreamUrl ?? '',
+    fields: tournament.fields.map((name) => ({ name })),
+    matchDuration: tournament.matchDuration ?? 10,
+    breakDuration: tournament.breakDuration ?? 2,
+    usePots: tournament.usePots !== false,
+    clubEvent:
+      clubEvents.find((event) => event.slug === tournament.clubEvent?.slug)?.documentId ?? '',
+    scoring: clone(tournament.scoring),
+    tiebreakers: clone(tournament.tiebreakers),
+    eventTypes: clone(tournament.eventTypes),
+    timeline: clone(tournament.timeline),
+    stages: snapshot.stages.map((stage) => ({
+      id: stage.id,
+      name: stage.name,
+      type: stage.type,
+      groupCount: stage.groupCount ?? 1,
+      doubleRoundRobin: stage.doubleRoundRobin ?? false,
+      advancePerGroup: stage.advancePerGroup ?? 2,
+      advanceBest: stage.advanceBest ?? 0,
+      thirdPlace: stage.thirdPlace ?? false,
+    })),
+  };
+}

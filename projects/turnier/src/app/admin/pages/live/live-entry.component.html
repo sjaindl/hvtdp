@@ -1,0 +1,488 @@
+@let t = store.tournament();
+@let m = current();
+
+<ng-template #saveStatus>
+  @switch (store.saveState()) {
+    @case ('saving') {
+      <span class="flex items-center gap-1.5 text-xs font-semibold text-navy-100" role="status">
+        <span
+          class="h-2 w-2 rounded-full bg-yellow-400 motion-safe:animate-pulse"
+          aria-hidden="true"
+        ></span>
+        speichert …
+      </span>
+    }
+    @case ('saved') {
+      <span class="flex items-center gap-1.5 text-xs font-semibold text-navy-100" role="status">
+        <span class="h-2 w-2 rounded-full bg-green-500" aria-hidden="true"></span>
+        gespeichert
+      </span>
+    }
+    @case ('error') {
+      <span class="flex items-center gap-1.5 text-xs font-semibold text-pink-300" role="status">
+        <span class="h-2 w-2 rounded-full bg-pink-500" aria-hidden="true"></span>
+        nicht gespeichert
+      </span>
+    }
+  }
+</ng-template>
+
+<app-admin-page-header
+  class="block"
+  [class.max-lg:hidden]="!!match()"
+  [context]="t?.name ?? null"
+  title="Live-Erfassung"
+></app-admin-page-header>
+
+<div
+  class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:px-8 lg:py-8"
+  [class.px-safe-4]="!match()"
+  [class.py-5]="!match()"
+>
+  <section class="flex flex-col gap-3" [class.max-lg:hidden]="!!match()" aria-label="Spiele">
+    @if (fields().length > 1) {
+      <div
+        class="scrollbar-none scroll-fade -mx-4 flex gap-2 overflow-x-auto px-4"
+        role="group"
+        aria-label="Feld"
+      >
+        @for (name of fields(); track name) {
+          <button
+            type="button"
+            [class]="field() === name ? 'chip-active' : 'chip'"
+            [attr.aria-pressed]="field() === name"
+            (click)="field.set(name)"
+          >
+            {{ name }}
+          </button>
+        }
+      </div>
+    }
+
+    @for (entry of fieldMatches(); track entry.id) {
+      @let selected = m?.id === entry.id;
+      <a
+        [routerLink]="['/admin', store.id(), 'live', entry.id]"
+        class="card press flex flex-col gap-1.5 p-3.5 transition-colors"
+        [class]="
+          selected
+            ? 'border-2 border-pink-600'
+            : entry.status === 'finished'
+              ? 'opacity-60'
+              : 'hover:border-gray-300'
+        "
+        [attr.aria-current]="selected ? 'true' : null"
+      >
+        <span class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-gray-500">
+            {{ formatTime(entry.scheduledAt) }} · {{ entry.field }}
+          </span>
+          @switch (entry.status) {
+            @case ('live') {
+              <span class="badge gap-1.5 bg-pink-600 text-white">
+                <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                LIVE
+              </span>
+            }
+            @case ('finished') {
+              <span class="badge-neutral">Beendet</span>
+            }
+            @default {
+              @if (entry.id === nextId()) {
+                <span class="badge-pink">Als Nächstes</span>
+              }
+            }
+          }
+        </span>
+        <span class="flex items-center justify-between gap-3">
+          <span class="text-[15px] font-bold leading-5 text-gray-900">
+            {{ entry.home.label }} – {{ entry.away.label }}
+          </span>
+          <span class="shrink-0 text-base font-extrabold text-gray-900">
+            @if (entry.homeScore !== null && entry.awayScore !== null) {
+              {{ entry.homeScore }}:{{ entry.awayScore }}
+            } @else {
+              <span class="text-gray-400">–</span>
+            }
+          </span>
+        </span>
+      </a>
+    } @empty {
+      <p class="card p-6 text-center text-[15px] text-gray-500">
+        @if (store.drawn()) {
+          Keine Spiele auf diesem Feld.
+        } @else {
+          Noch kein Spielplan — erst auslosen.
+        }
+      </p>
+    }
+  </section>
+
+  <section [class.max-lg:hidden]="!match()" aria-label="Spiel erfassen">
+    @if (m) {
+      <div class="flex min-h-dvh flex-col bg-white lg:card lg:min-h-0 lg:overflow-hidden">
+        <div class="navy-glow text-white">
+          <div class="flex items-center gap-2 px-safe-2 pt-2 lg:hidden">
+            <a
+              [routerLink]="['/admin', store.id(), 'live']"
+              class="icon-btn h-11 w-11 hover:bg-white/10"
+              aria-label="Zurück zur Spielliste"
+            >
+              <span class="material-icons" aria-hidden="true">arrow_back</span>
+            </a>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="text-[17px] font-extrabold leading-tight">Live-Erfassung</span>
+              <span class="truncate text-xs text-navy-100">{{ context(m) }}</span>
+            </span>
+            <ng-container [ngTemplateOutlet]="saveStatus"></ng-container>
+          </div>
+          <div class="hidden justify-end px-5 pt-3 lg:flex">
+            <ng-container [ngTemplateOutlet]="saveStatus"></ng-container>
+          </div>
+
+          <div class="flex flex-col items-center gap-4 px-4 pb-6 pt-3">
+            <div class="flex items-center gap-3">
+              <span
+                class="text-[40px] font-extrabold tabular-nums leading-none"
+                aria-label="Spielzeit"
+                >{{ clockText(seconds()) }}</span
+              >
+              @if (m.status === 'live') {
+                <button
+                  type="button"
+                  class="icon-btn h-12 w-12 bg-white/12 hover:bg-white/20"
+                  [attr.aria-label]="running() ? 'Uhr anhalten' : 'Uhr starten'"
+                  [disabled]="store.busy()"
+                  (click)="toggleClock()"
+                >
+                  <span class="material-icons text-[28px]" aria-hidden="true">{{
+                    running() ? 'pause' : 'play_arrow'
+                  }}</span>
+                </button>
+              }
+              @if (t?.matchDuration; as duration) {
+                <span class="text-sm text-navy-100">von {{ duration }}:00</span>
+              }
+            </div>
+
+            <div
+              class="grid w-full max-w-xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2"
+            >
+              @for (side of sides; track side) {
+                @if (side === 'away') {
+                  <span class="pt-9 text-2xl font-bold text-navy-100" aria-hidden="true">:</span>
+                }
+                <div class="flex flex-col items-center gap-2">
+                  <span class="line-clamp-2 text-center text-[15px] font-bold leading-5">{{
+                    teamName(m, side)
+                  }}</span>
+                  <div class="flex items-center gap-2">
+                    @if (m.status !== 'scheduled') {
+                      <button
+                        type="button"
+                        class="icon-btn h-12 w-12 border-2 border-white/40 hover:bg-white/10"
+                        [attr.aria-label]="'Tor zurücknehmen: ' + teamName(m, side)"
+                        [disabled]="store.busy() || !(side === 'home' ? m.homeScore : m.awayScore)"
+                        (click)="minus(side)"
+                      >
+                        <span class="material-icons" aria-hidden="true">remove</span>
+                      </button>
+                    }
+                    <span
+                      class="min-w-10 text-center text-5xl font-extrabold tabular-nums"
+                      aria-live="polite"
+                      >{{ (side === 'home' ? m.homeScore : m.awayScore) ?? 0 }}</span
+                    >
+                    @if (m.status !== 'scheduled') {
+                      <button
+                        type="button"
+                        class="icon-btn h-12 w-12 bg-pink-600 hover:bg-pink-700"
+                        [attr.aria-label]="
+                          (goalType()?.label ?? 'Punkt') + ' für ' + teamName(m, side)
+                        "
+                        [disabled]="store.busy() || m.status === 'finished'"
+                        (click)="plus(side)"
+                      >
+                        <span class="material-icons" aria-hidden="true">add</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (setsMode() && m.status === 'live') {
+              <div
+                class="flex w-full max-w-xl flex-col items-center gap-2 rounded-2xl bg-white/8 p-3"
+              >
+                <span class="text-xs font-semibold text-pink-300">
+                  Satz {{ setNumber() }} · Legs
+                </span>
+                <div
+                  class="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"
+                >
+                  @for (side of sides; track side) {
+                    @if (side === 'away') {
+                      <span class="font-bold text-navy-100" aria-hidden="true">:</span>
+                    }
+                    <div class="flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        class="icon-btn h-11 w-11 border border-white/40"
+                        [attr.aria-label]="'Leg abziehen: ' + teamName(m, side)"
+                        [disabled]="store.busy()"
+                        (click)="leg(side, -1)"
+                      >
+                        <span class="material-icons" aria-hidden="true">remove</span>
+                      </button>
+                      <span class="min-w-8 text-center text-2xl font-extrabold tabular-nums">{{
+                        currentSet()?.[side] ?? 0
+                      }}</span>
+                      <button
+                        type="button"
+                        class="icon-btn h-11 w-11 bg-white/15"
+                        [attr.aria-label]="'Leg für ' + teamName(m, side)"
+                        [disabled]="store.busy()"
+                        (click)="leg(side, 1)"
+                      >
+                        <span class="material-icons" aria-hidden="true">add</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="btn min-h-10 border border-white/40 px-4 text-sm text-white hover:bg-white/10"
+                  [disabled]="store.busy()"
+                  (click)="closeSet()"
+                >
+                  Satz abschließen
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="flex flex-1 flex-col gap-4 p-4 lg:p-6">
+          @switch (m.status) {
+            @case ('scheduled') {
+              <div class="flex flex-1 flex-col items-center justify-center gap-3 py-8 text-center">
+                <p class="text-[15px] text-gray-600">
+                  Anstoß {{ formatTime(m.scheduledAt) }} · {{ m.field }}
+                </p>
+                <button
+                  type="button"
+                  class="btn-primary min-h-16 px-10 text-lg"
+                  [disabled]="store.busy() || !m.home.team || !m.away.team"
+                  (click)="start()"
+                >
+                  <span class="material-icons text-2xl" aria-hidden="true">play_arrow</span>
+                  Spiel starten
+                </button>
+                @if (!m.home.team || !m.away.team) {
+                  <p class="text-[13px] text-gray-500">Die Teams stehen noch nicht fest.</p>
+                }
+              </div>
+            }
+            @default {
+              @if (eventTypes().length && m.status === 'live') {
+                <div
+                  class="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1"
+                  role="group"
+                  aria-label="Team"
+                >
+                  @for (side of sides; track side) {
+                    <button
+                      type="button"
+                      class="press min-h-12 truncate rounded-lg px-3 text-[15px] font-semibold transition-colors"
+                      [class]="
+                        side === this.side() ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+                      "
+                      [attr.aria-pressed]="side === this.side()"
+                      (click)="this.side.set(side)"
+                    >
+                      {{ teamName(m, side) }}
+                    </button>
+                  }
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  @for (type of eventTypes(); track type.key) {
+                    <button
+                      type="button"
+                      class="card press flex min-h-16 flex-col items-center justify-center gap-1 p-2.5 text-[15px] font-bold text-gray-900 transition-colors hover:border-gray-300"
+                      [disabled]="store.busy()"
+                      (click)="openPicker(type)"
+                    >
+                      <span
+                        class="material-icons text-[22px]"
+                        [style.color]="type.color"
+                        aria-hidden="true"
+                        >{{ type.icon || 'star' }}</span
+                      >
+                      {{ type.label }}
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (events().length) {
+                <ol class="card divide-y divide-gray-100 px-3" aria-label="Ereignisse">
+                  @for (event of events(); track event.id; let first = $first) {
+                    @let type = eventType(event.type);
+                    <li class="flex items-center gap-3 py-2.5">
+                      <span class="w-7 text-sm font-semibold text-gray-500">{{
+                        event.minute !== null ? event.minute + "'" : ''
+                      }}</span>
+                      <span
+                        class="material-icons text-xl"
+                        [style.color]="type?.color"
+                        aria-hidden="true"
+                        >{{ type?.icon || 'star' }}</span
+                      >
+                      <span class="flex min-w-0 flex-1 flex-col">
+                        <span class="truncate text-[15px] font-semibold text-gray-900">
+                          {{ type?.label ?? event.type
+                          }}{{ event.player ? ' · ' + event.player : '' }}
+                        </span>
+                        <span class="text-[13px] text-gray-500">{{ teamName(m, event.side) }}</span>
+                      </span>
+                      <button
+                        type="button"
+                        class="icon-btn h-11 w-11"
+                        [class]="first ? 'text-pink-600' : 'text-gray-400'"
+                        [attr.aria-label]="
+                          'Rückgängig: ' +
+                          (type?.label ?? event.type) +
+                          (event.player ? ' ' + event.player : '')
+                        "
+                        [disabled]="store.busy()"
+                        (click)="undo(event)"
+                      >
+                        <span class="material-icons text-xl" aria-hidden="true">undo</span>
+                      </button>
+                    </li>
+                  }
+                </ol>
+              }
+
+              <div
+                class="sticky bottom-0 -mx-4 mt-auto grid grid-cols-2 gap-3 border-t border-gray-100 bg-white px-safe-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-0 lg:px-0 lg:pb-0"
+              >
+                @if (m.status === 'live') {
+                  <button
+                    type="button"
+                    class="btn whitespace-nowrap border border-gray-200 bg-white px-3 text-gray-900 hover:border-gray-400"
+                    [disabled]="store.busy()"
+                    (click)="toggleClock()"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">{{
+                      running() ? 'timer' : 'play_arrow'
+                    }}</span>
+                    {{ running() ? 'Halbzeit' : 'Weiter' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-primary whitespace-nowrap px-3"
+                    [disabled]="store.busy()"
+                    (click)="finish()"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">flag</span>
+                    Spiel beenden
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn whitespace-nowrap border border-gray-200 bg-white px-3 text-gray-900 hover:border-gray-400"
+                    [disabled]="store.busy()"
+                    (click)="reopen()"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">lock_open</span>
+                    Wieder öffnen
+                  </button>
+                  <button
+                    type="button"
+                    class="btn whitespace-nowrap border border-gray-200 bg-white px-3 text-gray-900 hover:border-gray-400"
+                    (click)="editing.set(true)"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">edit</span>
+                    Bearbeiten
+                  </button>
+                }
+              </div>
+            }
+          }
+        </div>
+      </div>
+    } @else if (match()) {
+      <p class="card m-4 p-6 text-center text-[15px] text-gray-500">
+        Dieses Spiel gibt es nicht mehr.
+      </p>
+    } @else {
+      <div class="card hidden flex-col items-center justify-center gap-2 p-10 text-center lg:flex">
+        <span class="material-icons text-4xl text-gray-300" aria-hidden="true">sports</span>
+        <p class="text-[15px] text-gray-500">Wähle links ein Spiel.</p>
+      </div>
+    }
+  </section>
+</div>
+
+@if (picking(); as type) {
+  @if (m) {
+    <app-admin-sheet
+      [title]="type.label + ' für ' + teamName(m, side())"
+      [subtitle]="pickerSubtitle()"
+      [icon]="type.icon || 'star'"
+      [iconColor]="type.color"
+      (closed)="picking.set(null)"
+    >
+      @if (players(side()).length) {
+        <div class="grid grid-cols-2 gap-2">
+          @for (player of players(side()); track $index) {
+            @let selected = pickedPlayer() === player.name;
+            <button
+              type="button"
+              class="press flex min-h-13 items-center gap-2.5 rounded-xl border px-3 text-left text-[15px] font-semibold text-gray-900"
+              [class]="
+                selected ? 'border-2 border-pink-600 bg-pink-50' : 'border-gray-200 bg-gray-50'
+              "
+              [attr.aria-pressed]="selected"
+              (click)="pickedPlayer.set(selected ? null : player.name)"
+            >
+              @if (player.number !== null) {
+                <span class="w-6 text-sm font-bold text-gray-500">{{ player.number }}</span>
+              }
+              <span class="truncate">{{ player.name }}</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="rounded-xl bg-gray-50 px-4 py-4 text-sm text-gray-500">
+          Für dieses Team sind keine Spieler eingetragen.
+        </p>
+      }
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          class="btn whitespace-nowrap border border-gray-200 bg-white px-3 text-gray-900 hover:border-gray-400"
+          (click)="saveEvent(null)"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">person_off</span>
+          Ohne Spieler
+        </button>
+        <button
+          type="button"
+          class="btn-primary"
+          [disabled]="!pickedPlayer()"
+          (click)="saveEvent(pickedPlayer())"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">check</span>
+          Speichern
+        </button>
+      </div>
+    </app-admin-sheet>
+  }
+}
+
+@if (editing() && m) {
+  <app-match-edit-sheet [match]="m" (closed)="editing.set(false)"></app-match-edit-sheet>
+}

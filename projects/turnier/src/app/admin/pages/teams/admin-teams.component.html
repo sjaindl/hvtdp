@@ -1,0 +1,263 @@
+@let t = store.tournament();
+@let d = draft();
+
+<app-admin-page-header [context]="t?.name ?? null" title="Teams & Spieler">
+  @if (t?.clubEvent) {
+    <button
+      type="button"
+      class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+      [disabled]="store.busy() || drawStarted()"
+      (click)="importRegistrations()"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">download</span>
+      Aus Anmeldungen importieren
+    </button>
+  }
+  <button
+    type="button"
+    class="btn-primary min-h-11 px-5"
+    [disabled]="drawStarted()"
+    (click)="open(null)"
+  >
+    <span class="material-icons text-xl" aria-hidden="true">add</span>
+    Team hinzufügen
+  </button>
+</app-admin-page-header>
+
+<div class="flex flex-col gap-4 px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8">
+  @if (drawStarted()) {
+    <p class="flex items-start gap-2 rounded-xl bg-navy-50 px-4 py-3 text-sm text-gray-700">
+      <span class="material-icons text-lg text-navy-700" aria-hidden="true">info</span>
+      Die Auslosung läuft oder ist bestätigt: Namen und Spieler lassen sich ändern, Teams
+      hinzufügen, löschen oder in einen anderen Topf legen erst nach dem Zurücksetzen der Auslosung.
+    </p>
+  }
+
+  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section
+      class="card overflow-hidden"
+      [class.max-xl:hidden]="selected() !== null"
+      aria-label="Teams"
+    >
+      <div class="grid grid-cols-[minmax(0,1fr)_150px] gap-3 border-b border-gray-100 p-4">
+        <div>
+          <label class="form-label" for="team-search">Suche</label>
+          <div class="relative">
+            <input
+              id="team-search"
+              class="form-input pr-10"
+              type="search"
+              placeholder="Team suchen …"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)"
+            />
+            <span
+              class="material-icons pointer-events-none absolute right-3 top-3 text-xl text-gray-400"
+              aria-hidden="true"
+              >search</span
+            >
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="team-pot">Topf</label>
+          <select
+            id="team-pot"
+            class="form-select"
+            [ngModel]="potFilter()"
+            (ngModelChange)="potFilter.set($event)"
+          >
+            <option value="">Alle Töpfe</option>
+            @for (pot of pots(); track pot) {
+              <option [value]="pot">Topf {{ pot }}</option>
+            }
+            <option value="none">Ohne Topf</option>
+          </select>
+        </div>
+      </div>
+
+      @if (teams().length) {
+        <ul class="divide-y divide-gray-100">
+          @for (team of filtered(); track team.id) {
+            <li>
+              <button
+                type="button"
+                class="press flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50"
+                [class.bg-pink-50]="selected() === team.id"
+                [attr.aria-current]="selected() === team.id ? 'true' : null"
+                (click)="open(team)"
+              >
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="truncate text-base font-bold text-gray-900">{{ team.name }}</span>
+                  <span class="text-[13px] text-gray-500">{{ meta(team) }}</span>
+                </span>
+                <span class="material-icons text-xl text-gray-400" aria-hidden="true"
+                  >chevron_right</span
+                >
+              </button>
+            </li>
+          } @empty {
+            <li class="px-4 py-8 text-center text-[15px] text-gray-500">Kein Team gefunden.</li>
+          }
+        </ul>
+        <p class="border-t border-gray-100 px-4 py-3 text-[13px] text-gray-500">
+          {{ teams().length }} Teams
+        </p>
+      } @else {
+        <div class="p-6">
+          <app-empty-state
+            icon="groups"
+            title="Noch keine Teams"
+            text="Füge Teams hinzu oder übernimm die Anmeldungen der Veranstaltung."
+          ></app-empty-state>
+        </div>
+      }
+    </section>
+
+    @if (selected() !== null) {
+      <section
+        class="card flex flex-col gap-4 p-5 lg:p-6"
+        aria-labelledby="team-editor-title"
+        animate.enter="animate-fade-in"
+      >
+        <div class="flex items-start gap-2">
+          <button
+            type="button"
+            class="icon-btn -ml-2 h-10 w-10 shrink-0 xl:hidden"
+            aria-label="Zurück zur Liste"
+            (click)="closeEditor()"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="flex min-w-0 flex-col">
+            <h2 id="team-editor-title" class="truncate text-[22px] font-extrabold text-gray-900">
+              {{ current()?.name ?? 'Neues Team' }}
+            </h2>
+            @if (current(); as team) {
+              <span class="text-[13px] text-gray-500">{{ meta(team) }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-[minmax(0,1fr)_110px] gap-3">
+          <div>
+            <label class="form-label" for="team-name">Teamname</label>
+            <input id="team-name" class="form-input" [(ngModel)]="d.name" autocomplete="off" />
+          </div>
+          <div>
+            <label class="form-label" for="team-short">Kürzel</label>
+            <input
+              id="team-short"
+              class="form-input"
+              [(ngModel)]="d.shortName"
+              maxlength="5"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="form-label" for="team-pot-edit">Lostopf</label>
+            <select
+              id="team-pot-edit"
+              class="form-select"
+              [(ngModel)]="d.pot"
+              [disabled]="drawStarted()"
+            >
+              <option [ngValue]="null">Kein Topf</option>
+              @for (pot of pots(); track pot) {
+                <option [ngValue]="pot">Topf {{ pot }}{{ pot === 1 ? ' · gesetzt' : '' }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="team-contact">Kontakt</label>
+            <input
+              id="team-contact"
+              type="email"
+              class="form-input"
+              [(ngModel)]="d.contact"
+              placeholder="E-Mail (nicht öffentlich)"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <h3 class="text-base font-bold text-gray-900">Spieler ({{ d.players.length }})</h3>
+          <button type="button" class="chip" (click)="addPlayer()">
+            <span class="material-icons mr-1 text-lg" aria-hidden="true">add</span>
+            Spieler
+          </button>
+        </div>
+        <ul class="flex flex-col gap-2">
+          @for (player of d.players; track $index; let i = $index) {
+            <li class="flex items-center gap-2 rounded-xl bg-gray-50 p-1.5">
+              <input
+                type="number"
+                min="0"
+                class="form-input min-h-10 w-16 bg-white px-2 text-center font-semibold"
+                [(ngModel)]="player.number"
+                [attr.aria-label]="'Nummer von Spieler ' + (i + 1)"
+              />
+              <input
+                class="form-input min-h-10 flex-1 border-transparent bg-transparent font-semibold shadow-none focus:bg-white"
+                [(ngModel)]="player.name"
+                placeholder="Name"
+                [attr.aria-label]="'Name von Spieler ' + (i + 1)"
+              />
+              <button
+                type="button"
+                class="icon-btn h-10 w-10 shrink-0 text-gray-500"
+                [attr.aria-label]="(player.name || 'Spieler') + ' entfernen'"
+                (click)="removePlayer(i)"
+              >
+                <span class="material-icons text-xl" aria-hidden="true">close</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="rounded-xl bg-gray-50 px-4 py-5 text-center text-sm text-gray-500">
+              Noch keine Spieler. Sie erscheinen bei der Live-Erfassung zur Auswahl.
+            </li>
+          }
+        </ul>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          @if (current()) {
+            <button
+              type="button"
+              class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+              [disabled]="store.busy() || drawStarted()"
+              (click)="remove()"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">delete</span>
+              Löschen
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+              (click)="closeEditor()"
+            >
+              Abbrechen
+            </button>
+          }
+          <button
+            type="button"
+            class="btn-primary min-h-11 px-5"
+            [disabled]="store.busy()"
+            (click)="save()"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">check</span>
+            Speichern
+          </button>
+        </div>
+      </section>
+    } @else {
+      <section
+        class="card hidden flex-col items-center justify-center gap-2 p-10 text-center xl:flex"
+      >
+        <span class="material-icons text-4xl text-gray-300" aria-hidden="true">touch_app</span>
+        <p class="text-[15px] text-gray-500">Wähle ein Team, um es zu bearbeiten.</p>
+      </section>
+    }
+  </div>
+</div>

@@ -9,6 +9,7 @@ import { ClubEvent } from '../shared/page';
 import { ErrorUtil } from '../shared/utils/error.util';
 import { formatPrice } from '../shared/utils/price.util';
 import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
+import { TournamentLinkComponent } from '../ui/tournament-link/tournament-link.component';
 import { ZoomableDirective } from '../ui/image-viewer/zoomable.directive';
 import { ToastService } from '../ui/toast/toast.service';
 
@@ -23,7 +24,7 @@ const PHONE = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]*$/;
   templateUrl: './club-event.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, EmptyStateComponent, ZoomableDirective],
+  imports: [ReactiveFormsModule, EmptyStateComponent, ZoomableDirective, TournamentLinkComponent],
 })
 export class ClubEventComponent implements OnInit {
   private formBuilder = inject(FormBuilder);

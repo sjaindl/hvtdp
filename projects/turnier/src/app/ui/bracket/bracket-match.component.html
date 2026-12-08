@@ -1,0 +1,43 @@
+@let m = match();
+<div
+  class="overflow-hidden rounded-xl"
+  [class]="
+    m.status === 'live' ? 'card-highlight' : 'border border-gray-200 dark:border-dark-border'
+  "
+>
+  @for (side of sides; track side) {
+    @let won = winner() === side;
+    @let score = side === 'home' ? m.homeScore : m.awayScore;
+    <div
+      class="flex h-10 items-center justify-between gap-2.5 px-3"
+      [class]="won ? 'bg-pink-50' : 'bg-white'"
+      [class.border-b]="side === 'home'"
+      [class.border-gray-100]="side === 'home'"
+    >
+      <span
+        class="min-w-0 truncate text-sm"
+        [class]="
+          won
+            ? 'font-bold text-gray-900'
+            : winner()
+              ? 'text-gray-500'
+              : m[side].team
+                ? 'text-gray-800'
+                : 'italic text-gray-500'
+        "
+        >{{ m[side].label }}</span
+      >
+      <span
+        class="text-[15px] font-extrabold tabular-nums"
+        [class]="won ? 'text-pink-600' : m.status === 'live' ? 'text-gray-900' : 'text-gray-400'"
+        >{{ m.status === 'scheduled' || score === null ? '–' : score }}</span
+      >
+    </div>
+  }
+  <div
+    class="bg-gray-50 px-3 py-1.5 text-[11px] font-semibold"
+    [class]="m.status === 'live' ? 'text-pink-600' : 'text-gray-500'"
+  >
+    {{ meta() }}
+  </div>
+</div>

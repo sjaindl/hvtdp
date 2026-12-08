@@ -1,0 +1,188 @@
+@let t = store.tournament();
+
+<app-admin-page-header [context]="t?.name ?? null" title="Spielplan">
+  @if (store.drawn()) {
+    <button
+      type="button"
+      class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+      [disabled]="store.busy() || store.started()"
+      [title]="
+        store.started() ? 'Es wurden schon Spiele gestartet; ändere die Zeiten einzeln.' : ''
+      "
+      (click)="reschedule()"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">sync</span>
+      Neu erzeugen
+    </button>
+  }
+</app-admin-page-header>
+
+<div class="flex flex-col gap-5 px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8">
+  @if (store.drawn()) {
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div
+        class="scrollbar-none scroll-fade -mx-4 flex gap-2 overflow-x-auto px-4"
+        role="group"
+        aria-label="Stufe"
+      >
+        <button
+          type="button"
+          [class]="stageFilter() === null ? 'chip-active' : 'chip'"
+          [attr.aria-pressed]="stageFilter() === null"
+          (click)="stageFilter.set(null)"
+        >
+          Alle
+        </button>
+        @for (stage of stages(); track stage.id) {
+          <button
+            type="button"
+            [class]="stageFilter() === stage.id ? 'chip-active' : 'chip'"
+            [attr.aria-pressed]="stageFilter() === stage.id"
+            (click)="stageFilter.set(stage.id)"
+          >
+            {{ stage.name }}
+          </button>
+        }
+      </div>
+      <p class="hidden text-[13px] text-gray-500 md:block">
+        Zeiten und Ergebnisse über „Bearbeiten“ ändern
+      </p>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div
+        class="hidden grid-cols-[64px_72px_120px_minmax(0,1fr)_88px_96px_136px] items-center gap-3 border-b border-gray-100 bg-gray-50 px-5 py-3 text-xs font-semibold text-gray-500 lg:grid"
+        aria-hidden="true"
+      >
+        <span>Zeit</span>
+        <span>Feld</span>
+        <span>Runde</span>
+        <span>Begegnung</span>
+        <span>Ergebnis</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+      <ul class="divide-y divide-gray-100">
+        @for (match of matches(); track match.id) {
+          <li
+            class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 lg:grid-cols-[64px_72px_120px_minmax(0,1fr)_88px_96px_136px] lg:px-5"
+            [class.bg-pink-50]="match.status === 'live'"
+          >
+            <span class="flex items-center gap-2 text-[13px] text-gray-500 lg:contents">
+              <span class="text-[15px] font-bold text-gray-900">{{
+                formatTime(match.scheduledAt)
+              }}</span>
+              <span class="font-semibold lg:text-sm lg:text-gray-900">{{ match.field }}</span>
+              <span class="lg:text-sm">{{ round(match) }}</span>
+            </span>
+            <span
+              class="row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 text-[15px] font-semibold text-gray-900 lg:row-start-auto"
+            >
+              <span class="truncate" [class.text-gray-500]="!match.home.team">{{
+                match.home.label
+              }}</span>
+              <span class="text-gray-400" aria-hidden="true">–</span>
+              <span class="truncate" [class.text-gray-500]="!match.away.team">{{
+                match.away.label
+              }}</span>
+            </span>
+            <span
+              class="row-start-2 justify-self-end text-base font-extrabold text-gray-900 lg:row-start-auto lg:justify-self-start"
+              >{{ score(match) }}</span
+            >
+            <span
+              class="col-start-2 row-start-1 justify-self-end lg:col-start-auto lg:row-start-auto lg:justify-self-start"
+            >
+              @switch (match.status) {
+                @case ('live') {
+                  <span class="badge gap-1.5 bg-pink-600 text-white">
+                    <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                    LIVE
+                  </span>
+                }
+                @case ('finished') {
+                  <span class="flex items-center gap-1">
+                    <span class="badge-neutral">Beendet</span>
+                    <button
+                      type="button"
+                      class="icon-btn h-9 w-9 text-gray-500 lg:hidden"
+                      [attr.aria-label]="
+                        'Spiel ' + match.home.label + ' – ' + match.away.label + ' bearbeiten'
+                      "
+                      (click)="editing.set(match.id)"
+                    >
+                      <span class="material-icons text-lg" aria-hidden="true">edit</span>
+                    </button>
+                  </span>
+                }
+                @default {
+                  <span class="badge-pink">Geplant</span>
+                }
+              }
+            </span>
+            <span
+              class="col-span-2 flex justify-end gap-2 lg:col-span-1"
+              [class.max-lg:hidden]="match.status === 'finished'"
+            >
+              @switch (match.status) {
+                @case ('live') {
+                  <a
+                    [routerLink]="['/admin', store.id(), 'live', match.id]"
+                    class="btn-primary min-h-10 px-4 text-[15px]"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">sports</span>
+                    Erfassen
+                  </a>
+                }
+                @case ('finished') {
+                  <button
+                    type="button"
+                    class="btn min-h-10 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+                    (click)="editing.set(match.id)"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">edit</span>
+                    Bearbeiten
+                  </button>
+                }
+                @default {
+                  <button
+                    type="button"
+                    class="icon-btn h-10 w-10 text-gray-500"
+                    [attr.aria-label]="
+                      'Spiel ' + match.home.label + ' – ' + match.away.label + ' bearbeiten'
+                    "
+                    (click)="editing.set(match.id)"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn min-h-10 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
+                    [disabled]="store.busy() || !ready(match)"
+                    [title]="ready(match) ? '' : 'Die Teams stehen noch nicht fest.'"
+                    (click)="start(match)"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">play_arrow</span>
+                    Starten
+                  </button>
+                }
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  } @else {
+    <app-empty-state
+      icon="calendar_month"
+      title="Noch kein Spielplan"
+      text="Der Spielplan entsteht, wenn die Auslosung bestätigt wird."
+    >
+      <a [routerLink]="['/admin', store.id(), 'auslosung']" class="btn-primary">Zur Auslosung</a>
+    </app-empty-state>
+  }
+</div>
+
+@if (editMatch(); as match) {
+  <app-match-edit-sheet [match]="match" (closed)="editing.set(null)"></app-match-edit-sheet>
+}

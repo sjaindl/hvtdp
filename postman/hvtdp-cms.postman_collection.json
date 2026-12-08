@@ -2900,6 +2900,716 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Turnierplaner",
+      "description": "Tournaments of spielplan.hvtdpstainz.at (Strapi `src/api/tournament*`, engine in `src/utils/tournament`). The website reads one snapshot per tournament (`GET /api/tournaments/:slug/live`) and listens to `GET /api/tournaments/:slug/stream` (Server-Sent Events, `event: update` with the new version; check with `curl -N {{baseUrl}}/api/tournaments/<slug>/stream`). Everything else needs a Turnier-Admin login. Requests marked \"local only\" change data.",
+      "item": [
+        {
+          "name": "Tournaments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments?sort=date:desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "date:desc"
+                }
+              ]
+            },
+            "description": "Public tournaments (drafts are never listed), newest first."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test('No drafts', () => data.forEach((t) => pm.expect(t.status).to.not.equal('draft')));",
+                  "pm.test('No private fields', () => data.forEach((t) => pm.expect(t).to.not.have.property('seed')));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Drafts are hidden",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments?filters[status][$eq]=draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments"
+              ],
+              "query": [
+                {
+                  "key": "filters[status][$eq]",
+                  "value": "draft"
+                }
+              ]
+            },
+            "description": "Filtering for drafts without login returns nothing."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Empty', () => pm.expect(pm.response.json().data).to.have.length(0));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tournaments of an event page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments?filters[clubEvent][slug][$eq]={{eventSlug}}&fields[0]=slug&fields[1]=name&fields[2]=status&fields[3]=date&sort[0]=date:desc&pagination[pageSize]=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments"
+              ],
+              "query": [
+                {
+                  "key": "filters[clubEvent][slug][$eq]",
+                  "value": "{{eventSlug}}"
+                },
+                {
+                  "key": "fields[0]",
+                  "value": "slug"
+                },
+                {
+                  "key": "fields[1]",
+                  "value": "name"
+                },
+                {
+                  "key": "fields[2]",
+                  "value": "status"
+                },
+                {
+                  "key": "fields[3]",
+                  "value": "date"
+                },
+                {
+                  "key": "sort[0]",
+                  "value": "date:desc"
+                },
+                {
+                  "key": "pagination[pageSize]",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "The club site's \"Live-Spielplan\" button on an event page (`TournamentLinkService`): the newest tournaments linked to the club event, it links the first unfinished one (or one finished in the last 30 days)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Only the requested fields', () => data.forEach((t) => pm.expect(t).to.have.all.keys('id', 'documentId', 'slug', 'name', 'status', 'date')));",
+                  "pm.test('No drafts', () => data.forEach((t) => pm.expect(t.status).to.not.equal('draft')));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tournaments of the Hallenturnier page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments?filters[slug][$startsWith]=hallenturnier-&fields[0]=slug&fields[1]=name&fields[2]=status&fields[3]=date&sort[0]=date:desc&pagination[pageSize]=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments"
+              ],
+              "query": [
+                {
+                  "key": "filters[slug][$startsWith]",
+                  "value": "hallenturnier-"
+                },
+                {
+                  "key": "fields[0]",
+                  "value": "slug"
+                },
+                {
+                  "key": "fields[1]",
+                  "value": "name"
+                },
+                {
+                  "key": "fields[2]",
+                  "value": "status"
+                },
+                {
+                  "key": "fields[3]",
+                  "value": "date"
+                },
+                {
+                  "key": "sort[0]",
+                  "value": "date:desc"
+                },
+                {
+                  "key": "pagination[pageSize]",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "The Hallenturnier page is no club event: its button finds the tournaments by slug (\"hallenturnier-2027\")."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Only the requested fields', () => data.forEach((t) => pm.expect(t).to.have.all.keys('id', 'documentId', 'slug', 'name', 'status', 'date')));",
+                  "pm.test('No drafts', () => data.forEach((t) => pm.expect(t.status).to.not.equal('draft')));",
+                  "pm.test('Slug prefix', () => data.forEach((t) => pm.expect(t.slug).to.match(/^hallenturnier-/)));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Live snapshot",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/{{tournamentSlug}}/live",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "{{tournamentSlug}}",
+                "live"
+              ]
+            },
+            "description": "Everything the Turnierplaner shows for `{{tournamentSlug}}`: tournament, teams, stages with draw and computed tables, matches with placeholders, statistics and the `version` the stream announces. 404 for unknown slugs and drafts."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Found or unknown', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+                  "if (pm.response.code === 200) {",
+                  "  const live = pm.response.json();",
+                  "  pm.test('Snapshot shape', () => {",
+                  "    pm.expect(live).to.include.keys('version', 'tournament', 'teams', 'stages', 'matches', 'stats');",
+                  "    pm.expect(live.tournament.slug).to.equal(pm.environment.get('tournamentSlug'));",
+                  "    pm.expect(live.tournament.scoring).to.include.keys('pointsWin', 'scoreUnit');",
+                  "  });",
+                  "  pm.test('Team contacts are not public', () => live.teams.forEach((team) => pm.expect(team).to.not.have.property('contact')));",
+                  "  pm.test('Only revealed lots', () => live.stages.forEach((stage) => stage.draw && pm.expect(stage.draw.sequence.length).to.equal(stage.draw.revealed)));",
+                  "  pm.test('Every match side has a label', () => live.matches.forEach((match) => pm.expect(match.home.label).to.be.a('string')));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Unknown tournament → 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/gibt-es-nicht/live",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "gibt-es-nicht",
+                "live"
+              ]
+            },
+            "description": "Unknown slugs are 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Teams are not public",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournament-teams",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournament-teams"
+              ]
+            },
+            "description": "Teams, stages, groups and matches are only readable through the live snapshot (no contacts) or with the Turnier-Admin role."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Forbidden', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Draw needs a login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/x/draw/next",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "x",
+                "draw",
+                "next"
+              ]
+            },
+            "description": "Admin actions without a token are refused.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Forbidden', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Overview needs a login",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "overview"
+              ]
+            },
+            "description": "The admin list (drafts included) is not public."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Admin login (local only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/local",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "local"
+              ]
+            },
+            "description": "Login of a Turnier-Admin account (`turnierAdminEmail`/`turnierAdminPassword`, set them in the environment); stores the JWT in `turnierJwt` for the following requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{turnierAdminEmail}}\",\n  \"password\": \"{{turnierAdminPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('turnierJwt', pm.response.json().jwt);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Sport templates (local only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/presets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "presets"
+              ]
+            },
+            "description": "Scoring, tiebreakers and event types per sport for the admin wizard."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('All sports', () => pm.expect(body.presets).to.include.keys('football', 'darts', 'boccia', 'other'));",
+                  "pm.test('Tiebreakers', () => pm.expect(body.tiebreakers).to.include('headToHead'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Admin overview (local only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "overview"
+              ]
+            },
+            "description": "All tournaments, drafts too, with team and match counts for the admin list (`/admin`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Counts', () => data.forEach((t) => pm.expect(t).to.include.keys('documentId', 'slug', 'status', 'teams', 'matches', 'finished', 'live')));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Admin snapshot (local only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/{{tournamentId}}/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "{{tournamentId}}",
+                "admin"
+              ]
+            },
+            "description": "Snapshot of `{{tournamentId}}` (documentId) including drafts, the whole draw and team contacts."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const live = pm.response.json();",
+                  "pm.test('Snapshot shape', () => pm.expect(live).to.include.keys('tournament', 'teams', 'stages', 'matches', 'stats'));",
+                  "if (live.matches.length) pm.environment.set('tournamentMatchId', live.matches[0].id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Draw: next lot (local only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/{{tournamentId}}/draw/next",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "{{tournamentId}}",
+                "draw",
+                "next"
+              ]
+            },
+            "description": "Reveals the next lot of a running draw (409 without an open draw). Other draw actions: `POST …/draw` `{ mode: 'live' | 'instant' }`, `…/draw/undo`, `…/draw/swap` `{ a, b }`, `…/draw/confirm`, `DELETE …/draw`, `POST …/schedule`, `POST …/import-registrations`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Revealed or no open draw', () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));",
+                  "if (pm.response.code === 200) pm.test('Sequence', () => pm.expect(pm.response.json().revealed).to.be.at.most(pm.response.json().sequence.length));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Match: add a goal (local only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournament-matches/{{tournamentMatchId}}/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournament-matches",
+                "{{tournamentMatchId}}",
+                "events"
+              ]
+            },
+            "description": "Records a goal for the home side of `{{tournamentMatchId}}` (set by the admin snapshot); the server changes the score and starts the match. Undo with `DELETE …/events/:eventId`; clock: `POST …/clock` `{ action: 'start' | 'pause' | 'reset' }`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"goal\",\n  \"side\": \"home\",\n  \"player\": \"Postman Test\",\n  \"minute\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const match = pm.response.json().data;",
+                  "pm.test('Live with the event', () => {",
+                  "  pm.expect(match.status).to.equal('live');",
+                  "  pm.expect(match.events.at(-1).player).to.equal('Postman Test');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     }
   ]
 }

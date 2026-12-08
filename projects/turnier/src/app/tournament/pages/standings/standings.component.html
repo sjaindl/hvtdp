@@ -1,0 +1,80 @@
+@if (groupStages().length || knockoutStages().length) {
+  <div class="page-container flex flex-col gap-8 pb-12 pt-4 lg:pt-8">
+    @if (groupStages().length && knockoutStages().length) {
+      <div class="flex gap-2 lg:hidden" appSlidingIndicator role="group" aria-label="Phase wählen">
+        <button
+          type="button"
+          [class]="phase() === 'groups' ? 'chip-active' : 'chip'"
+          [attr.aria-pressed]="phase() === 'groups'"
+          (click)="phase.set('groups')"
+        >
+          Gruppen
+        </button>
+        <button
+          type="button"
+          [class]="phase() === 'knockout' ? 'chip-active' : 'chip'"
+          [attr.aria-pressed]="phase() === 'knockout'"
+          (click)="phase.set('knockout')"
+        >
+          KO-Phase
+        </button>
+      </div>
+    }
+
+    @for (stage of groupStages(); track stage.id) {
+      <div class="flex flex-col gap-4" [class.max-lg:hidden]="phase() !== 'groups'">
+        <div class="grid gap-x-6 gap-y-8 lg:grid-cols-2">
+          @for (group of stage.groups; track group.id) {
+            <section class="flex flex-col gap-3" [attr.aria-label]="group.name">
+              <div class="flex items-baseline justify-between gap-3">
+                <h2 class="text-xl font-bold text-gray-900">{{ group.name }}</h2>
+                <span class="text-[13px] text-gray-500">{{ roundsText(group.id) }}</span>
+              </div>
+              <app-group-table [rows]="group.rows" [qualify]="qualify(stage.id)"></app-group-table>
+            </section>
+          }
+          @if (stage.best; as best) {
+            <section class="flex flex-col gap-3" [attr.aria-label]="bestTitle(best.rank)">
+              <div class="flex items-baseline justify-between gap-3">
+                <h2 class="text-xl font-bold text-gray-900">{{ bestTitle(best.rank) }}</h2>
+                <span class="text-[13px] text-gray-500"
+                  >{{ best.count }} {{ best.count === 1 ? 'kommt' : 'kommen' }} weiter</span
+                >
+              </div>
+              <app-group-table
+                [rows]="best.rows"
+                [qualify]="best.count"
+                [best]="true"
+              ></app-group-table>
+            </section>
+          }
+        </div>
+        <p class="flex items-center gap-2 text-[13px] text-gray-500">
+          @if (qualify(stage.id)) {
+            <span class="h-3 w-3 shrink-0 rounded-[3px] bg-pink-600" aria-hidden="true"></span>
+          }
+          {{ legend() }}
+        </p>
+      </div>
+    }
+
+    @for (stage of knockoutStages(); track stage.id) {
+      <section
+        class="flex flex-col gap-4"
+        [class.max-lg:hidden]="phase() !== 'knockout'"
+        [attr.aria-label]="stage.name"
+      >
+        <h2 class="text-xl font-bold text-gray-900">{{ stage.name }}</h2>
+        <app-bracket [stage]="stage"></app-bracket>
+      </section>
+    }
+  </div>
+} @else {
+  <div class="page-container py-10">
+    <app-empty-state
+      icon="leaderboard"
+      title="Tabellen folgen"
+      text="Die Tabellen gibt es nach der Auslosung."
+    ></app-empty-state>
+  </div>
+}

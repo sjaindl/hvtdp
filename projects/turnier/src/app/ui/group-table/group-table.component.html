@@ -1,0 +1,79 @@
+@let s = scoring();
+<!-- Phones: one card per team -->
+<ol class="flex flex-col gap-2 md:hidden">
+  @for (row of rows(); track row.team; let i = $index) {
+    <li
+      class="card relative flex items-center gap-3 overflow-hidden px-4 py-3 animate-stagger-in"
+      [style.--i]="i"
+    >
+      @if (row.rank <= qualify()) {
+        <span class="absolute inset-y-0 left-0 w-1 bg-pink-600" aria-hidden="true"></span>
+      }
+      <span class="w-5 shrink-0 text-[15px] font-bold text-gray-900">{{ rank(row) }}</span>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class="truncate text-[15px] font-semibold text-gray-900">{{ name(row) }}</span>
+        <span class="text-[13px] text-gray-500">{{ summary(row) }}</span>
+      </span>
+      <span class="flex shrink-0 flex-col items-center">
+        <span class="text-[22px] font-extrabold leading-6 text-gray-900 tabular-nums">{{
+          row.points
+        }}</span>
+        <span class="text-xs text-gray-500">Pkt</span>
+      </span>
+    </li>
+  }
+</ol>
+
+<!-- From md on: table -->
+<div class="card hidden overflow-hidden md:block">
+  <table class="w-full text-[15px] tabular-nums">
+    <thead class="bg-gray-50 text-xs font-bold text-gray-500">
+      <tr class="h-10">
+        <th scope="col" class="w-12 pl-4 text-left">{{ best() ? 'Gr.' : '#' }}</th>
+        <th scope="col" class="text-left">Team</th>
+        <th scope="col" class="w-10" title="Spiele">Sp</th>
+        <th scope="col" class="w-10" title="Siege">S</th>
+        @if (s.drawsAllowed) {
+          <th scope="col" class="w-10" title="Unentschieden">U</th>
+        }
+        <th scope="col" class="w-10" title="Niederlagen">N</th>
+        <th scope="col" class="w-16">{{ s.scoreUnit }}</th>
+        @if (s.setsMode) {
+          <th scope="col" class="w-16">Legs</th>
+        }
+        <th scope="col" class="w-12" title="Differenz">Diff</th>
+        <th scope="col" class="w-14 pr-4" title="Punkte">Pkt</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.team) {
+        <tr class="relative h-13 border-t border-gray-100 text-center text-gray-800">
+          <td class="relative pl-4 text-left font-bold text-gray-900">
+            @if (row.rank <= qualify()) {
+              <span
+                class="absolute inset-y-0 left-0 w-1 bg-pink-600"
+                aria-label="kommt weiter"
+              ></span>
+            }
+            {{ rank(row) }}
+          </td>
+          <th scope="row" class="max-w-0 truncate text-left font-semibold text-gray-900">
+            {{ name(row) }}
+          </th>
+          <td>{{ row.played }}</td>
+          <td>{{ row.won }}</td>
+          @if (s.drawsAllowed) {
+            <td>{{ row.drawn }}</td>
+          }
+          <td>{{ row.lost }}</td>
+          <td>{{ row.scored }}:{{ row.conceded }}</td>
+          @if (s.setsMode) {
+            <td>{{ row.legsFor }}:{{ row.legsAgainst }}</td>
+          }
+          <td>{{ diff(row.diff) }}</td>
+          <td class="pr-4 font-extrabold text-gray-900">{{ row.points }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

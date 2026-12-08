@@ -1,0 +1,44 @@
+<!-- Up to lg: the rounds as a list -->
+<div class="flex flex-col gap-4 lg:hidden">
+  @for (round of rounds(); track round.name) {
+    <section class="flex flex-col gap-2">
+      <h3 class="text-sm font-bold text-gray-500">{{ round.name }}</h3>
+      @for (match of round.matches; track match.id) {
+        <app-bracket-match class="card overflow-hidden" [match]="match"></app-bracket-match>
+      }
+      @if (round.name === 'Finale' && thirdPlace(); as third) {
+        <h3 class="pt-2 text-sm font-bold text-gray-500">Spiel um Platz 3</h3>
+        <app-bracket-match class="card overflow-hidden" [match]="third"></app-bracket-match>
+      }
+    </section>
+  }
+</div>
+
+<!-- From lg on: the bracket -->
+<div class="card hidden overflow-x-auto p-6 lg:flex">
+  @for (round of rounds(); track round.name; let first = $first; let last = $last) {
+    <div class="flex min-w-48 flex-1 flex-col gap-3" [class.pl-7]="!first" [class.pr-7]="!last">
+      <h3 class="text-[13px] font-bold text-gray-500">{{ round.name }}</h3>
+      <div class="flex flex-1 flex-col justify-around gap-3">
+        @for (match of round.matches; track match.id) {
+          <app-bracket-match [match]="match"></app-bracket-match>
+        }
+        @if (last && thirdPlace(); as third) {
+          <div class="flex flex-col gap-2">
+            <h3 class="text-[13px] font-bold text-gray-500">Spiel um Platz 3</h3>
+            <app-bracket-match [match]="third"></app-bracket-match>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  <div class="flex w-45 shrink-0 flex-col items-center justify-center gap-2 pl-7 text-center">
+    <span class="navy-glow flex h-16 w-16 items-center justify-center rounded-full">
+      <span class="material-icons text-[32px] text-pink-300" aria-hidden="true">emoji_events</span>
+    </span>
+    <span class="text-[13px] font-semibold text-gray-500">Turniersieger</span>
+    <span class="text-base font-extrabold leading-snug text-gray-900">{{
+      champion() ?? 'wird ermittelt'
+    }}</span>
+  </div>
+</div>
