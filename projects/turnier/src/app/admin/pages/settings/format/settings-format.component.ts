@@ -6,6 +6,7 @@ import { SPORTS } from '../../../../tournament/tournament-view';
 import { AdminTournamentService } from '../../../admin-tournament.service';
 import { AdminAuthService } from '../../../auth/admin-auth.service';
 import { StageDraft, durationText, formatPreview } from '../format-preview';
+import { withFixedFields } from '../scoring/event-rules';
 import { DEFAULT_STAGES, Draft, clone } from '../settings-draft';
 
 /** Step "Format" of the settings: sport template, stages, the preview of the day and the pots switch. */
@@ -49,7 +50,7 @@ export class SettingsFormatComponent {
     if (preset) {
       draft.scoring = clone(preset.scoring);
       draft.tiebreakers = clone(preset.tiebreakers);
-      draft.eventTypes = clone(preset.eventTypes);
+      draft.eventTypes = clone(preset.eventTypes).map(withFixedFields);
     }
   }
 

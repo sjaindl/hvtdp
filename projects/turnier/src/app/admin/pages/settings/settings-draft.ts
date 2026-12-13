@@ -8,6 +8,7 @@ import {
 } from '../../../tournament/tournament.model';
 import { AdminSnapshot, ClubEventSummary, SportPreset } from '../../admin.model';
 import { StageDraft } from './format-preview';
+import { withFixedFields } from './scoring/event-rules';
 
 export type Step = 'basis' | 'format' | 'wertung';
 
@@ -98,7 +99,7 @@ export function emptyDraft(sport: Sport, preset: SportPreset | undefined): Draft
       }
     ),
     tiebreakers: clone(preset?.tiebreakers ?? ['diff', 'scored', 'headToHead', 'lots']),
-    eventTypes: clone(preset?.eventTypes ?? []),
+    eventTypes: clone(preset?.eventTypes ?? []).map(withFixedFields),
     timeline: [],
     stages: clone(DEFAULT_STAGES),
   };
@@ -125,7 +126,7 @@ export function draftOf(snapshot: AdminSnapshot, clubEvents: ClubEventSummary[])
       clubEvents.find((event) => event.slug === tournament.clubEvent?.slug)?.documentId ?? '',
     scoring: clone(tournament.scoring),
     tiebreakers: clone(tournament.tiebreakers),
-    eventTypes: clone(tournament.eventTypes),
+    eventTypes: clone(tournament.eventTypes).map(withFixedFields),
     timeline: clone(tournament.timeline),
     stages: snapshot.stages.map((stage) => ({
       id: stage.id,
