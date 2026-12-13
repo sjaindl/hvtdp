@@ -13,3 +13,11 @@
 @utility form-switch {
   @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-gray-200 transition-colors duration-200 before:absolute before:left-0.5 before:top-0.5 before:h-6 before:w-6 before:rounded-full before:bg-white before:shadow-sm before:transition-transform before:duration-200 checked:bg-pink-600 checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-dark-surface-2 dark:checked:bg-pink-600;
 }
+
+/* Placeholder of the rich-text editor (admin): TipTap marks the empty first paragraph. */
+@utility rich-text {
+  & .tiptap p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    @apply pointer-events-none float-left h-0 text-gray-400 dark:text-dark-subtle;
+  }
+}

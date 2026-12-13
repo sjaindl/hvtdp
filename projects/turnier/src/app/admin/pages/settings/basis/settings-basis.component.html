@@ -79,8 +79,13 @@
         />
       </div>
       <div>
-        <label class="form-label" for="t-description">Beschreibung (Markdown)</label>
-        <textarea id="t-description" class="form-textarea" [(ngModel)]="d.description"></textarea>
+        <!-- No <label for>: the editor is an editable div, named via aria-labelledby. -->
+        <span class="form-label" id="t-description-label">Beschreibung</span>
+        <app-rich-text-editor
+          labelledBy="t-description-label"
+          placeholder="Ablauf, Regeln, Beschreibung …"
+          [(ngModel)]="d.description"
+        />
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <div>

@@ -5,6 +5,7 @@ import { TournamentStatus } from '../../../../tournament/tournament.model';
 import { STATUS_LABELS } from '../../../../tournament/tournament-view';
 import { ClubEventSummary } from '../../../admin.model';
 import { AdminTournamentService } from '../../../admin-tournament.service';
+import { RichTextEditorComponent } from '../../../ui/rich-text-editor/rich-text-editor.component';
 import { slugify } from '../format-preview';
 import { Draft } from '../settings-draft';
 
@@ -13,7 +14,7 @@ import { Draft } from '../settings-draft';
   selector: 'app-settings-basis',
   templateUrl: './settings-basis.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, RichTextEditorComponent],
 })
 export class SettingsBasisComponent {
   readonly store = inject(AdminTournamentService);

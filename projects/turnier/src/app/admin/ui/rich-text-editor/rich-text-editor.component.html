@@ -1,0 +1,68 @@
+@let s = state();
+
+<div
+  class="overflow-hidden rounded-xl border border-gray-200 bg-white inset-shadow-2xs focus-within:border-pink-600 focus-within:ring-4 focus-within:ring-pink-600/15 dark:border-dark-border dark:bg-dark-surface dark:focus-within:border-pink-600"
+  [class.opacity-60]="disabled()"
+>
+  <div
+    class="flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-gray-50 px-1.5 py-1 dark:border-dark-border dark:bg-dark-surface-2"
+    role="toolbar"
+    aria-label="Formatierung"
+  >
+    <select
+      class="form-select h-10 min-h-10 w-auto pointer-coarse:h-12 rounded-lg py-0 pl-3 text-sm font-semibold"
+      aria-label="Absatzformat"
+      [disabled]="disabled()"
+      (change)="setBlock($any($event.target).value)"
+    >
+      @for (block of blocks; track block.value) {
+        <option [value]="block.value" [selected]="s.block === block.value">
+          {{ block.label }}
+        </option>
+      }
+    </select>
+    <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-dark-border" aria-hidden="true"></span>
+    @for (button of buttons; track button.format; let i = $index) {
+      @if (i === 3) {
+        <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-dark-border" aria-hidden="true"></span>
+      }
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 rounded-lg text-gray-700"
+        [class.bg-pink-50]="s.active[button.format]"
+        [class.text-pink-700]="s.active[button.format]"
+        [attr.aria-pressed]="s.active[button.format]"
+        [attr.aria-label]="button.label"
+        [title]="
+          button.shortcut ? button.label + ' (Strg/⌘ + ' + button.shortcut + ')' : button.label
+        "
+        [disabled]="disabled()"
+        (click)="toggle(button.format)"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">{{ button.icon }}</span>
+      </button>
+    }
+    <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-dark-border" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="icon-btn h-10 w-10 rounded-lg text-gray-700 disabled:opacity-40"
+      aria-label="Rückgängig"
+      title="Rückgängig (Strg/⌘ + Z)"
+      [disabled]="disabled() || !s.canUndo"
+      (click)="undo()"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">undo</span>
+    </button>
+    <button
+      type="button"
+      class="icon-btn h-10 w-10 rounded-lg text-gray-700 disabled:opacity-40"
+      aria-label="Wiederholen"
+      title="Wiederholen (Strg/⌘ + Umschalt + Z)"
+      [disabled]="disabled() || !s.canRedo"
+      (click)="redo()"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">redo</span>
+    </button>
+  </div>
+  <div #content class="rich-text max-h-[60dvh] overflow-y-auto overscroll-contain"></div>
+</div>
