@@ -1,5 +1,6 @@
 @let d = draft();
 @let locked = store.drawn();
+@let e = errors();
 
 <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
   <div class="flex flex-col gap-6">
@@ -7,14 +8,26 @@
       <h2 id="basis-title" class="text-lg font-bold text-gray-900">Basisdaten</h2>
       <div>
         <label class="form-label" for="t-name">Name</label>
-        <input
-          id="t-name"
-          class="form-input"
-          [(ngModel)]="d.name"
-          (ngModelChange)="nameChanged($event)"
-          placeholder="z. B. Hallenturnier 2027"
-          autocomplete="off"
-        />
+        <div class="relative">
+          <input
+            id="t-name"
+            class="form-input"
+            [class.form-invalid]="e['name']"
+            [attr.aria-invalid]="e['name'] ? true : null"
+            [attr.aria-describedby]="e['name'] ? 't-name-error' : null"
+            [(ngModel)]="d.name"
+            (ngModelChange)="nameChanged($event)"
+            placeholder="z. B. Hallenturnier 2027"
+            autocomplete="off"
+          />
+          @if (e['name']) {
+            <ng-container [ngTemplateOutlet]="invalidIcon"></ng-container>
+          }
+        </div>
+        <ng-container
+          [ngTemplateOutlet]="fieldError"
+          [ngTemplateOutletContext]="{ id: 't-name-error', message: e['name'] }"
+        ></ng-container>
       </div>
       <div>
         <label class="form-label" for="t-slug">Adresse</label>
@@ -23,15 +36,27 @@
             class="flex items-center rounded-l-xl border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm text-gray-500"
             >…/#/</span
           >
-          <input
-            id="t-slug"
-            class="form-input rounded-l-none"
-            [(ngModel)]="d.slug"
-            (ngModelChange)="slugTouched.set(true)"
-            autocomplete="off"
-            spellcheck="false"
-          />
+          <div class="relative min-w-0 flex-1">
+            <input
+              id="t-slug"
+              class="form-input rounded-l-none"
+              [class.form-invalid]="e['slug']"
+              [attr.aria-invalid]="e['slug'] ? true : null"
+              [attr.aria-describedby]="e['slug'] ? 't-slug-error' : null"
+              [(ngModel)]="d.slug"
+              (ngModelChange)="slugChanged()"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            @if (e['slug']) {
+              <ng-container [ngTemplateOutlet]="invalidIcon"></ng-container>
+            }
+          </div>
         </div>
+        <ng-container
+          [ngTemplateOutlet]="fieldError"
+          [ngTemplateOutletContext]="{ id: 't-slug-error', message: e['slug'] }"
+        ></ng-container>
         @if (!creating() && d.status !== 'draft') {
           <p class="mt-1.5 text-[13px] text-gray-500">
             Ändern macht geteilte Links und QR-Codes ungültig.
@@ -186,11 +211,21 @@
       <span class="form-label mb-0">Felder</span>
       @for (field of d.fields; track $index; let i = $index) {
         <div class="flex items-center gap-2">
-          <input
-            class="form-input"
-            [(ngModel)]="field.name"
-            [attr.aria-label]="'Name von Feld ' + (i + 1)"
-          />
+          <div class="relative min-w-0 flex-1">
+            <input
+              [id]="'t-field-' + i"
+              class="form-input"
+              [class.form-invalid]="e['fields']"
+              [attr.aria-invalid]="e['fields'] ? true : null"
+              [attr.aria-describedby]="e['fields'] ? 't-fields-error' : null"
+              [(ngModel)]="field.name"
+              (ngModelChange)="fieldChange.emit('fields')"
+              [attr.aria-label]="'Name von Feld ' + (i + 1)"
+            />
+            @if (e['fields']) {
+              <ng-container [ngTemplateOutlet]="invalidIcon"></ng-container>
+            }
+          </div>
           <button
             type="button"
             class="icon-btn h-12 w-12 shrink-0 text-gray-500"
@@ -202,6 +237,10 @@
           </button>
         </div>
       }
+      <ng-container
+        [ngTemplateOutlet]="fieldError"
+        [ngTemplateOutletContext]="{ id: 't-fields-error', message: e['fields'] }"
+      ></ng-container>
       <button type="button" class="chip self-start" (click)="addField()">
         <span class="material-icons mr-1 text-lg" aria-hidden="true">add</span>
         Feld
@@ -215,3 +254,20 @@
     }
   </section>
 </div>
+
+<!-- Exclamation mark inside an invalid field (its wrapper is relative). -->
+<ng-template #invalidIcon>
+  <span
+    class="material-icons pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xl text-red-600 dark:text-red-400"
+    aria-hidden="true"
+    >error</span
+  >
+</ng-template>
+
+<ng-template #fieldError let-id="id" let-message="message">
+  @if (message) {
+    <p [id]="id" class="mt-1.5 text-[13px] font-medium text-red-600 dark:text-red-400" role="alert">
+      {{ message }}
+    </p>
+  }
+</ng-template>

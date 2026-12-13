@@ -103,8 +103,13 @@ export class AdminTournamentService {
    * Runs a change and reloads the snapshot; `busy` lasts until a snapshot loaded after the change is there (not
    * one that was already loading), so no second tap computes from the old one. Errors are shown as a toast with
    * the server's message (e.g. "Es sind noch nicht alle Lose gezogen."); the result is undefined then.
+   * `onError` may handle an error itself (e.g. mark form fields) and return the text for the toast instead.
    */
-  async run<T>(action: () => Promise<T>, success?: string): Promise<T | undefined> {
+  async run<T>(
+    action: () => Promise<T>,
+    success?: string,
+    options: { onError?: (error: unknown) => string | null } = {}
+  ): Promise<T | undefined> {
     this.busy.set(true);
     this.saveState.set('saving');
     try {
@@ -114,7 +119,7 @@ export class AdminTournamentService {
       return result;
     } catch (error) {
       this.saveState.set('error');
-      this.toast.showError('Das hat nicht geklappt.', error);
+      this.toast.showError('Das hat nicht geklappt.', options.onError?.(error) ?? error);
       return undefined;
     } finally {
       await this.load();

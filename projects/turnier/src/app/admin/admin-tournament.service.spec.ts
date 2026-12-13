@@ -84,6 +84,20 @@ describe('AdminTournamentService', () => {
     expect(toast).toHaveBeenCalledWith('Das hat nicht geklappt.', expect.anything());
   });
 
+  it('lets the caller word the toast of a failed change', async () => {
+    await open();
+    const toast = vi.spyOn(TestBed.inject(ToastService), 'showError');
+    const run = service.run(() => api.drawConfirm('doc-1'), undefined, {
+      onError: () => 'Adresse: schon vergeben.',
+    });
+    http
+      .expectOne(`${environment.cmsUrl}/api/tournaments/doc-1/draw/confirm`)
+      .flush({ error: { message: 'Invalid' } }, { status: 400, statusText: 'Bad Request' });
+    await vi.waitFor(() => http.expectOne(ADMIN_URL).flush(fixtureSnapshot()));
+    await run;
+    expect(toast).toHaveBeenCalledWith('Das hat nicht geklappt.', 'Adresse: schon vergeben.');
+  });
+
   it('forgets a tournament that no longer exists', async () => {
     service.open('doc-1');
     http.expectOne(ADMIN_URL).flush({}, { status: 404, statusText: 'Not Found' });

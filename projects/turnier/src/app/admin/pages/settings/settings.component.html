@@ -79,7 +79,13 @@
 
   @switch (step()) {
     @case ('basis') {
-      <app-settings-basis [draft]="d" [creating]="creating()" [clubEvents]="clubEvents()" />
+      <app-settings-basis
+        [draft]="d"
+        [creating]="creating()"
+        [clubEvents]="clubEvents()"
+        [errors]="errors()"
+        (fieldChange)="clearError($event)"
+      />
     }
     @case ('format') {
       <app-settings-format [draft]="d" [creating]="creating()" />

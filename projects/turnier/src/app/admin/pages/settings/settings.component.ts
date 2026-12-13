@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   afterRenderEffect,
   computed,
   effect,
@@ -13,10 +15,12 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 
+import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { AdminApiService } from '../../admin-api.service';
 import { ClubEventSummary, TournamentInput } from '../../admin.model';
 import { AdminTournamentService } from '../../admin-tournament.service';
 import { AdminAuthService } from '../../auth/admin-auth.service';
+import { FieldErrors, fieldErrorSummary, fieldErrors } from '../../field-errors';
 import { AdminPageHeaderComponent } from '../../ui/page-header/admin-page-header.component';
 import { SettingsBasisComponent } from './basis/settings-basis.component';
 import { StageDraft } from './format-preview';
@@ -25,6 +29,17 @@ import { SettingsScoringComponent } from './scoring/settings-scoring.component';
 import { Draft, SETTING_STEPS, STEPS, Step, clone, draftOf, emptyDraft } from './settings-draft';
 
 const text = (value: string) => value.trim() || null;
+
+/** Inputs of the fields on the "Basisdaten" step (`settings-basis.component.html`), focused when invalid. */
+const BASIS_FIELD_IDS: Record<string, string> = {
+  name: 't-name',
+  slug: 't-slug',
+  fields: 't-field-0',
+  date: 't-date',
+  startTime: 't-start',
+  venue: 't-venue',
+  livestreamUrl: 't-stream',
+};
 
 /**
  * "Neues Turnier" and "Einstellungen" (design: "Turnierplaner Admin / Neues Turnier – Format"): Basisdaten,
@@ -54,6 +69,8 @@ export class SettingsComponent {
   private api = inject(AdminApiService);
   private auth = inject(AdminAuthService);
   private router = inject(Router);
+  private toast = inject(ToastService);
+  private injector = inject(Injector);
 
   /** Step from the query (`?schritt=format`). */
   readonly schritt = input<string>();
@@ -66,6 +83,8 @@ export class SettingsComponent {
   readonly draft = signal<Draft>(emptyDraft('football', undefined));
   readonly clubEvents = signal<ClubEventSummary[]>([]);
   readonly saving = signal(false);
+  /** Invalid fields (own checks or Strapi's validation), marked in the form until they change. */
+  readonly errors = signal<FieldErrors>({});
   /** The draft as last rebuilt from the snapshot: saving sends what differs from it. */
   private base: Draft | null = null;
 
@@ -195,51 +214,94 @@ export class SettingsComponent {
     );
   }
 
-  private problem(): string | null {
+  private problems(): FieldErrors {
     const draft = this.draft();
-    if (!draft.name.trim()) return 'Bitte gib dem Turnier einen Namen.';
+    const errors: FieldErrors = {};
+    if (!draft.name.trim()) errors['name'] = 'Bitte gib dem Turnier einen Namen.';
     if (!/^[a-z0-9-]+$/.test(draft.slug.trim()))
-      return 'Die Adresse darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.';
-    if (!draft.fields.some((field) => field.name.trim())) return 'Es braucht mindestens ein Feld.';
-    return null;
+      errors['slug'] = 'Nur Kleinbuchstaben, Ziffern und Bindestriche.';
+    if (!draft.fields.some((field) => field.name.trim()))
+      errors['fields'] = 'Es braucht mindestens ein Feld.';
+    return errors;
   }
+
+  /** Marks the fields, opens the step that holds them and focuses the first one. */
+  private showErrors(errors: FieldErrors) {
+    this.errors.set(errors);
+    const first = Object.keys(errors).find((field) => field in BASIS_FIELD_IDS);
+    if (!first) return;
+    if (this.step() !== 'basis') this.goTo('basis');
+    afterNextRender(() => document.getElementById(BASIS_FIELD_IDS[first])?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  clearError(field: string) {
+    if (!this.errors()[field]) return;
+    this.errors.update((errors) => {
+      const rest = { ...errors };
+      delete rest[field];
+      return rest;
+    });
+  }
+
+  /** Strapi refused fields (e.g. an address that is taken): mark them, word the toast. */
+  private readonly onSaveError = (error: unknown) => {
+    const errors = fieldErrors(error);
+    if (!Object.keys(errors).length) return null;
+    this.showErrors(errors);
+    return fieldErrorSummary(errors);
+  };
 
   /** Saves the tournament and (before the draw) its stages; creates it first on the new-tournament page. */
   async save(): Promise<string | null> {
-    const problem = this.problem();
-    if (problem) {
-      alert(problem);
+    const problems = this.problems();
+    if (Object.keys(problems).length) {
+      this.showErrors(problems);
+      this.toast.showError('Bitte prüfe die markierten Felder.', fieldErrorSummary(problems));
       return null;
     }
     this.saving.set(true);
     try {
       if (this.creating()) {
-        const created = await this.store.run(async () => {
-          const tournament = await this.api.createTournament(this.input(this.draft()));
-          try {
-            for (const [index, stage] of this.draft().stages.entries()) {
-              await this.api.createStage({
-                ...this.stageInput(stage, index),
-                tournament: tournament.documentId,
-              });
+        const created = await this.store.run(
+          async () => {
+            const tournament = await this.api.createTournament(this.input(this.draft()));
+            try {
+              for (const [index, stage] of this.draft().stages.entries()) {
+                await this.api.createStage({
+                  ...this.stageInput(stage, index),
+                  tournament: tournament.documentId,
+                });
+              }
+            } catch (error) {
+              // Without its stages the new tournament is removed again, so "Weiter" can simply be retried.
+              await this.api.deleteTournament(tournament.documentId).catch(() => undefined);
+              throw error;
             }
-          } catch (error) {
-            // Without its stages the new tournament is removed again, so "Weiter" can simply be retried.
-            await this.api.deleteTournament(tournament.documentId).catch(() => undefined);
-            throw error;
-          }
-          return tournament;
-        }, 'Turnier angelegt.');
+            return tournament;
+          },
+          'Turnier angelegt.',
+          { onError: this.onSaveError }
+        );
+        if (created) this.errors.set({});
         return created?.documentId ?? null;
       }
       const id = this.store.id()!;
-      const done = await this.store.run(async () => {
-        const changes = this.changes();
-        if (Object.keys(changes).length) await this.api.updateTournament(id, changes);
-        if (!this.store.drawn()) await this.saveStages(id);
-        return true;
-      }, 'Gespeichert.');
-      if (done) this.reset();
+      const done = await this.store.run(
+        async () => {
+          const changes = this.changes();
+          if (Object.keys(changes).length) await this.api.updateTournament(id, changes);
+          if (!this.store.drawn()) await this.saveStages(id);
+          return true;
+        },
+        'Gespeichert.',
+        { onError: this.onSaveError }
+      );
+      if (done) {
+        this.errors.set({});
+        this.reset();
+      }
       return done ? id : null;
     } finally {
       this.saving.set(false);

@@ -21,3 +21,8 @@
     @apply pointer-events-none float-left h-0 text-gray-400 dark:text-dark-subtle;
   }
 }
+
+/* Invalid form field (admin): red border and focus ring, room for the exclamation mark on the right. */
+@utility form-invalid {
+  @apply border-red-600 pr-11 focus:border-red-600 focus:ring-red-600/15 dark:border-red-400 dark:focus:border-red-400;
+}
