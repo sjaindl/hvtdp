@@ -84,19 +84,6 @@
       <button
         type="button"
         class="icon-btn h-10 w-10 text-navy-100 hover:bg-white/8"
-        [attr.aria-label]="
-          themeService.theme() === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'
-        "
-        [attr.aria-pressed]="themeService.theme() === 'dark'"
-        (click)="themeService.toggle()"
-      >
-        <span class="material-icons text-xl" aria-hidden="true">{{
-          themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode'
-        }}</span>
-      </button>
-      <button
-        type="button"
-        class="icon-btn h-10 w-10 text-navy-100 hover:bg-white/8"
         aria-label="Abmelden"
         (click)="logout()"
       >

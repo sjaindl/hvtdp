@@ -47,19 +47,7 @@
         <span class="material-icons text-xl text-gray-800">share</span>
       </button>
 
-      <button
-        type="button"
-        class="icon-btn"
-        [attr.aria-label]="
-          themeService.theme() === 'dark' ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'
-        "
-        [attr.aria-pressed]="themeService.theme() === 'dark'"
-        (click)="themeService.toggle()"
-      >
-        <span class="material-icons text-[24px] text-gray-800" animate.enter="animate-pop-in">{{
-          themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode'
-        }}</span>
-      </button>
+      <app-theme-toggle buttonClass="icon-btn" iconClass="text-[24px] text-gray-800" />
 
       <a
         [href]="clubUrl"

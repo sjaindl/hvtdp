@@ -760,7 +760,7 @@ html.vt-from-fullscreen-menu::view-transition-old(root) {
     background-color: var(--color-dark-surface);
   }
 
-  :where(.dark) :is(.bg-gray-50, .bg-gray-100, .bg-gray-200) {
+  :where(.dark) :is(.bg-gray-50, .bg-gray-100, .bg-gray-200, .bg-navy-50) {
     background-color: var(--color-dark-surface-2);
   }
 
@@ -812,6 +812,10 @@ html.vt-from-fullscreen-menu::view-transition-old(root) {
   @media (hover: hover) {
     :where(.dark) :is(.hover\:bg-gray-50, .hover\:bg-gray-100):hover {
       background-color: var(--color-dark-surface-2);
+    }
+
+    :where(.dark) .hover\:text-gray-900:hover {
+      color: var(--color-dark-text);
     }
 
     :where(.dark) .hover\:text-pink-600:hover {

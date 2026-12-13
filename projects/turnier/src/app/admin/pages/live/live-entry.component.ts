@@ -21,6 +21,7 @@ import {
   runningSet,
   setNumber,
 } from '../../../tournament/tournament-view';
+import { ThemeToggleComponent } from '../../../ui/theme-toggle/theme-toggle.component';
 import { AdminApiService } from '../../admin-api.service';
 import { AdminTournamentService } from '../../admin-tournament.service';
 import { MatchEditSheetComponent } from '../../ui/match-edit/match-edit-sheet.component';
@@ -68,6 +69,7 @@ export function lastGoalEvent(match: Match, side: Side, types: EventType[]): Mat
     AdminPageHeaderComponent,
     AdminSheetComponent,
     MatchEditSheetComponent,
+    ThemeToggleComponent,
   ],
 })
 export class LiveEntryComponent {

@@ -14,7 +14,6 @@ import { filter } from 'rxjs';
 
 import { MatchUtil } from '@hvtdp/shared/utils/match.util';
 import { ScrollLockService } from '@hvtdp/ui/scroll-lock/scroll-lock.service';
-import { ThemeService } from '@hvtdp/ui/theme/theme.service';
 import { AdminTournamentService } from '../admin-tournament.service';
 import { AdminAuthService } from '../auth/admin-auth.service';
 
@@ -42,7 +41,6 @@ export const ADMIN_NAV = [
 export class AdminShellComponent {
   readonly auth = inject(AdminAuthService);
   readonly store = inject(AdminTournamentService);
-  readonly themeService = inject(ThemeService);
   private router = inject(Router);
   private scrollLock = inject(ScrollLockService);
 

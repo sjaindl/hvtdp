@@ -1,0 +1,15 @@
+<button
+  type="button"
+  [class]="buttonClass()"
+  [attr.aria-label]="dark() ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren'"
+  [attr.aria-pressed]="dark()"
+  (click)="themeService.toggle()"
+>
+  <span
+    class="material-icons"
+    [class]="iconClass()"
+    aria-hidden="true"
+    animate.enter="animate-pop-in"
+    >{{ dark() ? 'light_mode' : 'dark_mode' }}</span
+  >
+</button>

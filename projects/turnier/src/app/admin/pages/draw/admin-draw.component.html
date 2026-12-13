@@ -250,7 +250,7 @@
                   class="flex min-h-12 items-center justify-between gap-2 rounded-xl px-3 text-left text-[15px] font-semibold text-gray-900 transition-colors"
                   [class]="
                     picked
-                      ? 'border-2 border-navy-700 bg-navy-50'
+                      ? 'border-2 border-navy-700 bg-navy-50 dark:border-navy-100'
                       : isLast
                         ? 'border-2 border-pink-600 bg-pink-50 motion-safe:animate-pop-in'
                         : 'border border-transparent bg-gray-50'
@@ -285,7 +285,7 @@
                   class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-semibold text-gray-900"
                   [class]="
                     swapA() === lot.team
-                      ? 'border-2 border-navy-700 bg-navy-50'
+                      ? 'border-2 border-navy-700 bg-navy-50 dark:border-navy-100'
                       : 'border border-transparent bg-gray-50'
                   "
                   [disabled]="!canSwap()"

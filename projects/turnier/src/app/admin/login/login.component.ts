@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
+import { ThemeToggleComponent } from '../../ui/theme-toggle/theme-toggle.component';
 import { publicUrl } from '../admin-host';
 import { AdminAuthService, LoginError } from '../auth/admin-auth.service';
 
@@ -14,7 +15,7 @@ import { AdminAuthService, LoginError } from '../auth/admin-auth.service';
   selector: 'app-login',
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ThemeToggleComponent],
 })
 export class LoginComponent {
   private auth = inject(AdminAuthService);

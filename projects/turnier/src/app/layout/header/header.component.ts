@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { SlidingIndicatorDirective } from '@hvtdp/ui/sliding-indicator/sliding-indicator.directive';
-import { ThemeService } from '@hvtdp/ui/theme/theme.service';
 import { CLUB_URL } from '../../shared/links';
 import { TournamentLiveService } from '../../tournament/tournament-live.service';
 import { visibleTabs } from '../../tournament/tournament-view';
 import { ShareService } from '../../ui/share-sheet/share.service';
+import { ThemeToggleComponent } from '../../ui/theme-toggle/theme-toggle.component';
 
 /**
  * Sticky header (design: "TP/Header/Mobile|Desktop"): brand, the tabs of the open tournament (from lg on; phones
@@ -16,12 +16,11 @@ import { ShareService } from '../../ui/share-sheet/share.service';
   selector: 'app-header',
   templateUrl: './header.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, SlidingIndicatorDirective],
+  imports: [RouterLink, RouterLinkActive, SlidingIndicatorDirective, ThemeToggleComponent],
   // Sticky on the host: inside the host (only as tall as the header) the header itself could never stick.
   host: { class: 'sticky top-0 z-40 block' },
 })
 export class HeaderComponent {
-  readonly themeService = inject(ThemeService);
   readonly share = inject(ShareService);
   private live = inject(TournamentLiveService);
   readonly clubUrl = CLUB_URL;
