@@ -28,40 +28,24 @@
           [ngTemplateOutlet]="fieldError"
           [ngTemplateOutletContext]="{ id: 't-name-error', message: e['name'] }"
         ></ng-container>
-      </div>
-      <div>
-        <label class="form-label" for="t-slug">Adresse</label>
-        <div class="flex items-stretch">
-          <span
-            class="flex items-center rounded-l-xl border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm text-gray-500"
-            >…/#/</span
+        <!-- The address only changes on purpose (it breaks shared links): shown as text, edited in a dialog. -->
+        <div class="mt-1 flex min-w-0 items-center gap-1 text-[13px] text-gray-500">
+          <span class="truncate">
+            Adresse: …/#/<span
+              class="font-semibold"
+              [class]="e['slug'] ? 'text-red-600 dark:text-red-400' : 'text-gray-700'"
+              >{{ d.slug || '–' }}</span
+            >
+          </span>
+          <button
+            type="button"
+            class="icon-btn h-8 w-8 shrink-0 text-gray-500"
+            aria-label="Adresse ändern"
+            (click)="openSlug()"
           >
-          <div class="relative min-w-0 flex-1">
-            <input
-              id="t-slug"
-              class="form-input rounded-l-none"
-              [class.form-invalid]="e['slug']"
-              [attr.aria-invalid]="e['slug'] ? true : null"
-              [attr.aria-describedby]="e['slug'] ? 't-slug-error' : null"
-              [(ngModel)]="d.slug"
-              (ngModelChange)="slugChanged()"
-              autocomplete="off"
-              spellcheck="false"
-            />
-            @if (e['slug']) {
-              <ng-container [ngTemplateOutlet]="invalidIcon"></ng-container>
-            }
-          </div>
+            <span class="material-icons text-base" aria-hidden="true">edit</span>
+          </button>
         </div>
-        <ng-container
-          [ngTemplateOutlet]="fieldError"
-          [ngTemplateOutletContext]="{ id: 't-slug-error', message: e['slug'] }"
-        ></ng-container>
-        @if (!creating() && d.status !== 'draft') {
-          <p class="mt-1.5 text-[13px] text-gray-500">
-            Ändern macht geteilte Links und QR-Codes ungültig.
-          </p>
-        }
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
@@ -207,6 +191,30 @@
         />
       </div>
     </div>
+    <label class="flex min-h-12 items-center justify-between gap-4">
+      <span class="flex flex-col">
+        <span class="text-[15px] font-medium text-gray-900">Mit Halbzeit</span>
+        <span class="text-[13px] text-gray-500">{{
+          d.halves ? '2 × ' + d.matchDuration / 2 + ' min' : 'Spielzeit am Stück'
+        }}</span>
+      </span>
+      <input type="checkbox" role="switch" class="form-switch" [(ngModel)]="d.halves" />
+    </label>
+    @if (d.halves) {
+      <div animate.enter="animate-fade-in">
+        <label class="form-label" for="t-halftime">Halbzeitpause (min)</label>
+        <input
+          id="t-halftime"
+          type="number"
+          min="0"
+          class="form-input"
+          [(ngModel)]="d.halftimeBreak"
+        />
+      </div>
+    }
+    <p class="-mt-1 text-[13px] text-gray-500">
+      Einzelne Spiele (z. B. das Finale) können unter „Spielplan“ eine eigene Spielzeit bekommen.
+    </p>
     <div class="flex flex-col gap-2">
       <span class="form-label mb-0">Felder</span>
       @for (field of d.fields; track $index; let i = $index) {
@@ -271,3 +279,60 @@
     </p>
   }
 </ng-template>
+
+@if (slugDialog()) {
+  @let problem = slugProblem();
+  <app-admin-sheet title="Adresse ändern" icon="link" (closed)="slugDialog.set(false)">
+    <form class="flex flex-col gap-4" (ngSubmit)="applySlug()">
+      <div>
+        <label class="form-label" for="t-slug">Adresse</label>
+        <div class="flex items-stretch">
+          <span
+            class="flex items-center rounded-l-xl border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm text-gray-500"
+            >…/#/</span
+          >
+          <div class="relative min-w-0 flex-1">
+            <input
+              id="t-slug"
+              name="slug"
+              class="form-input rounded-l-none"
+              [class.form-invalid]="problem"
+              [attr.aria-invalid]="problem ? true : null"
+              [attr.aria-describedby]="problem ? 't-slug-error' : null"
+              [ngModel]="slugDraft()"
+              (ngModelChange)="slugDraft.set($event)"
+              autocomplete="off"
+              spellcheck="false"
+              data-autofocus
+            />
+            @if (problem) {
+              <ng-container [ngTemplateOutlet]="invalidIcon"></ng-container>
+            }
+          </div>
+        </div>
+        <ng-container
+          [ngTemplateOutlet]="fieldError"
+          [ngTemplateOutletContext]="{ id: 't-slug-error', message: problem }"
+        ></ng-container>
+        @if (!creating() && draft().status !== 'draft') {
+          <p class="mt-1.5 text-[13px] text-gray-500">
+            Ändern macht geteilte Links und QR-Codes ungültig.
+          </p>
+        }
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button
+          type="button"
+          class="btn border border-gray-200 bg-white text-gray-900 hover:border-gray-400"
+          (click)="slugDialog.set(false)"
+        >
+          Abbrechen
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="!!problem">
+          <span class="material-icons text-xl" aria-hidden="true">check</span>
+          Übernehmen
+        </button>
+      </div>
+    </form>
+  </app-admin-sheet>
+}

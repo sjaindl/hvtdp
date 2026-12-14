@@ -61,6 +61,8 @@ export interface TournamentInput {
   fields: string[];
   matchDuration: number | null;
   breakDuration: number | null;
+  halves: boolean;
+  halftimeBreak: number;
   usePots: boolean;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];
@@ -102,6 +104,8 @@ export interface MatchInput {
   sets?: { home: number; away: number }[] | null;
   scheduledAt?: string | null;
   field?: string | null;
+  /** Own playing time in minutes; null = the tournament's default. */
+  duration?: number | null;
 }
 
 export interface ClubEventSummary {

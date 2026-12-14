@@ -161,10 +161,17 @@
                   }}</span>
                 </button>
               }
-              @if (t?.matchDuration; as duration) {
+              @if (duration(); as duration) {
                 <span class="text-sm text-navy-100">von {{ duration }}:00</span>
               }
             </div>
+            @if (half(); as half) {
+              <span
+                class="-mt-2 text-[13px] font-bold uppercase tracking-wide text-pink-300"
+                aria-live="polite"
+                >{{ halfTime() ? 'Halbzeit' : half + '. Halbzeit' }}</span
+              >
+            }
 
             <div
               class="grid w-full max-w-xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2"

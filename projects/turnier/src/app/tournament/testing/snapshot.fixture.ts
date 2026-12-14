@@ -10,6 +10,7 @@ export function fixtureMatch(overrides: Partial<Match> = {}): Match {
     round: 1,
     slot: 1,
     place: null,
+    duration: null,
     roundName: null,
     label: null,
     home: { team: 't1', label: 'HV TDP Stainz' },
@@ -131,6 +132,8 @@ export function fixtureSnapshot(
       fields: ['Feld 1', 'Feld 2'],
       matchDuration: 10,
       breakDuration: 2,
+      halves: false,
+      halftimeBreak: 2,
       usePots: false,
       scoring: {
         pointsWin: 3,

@@ -1,5 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { TournamentStatus } from '../../../../tournament/tournament.model';
@@ -8,6 +18,7 @@ import { ClubEventSummary } from '../../../admin.model';
 import { AdminTournamentService } from '../../../admin-tournament.service';
 import { FieldErrors } from '../../../field-errors';
 import { RichTextEditorComponent } from '../../../ui/rich-text-editor/rich-text-editor.component';
+import { AdminSheetComponent } from '../../../ui/sheet/admin-sheet.component';
 import { slugify } from '../format-preview';
 import { Draft } from '../settings-draft';
 
@@ -16,7 +27,7 @@ import { Draft } from '../settings-draft';
   selector: 'app-settings-basis',
   templateUrl: './settings-basis.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, NgTemplateOutlet, RichTextEditorComponent],
+  imports: [FormsModule, NgTemplateOutlet, RichTextEditorComponent, AdminSheetComponent],
 })
 export class SettingsBasisComponent {
   readonly store = inject(AdminTournamentService);
@@ -33,6 +44,35 @@ export class SettingsBasisComponent {
   readonly statuses = Object.entries(STATUS_LABELS) as [TournamentStatus, string][];
   /** Once the address was edited by hand, the name no longer changes it. */
   readonly slugTouched = signal(false);
+  /** Dialog "Adresse ändern" and the address typed there. */
+  readonly slugDialog = signal(false);
+  readonly slugDraft = signal('');
+  /** Own check of the typed address, else the server's error while the address is unchanged. */
+  readonly slugProblem = computed(() => {
+    const slug = this.slugDraft().trim();
+    if (!/^[a-z0-9-]+$/.test(slug)) return 'Nur Kleinbuchstaben, Ziffern und Bindestriche.';
+    return slug === this.draft().slug ? (this.errors()['slug'] ?? null) : null;
+  });
+
+  constructor() {
+    // A taken or invalid address (from saving) opens the dialog to fix it.
+    effect(() => {
+      if (this.errors()['slug']) untracked(() => this.openSlug());
+    });
+  }
+
+  openSlug() {
+    this.slugDraft.set(this.draft().slug);
+    this.slugDialog.set(true);
+  }
+
+  applySlug() {
+    if (this.slugProblem()) return;
+    this.draft().slug = this.slugDraft().trim();
+    this.slugTouched.set(true);
+    this.fieldChange.emit('slug');
+    this.slugDialog.set(false);
+  }
 
   nameChanged(name: string) {
     this.fieldChange.emit('name');
@@ -40,11 +80,6 @@ export class SettingsBasisComponent {
       this.draft().slug = slugify(name);
       this.fieldChange.emit('slug');
     }
-  }
-
-  slugChanged() {
-    this.slugTouched.set(true);
-    this.fieldChange.emit('slug');
   }
 
   addField() {

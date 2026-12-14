@@ -206,6 +206,16 @@ const joinGerman = (parts: string[]) =>
     ? `${parts.slice(0, -1).join(', ')} und ${parts[parts.length - 1]}`
     : (parts[0] ?? '');
 
+/** Playing time of a match: its own duration, else the tournament's (both halves together). */
+export function matchMinutes(match: Match | null, tournament: Tournament): number | null {
+  return match?.duration ?? tournament.matchDuration ?? null;
+}
+
+/** "10 Minuten", with halves "2 × 5 Minuten". */
+export function playingTime(minutes: number, halves: boolean): string {
+  return halves ? `2 ×  ${(minutes / 2).toLocaleString('de-AT')} Minuten` : `${minutes} Minuten`;
+}
+
 /** Name of a KO round by its number of matches (as on the server). */
 export function roundName(matchCount: number): string {
   const names: Record<number, string> = {
@@ -401,7 +411,7 @@ export class TournamentView {
         const count = stage.groupCount ?? 1;
         const size = Math.ceil(this.snapshot.teams.length / count);
         const minutes = this.tournament.matchDuration
-          ? ` · ${this.tournament.matchDuration} Minuten`
+          ? ` · ${playingTime(this.tournament.matchDuration, this.tournament.halves)}`
           : '';
         items.push({
           at: matches[0].scheduledAt!,
@@ -452,7 +462,9 @@ export class TournamentView {
       case 'spielplan': {
         if (!matches.length) return 'Der Spielplan entsteht mit der Auslosung.';
         const fields = t.fields.length || 1;
-        const minutes = t.matchDuration ? ` · ${t.matchDuration} Minuten Spielzeit` : '';
+        const minutes = t.matchDuration
+          ? ` · ${playingTime(t.matchDuration, t.halves)} Spielzeit`
+          : '';
         return `${matches.length} Spiele auf ${fields} ${fields === 1 ? 'Feld' : 'Feldern'}${minutes}.`;
       }
       case 'tabelle': {

@@ -3,10 +3,12 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -18,6 +20,7 @@ import {
   clockSeconds,
   formatTime,
   liveMinute,
+  matchMinutes,
   runningSet,
   setNumber,
 } from '../../../tournament/tournament-view';
@@ -147,6 +150,27 @@ export class LiveEntryComponent {
     return match ? clockSeconds(match, this.now()) : 0;
   });
   readonly running = computed(() => !!this.current()?.clock.startedAt);
+  /** Playing time of the match in minutes (its own, else the tournament's). */
+  readonly duration = computed(() => {
+    const tournament = this.store.tournament();
+    return tournament ? matchMinutes(this.current(), tournament) : null;
+  });
+  /** Seconds of the first half; null without halves. */
+  readonly halfSeconds = computed(() => {
+    const duration = this.duration();
+    return this.store.tournament()?.halves && duration ? (duration * 60) / 2 : null;
+  });
+  readonly half = computed(() => {
+    const half = this.halfSeconds();
+    return half === null ? null : this.seconds() < half ? 1 : 2;
+  });
+  /** The clock stands at half time (stopped there automatically, not yet restarted). */
+  readonly halfTime = computed(() => {
+    const half = this.halfSeconds();
+    return half !== null && !this.running() && this.seconds() >= half && this.seconds() < half + 5;
+  });
+  /** Clock of the last tick, to notice when the running clock passes half time. */
+  private lastTick: { id: string; seconds: number } | null = null;
   readonly events = computed(() => [...(this.current()?.events ?? [])].reverse());
   readonly currentSet = computed(() => {
     const match = this.current();
@@ -160,6 +184,21 @@ export class LiveEntryComponent {
   constructor() {
     const timer = setInterval(() => this.now.set(Date.now()), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    // With halves the clock stops by itself at half time; the admin restarts it for the second half.
+    effect(() => {
+      const match = this.current();
+      const seconds = this.seconds();
+      const half = this.halfSeconds();
+      if (!match || half === null || !this.running()) {
+        this.lastTick = null;
+        return;
+      }
+      const previous = this.lastTick?.id === match.id ? this.lastTick.seconds : null;
+      this.lastTick = { id: match.id, seconds };
+      if (previous !== null && previous < half && seconds >= half) {
+        untracked(() => void this.store.run(() => this.api.clock(match.id, 'pause')));
+      }
+    });
   }
 
   teamName(match: Match, side: Side) {

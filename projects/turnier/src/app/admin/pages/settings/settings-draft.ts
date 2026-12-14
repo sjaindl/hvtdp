@@ -28,6 +28,8 @@ export interface Draft {
   fields: { name: string }[];
   matchDuration: number;
   breakDuration: number;
+  halves: boolean;
+  halftimeBreak: number;
   usePots: boolean;
   clubEvent: string;
   scoring: Scoring;
@@ -86,6 +88,8 @@ export function emptyDraft(sport: Sport, preset: SportPreset | undefined): Draft
     fields: [{ name: 'Feld 1' }],
     matchDuration: 10,
     breakDuration: 2,
+    halves: false,
+    halftimeBreak: 2,
     usePots: true,
     clubEvent: '',
     scoring: clone(
@@ -121,6 +125,8 @@ export function draftOf(snapshot: AdminSnapshot, clubEvents: ClubEventSummary[])
     fields: tournament.fields.map((name) => ({ name })),
     matchDuration: tournament.matchDuration ?? 10,
     breakDuration: tournament.breakDuration ?? 2,
+    halves: tournament.halves ?? false,
+    halftimeBreak: tournament.halftimeBreak ?? 2,
     usePots: tournament.usePots !== false,
     clubEvent:
       clubEvents.find((event) => event.slug === tournament.clubEvent?.slug)?.documentId ?? '',

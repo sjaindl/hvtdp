@@ -176,6 +176,8 @@ export class SettingsComponent {
       fields: draft.fields.map((field) => field.name.trim()).filter(Boolean),
       matchDuration: draft.matchDuration || null,
       breakDuration: draft.breakDuration ?? 0,
+      halves: draft.halves,
+      halftimeBreak: draft.halftimeBreak ?? 0,
       usePots: draft.usePots,
       clubEvent: draft.clubEvent || null,
       scoring: draft.scoring,

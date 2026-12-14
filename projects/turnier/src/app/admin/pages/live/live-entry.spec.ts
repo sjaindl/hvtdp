@@ -130,4 +130,40 @@ describe('LiveEntryComponent', () => {
     expect(component.editing()).toBe(true);
     confirm.mockRestore();
   });
+
+  it('stops the clock at half time when the match is played in halves', () => {
+    const snapshot = fixtureSnapshot({ halves: true, matchDuration: 10 });
+    const startedAt = '2027-01-16T08:00:00.000Z';
+    snapshot.matches[0] = {
+      ...snapshot.matches[0],
+      status: 'live',
+      clock: { startedAt, elapsed: 0 },
+    };
+    store.snapshot.set(adminSnapshot(snapshot));
+    const api = TestBed.inject(AdminApiService);
+    const clock = vi.spyOn(api, 'clock').mockResolvedValue(undefined as never);
+    vi.spyOn(store, 'load').mockResolvedValue();
+
+    component.now.set(Date.parse('2027-01-16T08:04:58.000Z'));
+    TestBed.tick();
+    expect(component.half()).toBe(1);
+    expect(clock).not.toHaveBeenCalled();
+
+    component.now.set(Date.parse('2027-01-16T08:05:01.000Z'));
+    TestBed.tick();
+    expect(component.half()).toBe(2);
+    expect(clock).toHaveBeenCalledWith(snapshot.matches[0].id, 'pause');
+  });
+
+  it('uses the own playing time of a match', () => {
+    const snapshot = fixtureSnapshot();
+    component.field.set('Feld 2');
+    const id = component.current()!.id;
+    snapshot.matches = snapshot.matches.map((match) =>
+      match.id === id ? { ...match, duration: 20 } : match
+    );
+    store.snapshot.set(adminSnapshot(snapshot));
+    expect(component.duration()).toBe(20);
+    expect(component.half()).toBeNull();
+  });
 });

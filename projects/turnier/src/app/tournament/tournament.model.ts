@@ -57,8 +57,12 @@ export interface Tournament {
   image: string | null;
   livestreamUrl: string | null;
   fields: string[];
+  /** Playing time of a match in minutes (both halves together); a match may override it (`Match.duration`). */
   matchDuration: number | null;
   breakDuration: number | null;
+  /** Played in two halves with `halftimeBreak` minutes in between. */
+  halves: boolean;
+  halftimeBreak: number;
   usePots: boolean | null;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];
@@ -162,6 +166,8 @@ export interface Match {
   slot: number | null;
   /** Placement game: the best place of its block (3 = Spiel um Platz 3, 5 = Platzierung 5–8 …); null in the main bracket. */
   place: number | null;
+  /** Own playing time in minutes (e.g. a longer final); null = the tournament's `matchDuration`. */
+  duration: number | null;
   roundName: string | null;
   label: string | null;
   home: MatchSide;

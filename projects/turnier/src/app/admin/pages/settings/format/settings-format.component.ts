@@ -126,7 +126,8 @@ export class SettingsFormatComponent {
     const draft = this.draft();
     const preview = formatPreview(draft.stages, this.teamCount(), {
       fields: draft.fields.length,
-      matchMinutes: draft.matchDuration,
+      // The half-time break makes every slot longer, like in the Strapi schedule.
+      matchMinutes: draft.matchDuration + (draft.halves ? draft.halftimeBreak || 0 : 0),
       breakMinutes: draft.breakDuration,
     });
     if (!preview) return null;
@@ -135,7 +136,7 @@ export class SettingsFormatComponent {
     const endText = `${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
     return {
       title: `${preview.matches} Spiele · ca. ${durationText(preview.minutes)}`,
-      text: `${draft.fields.length} ${draft.fields.length === 1 ? 'Feld' : 'Felder'} · ${draft.matchDuration} min + ${draft.breakDuration} min Pause · Start ${draft.startTime || '09:00'} → Ende ca. ${endText}`,
+      text: `${draft.fields.length} ${draft.fields.length === 1 ? 'Feld' : 'Felder'} · ${draft.halves ? `2 × ${draft.matchDuration / 2} min + ${draft.halftimeBreak} min Halbzeit` : `${draft.matchDuration} min`} + ${draft.breakDuration} min Pause · Start ${draft.startTime || '09:00'} → Ende ca. ${endText}`,
       groupSize: preview.groupSize,
       knockout: preview.knockoutStart
         ? `${preview.knockoutStart} (${preview.knockoutTeams} Teams)`

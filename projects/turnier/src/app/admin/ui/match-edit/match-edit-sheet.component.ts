@@ -25,6 +25,8 @@ interface MatchDraft {
   awayScore: number | null;
   homePenalties: number | null;
   awayPenalties: number | null;
+  /** Own playing time; empty = the tournament's default. */
+  duration: number | null;
 }
 
 /**
@@ -61,11 +63,16 @@ export class MatchEditSheetComponent implements OnInit {
       awayScore: match.awayScore,
       homePenalties: match.homePenalties,
       awayPenalties: match.awayPenalties,
+      duration: match.duration,
     });
   }
 
   fields() {
     return this.store.tournament()?.fields ?? [];
+  }
+
+  defaultDuration() {
+    return this.store.tournament()?.matchDuration ?? 10;
   }
 
   knockout() {
@@ -85,6 +92,7 @@ export class MatchEditSheetComponent implements OnInit {
       awayScore: draft.awayScore ?? null,
       homePenalties: this.knockout() ? (draft.homePenalties ?? null) : null,
       awayPenalties: this.knockout() ? (draft.awayPenalties ?? null) : null,
+      duration: draft.duration || null,
     };
     if (date && /^\d{2}:\d{2}$/.test(draft.time)) data.scheduledAt = viennaIso(date, draft.time);
     const done = await this.store.run(() => this.api.updateMatch(match.id, data), 'Gespeichert.');

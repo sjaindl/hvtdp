@@ -6,13 +6,24 @@ import {
   firstKoRound,
   formatTime,
   liveMinute,
+  matchMinutes,
   penaltyText,
+  playingTime,
   slots,
   visibleTabs,
   winner,
 } from './tournament-view';
 
 describe('tournament view helpers', () => {
+  it('writes the playing time, in halves if so, and takes the own one of a match', () => {
+    expect(playingTime(10, false)).toBe('10 Minuten');
+    expect(playingTime(10, true)).toBe('2 × 5 Minuten');
+    expect(playingTime(15, true)).toBe('2 × 7,5 Minuten');
+    const tournament = fixtureSnapshot().tournament;
+    expect(matchMinutes(fixtureMatch(), tournament)).toBe(10);
+    expect(matchMinutes(fixtureMatch({ duration: 20 }), tournament)).toBe(20);
+  });
+
   it('formats days and times in Vienna time', () => {
     expect(formatDay('2027-01-16', '09:00:00.000')).toBe('Sa, 16. Jänner 2027 · 09:00');
     expect(formatDay('2027-01-16', null, true)).toBe('Samstag, 16. Jänner 2027');
