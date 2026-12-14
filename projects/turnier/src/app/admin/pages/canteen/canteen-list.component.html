@@ -1,0 +1,35 @@
+<app-admin-page-header context="Kantine" title="Kantinenwertung" />
+
+<div class="flex flex-col gap-4 px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8">
+  @if (tournaments(); as list) {
+    @for (tournament of list; track tournament.documentId) {
+      <a
+        [routerLink]="['/admin/kantine', tournament.documentId]"
+        class="card-interactive flex min-h-16 items-center gap-4 p-4"
+      >
+        <span class="icon-tile shrink-0" aria-hidden="true">
+          <span class="material-icons text-2xl">local_bar</span>
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="truncate text-[17px] font-bold text-gray-900">{{ tournament.name }}</span>
+          @if (tournament.date) {
+            <span class="text-[13px] text-gray-500">{{ formatDay(tournament.date) }}</span>
+          }
+        </span>
+        <span class="material-icons text-gray-400" aria-hidden="true">chevron_right</span>
+      </a>
+    } @empty {
+      <app-empty-state
+        icon="local_bar"
+        title="Keine Kantinenwertung"
+        text="Die Turnierleitung schaltet sie in den Einstellungen eines Turniers ein (Basisdaten)."
+      ></app-empty-state>
+    }
+  } @else if (failed()) {
+    <p class="card p-6 text-center text-[15px] text-gray-500">
+      Die Turniere konnten nicht geladen werden. Bitte lade die Seite neu.
+    </p>
+  } @else {
+    <p class="text-center text-[15px] text-gray-500">Lädt …</p>
+  }
+</div>

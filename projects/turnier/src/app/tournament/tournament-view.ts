@@ -48,14 +48,16 @@ export const TABS: TournamentTab[] = [
   { path: 'spielplan', label: 'Spielplan', title: 'Spielplan' },
   { path: 'tabelle', label: 'Tabelle', title: 'Tabelle' },
   { path: 'statistiken', label: 'Statistiken', title: 'Statistiken' },
+  { path: 'kantine', label: 'Kantine', title: 'Kantinenwertung' },
   { path: 'livestream', label: 'Live', title: 'Livestream' },
 ];
 
-/** Tabs that have content: no "Auslosung" without a draw, no "Live" without a stream. */
+/** Tabs that have content: no "Auslosung" without a draw, no "Live" without a stream, "Kantine" only when on. */
 export function visibleTabs(snapshot: TournamentSnapshot): TournamentTab[] {
   return TABS.filter((tab) => {
     if (tab.path === 'auslosung') return snapshot.stages.some((stage) => stage.draw);
     if (tab.path === 'livestream') return Boolean(snapshot.tournament.livestreamUrl);
+    if (tab.path === 'kantine') return Boolean(snapshot.tournament.canteen && snapshot.canteen);
     return true;
   });
 }
@@ -209,6 +211,15 @@ const joinGerman = (parts: string[]) =>
 /** Playing time of a match: its own duration, else the tournament's (both halves together). */
 export function matchMinutes(match: Match | null, tournament: Tournament): number | null {
   return match?.duration ?? tournament.matchDuration ?? null;
+}
+
+/** "€ 12,50" (Austrian format), or another currency by its ISO code ("CHF 12,50"). */
+export function formatMoney(amount: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat('de-AT', { style: 'currency', currency }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currency}`;
+  }
 }
 
 /** "10 Minuten", with halves "2 × 5 Minuten". */
@@ -500,6 +511,8 @@ export class TournamentView {
         return stats.played
           ? `Nach ${stats.played} von ${stats.total} Spielen.`
           : 'Die Statistiken starten mit dem ersten Ergebnis.';
+      case 'kantine':
+        return 'Welches Team lässt in der Kantine am meisten springen? Laufend aktualisiert.';
       case 'livestream':
         return t.venue ? `Live aus: ${t.venue}.` : 'Das Turnier live auf YouTube.';
       default:

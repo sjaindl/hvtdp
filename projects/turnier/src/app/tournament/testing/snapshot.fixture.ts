@@ -136,6 +136,9 @@ export function fixtureSnapshot(
       halves: false,
       halftimeBreak: 2,
       lastMinuteWarning: false,
+      canteen: false,
+      canteenDisplay: 'amounts',
+      canteenCurrency: 'EUR',
       usePots: false,
       scoring: {
         pointsWin: 3,
@@ -248,5 +251,6 @@ export function fixtureSnapshot(
       ],
       records: [{ key: 'mostScored', team: 't1', value: 2 }],
     },
+    canteen: null,
   };
 }

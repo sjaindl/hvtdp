@@ -10,9 +10,14 @@ export interface AdminUser {
   email: string;
 }
 
+/** `admin`: Turnierleitung (everything); `canteen`: only the Kantinenwertung. */
+export type AdminRole = 'admin' | 'canteen';
+
 interface Session {
   jwt: string;
   user: AdminUser;
+  /** Missing in sessions from before the Kantine role: those were Turnier-Admins. */
+  role?: AdminRole;
 }
 
 const STORAGE_KEY = 'hvtdp-turnier-session';
@@ -42,7 +47,8 @@ function writeSession(session: Session | null) {
  * Login of the Turnier-Admins with their Strapi account (users-permissions, `POST /api/auth/local`). The JWT is
  * kept in localStorage, so a tablet at the pitch stays logged in for the whole tournament day; `authInterceptor`
  * adds it to the CMS requests and logs out on 401. Only accounts whose role may use the tournament actions get
- * in: the login checks `GET /api/tournaments/presets` with the new token (403 for other roles).
+ * in: the login checks `GET /api/tournaments/presets` with the new token (Turnier-Admin), else
+ * `GET /api/tournaments/canteen` (role Kantine: only the Kantinenwertung); other roles get a 403 for both.
  */
 @Injectable({ providedIn: 'root' })
 export class AdminAuthService {
@@ -52,6 +58,8 @@ export class AdminAuthService {
   readonly user = computed(() => this.session()?.user ?? null);
   readonly token = computed(() => this.session()?.jwt ?? null);
   readonly loggedIn = computed(() => this.session() !== null);
+  readonly role = computed<AdminRole>(() => this.session()?.role ?? 'admin');
+  readonly isAdmin = computed(() => this.role() === 'admin');
   /** The sport templates, loaded with the role check at login (or later by the admin pages). */
   readonly presets = signal<Presets | null>(null);
 
@@ -72,19 +80,31 @@ export class AdminAuthService {
       throw new LoginError(this.loginMessage(error));
     }
 
+    // The role decides what the account may see: Turnier-Admins get the templates, Kantine accounts only the
+    // list of tournaments with a Kantinenwertung; other accounts are refused.
+    const headers = new HttpHeaders({ Authorization: `Bearer ${session.jwt}` });
     try {
       const presets = await firstValueFrom(
-        this.http.get<Presets>(`${environment.cmsUrl}/api/tournaments/presets`, {
-          headers: new HttpHeaders({ Authorization: `Bearer ${session.jwt}` }),
-        })
+        this.http.get<Presets>(`${environment.cmsUrl}/api/tournaments/presets`, { headers })
       );
       this.presets.set(presets);
+      session.role = 'admin';
     } catch (error) {
-      throw new LoginError(
-        error instanceof HttpErrorResponse && error.status === 403
-          ? 'Dieses Konto hat keine Turnier-Admin-Rechte.'
-          : this.loginMessage(error)
-      );
+      if (!(error instanceof HttpErrorResponse) || error.status !== 403) {
+        throw new LoginError(this.loginMessage(error));
+      }
+      try {
+        await firstValueFrom(
+          this.http.get(`${environment.cmsUrl}/api/tournaments/canteen`, { headers })
+        );
+        session.role = 'canteen';
+      } catch (canteenError) {
+        throw new LoginError(
+          canteenError instanceof HttpErrorResponse && canteenError.status === 403
+            ? 'Dieses Konto hat keine Rechte für den Turnierplaner.'
+            : this.loginMessage(canteenError)
+        );
+      }
     }
 
     this.session.set(session);

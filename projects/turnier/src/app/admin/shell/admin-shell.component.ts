@@ -60,8 +60,19 @@ export class AdminShellComponent {
   });
   readonly initials = computed(() => MatchUtil.initials(this.auth.user()?.username ?? ''));
 
+  /** The open tournament has a Kantinenwertung (sidebar item "Kantine" for the Turnierleitung). */
+  readonly canteen = computed(() => {
+    const id = this.activeId();
+    return (
+      this.store.tournament()?.canteen ??
+      this.store.overview()?.find((entry) => entry.documentId === id)?.canteen ??
+      false
+    );
+  });
+
   constructor() {
-    void this.store.loadOverview();
+    // Kantine accounts may not read the tournament list; their pages load their own.
+    if (this.auth.isAdmin()) void this.store.loadOverview();
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -83,6 +94,12 @@ export class AdminShellComponent {
 
   switchTo(id: string) {
     if (!id) return;
+    if (this.router.url.startsWith('/admin/kantine')) {
+      // Its Kantine page if it has one, else the settings.
+      const canteen = this.store.overview()?.find((entry) => entry.documentId === id)?.canteen;
+      void this.router.navigate(canteen ? ['/admin/kantine', id] : ['/admin', id, 'einstellungen']);
+      return;
+    }
     // Stay on the same page of the other tournament ("…/teams" → other id + "/teams").
     const page = this.router.url.split('?')[0].split('/')[3] ?? 'einstellungen';
     void this.router.navigate(['/admin', id, page]);

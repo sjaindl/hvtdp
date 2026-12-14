@@ -6,7 +6,10 @@ import { environment } from '@hvtdp/environment';
 import { Side } from '../tournament/tournament.model';
 import {
   AdminSnapshot,
+  CanteenSnapshot,
+  CanteenTournament,
   ClubEventSummary,
+  DrinkInput,
   MatchInput,
   Presets,
   StageInput,
@@ -36,6 +39,36 @@ export class AdminApiService {
 
   overview() {
     return this.data(this.http.get<{ data: TournamentOverview[] }>(`${API}/tournaments/overview`));
+  }
+
+  // Kantinenwertung (roles Kantine and Turnier-Admin)
+
+  canteenTournaments() {
+    return this.data(this.http.get<{ data: CanteenTournament[] }>(`${API}/tournaments/canteen`));
+  }
+
+  canteen(id: string) {
+    return this.send(this.http.get<CanteenSnapshot>(`${API}/tournaments/${id}/canteen`));
+  }
+
+  book(id: string, data: { team: string; drink: string; quantity: number }) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/canteen/bookings`, data));
+  }
+
+  cancelBooking(id: string, booking: string) {
+    return this.send(this.http.delete(`${API}/tournaments/${id}/canteen/bookings/${booking}`));
+  }
+
+  createDrink(data: DrinkInput) {
+    return this.send(this.http.post(`${API}/tournament-drinks`, { data }));
+  }
+
+  updateDrink(id: string, data: Partial<DrinkInput>) {
+    return this.send(this.http.put(`${API}/tournament-drinks/${id}`, { data }));
+  }
+
+  deleteDrink(id: string) {
+    return this.send(this.http.delete(`${API}/tournament-drinks/${id}`));
   }
 
   presets() {

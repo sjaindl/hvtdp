@@ -51,6 +51,9 @@ export const routes: Routes = [
       page('statistiken', () =>
         import('./tournament/pages/stats/stats.component').then((m) => m.StatsComponent)
       ),
+      page('kantine', () =>
+        import('./tournament/pages/canteen/canteen.component').then((m) => m.CanteenComponent)
+      ),
       page('livestream', () =>
         import('./tournament/pages/livestream/livestream.component').then(
           (m) => m.LivestreamComponent

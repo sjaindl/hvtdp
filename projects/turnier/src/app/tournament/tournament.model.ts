@@ -65,6 +65,10 @@ export interface Tournament {
   halftimeBreak: number;
   /** Alarm in the live entry when the last minute of a match starts. */
   lastMinuteWarning: boolean;
+  /** Kantinenwertung: on/off, what the public sees, and the currency of all amounts (ISO code, "EUR"). */
+  canteen: boolean;
+  canteenDisplay: CanteenDisplay;
+  canteenCurrency: string;
   usePots: boolean | null;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];
@@ -217,6 +221,18 @@ export interface Stats {
   records: TeamRecord[];
 }
 
+/** Public Kantinenwertung: `amounts` with totals, `ranking` only the order, `bars` only each team's share. */
+export type CanteenDisplay = 'amounts' | 'ranking' | 'bars';
+
+export interface CanteenRow {
+  team: string;
+  rank: number;
+  total?: number;
+  drinks?: number;
+  /** Share of the highest total (0–1), `bars` only. */
+  share?: number;
+}
+
 export interface TournamentSnapshot {
   version: number;
   tournament: Tournament;
@@ -224,6 +240,7 @@ export interface TournamentSnapshot {
   stages: Stage[];
   matches: Match[];
   stats: Stats;
+  canteen: { display: CanteenDisplay; rows: CanteenRow[] } | null;
 }
 
 /** Entry of the public tournament list (`GET /api/tournaments`, drafts are hidden). */

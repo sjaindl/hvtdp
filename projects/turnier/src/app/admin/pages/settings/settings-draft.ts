@@ -1,4 +1,5 @@
 import {
+  CanteenDisplay,
   EventType,
   Scoring,
   Sport,
@@ -33,6 +34,9 @@ export interface Draft {
   halves: boolean;
   halftimeBreak: number;
   lastMinuteWarning: boolean;
+  canteen: boolean;
+  canteenDisplay: CanteenDisplay;
+  canteenCurrency: string;
   usePots: boolean;
   clubEvent: string;
   scoring: Scoring;
@@ -83,6 +87,9 @@ export function emptyDraft(sport: Sport, preset: SportPreset | undefined): Draft
     halves: false,
     halftimeBreak: 2,
     lastMinuteWarning: false,
+    canteen: false,
+    canteenDisplay: 'amounts',
+    canteenCurrency: 'EUR',
     usePots: true,
     clubEvent: '',
     scoring: clone(
@@ -121,6 +128,9 @@ export function draftOf(snapshot: AdminSnapshot, clubEvents: ClubEventSummary[])
     halves: tournament.halves ?? false,
     halftimeBreak: tournament.halftimeBreak ?? 2,
     lastMinuteWarning: tournament.lastMinuteWarning ?? false,
+    canteen: tournament.canteen ?? false,
+    canteenDisplay: tournament.canteenDisplay ?? 'amounts',
+    canteenCurrency: tournament.canteenCurrency ?? 'EUR',
     usePots: tournament.usePots !== false,
     clubEvent:
       clubEvents.find((event) => event.slug === tournament.clubEvent?.slug)?.documentId ?? '',

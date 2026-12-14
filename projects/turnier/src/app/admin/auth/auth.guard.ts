@@ -11,3 +11,7 @@ export const authGuard: CanActivateFn = (_route, state) =>
 /** The login page is skipped when already logged in. */
 export const loginGuard: CanActivateFn = () =>
   !inject(AdminAuthService).loggedIn() || inject(Router).createUrlTree(['/admin']);
+
+/** The tournament pages are for the Turnierleitung; Kantine accounts go to their Kantine page. */
+export const adminGuard: CanActivateFn = () =>
+  inject(AdminAuthService).isAdmin() || inject(Router).createUrlTree(['/admin/kantine']);

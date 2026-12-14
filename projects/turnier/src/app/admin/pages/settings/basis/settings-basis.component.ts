@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { TournamentStatus } from '../../../../tournament/tournament.model';
+import { CanteenDisplay, TournamentStatus } from '../../../../tournament/tournament.model';
 import { STATUS_LABELS } from '../../../../tournament/tournament-view';
 import { ClubEventSummary } from '../../../admin.model';
 import { AdminTournamentService } from '../../../admin-tournament.service';
@@ -42,6 +42,18 @@ export class SettingsBasisComponent {
   readonly fieldChange = output<string>();
 
   readonly statuses = Object.entries(STATUS_LABELS) as [TournamentStatus, string][];
+  /** Currencies of the Kantinenwertung (ISO code, label). */
+  readonly currencies = [
+    ['EUR', 'Euro (€)'],
+    ['CHF', 'Schweizer Franken (CHF)'],
+    ['USD', 'US-Dollar ($)'],
+    ['GBP', 'Britisches Pfund (£)'],
+  ] as const;
+  readonly canteenDisplays: [CanteenDisplay, string][] = [
+    ['amounts', 'Rangliste mit Beträgen'],
+    ['ranking', 'Nur Rangliste (ohne Beträge)'],
+    ['bars', 'Balken (Verhältnis, ohne Beträge)'],
+  ];
   /** Once the address was edited by hand, the name no longer changes it. */
   readonly slugTouched = signal(false);
   /** Dialog "Adresse ändern" and the address typed there. */

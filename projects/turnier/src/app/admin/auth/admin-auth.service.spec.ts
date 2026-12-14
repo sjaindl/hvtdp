@@ -7,6 +7,7 @@ import { AdminAuthService } from './admin-auth.service';
 
 const LOGIN_URL = `${environment.cmsUrl}/api/auth/local`;
 const PRESETS_URL = `${environment.cmsUrl}/api/tournaments/presets`;
+const CANTEEN_URL = `${environment.cmsUrl}/api/tournaments/canteen`;
 
 describe('AdminAuthService', () => {
   let service: AdminAuthService;
@@ -35,6 +36,7 @@ describe('AdminAuthService', () => {
     await login;
 
     expect(service.loggedIn()).toBe(true);
+    expect(service.role()).toBe('admin');
     expect(service.user()?.username).toBe('admin');
     expect(JSON.parse(localStorage.getItem('hvtdp-turnier-session')!).jwt).toBe('token-1');
 
@@ -43,12 +45,31 @@ describe('AdminAuthService', () => {
     expect(localStorage.getItem('hvtdp-turnier-session')).toBeNull();
   });
 
-  it('turns away accounts without the Turnier-Admin role', async () => {
+  it('logs in a Kantine account with the canteen role only', async () => {
+    const login = service.login('kantine@example.com', 'geheim');
+    http
+      .expectOne(LOGIN_URL)
+      .flush({ jwt: 'token-3', user: { username: 'kantine', email: 'k@b.at' } });
+    (await vi.waitFor(() => http.expectOne(PRESETS_URL))).flush(
+      {},
+      { status: 403, statusText: 'Forbidden' }
+    );
+    (await vi.waitFor(() => http.expectOne(CANTEEN_URL))).flush({ data: [] });
+    await login;
+    expect(service.role()).toBe('canteen');
+    expect(service.isAdmin()).toBe(false);
+  });
+
+  it('turns away accounts without a Turnierplaner role', async () => {
     const login = service.login('fan@example.com', 'geheim');
     http.expectOne(LOGIN_URL).flush({ jwt: 'token-2', user: { username: 'fan', email: 'f@b.at' } });
     const presets = await vi.waitFor(() => http.expectOne(PRESETS_URL));
     presets.flush({}, { status: 403, statusText: 'Forbidden' });
-    await expect(login).rejects.toThrow('Dieses Konto hat keine Turnier-Admin-Rechte.');
+    (await vi.waitFor(() => http.expectOne(CANTEEN_URL))).flush(
+      {},
+      { status: 403, statusText: 'Forbidden' }
+    );
+    await expect(login).rejects.toThrow('Dieses Konto hat keine Rechte für den Turnierplaner.');
     expect(service.loggedIn()).toBe(false);
   });
 
