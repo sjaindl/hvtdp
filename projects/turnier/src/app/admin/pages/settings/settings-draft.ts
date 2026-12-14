@@ -7,10 +7,12 @@ import {
   TournamentStatus,
 } from '../../../tournament/tournament.model';
 import { AdminSnapshot, ClubEventSummary, SportPreset } from '../../admin.model';
+import { WizardStep } from '../../ui/wizard-steps/wizard-steps';
 import { StageDraft } from './format-preview';
 import { withFixedFields } from './scoring/event-rules';
 
-export type Step = 'basis' | 'format' | 'wertung';
+export type Step = WizardStep;
+export { SETTING_STEPS, WIZARD_STEPS as STEPS } from '../../ui/wizard-steps/wizard-steps';
 
 /** The settings form: a plain object edited in place with ngModel by the step components. */
 export interface Draft {
@@ -38,17 +40,6 @@ export interface Draft {
   timeline: TimelineItem[];
   stages: StageDraft[];
 }
-
-export const STEPS: { key: Step | 'teams' | 'auslosung' | 'spielplan'; label: string }[] = [
-  { key: 'basis', label: 'Basisdaten' },
-  { key: 'format', label: 'Format' },
-  { key: 'wertung', label: 'Wertung' },
-  { key: 'teams', label: 'Teams' },
-  { key: 'auslosung', label: 'Auslosung' },
-  { key: 'spielplan', label: 'Spielplan' },
-];
-
-export const SETTING_STEPS: Step[] = ['basis', 'format', 'wertung'];
 
 export const DEFAULT_STAGES: StageDraft[] = [
   {

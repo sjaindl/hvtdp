@@ -205,6 +205,13 @@ export class LiveEntryComponent {
     return match[side].label;
   }
 
+  /** "09:40 · Feld 2"; without the field when there is only one. */
+  kickoff(match: Match) {
+    return [formatTime(match.scheduledAt), this.store.view()?.fieldLabel(match)]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
   context(match: Match) {
     const view = this.store.view();
     const parts = [view?.matchContext(match), formatTime(match.scheduledAt)].filter(Boolean);

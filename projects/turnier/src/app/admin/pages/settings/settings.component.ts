@@ -1,10 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   Injector,
   afterNextRender,
-  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -12,8 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { AdminApiService } from '../../admin-api.service';
@@ -22,6 +19,7 @@ import { AdminTournamentService } from '../../admin-tournament.service';
 import { AdminAuthService } from '../../auth/admin-auth.service';
 import { FieldErrors, fieldErrorSummary, fieldErrors } from '../../field-errors';
 import { AdminPageHeaderComponent } from '../../ui/page-header/admin-page-header.component';
+import { AdminWizardStepsComponent } from '../../ui/wizard-steps/admin-wizard-steps.component';
 import { SettingsBasisComponent } from './basis/settings-basis.component';
 import { StageDraft } from './format-preview';
 import { SettingsFormatComponent } from './format/settings-format.component';
@@ -56,8 +54,7 @@ const BASIS_FIELD_IDS: Record<string, string> = {
   templateUrl: './settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
-    NgTemplateOutlet,
+    AdminWizardStepsComponent,
     AdminPageHeaderComponent,
     SettingsBasisComponent,
     SettingsFormatComponent,
@@ -77,7 +74,6 @@ export class SettingsComponent {
   /** Route data of `/admin/neu`. */
   readonly create = input(false);
 
-  readonly steps = STEPS;
   readonly creating = computed(() => this.create() || !this.store.id());
   readonly step = signal<Step>('basis');
   readonly draft = signal<Draft>(emptyDraft('football', undefined));
@@ -107,14 +103,6 @@ export class SettingsComponent {
           this.draft.set(emptyDraft('football', this.auth.presets()?.presets.football));
         } else if (ready) this.reset();
       });
-    });
-    // Phones show only part of the step bar: keep the current step in view.
-    const host = inject(ElementRef<HTMLElement>);
-    afterRenderEffect(() => {
-      this.step();
-      host.nativeElement
-        .querySelector('[aria-current="step"]')
-        ?.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
     void this.loadLookups();
   }
@@ -337,19 +325,6 @@ export class SettingsComponent {
     }
   }
 
-  stepIndex(key: string) {
-    return STEPS.findIndex((step) => step.key === key);
-  }
-
-  /** Link of a step: the settings steps by query, the others are their pages (once the tournament exists). */
-  stepLink(key: string) {
-    const id = this.store.id();
-    if (!id) return null;
-    return SETTING_STEPS.includes(key as Step)
-      ? ['/admin', id, 'einstellungen']
-      : ['/admin', id, key];
-  }
-
   /** "Speichern" in the header; a new tournament then continues on its own settings page. */
   async saveDraft() {
     const creating = this.creating();
@@ -359,10 +334,6 @@ export class SettingsComponent {
         queryParams: { schritt: this.step() },
       });
     }
-  }
-
-  stepQuery(key: string) {
-    return SETTING_STEPS.includes(key as Step) ? { schritt: key } : null;
   }
 
   goTo(step: Step) {
@@ -395,8 +366,9 @@ export class SettingsComponent {
     else void this.router.navigate(['/admin']);
   }
 
+  /** After the last step the setup goes on with the teams (their own page, not a step). */
   nextLabel() {
-    const index = SETTING_STEPS.indexOf(this.step());
-    return `Weiter: ${STEPS[index + 1].label}`;
+    const next = STEPS[SETTING_STEPS.indexOf(this.step()) + 1];
+    return `Weiter: ${next?.label ?? 'Teams'}`;
   }
 }

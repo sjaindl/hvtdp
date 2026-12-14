@@ -153,6 +153,15 @@ describe('TournamentView', () => {
     );
   });
 
+  it('names the field of a match only when there are several', () => {
+    const match = fixtureMatch({ field: 'Feld 1' });
+    expect(new TournamentView(fixtureSnapshot()).fieldLabel(match)).toBe('Feld 1');
+    const single = fixtureSnapshot({ fields: ['Feld 1'] });
+    const view = new TournamentView(single);
+    expect(view.fieldLabel(match)).toBeNull();
+    expect(view.matchContext({ ...match, stage: 'groups', group: 'gA' })).not.toContain('Feld');
+  });
+
   it('describes the game mode and builds the Ablauf from the schedule', () => {
     expect(view.modeText).toBe(
       'Sieg 3, Remis 1 Punkt. Bei Punktgleichheit zählen Tordifferenz, erzielte Tore, das direkte Duell und das Los.'

@@ -213,7 +213,7 @@ export function matchMinutes(match: Match | null, tournament: Tournament): numbe
 
 /** "10 Minuten", with halves "2 × 5 Minuten". */
 export function playingTime(minutes: number, halves: boolean): string {
-  return halves ? `2 ×  ${(minutes / 2).toLocaleString('de-AT')} Minuten` : `${minutes} Minuten`;
+  return halves ? `2 × ${(minutes / 2).toLocaleString('de-AT')} Minuten` : `${minutes} Minuten`;
 }
 
 /** Name of a KO round by its number of matches (as on the server). */
@@ -321,14 +321,19 @@ export class TournamentView {
     return this.live[0] ?? this.matches.find((match) => match.status === 'scheduled');
   }
 
-  /** "Gruppe B · Feld 1", "Viertelfinale 1 · Feld 2". */
+  /** Field of a match; null with a single field, where it tells nothing. */
+  fieldLabel(match: Match): string | null {
+    return this.tournament.fields.length > 1 ? match.field : null;
+  }
+
+  /** "Gruppe B · Feld 1", "Viertelfinale 1 · Feld 2" (without the field when there is only one). */
   matchContext(match: Match): string {
     const stage = this.stage(match.stage);
     const name =
       stage?.type === 'knockout'
         ? (match.label ?? match.roundName ?? stage.name)
         : ((match.group ? this.groups.get(match.group) : null) ?? stage?.name ?? '');
-    return [name, match.field].filter(Boolean).join(' · ');
+    return [name, this.fieldLabel(match)].filter(Boolean).join(' · ');
   }
 
   /** The winner of the final, once it is decided. */

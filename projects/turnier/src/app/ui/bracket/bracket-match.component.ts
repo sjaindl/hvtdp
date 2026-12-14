@@ -18,13 +18,13 @@ export class BracketMatchComponent {
 
   readonly winner = computed(() => winner(this.match()));
 
-  /** "beendet", "n. 6m 4:3", "LIVE · 7'", "13:50 · Feld 1". */
+  /** "beendet", "n. 6m 4:3", "LIVE · 7'", "13:50 · Feld 1" (the field only with several). */
   readonly meta = computed(() => {
     const match = this.match();
     const view = this.live.view();
     if (match.status === 'finished')
       return penaltyText(match, view?.tournament.sport ?? 'other') ?? 'beendet';
     if (match.status === 'live') return view?.liveLabel(match, this.live.now()) ?? 'LIVE';
-    return [formatTime(match.scheduledAt), match.field].filter(Boolean).join(' · ');
+    return [formatTime(match.scheduledAt), view?.fieldLabel(match)].filter(Boolean).join(' · ');
   });
 }

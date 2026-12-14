@@ -41,6 +41,9 @@ export class AdminScheduleComponent {
     () => this.store.snapshot()?.matches.find((match) => match.id === this.editing()) ?? null
   );
 
+  /** With a single field the "Feld" column is left out. */
+  readonly multipleFields = computed(() => (this.store.tournament()?.fields.length ?? 0) > 1);
+
   round(match: Match) {
     const view = this.store.view();
     if (!view) return '';

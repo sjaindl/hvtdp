@@ -7,19 +7,21 @@
 >
   @if (draft(); as d) {
     <form class="flex flex-col gap-4" (ngSubmit)="save()">
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid gap-3" [class.grid-cols-2]="fields().length > 1">
         <div>
           <label class="form-label" for="match-time">Anstoß</label>
           <input id="match-time" name="time" type="time" class="form-input" [(ngModel)]="d.time" />
         </div>
-        <div>
-          <label class="form-label" for="match-field">Feld</label>
-          <select id="match-field" name="field" class="form-select" [(ngModel)]="d.field">
-            @for (field of fields(); track field) {
-              <option [value]="field">{{ field }}</option>
-            }
-          </select>
-        </div>
+        @if (fields().length > 1) {
+          <div>
+            <label class="form-label" for="match-field">Feld</label>
+            <select id="match-field" name="field" class="form-select" [(ngModel)]="d.field">
+              @for (field of fields(); track field) {
+                <option [value]="field">{{ field }}</option>
+              }
+            </select>
+          </div>
+        }
       </div>
       <div>
         <label class="form-label" for="match-duration">Spielzeit (min)</label>

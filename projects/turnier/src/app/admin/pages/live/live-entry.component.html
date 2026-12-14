@@ -75,7 +75,7 @@
       >
         <span class="flex items-center justify-between gap-2">
           <span class="text-xs font-medium text-gray-500">
-            {{ formatTime(entry.scheduledAt) }} · {{ entry.field }}
+            {{ kickoff(entry) }}
           </span>
           @switch (entry.status) {
             @case ('live') {
@@ -110,7 +110,7 @@
     } @empty {
       <p class="card p-6 text-center text-[15px] text-gray-500">
         @if (store.drawn()) {
-          Keine Spiele auf diesem Feld.
+          {{ fields().length > 1 ? 'Keine Spiele auf diesem Feld.' : 'Keine Spiele.' }}
         } @else {
           Noch kein Spielplan — erst auslosen.
         }
@@ -275,9 +275,7 @@
           @switch (m.status) {
             @case ('scheduled') {
               <div class="flex flex-1 flex-col items-center justify-center gap-3 py-8 text-center">
-                <p class="text-[15px] text-gray-600">
-                  Anstoß {{ formatTime(m.scheduledAt) }} · {{ m.field }}
-                </p>
+                <p class="text-[15px] text-gray-600">Anstoß {{ kickoff(m) }}</p>
                 <button
                   type="button"
                   class="btn-primary min-h-16 px-10 text-lg"
