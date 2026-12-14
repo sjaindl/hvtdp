@@ -57,6 +57,7 @@ const groupStage: Stage = {
       id: 'gA',
       name: 'Gruppe A',
       complete: false,
+      placeholders: null,
       rows: [
         {
           rank: 1,
@@ -90,7 +91,7 @@ const groupStage: Stage = {
         },
       ],
     },
-    { id: 'gB', name: 'Gruppe B', complete: false, rows: [] },
+    { id: 'gB', name: 'Gruppe B', complete: false, rows: [], placeholders: null },
   ],
   best: null,
 };

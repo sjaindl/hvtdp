@@ -107,6 +107,8 @@ export interface GroupTable {
   name: string;
   complete: boolean;
   rows: TableRow[];
+  /** Group of a second group stage before its teams are known: its places ("1. Gruppe A"). */
+  placeholders: string[] | null;
 }
 
 /** One lot: the team and the group index (null in a KO-only draw, where the order is the seeding). */

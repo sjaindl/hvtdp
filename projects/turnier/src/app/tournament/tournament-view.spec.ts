@@ -162,6 +162,17 @@ describe('TournamentView', () => {
     expect(view.matchContext({ ...match, stage: 'groups', group: 'gA' })).not.toContain('Feld');
   });
 
+  it('names the winner of a single last table as champion when there is no KO stage', () => {
+    const snapshot = fixtureSnapshot();
+    const [groups] = snapshot.stages;
+    const table = { ...groups.groups[0], complete: true };
+    snapshot.stages = [{ ...groups, groupCount: 1, groups: [table] }];
+    const view = new TournamentView(snapshot);
+    expect(view.champion).toBe(view.teamName(table.rows[0].team));
+    snapshot.stages = [{ ...groups, groupCount: 1, groups: [{ ...table, complete: false }] }];
+    expect(new TournamentView(snapshot).champion).toBeNull();
+  });
+
   it('describes the game mode and builds the Ablauf from the schedule', () => {
     expect(view.modeText).toBe(
       'Sieg 3, Remis 1 Punkt. Bei Punktgleichheit zählen Tordifferenz, erzielte Tore, das direkte Duell und das Los.'

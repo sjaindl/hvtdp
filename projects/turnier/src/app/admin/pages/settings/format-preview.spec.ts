@@ -1,6 +1,7 @@
 import {
   StageDraft,
   assumedTeams,
+  crossOver,
   durationText,
   eventKey,
   formatPreview,
@@ -26,6 +27,7 @@ describe('format preview', () => {
     expect(formatPreview([groups(), knockout], 12, options)).toEqual({
       matches: 26,
       groupSize: '4',
+      groupSizes: ['4', null],
       knockoutTeams: 8,
       knockoutStart: 'Viertelfinale',
       minutes: 13 * 10 + 12 * 2,
@@ -76,6 +78,35 @@ describe('format preview', () => {
       options
     );
     expect(withGroups?.matches).toBe(12 + 3 + 1 + 2);
+  });
+
+  it('chains the teams through two group stages into the KO', () => {
+    const stages: StageDraft[] = [
+      groups({ groupCount: 2, advancePerGroup: 2, advanceBest: 0 }),
+      groups({ name: 'Zwischenrunde', groupCount: 2, advancePerGroup: 1, advanceBest: 0 }),
+      { ...knockout, placeUntil: 4 },
+    ];
+    const preview = formatPreview(stages, 8, options);
+    // 2 × 6 group matches, 2 × 1 in the second stage, final and Platz 3.
+    expect(preview?.matches).toBe(12 + 2 + 2);
+    expect(preview?.groupSizes).toEqual(['4', '2', null]);
+    expect(preview?.knockoutStart).toBe('Finale');
+    expect(crossOver(stages, 1, 8)).toEqual([
+      { name: 'Gruppe C', places: ['1. Gruppe A', '2. Gruppe B'] },
+      { name: 'Gruppe D', places: ['1. Gruppe B', '2. Gruppe A'] },
+    ]);
+    expect(crossOver(stages, 0, 8)).toEqual([]);
+  });
+
+  it('keeps teams of one group apart in the second stage where possible', () => {
+    const stages: StageDraft[] = [
+      groups({ groupCount: 3, advancePerGroup: 2, advanceBest: 0 }),
+      groups({ name: 'Zwischenrunde', groupCount: 2 }),
+    ];
+    for (const group of crossOver(stages, 1, 12)) {
+      const letters = group.places.map((place) => place.slice(-1));
+      expect(new Set(letters).size).toBe(letters.length);
+    }
   });
 
   it('writes durations, slugs and event keys', () => {

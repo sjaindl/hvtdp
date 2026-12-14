@@ -23,14 +23,33 @@
 
     @for (stage of groupStages(); track stage.id) {
       <div class="flex flex-col gap-4" [class.max-lg:hidden]="phase() !== 'groups'">
+        <!-- With two group stages each gets its name (Vorrunde, Zwischenrunde). -->
+        @if (groupStages().length > 1) {
+          <h2 class="text-xl font-bold text-gray-900">{{ stage.name }}</h2>
+        }
         <div class="grid gap-x-6 gap-y-8 lg:grid-cols-2">
           @for (group of stage.groups; track group.id) {
             <section class="flex flex-col gap-3" [attr.aria-label]="group.name">
               <div class="flex items-baseline justify-between gap-3">
-                <h2 class="text-xl font-bold text-gray-900">{{ group.name }}</h2>
+                <h3 class="text-lg font-bold text-gray-900">{{ group.name }}</h3>
                 <span class="text-[13px] text-gray-500">{{ roundsText(group.id) }}</span>
               </div>
-              <app-group-table [rows]="group.rows" [qualify]="qualify(stage.id)"></app-group-table>
+              @if (group.placeholders; as places) {
+                <!-- Second stage before the first is decided: who will play here. -->
+                <ol class="card divide-y divide-gray-100">
+                  @for (place of places; track $index) {
+                    <li class="flex min-h-12 items-center gap-3 px-4 text-[15px] text-gray-500">
+                      <span class="w-5 font-bold text-gray-400">{{ $index + 1 }}</span>
+                      {{ place }}
+                    </li>
+                  }
+                </ol>
+              } @else {
+                <app-group-table
+                  [rows]="group.rows"
+                  [qualify]="qualify(stage.id)"
+                ></app-group-table>
+              }
             </section>
           }
           @if (stage.best; as best) {
@@ -53,7 +72,7 @@
           @if (qualify(stage.id)) {
             <span class="h-3 w-3 shrink-0 rounded-[3px] bg-pink-600" aria-hidden="true"></span>
           }
-          {{ legend() }}
+          {{ legend(stage.id) }}
         </p>
       </div>
     }

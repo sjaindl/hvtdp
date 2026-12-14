@@ -3173,6 +3173,7 @@
                   "    live.matches.forEach((match) => pm.expect(match).to.include.keys('place', 'duration'));",
                   "    pm.expect(live.tournament).to.include.keys('halves', 'halftimeBreak');",
                   "    live.stages.forEach((stage) => pm.expect(stage.placeUntil).to.be.a('number'));",
+                  "    live.stages.forEach((stage) => stage.groups.forEach((group) => pm.expect(group).to.have.property('placeholders')));",
                   "  });",
                   "}"
                 ]

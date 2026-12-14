@@ -1,4 +1,4 @@
-import { firstKoRound, roundName } from '../../../tournament/tournament-view';
+import { firstKoRound, groupName, roundName } from '../../../tournament/tournament-view';
 
 export interface StageDraft {
   /** documentId; missing for a stage that is not saved yet. */
@@ -23,8 +23,10 @@ export interface PlacementOption {
 
 export interface FormatPreview {
   matches: number;
-  /** Teams per group, e.g. "4" or "3–4". */
+  /** Teams per group of the first group stage, e.g. "4" or "3–4". */
   groupSize: string | null;
+  /** The same for every stage (null for a KO stage). */
+  groupSizes: (string | null)[];
   /** Teams in the KO stage and its first round ("Viertelfinale"). */
   knockoutTeams: number | null;
   knockoutStart: string | null;
@@ -80,6 +82,33 @@ const groupSizes = (stage: StageDraft, teams: number) => {
   return { groups, small: Math.floor(teams / groups), large: teams % groups };
 };
 
+interface StageShape {
+  stage: StageDraft;
+  /** Teams playing in the stage. */
+  teams: number;
+  /** Teams per group (group stages). */
+  sizes: number[];
+  /** Teams moving on to the next stage. */
+  advancing: number;
+}
+
+/** Teams through the stages as the Strapi plan has them: a group stage passes its qualified teams on. */
+function stageShapes(stages: StageDraft[], teams: number): StageShape[] {
+  let entrants = teams;
+  return stages.map((stage) => {
+    if (stage.type !== 'groups') return { stage, teams: entrants, sizes: [], advancing: 0 };
+    const { groups, small, large } = groupSizes(stage, entrants);
+    const sizes = Array.from({ length: groups }, (_, index) => small + (index < large ? 1 : 0));
+    const advancing = Math.min(
+      entrants,
+      groups * (stage.advancePerGroup || 1) + (stage.advanceBest || 0)
+    );
+    const shape = { stage, teams: entrants, sizes, advancing };
+    entrants = advancing;
+    return shape;
+  });
+}
+
 /**
  * Matches of a KO stage with its placement games: the main bracket, the blocks of its losers and, after a group
  * stage without "best thirds", one block per rank of the teams that are out (3. der Gruppen, 4. …), each game
@@ -87,17 +116,16 @@ const groupSizes = (stage: StageDraft, teams: number) => {
  */
 function knockoutGames(
   entrants: number,
-  previous: StageDraft | null,
-  teams: number,
+  previous: StageShape | null,
   until: number
 ): KnockoutGames {
   const result: KnockoutGames = { matches: 0, options: [] };
   placementBlock(entrants, 1, Math.max(2, until), '', result);
-  if (previous?.type === 'groups' && !previous.advanceBest) {
-    const { groups, small, large } = groupSizes(previous, teams);
+  if (previous?.stage.type === 'groups' && !previous.stage.advanceBest) {
     let base = entrants + 1;
-    for (let rank = (previous.advancePerGroup || 1) + 1; rank <= small + (large ? 1 : 0); rank++) {
-      const count = rank <= small ? groups : large;
+    const largest = Math.max(0, ...previous.sizes);
+    for (let rank = (previous.stage.advancePerGroup || 1) + 1; rank <= largest; rank++) {
+      const count = previous.sizes.filter((size) => size >= rank).length;
       placementBlock(count, base, Math.max(2, until), `${rank}. der Gruppen`, result);
       base += count;
     }
@@ -106,28 +134,15 @@ function knockoutGames(
   return result;
 }
 
-/** Teams after the stages before the KO stage at `index`, and that stage's predecessor. */
-function knockoutEntrants(stages: StageDraft[], index: number, teams: number) {
-  const previous = index > 0 ? stages[index - 1] : null;
-  if (previous?.type !== 'groups') return { entrants: teams, previous };
-  const { groups } = groupSizes(previous, teams);
-  return {
-    entrants: Math.min(
-      teams,
-      groups * (previous.advancePerGroup || 1) + (previous.advanceBest || 0)
-    ),
-    previous,
-  };
-}
-
 /** The placement games the KO stage at `index` can play with `teams` teams. */
 export function placementOptions(
   stages: StageDraft[],
   index: number,
   teams: number
 ): PlacementOption[] {
-  const { entrants, previous } = knockoutEntrants(stages, index, teams);
-  return entrants < 2 ? [] : knockoutGames(entrants, previous, teams, Infinity).options;
+  const shapes = stageShapes(stages, teams);
+  const entrants = shapes[index]?.teams ?? 0;
+  return entrants < 2 ? [] : knockoutGames(entrants, shapes[index - 1] ?? null, Infinity).options;
 }
 
 /**
@@ -138,6 +153,96 @@ export function assumedTeams(stages: StageDraft[]): number {
   const groups = stages.find((stage) => stage.type === 'groups');
   if (!groups || stages.length === 1) return 8;
   return Math.max(2, groups.groupCount || 1) * ((groups.advancePerGroup || 1) + 2);
+}
+
+const PLACE_NAMES: Record<number, string> = {
+  2: 'Zweiter',
+  3: 'Dritter',
+  4: 'Vierter',
+  5: 'Fünfter',
+};
+
+interface Place {
+  group: string | null;
+  rank: number;
+  label: string;
+}
+
+/**
+ * The groups of the second group stage at `index` (as Strapi's `crossGroups` builds them): the qualified teams
+ * of the stage before, in seeding order, dealt snake-wise and swapped so teams of one group are kept apart.
+ */
+export function crossOver(
+  stages: StageDraft[],
+  index: number,
+  teams: number
+): { name: string; places: string[] }[] {
+  const shapes = stageShapes(stages, teams);
+  const previous = shapes[index - 1];
+  const current = shapes[index];
+  if (!previous || previous.stage.type !== 'groups' || current?.stage.type !== 'groups') return [];
+  const firstGroups =
+    previous.sizes.length === 1 ? ['Tabelle'] : previous.sizes.map((_, i) => groupName(i));
+  const entrants: Place[] = [];
+  for (let rank = 1; rank <= (previous.stage.advancePerGroup || 1); rank++) {
+    for (const group of firstGroups) entrants.push({ group, rank, label: `${rank}. ${group}` });
+  }
+  const bestRank = (previous.stage.advancePerGroup || 1) + 1;
+  for (let i = 1; i <= (previous.stage.advanceBest || 0); i++) {
+    const place = PLACE_NAMES[bestRank] ?? `${bestRank}.-Platzierter`;
+    entrants.push({
+      group: null,
+      rank: bestRank,
+      label: i === 1 ? `Bester ${place}` : `${i}. bester ${place}`,
+    });
+  }
+  if (entrants.length < 2) return [];
+
+  const count = Math.max(
+    1,
+    Math.min(current.stage.groupCount || 1, Math.floor(entrants.length / 2))
+  );
+  const groups: Place[][] = Array.from({ length: count }, () => []);
+  entrants.forEach((entrant, i) => {
+    const position = i % count;
+    groups[Math.floor(i / count) % 2 ? count - 1 - position : position].push(entrant);
+  });
+  const same = (a: Place, b: Place) => !!a.group && a.group === b.group;
+  const clashes = (group: Place[]) =>
+    group.reduce((total, a, i) => total + group.slice(i + 1).filter((b) => same(a, b)).length, 0);
+  for (let improved = true; improved;) {
+    improved = false;
+    for (const group of groups) {
+      const clashing = group.findIndex((entry, i) =>
+        group.slice(0, i).some((other) => same(entry, other))
+      );
+      if (clashing < 0) continue;
+      const entry = group[clashing];
+      const candidates = groups
+        .filter((other) => other !== group)
+        .flatMap((other) => other.map((candidate, at) => ({ other, at, candidate })))
+        .sort(
+          (a, b) =>
+            Number(b.candidate.rank === entry.rank) - Number(a.candidate.rank === entry.rank)
+        );
+      for (const { other, at, candidate } of candidates) {
+        const before = clashes(group) + clashes(other);
+        group[clashing] = candidate;
+        other[at] = entry;
+        if (clashes(group) + clashes(other) < before) {
+          improved = true;
+          break;
+        }
+        group[clashing] = entry;
+        other[at] = candidate;
+      }
+    }
+  }
+  const offset = previous.sizes.length;
+  return groups.map((places, i) => ({
+    name: count === 1 ? current.stage.name || 'Finalrunde' : groupName(offset + i),
+    places: places.map((place) => place.label),
+  }));
 }
 
 /**
@@ -152,32 +257,37 @@ export function formatPreview(
 ): FormatPreview | null {
   if (teams < 2 || !stages.length) return null;
   let matches = 0;
-  let groupSize: string | null = null;
   let knockoutTeams: number | null = null;
   let knockoutStart: string | null = null;
-  let entrants = teams;
+  const shapes = stageShapes(stages, teams);
+  const groupSizeTexts = shapes.map((shape) => {
+    if (!shape.sizes.length) return null;
+    const small = Math.min(...shape.sizes);
+    const large = Math.max(...shape.sizes);
+    return small === large ? String(small) : `${small}–${large}`;
+  });
 
-  for (const [index, stage] of stages.entries()) {
-    if (stage.type === 'groups') {
-      const { groups, small, large } = groupSizes(stage, teams);
-      matches +=
-        large * roundRobinMatches(small + 1, stage.doubleRoundRobin) +
-        (groups - large) * roundRobinMatches(small, stage.doubleRoundRobin);
-      groupSize = large ? `${small}–${small + 1}` : String(small);
-      entrants = Math.min(teams, groups * (stage.advancePerGroup || 1) + (stage.advanceBest || 0));
+  for (const [index, shape] of shapes.entries()) {
+    if (shape.stage.type === 'groups') {
+      for (const size of shape.sizes)
+        matches += roundRobinMatches(size, shape.stage.doubleRoundRobin);
     } else {
-      if (entrants < 2) continue;
-      const previous = index > 0 ? stages[index - 1] : null;
-      matches += knockoutGames(entrants, previous, teams, stage.placeUntil ?? 0).matches;
-      knockoutTeams = entrants;
-      knockoutStart = firstKoRound(entrants);
+      if (shape.teams < 2) continue;
+      matches += knockoutGames(
+        shape.teams,
+        shapes[index - 1] ?? null,
+        shape.stage.placeUntil ?? 0
+      ).matches;
+      knockoutTeams = shape.teams;
+      knockoutStart = firstKoRound(shape.teams);
     }
   }
 
   const fields = Math.max(1, options.fields);
   const slots = Math.ceil(matches / fields);
   const minutes = slots * options.matchMinutes + Math.max(0, slots - 1) * options.breakMinutes;
-  return { matches, groupSize, knockoutTeams, knockoutStart, minutes };
+  const groupSize = groupSizeTexts.find((text) => text !== null) ?? null;
+  return { matches, groupSize, groupSizes: groupSizeTexts, knockoutTeams, knockoutStart, minutes };
 }
 
 /** "7 h 10 min", "45 min" */

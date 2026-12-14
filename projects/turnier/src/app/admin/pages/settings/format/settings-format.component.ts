@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Sport } from '../../../../tournament/tournament.model';
 import { SPORTS } from '../../../../tournament/tournament-view';
 import { AdminTournamentService } from '../../../admin-tournament.service';
 import { AdminAuthService } from '../../../auth/admin-auth.service';
+import { AdminSheetComponent } from '../../../ui/sheet/admin-sheet.component';
 import {
   PlacementOption,
   StageDraft,
   assumedTeams,
+  crossOver,
   durationText,
   formatPreview,
   placementOptions,
@@ -21,7 +23,7 @@ import { DEFAULT_STAGES, Draft, clone } from '../settings-draft';
   selector: 'app-settings-format',
   templateUrl: './settings-format.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, AdminSheetComponent],
 })
 export class SettingsFormatComponent {
   readonly store = inject(AdminTournamentService);
@@ -61,27 +63,63 @@ export class SettingsFormatComponent {
     }
   }
 
-  /** Supported: one group stage, one KO stage, or groups followed by KO. */
+  /**
+   * Supported: a group stage, a KO stage, groups followed by KO, or two group stages (the second one filled
+   * from the places of the first), optionally followed by KO. A KO stage is always the last one.
+   */
   canAddStage() {
     const stages = this.draft().stages;
     return (
-      !this.store.drawn() &&
-      (stages.length === 0 || (stages.length === 1 && stages[0].type === 'groups'))
+      !this.store.drawn() && stages.length < 3 && stages.every((stage) => stage.type === 'groups')
     );
   }
 
-  addStage() {
+  /** Dialog "Stufe hinzufügen" (only when there is a choice). */
+  readonly choosingStage = signal(false);
+
+  /** Kinds of stage that can follow the current ones: after two group stages only KO. */
+  stageChoices(): ('groups' | 'knockout')[] {
+    const groupStages = this.draft().stages.filter((stage) => stage.type === 'groups').length;
+    return groupStages >= 2 ? ['knockout'] : ['groups', 'knockout'];
+  }
+
+  /** "Stufe hinzufügen": a dialog to choose the kind, or right away when only KO can follow. */
+  addStageClicked() {
+    const choices = this.stageChoices();
+    if (choices.length === 1) this.addStage(choices[0]);
+    else this.choosingStage.set(true);
+  }
+
+  addStage(type: 'groups' | 'knockout') {
     const stages = this.draft().stages;
-    stages.push(clone(stages.length ? DEFAULT_STAGES[1] : DEFAULT_STAGES[0]));
+    const stage = clone(type === 'groups' ? DEFAULT_STAGES[0] : DEFAULT_STAGES[1]);
+    if (type === 'groups' && stages.length) stage.name = 'Zwischenrunde';
+    stages.push(stage);
+    this.choosingStage.set(false);
   }
 
   removeStage(index: number) {
     this.draft().stages.splice(index, 1);
   }
 
+  /** The type can be chosen for the first stage and for a second one after groups; a third is always KO. */
+  canChooseType(index: number) {
+    const stages = this.draft().stages;
+    return index === 0 || (index === 1 && stages[0].type === 'groups');
+  }
+
   setStageType(stage: StageDraft, type: 'groups' | 'knockout') {
+    const stages = this.draft().stages;
+    const index = stages.indexOf(stage);
     stage.type = type;
-    stage.name = type === 'groups' ? 'Gruppenphase' : 'KO-Phase';
+    stage.name = type === 'knockout' ? 'KO-Phase' : index === 0 ? 'Gruppenphase' : 'Zwischenrunde';
+    // Nothing follows a KO stage.
+    if (type === 'knockout') stages.splice(index + 1);
+  }
+
+  /** "Gruppe C: 1. Gruppe A · 2. Gruppe B" for a second group stage. */
+  crossOverGroups(index: number) {
+    return crossOver(this.draft().stages, index, this.placementTeams());
   }
 
   numbers(from: number, to: number) {
@@ -138,6 +176,7 @@ export class SettingsFormatComponent {
       title: `${preview.matches} Spiele · ca. ${durationText(preview.minutes)}`,
       text: `${draft.fields.length} ${draft.fields.length === 1 ? 'Feld' : 'Felder'} · ${draft.halves ? `2 × ${draft.matchDuration / 2} min + ${draft.halftimeBreak} min Halbzeit` : `${draft.matchDuration} min`} + ${draft.breakDuration} min Pause · Start ${draft.startTime || '09:00'} → Ende ca. ${endText}`,
       groupSize: preview.groupSize,
+      groupSizes: preview.groupSizes,
       knockout: preview.knockoutStart
         ? `${preview.knockoutStart} (${preview.knockoutTeams} Teams)`
         : null,

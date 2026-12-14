@@ -73,29 +73,33 @@ export class StandingsComponent {
     return `Beste ${PLACES[rank] ?? `${rank}.-Platzierte`}`;
   }
 
-  /** "Viertelfinale · Reihung: Punkte, Tordifferenz, Tore, direktes Duell". */
-  readonly legend = computed(() => {
+  /** "Reihung: Punkte, Tordifferenz, Tore, direktes Duell". */
+  private readonly order = computed(() => {
     const { tiebreakers, scoring } = this.view().tournament;
-    const order = [
-      'points' as const,
-      ...tiebreakers.filter((tiebreaker) => tiebreaker !== 'points'),
-    ]
+    return ['points' as const, ...tiebreakers.filter((tiebreaker) => tiebreaker !== 'points')]
       .map((tiebreaker) => tiebreakerLabel(tiebreaker, scoring.scoreUnit))
       .join(', ');
-    const ko = this.view().snapshot.stages.find((stage) => stage.type === 'knockout');
-    const firstRound = ko
-      ? (this.view().matches.find((match) => match.stage === ko.id && match.round === 1)
-          ?.roundName ?? this.koStart())
-      : null;
-    return firstRound ? `${firstRound} · Reihung: ${order}` : `Reihung: ${order}`;
   });
 
-  /** First KO round before the bracket exists (from the number of qualified teams). */
-  private koStart(): string | null {
-    const groups = this.groupStages()[0];
-    if (!groups) return null;
-    return firstKoRound(
-      (groups.groupCount ?? 1) * (groups.advancePerGroup ?? 0) + (groups.advanceBest ?? 0)
-    );
+  /** "Viertelfinale · Reihung: …", or "Weiter in die Zwischenrunde · Reihung: …" before a second group stage. */
+  legend(stageId: string): string {
+    const stages = this.view().snapshot.stages;
+    const next = stages[stages.findIndex((stage) => stage.id === stageId) + 1];
+    let target: string | null = null;
+    if (next?.type === 'groups') target = `Weiter in die ${next.name}`;
+    else if (next?.type === 'knockout') {
+      target =
+        this.view().matches.find((match) => match.stage === next.id && match.round === 1)
+          ?.roundName ?? this.koStart(stageId);
+    }
+    return target ? `${target} · Reihung: ${this.order()}` : `Reihung: ${this.order()}`;
+  }
+
+  /** First KO round before the bracket exists (from the number of teams qualified in that group stage). */
+  private koStart(stageId: string): string | null {
+    const stage = this.groupStages().find((entry) => entry.id === stageId);
+    if (!stage) return null;
+    const groups = stage.groups.length || (stage.groupCount ?? 1);
+    return firstKoRound(groups * (stage.advancePerGroup ?? 0) + (stage.advanceBest ?? 0));
   }
 }

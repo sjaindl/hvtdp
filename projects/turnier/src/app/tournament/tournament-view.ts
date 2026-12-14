@@ -339,7 +339,12 @@ export class TournamentView {
   /** The winner of the final, once it is decided. */
   get champion(): string | null {
     const knockout = this.snapshot.stages.find((stage) => stage.type === 'knockout');
-    if (!knockout) return null;
+    if (!knockout) {
+      // Without KO the last group stage decides, when it is a single table.
+      const last = this.snapshot.stages.at(-1);
+      const table = last?.type === 'groups' && last.groups.length === 1 ? last.groups[0] : null;
+      return table?.complete && table.rows[0] ? this.teamName(table.rows[0].team) : null;
+    }
     const final = this.matches
       .filter((match) => match.stage === knockout.id && match.roundName === 'Finale')
       .pop();
@@ -413,8 +418,13 @@ export class TournamentView {
       const matches = this.matches.filter((match) => match.stage === stage.id && match.scheduledAt);
       if (!matches.length) continue;
       if (stage.type === 'groups') {
-        const count = stage.groupCount ?? 1;
-        const size = Math.ceil(this.snapshot.teams.length / count);
+        const count = stage.groups.length || (stage.groupCount ?? 1);
+        // A second group stage has fewer teams: count its places, not all teams.
+        const size =
+          Math.max(
+            0,
+            ...stage.groups.map((group) => group.placeholders?.length ?? group.rows.length)
+          ) || Math.ceil(this.snapshot.teams.length / count);
         const minutes = this.tournament.matchDuration
           ? ` · ${playingTime(this.tournament.matchDuration, this.tournament.halves)}`
           : '';
@@ -475,8 +485,13 @@ export class TournamentView {
       case 'tabelle': {
         const knockout = stages.some((stage) => stage.type === 'knockout');
         if (!groupCount) return 'Der KO-Baum, laufend aktualisiert.';
+        const groupStages = stages.filter((stage) => stage.type === 'groups').length;
         const parts = [
-          groupCount > 1 ? 'Die Tabellen der Gruppen' : 'Die Tabelle',
+          groupStages > 1
+            ? 'Die Tabellen beider Gruppenphasen'
+            : groupCount > 1
+              ? 'Die Tabellen der Gruppen'
+              : 'Die Tabelle',
           ...(knockout ? ['der KO-Baum'] : []),
         ];
         return `${parts.join(' und ')}, laufend aktualisiert.`;
