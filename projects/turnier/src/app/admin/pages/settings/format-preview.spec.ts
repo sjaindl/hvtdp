@@ -1,4 +1,12 @@
-import { StageDraft, durationText, eventKey, formatPreview, slugify } from './format-preview';
+import {
+  StageDraft,
+  assumedTeams,
+  durationText,
+  eventKey,
+  formatPreview,
+  placementOptions,
+  slugify,
+} from './format-preview';
 
 const groups = (overrides: Partial<StageDraft> = {}): StageDraft => ({
   name: 'Gruppenphase',
@@ -7,10 +15,10 @@ const groups = (overrides: Partial<StageDraft> = {}): StageDraft => ({
   doubleRoundRobin: false,
   advancePerGroup: 2,
   advanceBest: 2,
-  thirdPlace: false,
+  placeUntil: 0,
   ...overrides,
 });
-const knockout: StageDraft = { ...groups(), name: 'KO-Phase', type: 'knockout', thirdPlace: true };
+const knockout: StageDraft = { ...groups(), name: 'KO-Phase', type: 'knockout', placeUntil: 4 };
 const options = { fields: 2, matchMinutes: 10, breakMinutes: 2 };
 
 describe('format preview', () => {
@@ -29,9 +37,45 @@ describe('format preview', () => {
     expect(
       formatPreview([groups({ groupCount: 1, doubleRoundRobin: true })], 4, options)?.matches
     ).toBe(12);
-    const ko = formatPreview([{ ...knockout, thirdPlace: false }], 6, options);
+    const ko = formatPreview([{ ...knockout, placeUntil: 0 }], 6, options);
     expect([ko?.matches, ko?.knockoutStart]).toEqual([5, 'Viertelfinale']);
     expect(formatPreview([groups()], 1, options)).toBeNull();
+  });
+
+  it('offers the placement games of KO losers and of the teams out after the groups', () => {
+    const stages = [groups({ groupCount: 2, advanceBest: 0 }), knockout];
+    expect(placementOptions(stages, 1, 8)).toEqual([
+      { place: 3, label: 'Spiel um Platz 3', hint: 'Verlierer Halbfinale' },
+      { place: 5, label: 'Spiel um Platz 5', hint: '3. der Gruppen' },
+      { place: 7, label: 'Spiel um Platz 7', hint: '4. der Gruppen' },
+    ]);
+    // With "best thirds" the eliminated ranks are split: only the KO losers play on.
+    expect(placementOptions([groups(), knockout], 1, 12).map((option) => option.place)).toEqual([
+      3, 5, 7,
+    ]);
+    expect(placementOptions([knockout], 0, 8).map((option) => option.hint)).toEqual([
+      'Verlierer Halbfinale',
+      'Verlierer Viertelfinale',
+      'Verlierer Viertelfinale',
+    ]);
+    expect(assumedTeams(stages)).toBe(8);
+    expect(assumedTeams([knockout])).toBe(8);
+  });
+
+  it('counts the placement games down to the chosen place', () => {
+    const ko = (placeUntil: number) =>
+      formatPreview([{ ...knockout, placeUntil }], 8, options)?.matches;
+    expect(ko(0)).toBe(7);
+    expect(ko(4)).toBe(8);
+    // Up to Platz 6: the 5–8 semi-finals and the game for Platz 5, not the one for Platz 7.
+    expect(ko(6)).toBe(11);
+    expect(ko(8)).toBe(12);
+    const withGroups = formatPreview(
+      [groups({ groupCount: 2, advanceBest: 0 }), { ...knockout, placeUntil: 8 }],
+      8,
+      options
+    );
+    expect(withGroups?.matches).toBe(12 + 3 + 1 + 2);
   });
 
   it('writes durations, slugs and event keys', () => {

@@ -5,7 +5,14 @@ import { Sport } from '../../../../tournament/tournament.model';
 import { SPORTS } from '../../../../tournament/tournament-view';
 import { AdminTournamentService } from '../../../admin-tournament.service';
 import { AdminAuthService } from '../../../auth/admin-auth.service';
-import { StageDraft, durationText, formatPreview } from '../format-preview';
+import {
+  PlacementOption,
+  StageDraft,
+  assumedTeams,
+  durationText,
+  formatPreview,
+  placementOptions,
+} from '../format-preview';
 import { withFixedFields } from '../scoring/event-rules';
 import { DEFAULT_STAGES, Draft, clone } from '../settings-draft';
 
@@ -83,6 +90,36 @@ export class SettingsFormatComponent {
 
   teamCount() {
     return this.store.snapshot()?.teams.length ?? 0;
+  }
+
+  /** Team count for the placement options: the entered teams, or an assumption while there are none. */
+  placementTeams() {
+    const teams = this.teamCount();
+    return teams >= 2 ? teams : assumedTeams(this.draft().stages);
+  }
+
+  placementOptions(index: number): PlacementOption[] {
+    return placementOptions(this.draft().stages, index, this.placementTeams());
+  }
+
+  /**
+   * Choices for "Platzierungen ausspielen": only the final, or up to the lower place of each possible game
+   * ("bis Platz 4" = Spiel um Platz 3). A saved value the current team count doesn't offer stays selectable.
+   */
+  placeChoices(options: PlacementOption[], current: number) {
+    const values = [0, ...options.map((option) => option.place + 1)];
+    if (current && !values.includes(current)) values.push(current);
+    return [...new Set(values)]
+      .sort((a, b) => a - b)
+      .map((value) => ({ value, label: value ? `Bis Platz ${value}` : 'Keine (nur Finale)' }));
+  }
+
+  /** "um Platz 3 (Verlierer Halbfinale), um Platz 5 (3. der Gruppen)" */
+  playedGames(options: PlacementOption[], until: number) {
+    return options
+      .filter((option) => option.place <= until)
+      .map((option) => `um Platz ${option.place} (${option.hint})`)
+      .join(', ');
   }
 
   previewText() {

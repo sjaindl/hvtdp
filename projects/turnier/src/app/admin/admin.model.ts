@@ -80,6 +80,7 @@ export interface StageInput {
   advancePerGroup: number;
   advanceBest: number;
   thirdPlace: boolean;
+  placeUntil: number;
 }
 
 export interface TeamInput {

@@ -9,6 +9,7 @@ export function fixtureMatch(overrides: Partial<Match> = {}): Match {
     group: 'gA',
     round: 1,
     slot: 1,
+    place: null,
     roundName: null,
     label: null,
     home: { team: 't1', label: 'HV TDP Stainz' },
@@ -37,6 +38,7 @@ const groupStage: Stage = {
   advancePerGroup: 1,
   advanceBest: 0,
   thirdPlace: false,
+  placeUntil: 0,
   draw: {
     mode: 'live',
     total: 4,

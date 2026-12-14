@@ -129,7 +129,9 @@ export interface Stage {
   doubleRoundRobin: boolean | null;
   advancePerGroup: number | null;
   advanceBest: number | null;
+  /** Old switch; `placeUntil` is the last place played out (4 = Spiel um Platz 3, 8 = also 5 and 7 …). */
   thirdPlace: boolean | null;
+  placeUntil: number;
   draw: DrawState | null;
   groups: GroupTable[];
   /** Ranking of the teams placed `rank` in their group ("Beste Dritte"), `count` of them advance. */
@@ -158,6 +160,8 @@ export interface Match {
   group: string | null;
   round: number | null;
   slot: number | null;
+  /** Placement game: the best place of its block (3 = Spiel um Platz 3, 5 = Platzierung 5–8 …); null in the main bracket. */
+  place: number | null;
   roundName: string | null;
   label: string | null;
   home: MatchSide;

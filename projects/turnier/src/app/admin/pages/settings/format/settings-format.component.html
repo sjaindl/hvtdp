@@ -167,15 +167,33 @@
                 Gleichstand wird die Entscheidung (z. B. Sechsmeterschießen) eingetragen.
               </p>
             }
-            <label class="flex min-h-12 items-center justify-between gap-4">
-              <span class="text-[15px] font-medium text-gray-900">Spiel um Platz 3</span>
-              <input
-                type="checkbox"
-                role="switch"
-                class="form-switch"
-                [(ngModel)]="stage.thirdPlace"
-              />
-            </label>
+            @let options = placementOptions(i);
+            @let games = playedGames(options, stage.placeUntil);
+            <div>
+              <label class="form-label" [for]="'place-until-' + i">Platzierungen ausspielen</label>
+              <select
+                [id]="'place-until-' + i"
+                class="form-select bg-white"
+                [(ngModel)]="stage.placeUntil"
+              >
+                @for (choice of placeChoices(options, stage.placeUntil); track choice.value) {
+                  <option [ngValue]="choice.value">{{ choice.label }}</option>
+                }
+              </select>
+              <p class="mt-1.5 text-[13px] text-gray-500">
+                @if (games) {
+                  Spiele {{ games }}.
+                } @else if (options.length) {
+                  Nur das Finale, die übrigen Plätze bleiben offen.
+                } @else {
+                  Bei dieser Teamanzahl gibt es keine Platzierungsspiele.
+                }
+                @if (teamCount() < 2) {
+                  Annahme: {{ placementTeams() }} Teams – passt sich an, sobald Teams eingetragen
+                  sind.
+                }
+              </p>
+            </div>
           }
         </fieldset>
       }

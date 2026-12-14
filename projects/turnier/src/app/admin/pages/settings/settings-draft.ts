@@ -56,7 +56,7 @@ export const DEFAULT_STAGES: StageDraft[] = [
     doubleRoundRobin: false,
     advancePerGroup: 2,
     advanceBest: 0,
-    thirdPlace: false,
+    placeUntil: 0,
   },
   {
     name: 'KO-Phase',
@@ -65,7 +65,7 @@ export const DEFAULT_STAGES: StageDraft[] = [
     doubleRoundRobin: false,
     advancePerGroup: 0,
     advanceBest: 0,
-    thirdPlace: false,
+    placeUntil: 0,
   },
 ];
 
@@ -136,7 +136,7 @@ export function draftOf(snapshot: AdminSnapshot, clubEvents: ClubEventSummary[])
       doubleRoundRobin: stage.doubleRoundRobin ?? false,
       advancePerGroup: stage.advancePerGroup ?? 2,
       advanceBest: stage.advanceBest ?? 0,
-      thirdPlace: stage.thirdPlace ?? false,
+      placeUntil: stage.placeUntil ?? (stage.thirdPlace ? 4 : 0),
     })),
   };
 }

@@ -42,3 +42,19 @@
     }}</span>
   </div>
 </div>
+
+@if (placements().length) {
+  <section class="mt-6 flex flex-col gap-3" aria-labelledby="placements-title">
+    <h3 id="placements-title" class="text-lg font-bold text-gray-900">Platzierungsspiele</h3>
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      @for (block of placements(); track block.name) {
+        <section class="flex flex-col gap-2">
+          <h4 class="text-sm font-bold text-gray-500">{{ block.name }}</h4>
+          @for (match of block.matches; track match.id) {
+            <app-bracket-match class="card overflow-hidden" [match]="match"></app-bracket-match>
+          }
+        </section>
+      }
+    </div>
+  </section>
+}

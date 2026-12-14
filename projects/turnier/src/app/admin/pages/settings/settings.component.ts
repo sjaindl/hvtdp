@@ -317,7 +317,8 @@ export class SettingsComponent {
       doubleRoundRobin: stage.doubleRoundRobin,
       advancePerGroup: stage.advancePerGroup,
       advanceBest: stage.advanceBest,
-      thirdPlace: stage.thirdPlace,
+      thirdPlace: stage.placeUntil >= 4,
+      placeUntil: stage.placeUntil,
     };
   }
 
