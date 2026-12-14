@@ -121,7 +121,7 @@
   <section [class.max-lg:hidden]="!match()" aria-label="Spiel erfassen">
     @if (m) {
       <div class="flex min-h-dvh flex-col bg-white lg:card lg:min-h-0 lg:overflow-hidden">
-        <div class="navy-glow text-white">
+        <div class="navy-glow text-white" [class.alarm-pulse]="lastMinute() || timeUp()">
           <div class="flex items-center gap-2 px-safe-2 pt-2 lg:hidden">
             <a
               [routerLink]="['/admin', store.id(), 'live']"
@@ -142,9 +142,27 @@
           </div>
 
           <div class="flex flex-col items-center gap-4 px-4 pb-6 pt-3">
+            @if (lastMinute() || timeUp()) {
+              <!-- Last-minute warning (Basisdaten): stays until the match is finished. -->
+              <div
+                class="flex items-center gap-2 rounded-full bg-pink-600 px-4 py-1.5 text-[15px] font-extrabold uppercase tracking-wide text-white shadow-lg shadow-pink-600/40 motion-safe:animate-pop-in"
+                role="alert"
+              >
+                <span class="material-icons text-xl motion-safe:animate-pulse" aria-hidden="true">{{
+                  timeUp() ? 'alarm_on' : 'timer'
+                }}</span>
+                @if (timeUp()) {
+                  Spielzeit vorbei
+                } @else {
+                  Letzte Minute · {{ clockText(remaining() ?? 0) }}
+                }
+              </div>
+            }
             <div class="flex items-center gap-3">
               <span
                 class="text-[40px] font-extrabold tabular-nums leading-none"
+                [class.text-pink-300]="lastMinute() || timeUp()"
+                [class.motion-safe:animate-pulse]="lastMinute()"
                 aria-label="Spielzeit"
                 >{{ clockText(seconds()) }}</span
               >
@@ -292,24 +310,38 @@
             }
             @default {
               @if (eventTypes().length && m.status === 'live') {
-                <div
-                  class="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1"
-                  role="group"
-                  aria-label="Team"
-                >
-                  @for (side of sides; track side) {
-                    <button
-                      type="button"
-                      class="press min-h-12 truncate rounded-lg px-3 text-[15px] font-semibold transition-colors"
-                      [class]="
-                        side === this.side() ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
-                      "
-                      [attr.aria-pressed]="side === this.side()"
-                      (click)="this.side.set(side)"
-                    >
-                      {{ teamName(m, side) }}
-                    </button>
-                  }
+                <!-- Which team the next event is for: the chosen one in solid pink. -->
+                <div class="flex flex-col gap-1.5">
+                  <span id="event-team-label" class="text-[13px] font-semibold text-gray-500"
+                    >Ereignis für</span
+                  >
+                  <div
+                    class="grid grid-cols-2 gap-2"
+                    role="group"
+                    aria-labelledby="event-team-label"
+                  >
+                    @for (side of sides; track side) {
+                      @let chosen = side === this.side();
+                      <button
+                        type="button"
+                        class="press flex min-h-14 min-w-0 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-[15px] font-bold transition-colors"
+                        [class]="
+                          chosen
+                            ? 'border-pink-600 bg-pink-600 text-white shadow-md shadow-pink-600/30'
+                            : 'border-gray-200 bg-white text-gray-700 hover:border-gray-400'
+                        "
+                        [attr.aria-pressed]="chosen"
+                        (click)="this.side.set(side)"
+                      >
+                        @if (chosen) {
+                          <span class="material-icons text-xl" aria-hidden="true"
+                            >check_circle</span
+                          >
+                        }
+                        <span class="truncate">{{ teamName(m, side) }}</span>
+                      </button>
+                    }
+                  </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   @for (type of eventTypes(); track type.key) {
@@ -326,6 +358,9 @@
                         >{{ type.icon || 'star' }}</span
                       >
                       {{ type.label }}
+                      <span class="max-w-full truncate text-xs font-semibold text-pink-600">{{
+                        teamName(m, side())
+                      }}</span>
                     </button>
                   }
                 </div>

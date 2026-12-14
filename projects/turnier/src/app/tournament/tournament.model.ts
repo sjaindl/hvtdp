@@ -63,6 +63,8 @@ export interface Tournament {
   /** Played in two halves with `halftimeBreak` minutes in between. */
   halves: boolean;
   halftimeBreak: number;
+  /** Alarm in the live entry when the last minute of a match starts. */
+  lastMinuteWarning: boolean;
   usePots: boolean | null;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];

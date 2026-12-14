@@ -166,6 +166,7 @@ export class SettingsComponent {
       breakDuration: draft.breakDuration ?? 0,
       halves: draft.halves,
       halftimeBreak: draft.halftimeBreak ?? 0,
+      lastMinuteWarning: draft.lastMinuteWarning,
       usePots: draft.usePots,
       clubEvent: draft.clubEvent || null,
       scoring: draft.scoring,

@@ -3171,7 +3171,7 @@
                   "  pm.test('Every match side has a label', () => live.matches.forEach((match) => pm.expect(match.home.label).to.be.a('string')));",
                   "  pm.test('Placement games and last played-out place', () => {",
                   "    live.matches.forEach((match) => pm.expect(match).to.include.keys('place', 'duration'));",
-                  "    pm.expect(live.tournament).to.include.keys('halves', 'halftimeBreak');",
+                  "    pm.expect(live.tournament).to.include.keys('halves', 'halftimeBreak', 'lastMinuteWarning');",
                   "    live.stages.forEach((stage) => pm.expect(stage.placeUntil).to.be.a('number'));",
                   "    live.stages.forEach((stage) => stage.groups.forEach((group) => pm.expect(group).to.have.property('placeholders')));",
                   "  });",

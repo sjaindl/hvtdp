@@ -171,6 +171,31 @@ export class LiveEntryComponent {
   });
   /** Clock of the last tick, to notice when the running clock passes half time. */
   private lastTick: { id: string; seconds: number } | null = null;
+
+  /** Seconds left in the match (its own duration, else the tournament's). */
+  readonly remaining = computed(() => {
+    const duration = this.duration();
+    return duration ? duration * 60 - this.seconds() : null;
+  });
+  /** Not while the clock stands at half time (a short match can reach both at once). */
+  private readonly warning = computed(
+    () =>
+      !!this.store.tournament()?.lastMinuteWarning &&
+      this.current()?.status === 'live' &&
+      !this.halfTime()
+  );
+  /** Last-minute warning (Basisdaten): from one minute before the end until the time is up. */
+  readonly lastMinute = computed(() => {
+    const remaining = this.remaining();
+    return this.warning() && remaining !== null && remaining > 0 && remaining <= 60;
+  });
+  readonly timeUp = computed(() => {
+    const remaining = this.remaining();
+    return this.warning() && remaining !== null && remaining <= 0;
+  });
+  /** Remaining time of the last tick, to sound the alarm once when the last minute starts. */
+  private lastWarningTick: { id: string; remaining: number } | null = null;
+  private audio: AudioContext | null = null;
   readonly events = computed(() => [...(this.current()?.events ?? [])].reverse());
   readonly currentSet = computed(() => {
     const match = this.current();
@@ -184,6 +209,20 @@ export class LiveEntryComponent {
   constructor() {
     const timer = setInterval(() => this.now.set(Date.now()), 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    // Last-minute warning: sound and vibration once when the running clock enters the last minute.
+    effect(() => {
+      const match = this.current();
+      const remaining = this.remaining();
+      if (!match || remaining === null || !this.warning() || !this.running()) {
+        this.lastWarningTick = null;
+        return;
+      }
+      const previous =
+        this.lastWarningTick?.id === match.id ? this.lastWarningTick.remaining : null;
+      this.lastWarningTick = { id: match.id, remaining };
+      if (previous !== null && previous > 60 && remaining <= 60) untracked(() => this.alarm());
+    });
+    inject(DestroyRef).onDestroy(() => void this.audio?.close().catch(() => undefined));
     // With halves the clock stops by itself at half time; the admin restarts it for the second half.
     effect(() => {
       const match = this.current();
@@ -335,11 +374,48 @@ export class LiveEntryComponent {
 
   toggleClock() {
     const action = this.running() ? 'pause' : 'start';
+    if (action === 'start') this.prepareAlarm();
     void this.store.run(() => this.api.clock(this.matchId(), action));
   }
 
   start() {
+    this.prepareAlarm();
     void this.store.run(() => this.api.clock(this.matchId(), 'start'));
+  }
+
+  /** Browsers only play sound that a tap allowed: the audio is set up when the clock is started. */
+  private prepareAlarm() {
+    if (!this.store.tournament()?.lastMinuteWarning) return;
+    try {
+      this.audio ??= new AudioContext();
+      void this.audio.resume();
+    } catch {
+      // No Web Audio: the warning stays visual (and vibrates).
+    }
+  }
+
+  /** Three short beeps (generated, no audio file) and a vibration on phones. */
+  alarm() {
+    navigator.vibrate?.([250, 100, 250, 100, 250]);
+    try {
+      this.audio ??= new AudioContext();
+      const audio = this.audio;
+      [0, 0.25, 0.5].forEach((offset, index) => {
+        const start = audio.currentTime + offset;
+        const tone = audio.createOscillator();
+        const volume = audio.createGain();
+        tone.type = 'square';
+        tone.frequency.value = index === 2 ? 1175 : 880;
+        volume.gain.setValueAtTime(0.0001, start);
+        volume.gain.exponentialRampToValueAtTime(0.2, start + 0.02);
+        volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
+        tone.connect(volume).connect(audio.destination);
+        tone.start(start);
+        tone.stop(start + 0.22);
+      });
+    } catch {
+      // No Web Audio: the warning stays visual.
+    }
   }
 
   async finish() {

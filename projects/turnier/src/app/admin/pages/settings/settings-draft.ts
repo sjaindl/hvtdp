@@ -32,6 +32,7 @@ export interface Draft {
   breakDuration: number;
   halves: boolean;
   halftimeBreak: number;
+  lastMinuteWarning: boolean;
   usePots: boolean;
   clubEvent: string;
   scoring: Scoring;
@@ -81,6 +82,7 @@ export function emptyDraft(sport: Sport, preset: SportPreset | undefined): Draft
     breakDuration: 2,
     halves: false,
     halftimeBreak: 2,
+    lastMinuteWarning: false,
     usePots: true,
     clubEvent: '',
     scoring: clone(
@@ -118,6 +120,7 @@ export function draftOf(snapshot: AdminSnapshot, clubEvents: ClubEventSummary[])
     breakDuration: tournament.breakDuration ?? 2,
     halves: tournament.halves ?? false,
     halftimeBreak: tournament.halftimeBreak ?? 2,
+    lastMinuteWarning: tournament.lastMinuteWarning ?? false,
     usePots: tournament.usePots !== false,
     clubEvent:
       clubEvents.find((event) => event.slug === tournament.clubEvent?.slug)?.documentId ?? '',

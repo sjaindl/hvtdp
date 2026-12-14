@@ -63,6 +63,7 @@ export interface TournamentInput {
   breakDuration: number | null;
   halves: boolean;
   halftimeBreak: number;
+  lastMinuteWarning: boolean;
   usePots: boolean;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];

@@ -135,6 +135,7 @@ export function fixtureSnapshot(
       breakDuration: 2,
       halves: false,
       halftimeBreak: 2,
+      lastMinuteWarning: false,
       usePots: false,
       scoring: {
         pointsWin: 3,

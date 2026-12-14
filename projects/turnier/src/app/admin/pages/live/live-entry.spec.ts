@@ -166,4 +166,69 @@ describe('LiveEntryComponent', () => {
     expect(component.duration()).toBe(20);
     expect(component.half()).toBeNull();
   });
+
+  describe('last-minute warning', () => {
+    const start = '2027-01-16T08:00:00.000Z';
+    const at = (seconds: number) => Date.parse(start) + seconds * 1000;
+    const live = (warning: boolean, duration: number | null = null) => {
+      const snapshot = fixtureSnapshot({ lastMinuteWarning: warning, matchDuration: 10 });
+      snapshot.matches[0] = {
+        ...snapshot.matches[0],
+        status: 'live',
+        duration,
+        clock: { startedAt: start, elapsed: 0 },
+      };
+      store.snapshot.set(adminSnapshot(snapshot));
+      return vi.spyOn(component, 'alarm').mockImplementation(() => undefined);
+    };
+
+    it('sounds once when the running clock enters the last minute', () => {
+      const alarm = live(true);
+      component.now.set(at(8 * 60 + 58));
+      TestBed.tick();
+      expect(component.lastMinute()).toBe(false);
+
+      component.now.set(at(9 * 60 + 1));
+      TestBed.tick();
+      expect(component.lastMinute()).toBe(true);
+      expect(component.remaining()).toBe(59);
+      component.now.set(at(9 * 60 + 2));
+      TestBed.tick();
+      expect(alarm).toHaveBeenCalledTimes(1);
+
+      component.now.set(at(10 * 60 + 3));
+      TestBed.tick();
+      expect([component.lastMinute(), component.timeUp()]).toEqual([false, true]);
+    });
+
+    it('uses the own playing time of a match and stays silent when switched off', () => {
+      let alarm = live(true, 20);
+      component.now.set(at(9 * 60 + 30));
+      TestBed.tick();
+      expect(component.lastMinute()).toBe(false);
+      expect(alarm).not.toHaveBeenCalled();
+
+      alarm.mockRestore();
+      alarm = live(false);
+      component.now.set(at(8 * 60 + 59));
+      TestBed.tick();
+      component.now.set(at(9 * 60 + 30));
+      TestBed.tick();
+      expect(component.lastMinute()).toBe(false);
+      expect(alarm).not.toHaveBeenCalled();
+    });
+
+    it('shows no warning while the clock stands at half time', () => {
+      // 2 minutes in halves: half time and the last minute start together.
+      const snapshot = fixtureSnapshot({ lastMinuteWarning: true, matchDuration: 2, halves: true });
+      snapshot.matches[0] = {
+        ...snapshot.matches[0],
+        status: 'live',
+        clock: { startedAt: null, elapsed: 60 },
+      };
+      store.snapshot.set(adminSnapshot(snapshot));
+      expect(component.halfTime()).toBe(true);
+      expect(component.lastMinute()).toBe(false);
+    });
+  });
 });
