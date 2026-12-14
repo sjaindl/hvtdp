@@ -249,12 +249,22 @@
                   type="button"
                   class="flex min-h-12 items-center justify-between gap-2 rounded-xl px-3 text-left text-[15px] font-semibold text-gray-900 transition-colors"
                   [class]="
-                    picked
-                      ? 'border-2 border-navy-700 bg-navy-50 dark:border-navy-100'
-                      : isLast
-                        ? 'border-2 border-pink-600 bg-pink-50 motion-safe:animate-pop-in'
-                        : 'border border-transparent bg-gray-50'
+                    dropTarget() === team
+                      ? 'border-2 border-dashed border-pink-600 bg-pink-50'
+                      : picked || dragging() === team
+                        ? 'relative z-10 border-2 border-navy-700 bg-navy-50 shadow-lg dark:border-navy-100'
+                        : isLast
+                          ? 'border-2 border-pink-600 bg-pink-50 motion-safe:animate-pop-in'
+                          : 'border border-transparent bg-gray-50'
                   "
+                  [class.cursor-grab]="canSwap()"
+                  [attr.data-team]="team"
+                  cdkDrag
+                  [cdkDragDisabled]="!canSwap()"
+                  [cdkDragStartDelay]="{ touch: 150, mouse: 0 }"
+                  (cdkDragStarted)="dragStarted(team)"
+                  (cdkDragMoved)="dragMoved(team, $event)"
+                  (cdkDragEnded)="dragEnded(team, $event)"
                   [disabled]="!canSwap()"
                   [attr.aria-pressed]="canSwap() ? picked : null"
                   (click)="pick(team)"
@@ -284,11 +294,22 @@
                   type="button"
                   class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-semibold text-gray-900"
                   [class]="
-                    swapA() === lot.team
-                      ? 'border-2 border-navy-700 bg-navy-50 dark:border-navy-100'
-                      : 'border border-transparent bg-gray-50'
+                    dropTarget() === lot.team
+                      ? 'border-2 border-dashed border-pink-600 bg-pink-50'
+                      : swapA() === lot.team || dragging() === lot.team
+                        ? 'relative z-10 border-2 border-navy-700 bg-navy-50 shadow-lg dark:border-navy-100'
+                        : 'border border-transparent bg-gray-50'
                   "
+                  [class.cursor-grab]="canSwap()"
+                  [attr.data-team]="lot.team"
+                  cdkDrag
+                  [cdkDragDisabled]="!canSwap()"
+                  [cdkDragStartDelay]="{ touch: 150, mouse: 0 }"
+                  (cdkDragStarted)="dragStarted(lot.team)"
+                  (cdkDragMoved)="dragMoved(lot.team, $event)"
+                  (cdkDragEnded)="dragEnded(lot.team, $event)"
                   [disabled]="!canSwap()"
+                  [attr.aria-pressed]="canSwap() ? swapA() === lot.team : null"
                   (click)="pick(lot.team)"
                 >
                   <span class="w-6 text-sm font-bold text-gray-500">{{ i + 1 }}.</span>
@@ -307,8 +328,8 @@
           <p class="flex items-start gap-2.5 text-sm text-gray-700">
             <span class="material-icons text-xl text-pink-600" aria-hidden="true">info</span>
             @if (complete()) {
-              Zum Tauschen zwei Teams nacheinander antippen. Danach bestätigen — das erzeugt den
-              Spielplan.
+              Zum Tauschen ein Team auf ein anderes ziehen oder beide nacheinander antippen. Danach
+              bestätigen — das erzeugt den Spielplan.
             } @else {
               Wenn alle Lose gezogen sind, lassen sich Teams noch tauschen. Danach wird der
               Spielplan erzeugt.

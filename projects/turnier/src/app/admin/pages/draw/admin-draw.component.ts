@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { CdkDrag, CdkDragEnd, CdkDragMove } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -28,7 +29,7 @@ const MODES = [
   selector: 'app-admin-draw',
   templateUrl: './admin-draw.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, AdminPageHeaderComponent],
+  imports: [FormsModule, RouterLink, AdminPageHeaderComponent, CdkDrag],
 })
 export class AdminDrawComponent {
   readonly store = inject(AdminTournamentService);
@@ -40,6 +41,11 @@ export class AdminDrawComponent {
   readonly mode = signal<'live' | 'instant'>('live');
   /** First team picked for a swap. */
   readonly swapA = signal<string | null>(null);
+  /** Team being dragged and the team under the pointer (dropping there swaps the two). */
+  readonly dragging = signal<string | null>(null);
+  readonly dropTarget = signal<string | null>(null);
+  /** The click that ends a drag must not pick the team for a tap swap. */
+  private dragged = false;
 
   readonly stage = computed(() => this.store.snapshot()?.stages[0] ?? null);
   readonly draw = computed(() => this.stage()?.draw ?? null);
@@ -116,7 +122,7 @@ export class AdminDrawComponent {
   }
 
   async pick(team: string) {
-    if (!this.canSwap()) return;
+    if (!this.canSwap() || this.dragged) return;
     const first = this.swapA();
     if (!first || first === team) {
       this.swapA.set(first === team ? null : team);
@@ -124,6 +130,40 @@ export class AdminDrawComponent {
     }
     this.swapA.set(null);
     await this.store.run(() => this.api.drawSwap(this.store.id()!, first, team), 'Getauscht.');
+  }
+
+  // Drag and drop: drop a team onto another to swap them.
+
+  /** The team below a point, other than the dragged one (marked with data-team). */
+  private teamAt(point: { x: number; y: number }, dragged: string) {
+    return (
+      document
+        .elementsFromPoint(point.x, point.y)
+        .map((element) => element.closest<HTMLElement>('[data-team]')?.dataset['team'])
+        .find((team) => team && team !== dragged) ?? null
+    );
+  }
+
+  dragStarted(team: string) {
+    this.swapA.set(null);
+    this.dragging.set(team);
+  }
+
+  dragMoved(team: string, event: CdkDragMove) {
+    this.dropTarget.set(this.teamAt(event.pointerPosition, team));
+  }
+
+  async dragEnded(team: string, event: CdkDragEnd) {
+    const target = this.teamAt(event.dropPoint, team);
+    // The team snaps back; the swap comes with the reloaded draw.
+    event.source.reset();
+    this.dragging.set(null);
+    this.dropTarget.set(null);
+    this.dragged = true;
+    setTimeout(() => (this.dragged = false));
+    if (target) {
+      await this.store.run(() => this.api.drawSwap(this.store.id()!, team, target), 'Getauscht.');
+    }
   }
 
   setGroupCount(count: number) {
