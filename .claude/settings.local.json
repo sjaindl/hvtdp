@@ -16,7 +16,8 @@
       "Bash(mkdir -p ~/.claude/channels/discord)",
       "Read(//Users/stefanjaindl/.claude/channels/discord/**)",
       "mcp__pencil__execute",
-      "mcp__pencil__browser"
+      "mcp__pencil__browser",
+      "mcp__strapi-mcp__list_news-item"
     ]
   }
 }

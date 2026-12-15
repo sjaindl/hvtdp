@@ -1,0 +1,121 @@
+<section class="card flex flex-col gap-3 p-5" aria-labelledby="calendar-title">
+  <div class="flex items-center justify-between gap-2">
+    <h2 id="calendar-title" class="text-base font-bold text-gray-900">Termine</h2>
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        class="icon-btn h-8 w-8 bg-gray-50 text-gray-600"
+        aria-label="Vorheriger Monat"
+        (click)="changeMonth(-1)"
+      >
+        <span class="material-icons text-xl">chevron_left</span>
+      </button>
+      <p class="w-28 text-center text-sm font-semibold text-gray-900" aria-live="polite">
+        {{ monthLabel() }}
+      </p>
+      <button
+        type="button"
+        class="icon-btn h-8 w-8 bg-gray-50 text-gray-600"
+        aria-label="Nächster Monat"
+        (click)="changeMonth(1)"
+      >
+        <span class="material-icons text-xl">chevron_right</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-0.5">
+    <div class="grid grid-cols-7" aria-hidden="true">
+      @for (weekday of weekdays; track weekday) {
+        <span class="text-center text-xs font-semibold text-gray-500">{{ weekday }}</span>
+      }
+    </div>
+    @for (week of weeks(); track week[0].key) {
+      <div class="grid grid-cols-7">
+        @for (day of week; track day.key) {
+          <div class="flex h-11 items-center justify-center">
+            @if (day.entries.length) {
+              <button
+                type="button"
+                class="tap-area press flex h-9 w-9 flex-col items-center justify-center gap-px rounded-full text-sm font-bold transition-colors duration-200"
+                [class]="
+                  isSelected(day)
+                    ? 'bg-pink-600 text-white'
+                    : day.today
+                      ? 'text-pink-600 inset-ring-2 inset-ring-pink-600 hover:bg-gray-100'
+                      : day.inMonth
+                        ? 'text-gray-800 hover:bg-gray-100'
+                        : 'text-gray-400 hover:bg-gray-100'
+                "
+                [attr.aria-label]="day.label"
+                [attr.aria-pressed]="isSelected(day)"
+                [attr.aria-current]="day.today ? 'date' : null"
+                (click)="toggleDay(day)"
+              >
+                <span class="leading-none">{{ day.date.getDate() }}</span>
+                <span
+                  class="h-[5px] w-[5px] rounded-full"
+                  [class]="
+                    isSelected(day)
+                      ? 'bg-white'
+                      : day.inMonth
+                        ? 'bg-pink-600 dark:bg-pink-400'
+                        : 'bg-pink-300'
+                  "
+                  aria-hidden="true"
+                ></span>
+              </button>
+            } @else {
+              <span
+                class="flex h-9 w-9 items-center justify-center rounded-full text-sm"
+                [class]="
+                  day.today
+                    ? 'font-bold text-pink-600 inset-ring-2 inset-ring-pink-600'
+                    : day.inMonth
+                      ? 'font-medium text-gray-800'
+                      : 'font-medium text-gray-400'
+                "
+                [attr.aria-current]="day.today ? 'date' : null"
+                >{{ day.date.getDate() }}</span
+              >
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <hr class="border-gray-100" />
+
+  <h3 class="text-xs font-semibold text-gray-500">{{ listTitle() }}</h3>
+  <ul class="-mx-2 flex flex-col gap-1">
+    @for (entry of list(); track entry.key) {
+      <li>
+        <button
+          type="button"
+          class="press flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors duration-200 hover:bg-gray-50"
+          (click)="open(entry)"
+        >
+          <span
+            class="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-pink-50"
+            aria-hidden="true"
+          >
+            <span class="text-lg leading-none font-extrabold text-pink-600">{{
+              badgeDay(entry)
+            }}</span>
+            <span class="text-[10px] font-bold tracking-wide text-pink-700">{{
+              badgeMonth(entry)
+            }}</span>
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="text-sm leading-snug font-semibold text-gray-900">{{ entry.title }}</span>
+            <span class="text-xs leading-snug font-medium text-gray-600">{{ meta(entry) }}</span>
+          </span>
+          <span class="material-icons text-xl text-gray-400" aria-hidden="true">chevron_right</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="px-2 py-3 text-sm text-gray-500">{{ emptyText() }}</li>
+    }
+  </ul>
+</section>

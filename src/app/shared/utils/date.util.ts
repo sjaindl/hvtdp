@@ -16,4 +16,19 @@ export class DateUtil {
       year: 'numeric',
     });
   }
+
+  /** "Sa" */
+  static shortWeekday(date: Date): string {
+    return date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
+  }
+
+  /** "02.09." */
+  static dayMonth(date: Date): string {
+    return date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+  }
+
+  /** "18:00 Uhr" */
+  static time(date: Date): string {
+    return `${date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`;
+  }
 }

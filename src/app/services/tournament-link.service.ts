@@ -83,12 +83,17 @@ export class TournamentLinkService {
   }
 }
 
+/** The tournament's page in the Turnierplaner. */
+export function tournamentUrl(slug: string): string {
+  return `${environment.turnierUrl}/#/${slug}`;
+}
+
 function toLink(tournament: StrapiTournament): TournamentLink | null {
   const label = LABELS[tournament.status];
   if (!label) return null;
   return {
     name: tournament.name,
-    url: `${environment.turnierUrl}/#/${tournament.slug}`,
+    url: tournamentUrl(tournament.slug),
     label,
     live: tournament.status === 'running',
   };
