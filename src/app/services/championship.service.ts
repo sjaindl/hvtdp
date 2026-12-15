@@ -51,7 +51,7 @@ export interface StrapiMatch {
 }
 
 /** Local date/time without time-zone conversion: "2026-09-19" + "15:30:00.000" → Date. */
-function toKickoff(date: string | null, time: string | null): Date | null {
+export function toKickoff(date: string | null, time: string | null): Date | null {
   const day = /^(\d{4})-(\d{2})-(\d{2})/.exec(date ?? '');
   if (!day) {
     return null;

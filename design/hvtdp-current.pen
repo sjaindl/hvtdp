@@ -178409,6 +178409,2641 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Y1bKCp",
+                      "name": "Calendar column",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "AeXTt",
+                          "name": "Calendar label",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "VVGnW",
+                              "name": "Label title",
+                              "fill": "$gray-900",
+                              "content": "Widget/Calendar · Termine",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RKSBW",
+                              "name": "Label note",
+                              "fill": "$gray-500",
+                              "textGrowth": "fixed-width",
+                              "width": 358,
+                              "content": "Mini month (Mo–So), pink dot = Termin, ring = heute, filled = selected day. Below: next dates or the selected day's dates; a row opens the detail dialog.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "G1mdA",
+                          "name": "Widget/Calendar",
+                          "reusable": true,
+                          "width": 358,
+                          "fill": "$white",
+                          "cornerRadius": 16,
+                          "stroke": "$gray-100",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#0000000d",
+                            "offset": {
+                              "x": 0,
+                              "y": 1
+                            },
+                            "blur": 2
+                          },
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "uAgdk",
+                              "name": "Head",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "t5bfP5",
+                                  "name": "Title",
+                                  "fill": "$gray-900",
+                                  "content": "Termine",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "Inter",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "h6DRy0",
+                                  "name": "Month nav",
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "pBrW2",
+                                      "name": "Prev",
+                                      "width": 32,
+                                      "height": 32,
+                                      "fill": "$gray-50",
+                                      "cornerRadius": 9999,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tUQx4",
+                                          "name": "Prev icon",
+                                          "fill": "$gray-600",
+                                          "content": "chevron_left",
+                                          "lineHeight": 1,
+                                          "fontFamily": "Material Icons",
+                                          "fontSize": 20,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "jbwua",
+                                      "name": "Month label",
+                                      "fill": "$gray-900",
+                                      "textGrowth": "fixed-width",
+                                      "width": 112,
+                                      "content": "Dezember 2026",
+                                      "lineHeight": 1.5,
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "as6P9",
+                                      "name": "Next",
+                                      "width": 32,
+                                      "height": 32,
+                                      "fill": "$gray-50",
+                                      "cornerRadius": 9999,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "pH8FE",
+                                          "name": "Next icon",
+                                          "fill": "$gray-600",
+                                          "content": "chevron_right",
+                                          "lineHeight": 1,
+                                          "fontFamily": "Material Icons",
+                                          "fontSize": 20,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Bkhwd",
+                              "name": "Grid",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Nx8mq",
+                                  "name": "Weekdays",
+                                  "width": "fill_container",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "K8twt",
+                                      "name": "Weekday Mo",
+                                      "fill": "$gray-500",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Mo",
+                                      "lineHeight": 1.5,
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "vo6wv",
+                                      "name": "Weekday Di",
+                                      "fill": "$gray-500",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Di",
+                                      "lineHeight": 1.5,
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "MFeWZ",
+                                      "name": "Weekday Mi",
+                                      "fill": "$gray-500",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Mi",
+                                      "lineHeight": 1.5,
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "N83QY",
+                                      "name": "Weekday Do",
+                                      "fill": "$gray-500",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Do",
+                                      "lineHeight": 1.5,
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Q5PdTu",
+                                      "name": "Weekday Fr",
+                                      "fill": "$gray-500",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Fr",
+                                      "lineHeight": 1.5,
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Ic5Ap",
+                                      "name": "Weekday Sa",
+                                      "fill": "$gray-500",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Sa",
+                                      "lineHeight": 1.5,
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "H2oKq",
+                                      "name": "Weekday So",
+                                      "fill": "$gray-500",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "So",
+                                      "lineHeight": 1.5,
+                                      "textAlign": "center",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JRVcM",
+                                  "name": "Week 1",
+                                  "width": "fill_container",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "xbcka",
+                                      "name": "Day 30 other",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "DqW9t",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "zjiQs",
+                                              "name": "Day number",
+                                              "fill": "$gray-400",
+                                              "content": "30",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "iTo1A",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-300",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ZSBIL",
+                                      "name": "Day 1",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "S58OU",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "HBMcN",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "1",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "br2xb",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "tPMw7",
+                                      "name": "Day 2",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "n43maP",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "wjhIx",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "2",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "bh95e",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "pjUkh",
+                                      "name": "Day 3",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "QglpE",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "QUEdi",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "3",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "hyVuO",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "W8N8T",
+                                      "name": "Day 4",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "s1JXGU",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Hj7ot",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "4",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "SxXMS",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "NoptU",
+                                      "name": "Day 5",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "X2Gj3",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "esVIT",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "5",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "SghaX",
+                                              "name": "Dot",
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "y9hyez",
+                                      "name": "Day 6",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "jOafF",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "ygfza",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "6",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "fAslv",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "APbwa",
+                                  "name": "Week 2",
+                                  "width": "fill_container",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "gDa0m",
+                                      "name": "Day 7",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "KlXxx",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Bf8Ft",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "7",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "V9bNH",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "rDa1C",
+                                      "name": "Day 8",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "h9JSA",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "l4l5y",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "8",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "YG6gR",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "vbzUv",
+                                      "name": "Day 9",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "PXUYD",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "MeU7M",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "9",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "wjhbM",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "V0Dxue",
+                                      "name": "Day 10",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "LBgne",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "J1VkeB",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "10",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "JY54G",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "vBjJk",
+                                      "name": "Day 11",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "eNpBw",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "B8J9rT",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "11",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "dEiNa",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "TQFyh",
+                                      "name": "Day 12",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "f8H17",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "qNuyd",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "12",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "Hlqlz",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "JbeQI",
+                                      "name": "Day 13",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "QXC2X",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "gPlLg",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "13",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "E7x0f1",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "wdtoG",
+                                  "name": "Week 3",
+                                  "width": "fill_container",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "v1TDA",
+                                      "name": "Day 14",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "OIkAG",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "aCe0l",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "14",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "gSp27",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "r9XclM",
+                                      "name": "Day 15",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "J3LbAF",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "stroke": "$pink-600",
+                                          "strokeWidth": 2,
+                                          "strokeAlignment": "inner",
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "vEzOE",
+                                              "name": "Day number",
+                                              "fill": "$pink-600",
+                                              "content": "15",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "bp7Za",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "S1YV2",
+                                      "name": "Day 16",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "t044y",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "g8djY",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "16",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "j7Vpmm",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "V81ct",
+                                      "name": "Day 17",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "TIb6h",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "ZFpJ3",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "17",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "iyCs1",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "mSgjE",
+                                      "name": "Day 18",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "W2zFp",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "x75cPz",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "18",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "T9yiT",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Cm09O",
+                                      "name": "Day 19",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "vuIOL",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Q5brU",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "19",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "hvAhA",
+                                              "name": "Dot",
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "sicOH",
+                                      "name": "Day 20",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "VkMBP",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "xI82Q",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "20",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "P6zYoE",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RAOTL",
+                                  "name": "Week 4",
+                                  "width": "fill_container",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "WlHhz",
+                                      "name": "Day 21",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "jo3y5",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "IQT2G",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "21",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "d9CKQN",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "R7SQrh",
+                                      "name": "Day 22",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "hsvdB",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "yCEMF",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "22",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "qiIpG",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Z5O9XH",
+                                      "name": "Day 23",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "p38dK",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "X9mTSQ",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "23",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "DXamV",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "SVUMd",
+                                      "name": "Day 24",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "w2Qnps",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Y9LmLy",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "24",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "Ep8KO",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ajlD3",
+                                      "name": "Day 25",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "aVw2m",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "MHxRU",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "25",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "wjVId",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "GXzct",
+                                      "name": "Day 26",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "rVB2A",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "gjtvB",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "26",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "xqX0q",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "TO1NV",
+                                      "name": "Day 27",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "b6LRcc",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "dSsui",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "27",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "mjlhf",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "izmzp",
+                                  "name": "Week 5",
+                                  "width": "fill_container",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "pBJF1",
+                                      "name": "Day 28",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "PBFXR",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "wLBrL",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "28",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "w6izgt",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "a58KE7",
+                                      "name": "Day 29",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "QSrwp",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "w7S74",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "29",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "XjnTR",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "g8hZ0z",
+                                      "name": "Day 30",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "wNPSS",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Kdpav",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "30",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "h8dUfm",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ynOu0",
+                                      "name": "Day 31",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "hRxLT",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "F2o8x",
+                                              "name": "Day number",
+                                              "fill": "$gray-800",
+                                              "content": "31",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "w2LgBn",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-600",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Q7UJy",
+                                      "name": "Day 1 other",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "leMin",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "y0y4n",
+                                              "name": "Day number",
+                                              "fill": "$gray-400",
+                                              "content": "1",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "o89T8U",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-300",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "k4Jl5x",
+                                      "name": "Day 2 other",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "BgPZs",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "BgvJJ",
+                                              "name": "Day number",
+                                              "fill": "$gray-400",
+                                              "content": "2",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "sAVat",
+                                              "name": "Dot",
+                                              "fill": "$pink-300",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "b4XO8",
+                                      "name": "Day 3 other",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "LBl7U",
+                                          "name": "Day circle",
+                                          "width": 36,
+                                          "height": 36,
+                                          "cornerRadius": 9999,
+                                          "layout": "vertical",
+                                          "gap": 1,
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "CngnR",
+                                              "name": "Day number",
+                                              "fill": "$gray-400",
+                                              "content": "3",
+                                              "lineHeight": 1.2,
+                                              "fontFamily": "Inter",
+                                              "fontSize": 14,
+                                              "fontWeight": "500"
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "x9BmK",
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Dot",
+                                              "enabled": false,
+                                              "fill": "$pink-300",
+                                              "width": 5,
+                                              "height": 5
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "m1ZaVL",
+                              "name": "Divider",
+                              "fill": "$gray-100",
+                              "width": "fill_container",
+                              "height": 1
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Ps6fO",
+                              "name": "List head",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "xAgln",
+                                  "name": "List title",
+                                  "fill": "$gray-500",
+                                  "content": "Nächste Termine",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "Inter",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZGtYO",
+                              "name": "List",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "GgJSZ",
+                                  "name": "Entry 1",
+                                  "width": "fill_container",
+                                  "cornerRadius": 12,
+                                  "gap": 12,
+                                  "padding": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "vVCBB",
+                                      "name": "Date badge",
+                                      "width": 44,
+                                      "height": 48,
+                                      "fill": "$pink-50",
+                                      "cornerRadius": 12,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "RDl7f",
+                                          "name": "Badge day",
+                                          "fill": "$pink-600",
+                                          "content": "19",
+                                          "lineHeight": 1.1,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 18,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "GwAZ5",
+                                          "name": "Badge month",
+                                          "fill": "$pink-700",
+                                          "content": "DEZ",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 0.5
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "OI3p3",
+                                      "name": "Entry text",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "N17HJG",
+                                          "name": "Entry title",
+                                          "fill": "$gray-900",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Weihnachtsfeier",
+                                          "lineHeight": 1.3,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Zwwfs",
+                                          "name": "Entry meta",
+                                          "fill": "$gray-600",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Sa · 18:00 Uhr · Gasthof Kremser",
+                                          "lineHeight": 1.3,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "JE71y",
+                                      "name": "Entry chevron",
+                                      "fill": "$gray-400",
+                                      "content": "chevron_right",
+                                      "lineHeight": 1,
+                                      "fontFamily": "Material Icons",
+                                      "fontSize": 20,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "g8lTUN",
+                                  "name": "Entry 2",
+                                  "width": "fill_container",
+                                  "cornerRadius": 12,
+                                  "gap": 12,
+                                  "padding": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "ZgXzZ",
+                                      "name": "Date badge",
+                                      "width": 44,
+                                      "height": 48,
+                                      "fill": "$pink-50",
+                                      "cornerRadius": 12,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "R8FrAx",
+                                          "name": "Badge day",
+                                          "fill": "$pink-600",
+                                          "content": "09",
+                                          "lineHeight": 1.1,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 18,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "K9qhmq",
+                                          "name": "Badge month",
+                                          "fill": "$pink-700",
+                                          "content": "JÄN",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 0.5
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "fhqrr",
+                                      "name": "Entry text",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "NlpzO",
+                                          "name": "Entry title",
+                                          "fill": "$gray-900",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Bocciaturnier",
+                                          "lineHeight": 1.3,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "SGo4u",
+                                          "name": "Entry meta",
+                                          "fill": "$gray-600",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Sa · 12:30 Uhr · Stockhalle Stainz",
+                                          "lineHeight": 1.3,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "zjiaO",
+                                      "name": "Entry chevron",
+                                      "fill": "$gray-400",
+                                      "content": "chevron_right",
+                                      "lineHeight": 1,
+                                      "fontFamily": "Material Icons",
+                                      "fontSize": 20,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lG06V",
+                                  "name": "Entry 3",
+                                  "width": "fill_container",
+                                  "cornerRadius": 12,
+                                  "gap": 12,
+                                  "padding": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "j5R6eV",
+                                      "name": "Date badge",
+                                      "width": 44,
+                                      "height": 48,
+                                      "fill": "$pink-50",
+                                      "cornerRadius": 12,
+                                      "layout": "vertical",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "CQLLD",
+                                          "name": "Badge day",
+                                          "fill": "$pink-600",
+                                          "content": "16",
+                                          "lineHeight": 1.1,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 18,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "J2Jyz",
+                                          "name": "Badge month",
+                                          "fill": "$pink-700",
+                                          "content": "JÄN",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 10,
+                                          "fontWeight": "700",
+                                          "letterSpacing": 0.5
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "EjDm2",
+                                      "name": "Entry text",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "L75o80",
+                                          "name": "Entry title",
+                                          "fill": "$gray-900",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Hallenturnier",
+                                          "lineHeight": 1.3,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "L5z9H",
+                                          "name": "Entry meta",
+                                          "fill": "$gray-600",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Sa · Sporthalle Stainz",
+                                          "lineHeight": 1.3,
+                                          "fontFamily": "Inter",
+                                          "fontSize": 12,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "aDDwE",
+                                      "name": "Entry chevron",
+                                      "fill": "$gray-400",
+                                      "content": "chevron_right",
+                                      "lineHeight": 1,
+                                      "fontFamily": "Material Icons",
+                                      "fontSize": 20,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c3vxFI",
+                      "name": "Dialog column",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "U1R5a",
+                          "name": "Dialog label",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bolI2",
+                              "name": "Label title",
+                              "fill": "$gray-900",
+                              "content": "Dialog/Termin · detail",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "d4zEwH",
+                              "name": "Label note",
+                              "fill": "$gray-500",
+                              "textGrowth": "fixed-width",
+                              "width": 358,
+                              "content": "MatDialog (hv-dialog). Type badge, date/time, place, text; \"Mehr erfahren\" links to the page (Turnierplaner opens in a new tab).",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hVcO2",
+                          "name": "Dialog/Termin",
+                          "reusable": true,
+                          "width": 358,
+                          "fill": "$white",
+                          "cornerRadius": 24,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#00004d33",
+                            "offset": {
+                              "x": 0,
+                              "y": 16
+                            },
+                            "blur": 40
+                          },
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "hcwWQ",
+                              "name": "Top",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "iORNj",
+                                  "type": "ref",
+                                  "ref": "Jst5E",
+                                  "name": "Type badge",
+                                  "descendants": {
+                                    "EENOa": {
+                                      "content": "Veranstaltung"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Lyhf5",
+                                  "name": "Close",
+                                  "width": 36,
+                                  "height": 36,
+                                  "fill": "$gray-50",
+                                  "cornerRadius": 9999,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "S3C7a",
+                                      "name": "Close icon",
+                                      "fill": "$gray-600",
+                                      "content": "close",
+                                      "lineHeight": 1,
+                                      "fontFamily": "Material Icons",
+                                      "fontSize": 20,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "uEc5B",
+                              "name": "Dialog title",
+                              "fill": "$gray-900",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Bocciaturnier",
+                              "lineHeight": 1.25,
+                              "fontFamily": "Inter",
+                              "fontSize": 22,
+                              "fontWeight": "800"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "odGYn",
+                              "name": "Details",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "AjPv3",
+                                  "name": "Detail event",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "xb2Q2",
+                                      "name": "Icon event",
+                                      "fill": "$gray-500",
+                                      "content": "event",
+                                      "lineHeight": 1,
+                                      "fontFamily": "Material Icons",
+                                      "fontSize": 18,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "YP1vU",
+                                      "name": "Detail text",
+                                      "fill": "$gray-600",
+                                      "content": "Sa, 09.01.2027 · 12:30 Uhr",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OkKM2",
+                                  "name": "Detail place",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "on0km",
+                                      "name": "Icon place",
+                                      "fill": "$gray-500",
+                                      "content": "place",
+                                      "lineHeight": 1,
+                                      "fontFamily": "Material Icons",
+                                      "fontSize": 18,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "yl3p7",
+                                      "name": "Detail text",
+                                      "fill": "$gray-600",
+                                      "content": "Stockhalle Stainz",
+                                      "lineHeight": 1.5,
+                                      "fontFamily": "Inter",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "Z6xmMs",
+                              "name": "Description",
+                              "fill": "$gray-600",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Zweierteams, Spaß im Vordergrund – Anmeldung bis 02.01.2027.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Go9sJ",
+                              "name": "Actions",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "padding": [
+                                8,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "id": "fFaGE",
+                                  "type": "ref",
+                                  "ref": "syaxp",
+                                  "name": "More button",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "kKPrb": {
+                                      "content": "Mehr erfahren"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "FLOhP",
+                                  "type": "ref",
+                                  "ref": "kGLtn",
+                                  "name": "Close button",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "lTPGp": {
+                                      "content": "Schließen"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ppo8K",
+                      "name": "Calendar selected column",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FJECv",
+                          "name": "Selected label",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "K4nHI",
+                              "name": "Label title",
+                              "fill": "$gray-900",
+                              "content": "Widget/Calendar · Tag ausgewählt",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZSd9H",
+                              "name": "Label note",
+                              "fill": "$gray-500",
+                              "textGrowth": "fixed-width",
+                              "width": 358,
+                              "content": "Tap on a day with a dot: filled pink circle, the list shows only that day. Tap again to go back to the next dates.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "Dgx1w",
+                          "type": "ref",
+                          "ref": "G1mdA",
+                          "name": "Calendar selected",
+                          "descendants": {
+                            "vuIOL": {
+                              "fill": "$pink-600"
+                            },
+                            "Q5brU": {
+                              "fill": "$white"
+                            },
+                            "hvAhA": {
+                              "fill": "$white"
+                            },
+                            "xAgln": {
+                              "content": "Samstag, 19. Dezember"
+                            },
+                            "g8lTUN": {
+                              "enabled": false
+                            },
+                            "lG06V": {
+                              "enabled": false
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 },
@@ -182483,7 +185118,7 @@
           "type": "frame",
           "id": "ArNzD",
           "x": 4600,
-          "y": -8352,
+          "y": -7852,
           "name": "Redesign / Home / Mobile 390",
           "clip": true,
           "width": 390,
@@ -234261,6 +236896,13 @@
                       "content": "4. Runde: STT Multitask – HV TDP Stainz"
                     }
                   }
+                },
+                {
+                  "id": "R0BOe",
+                  "type": "ref",
+                  "ref": "G1mdA",
+                  "name": "Calendar",
+                  "width": "fill_container"
                 }
               ]
             },
@@ -234737,49 +237379,66 @@
                       ]
                     },
                     {
-                      "id": "j1wUNf",
-                      "type": "ref",
-                      "ref": "GLK7r",
+                      "type": "frame",
+                      "id": "X8RNd",
+                      "name": "Side column",
                       "width": 389,
-                      "fill": {
-                        "type": "gradient",
-                        "gradientType": "linear",
-                        "enabled": true,
-                        "rotation": 135,
-                        "size": {
-                          "height": 1
+                      "layout": "vertical",
+                      "gap": 24,
+                      "children": [
+                        {
+                          "id": "AwqOT",
+                          "type": "ref",
+                          "ref": "G1mdA",
+                          "name": "Calendar",
+                          "width": "fill_container"
                         },
-                        "colors": [
-                          {
-                            "color": "$pink-600",
-                            "position": 0
+                        {
+                          "id": "j1wUNf",
+                          "type": "ref",
+                          "ref": "GLK7r",
+                          "width": "fill_container",
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 135,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "$pink-600",
+                                "position": 0
+                              },
+                              {
+                                "color": "$navy-900",
+                                "position": 1
+                              }
+                            ]
                           },
-                          {
-                            "color": "$navy-900",
-                            "position": 1
+                          "descendants": {
+                            "ZG0Lx": {
+                              "fill": "#ffffff26"
+                            },
+                            "V8UMP4": {
+                              "fill": "$pink-100"
+                            },
+                            "C7dFXh": {
+                              "fill": "$white"
+                            },
+                            "ho3v9": {
+                              "fill": "$white"
+                            },
+                            "ho3v9/kKPrb": {
+                              "fill": "$navy-900"
+                            },
+                            "ho3v9/taeGL": {
+                              "fill": "$navy-900"
+                            }
                           }
-                        ]
-                      },
-                      "descendants": {
-                        "ZG0Lx": {
-                          "fill": "#ffffff26"
-                        },
-                        "V8UMP4": {
-                          "fill": "$pink-100"
-                        },
-                        "C7dFXh": {
-                          "fill": "$white"
-                        },
-                        "ho3v9": {
-                          "fill": "$white"
-                        },
-                        "ho3v9/kKPrb": {
-                          "fill": "$navy-900"
-                        },
-                        "ho3v9/taeGL": {
-                          "fill": "$navy-900"
                         }
-                      }
+                      ]
                     }
                   ]
                 }
@@ -234797,7 +237456,7 @@
           "type": "frame",
           "id": "VkaaK",
           "x": 4600,
-          "y": -14352,
+          "y": -14852,
           "name": "Redesign / Home Dark / Mobile 390",
           "clip": true,
           "width": 390,
@@ -235243,6 +237902,317 @@
                       "fill": "$dark-text"
                     },
                     "oZ0Fp": {
+                      "fill": "$dark-subtle"
+                    }
+                  }
+                },
+                {
+                  "id": "l5ViEC",
+                  "type": "ref",
+                  "ref": "G1mdA",
+                  "name": "Calendar",
+                  "width": "fill_container",
+                  "fill": "$dark-surface",
+                  "stroke": "$dark-border",
+                  "descendants": {
+                    "t5bfP5": {
+                      "fill": "$dark-text"
+                    },
+                    "pBrW2": {
+                      "fill": "$dark-surface-2"
+                    },
+                    "tUQx4": {
+                      "fill": "$dark-muted"
+                    },
+                    "jbwua": {
+                      "fill": "$dark-text"
+                    },
+                    "as6P9": {
+                      "fill": "$dark-surface-2"
+                    },
+                    "pH8FE": {
+                      "fill": "$dark-muted"
+                    },
+                    "K8twt": {
+                      "fill": "$dark-muted"
+                    },
+                    "vo6wv": {
+                      "fill": "$dark-muted"
+                    },
+                    "MFeWZ": {
+                      "fill": "$dark-muted"
+                    },
+                    "N83QY": {
+                      "fill": "$dark-muted"
+                    },
+                    "Q5PdTu": {
+                      "fill": "$dark-muted"
+                    },
+                    "Ic5Ap": {
+                      "fill": "$dark-muted"
+                    },
+                    "H2oKq": {
+                      "fill": "$dark-muted"
+                    },
+                    "zjiQs": {
+                      "fill": "$dark-subtle"
+                    },
+                    "HBMcN": {
+                      "fill": "$dark-text"
+                    },
+                    "br2xb": {
+                      "fill": "$pink-400"
+                    },
+                    "wjhIx": {
+                      "fill": "$dark-text"
+                    },
+                    "bh95e": {
+                      "fill": "$pink-400"
+                    },
+                    "QUEdi": {
+                      "fill": "$dark-text"
+                    },
+                    "hyVuO": {
+                      "fill": "$pink-400"
+                    },
+                    "Hj7ot": {
+                      "fill": "$dark-text"
+                    },
+                    "SxXMS": {
+                      "fill": "$pink-400"
+                    },
+                    "esVIT": {
+                      "fill": "$dark-text"
+                    },
+                    "SghaX": {
+                      "fill": "$pink-400"
+                    },
+                    "ygfza": {
+                      "fill": "$dark-text"
+                    },
+                    "fAslv": {
+                      "fill": "$pink-400"
+                    },
+                    "Bf8Ft": {
+                      "fill": "$dark-text"
+                    },
+                    "V9bNH": {
+                      "fill": "$pink-400"
+                    },
+                    "l4l5y": {
+                      "fill": "$dark-text"
+                    },
+                    "YG6gR": {
+                      "fill": "$pink-400"
+                    },
+                    "MeU7M": {
+                      "fill": "$dark-text"
+                    },
+                    "wjhbM": {
+                      "fill": "$pink-400"
+                    },
+                    "J1VkeB": {
+                      "fill": "$dark-text"
+                    },
+                    "JY54G": {
+                      "fill": "$pink-400"
+                    },
+                    "B8J9rT": {
+                      "fill": "$dark-text"
+                    },
+                    "dEiNa": {
+                      "fill": "$pink-400"
+                    },
+                    "qNuyd": {
+                      "fill": "$dark-text"
+                    },
+                    "Hlqlz": {
+                      "fill": "$pink-400"
+                    },
+                    "gPlLg": {
+                      "fill": "$dark-text"
+                    },
+                    "E7x0f1": {
+                      "fill": "$pink-400"
+                    },
+                    "aCe0l": {
+                      "fill": "$dark-text"
+                    },
+                    "gSp27": {
+                      "fill": "$pink-400"
+                    },
+                    "J3LbAF": {
+                      "stroke": "$pink-400"
+                    },
+                    "vEzOE": {
+                      "fill": "$pink-400"
+                    },
+                    "bp7Za": {
+                      "fill": "$pink-400"
+                    },
+                    "g8djY": {
+                      "fill": "$dark-text"
+                    },
+                    "j7Vpmm": {
+                      "fill": "$pink-400"
+                    },
+                    "ZFpJ3": {
+                      "fill": "$dark-text"
+                    },
+                    "iyCs1": {
+                      "fill": "$pink-400"
+                    },
+                    "x75cPz": {
+                      "fill": "$dark-text"
+                    },
+                    "T9yiT": {
+                      "fill": "$pink-400"
+                    },
+                    "Q5brU": {
+                      "fill": "$dark-text"
+                    },
+                    "hvAhA": {
+                      "fill": "$pink-400"
+                    },
+                    "xI82Q": {
+                      "fill": "$dark-text"
+                    },
+                    "P6zYoE": {
+                      "fill": "$pink-400"
+                    },
+                    "IQT2G": {
+                      "fill": "$dark-text"
+                    },
+                    "d9CKQN": {
+                      "fill": "$pink-400"
+                    },
+                    "yCEMF": {
+                      "fill": "$dark-text"
+                    },
+                    "qiIpG": {
+                      "fill": "$pink-400"
+                    },
+                    "X9mTSQ": {
+                      "fill": "$dark-text"
+                    },
+                    "DXamV": {
+                      "fill": "$pink-400"
+                    },
+                    "Y9LmLy": {
+                      "fill": "$dark-text"
+                    },
+                    "Ep8KO": {
+                      "fill": "$pink-400"
+                    },
+                    "MHxRU": {
+                      "fill": "$dark-text"
+                    },
+                    "wjVId": {
+                      "fill": "$pink-400"
+                    },
+                    "gjtvB": {
+                      "fill": "$dark-text"
+                    },
+                    "xqX0q": {
+                      "fill": "$pink-400"
+                    },
+                    "dSsui": {
+                      "fill": "$dark-text"
+                    },
+                    "mjlhf": {
+                      "fill": "$pink-400"
+                    },
+                    "wLBrL": {
+                      "fill": "$dark-text"
+                    },
+                    "w6izgt": {
+                      "fill": "$pink-400"
+                    },
+                    "w7S74": {
+                      "fill": "$dark-text"
+                    },
+                    "XjnTR": {
+                      "fill": "$pink-400"
+                    },
+                    "Kdpav": {
+                      "fill": "$dark-text"
+                    },
+                    "h8dUfm": {
+                      "fill": "$pink-400"
+                    },
+                    "F2o8x": {
+                      "fill": "$dark-text"
+                    },
+                    "w2LgBn": {
+                      "fill": "$pink-400"
+                    },
+                    "y0y4n": {
+                      "fill": "$dark-subtle"
+                    },
+                    "BgvJJ": {
+                      "fill": "$dark-subtle"
+                    },
+                    "CngnR": {
+                      "fill": "$dark-subtle"
+                    },
+                    "m1ZaVL": {
+                      "fill": "$dark-border"
+                    },
+                    "xAgln": {
+                      "fill": "$dark-muted"
+                    },
+                    "vVCBB": {
+                      "fill": "$dark-pink-tint"
+                    },
+                    "RDl7f": {
+                      "fill": "$pink-400"
+                    },
+                    "GwAZ5": {
+                      "fill": "$pink-300"
+                    },
+                    "N17HJG": {
+                      "fill": "$dark-text"
+                    },
+                    "Zwwfs": {
+                      "fill": "$dark-muted"
+                    },
+                    "JE71y": {
+                      "fill": "$dark-subtle"
+                    },
+                    "ZgXzZ": {
+                      "fill": "$dark-pink-tint"
+                    },
+                    "R8FrAx": {
+                      "fill": "$pink-400"
+                    },
+                    "K9qhmq": {
+                      "fill": "$pink-300"
+                    },
+                    "NlpzO": {
+                      "fill": "$dark-text"
+                    },
+                    "SGo4u": {
+                      "fill": "$dark-muted"
+                    },
+                    "zjiaO": {
+                      "fill": "$dark-subtle"
+                    },
+                    "j5R6eV": {
+                      "fill": "$dark-pink-tint"
+                    },
+                    "CQLLD": {
+                      "fill": "$pink-400"
+                    },
+                    "J2Jyz": {
+                      "fill": "$pink-300"
+                    },
+                    "L75o80": {
+                      "fill": "$dark-text"
+                    },
+                    "L5z9H": {
+                      "fill": "$dark-muted"
+                    },
+                    "aDDwE": {
                       "fill": "$dark-subtle"
                     }
                   }
@@ -235933,49 +238903,370 @@
                       ]
                     },
                     {
-                      "id": "BuUuV",
-                      "type": "ref",
-                      "ref": "GLK7r",
+                      "type": "frame",
+                      "id": "bXvZM",
+                      "name": "Side column",
                       "width": 389,
-                      "fill": {
-                        "type": "gradient",
-                        "gradientType": "linear",
-                        "enabled": true,
-                        "rotation": 135,
-                        "size": {
-                          "height": 1
-                        },
-                        "colors": [
-                          {
-                            "color": "$pink-600",
-                            "position": 0
-                          },
-                          {
-                            "color": "$navy-900",
-                            "position": 1
+                      "layout": "vertical",
+                      "gap": 24,
+                      "children": [
+                        {
+                          "id": "ZhzcL",
+                          "type": "ref",
+                          "ref": "G1mdA",
+                          "name": "Calendar",
+                          "width": "fill_container",
+                          "fill": "$dark-surface",
+                          "stroke": "$dark-border",
+                          "descendants": {
+                            "t5bfP5": {
+                              "fill": "$dark-text"
+                            },
+                            "pBrW2": {
+                              "fill": "$dark-surface-2"
+                            },
+                            "tUQx4": {
+                              "fill": "$dark-muted"
+                            },
+                            "jbwua": {
+                              "fill": "$dark-text"
+                            },
+                            "as6P9": {
+                              "fill": "$dark-surface-2"
+                            },
+                            "pH8FE": {
+                              "fill": "$dark-muted"
+                            },
+                            "K8twt": {
+                              "fill": "$dark-muted"
+                            },
+                            "vo6wv": {
+                              "fill": "$dark-muted"
+                            },
+                            "MFeWZ": {
+                              "fill": "$dark-muted"
+                            },
+                            "N83QY": {
+                              "fill": "$dark-muted"
+                            },
+                            "Q5PdTu": {
+                              "fill": "$dark-muted"
+                            },
+                            "Ic5Ap": {
+                              "fill": "$dark-muted"
+                            },
+                            "H2oKq": {
+                              "fill": "$dark-muted"
+                            },
+                            "zjiQs": {
+                              "fill": "$dark-subtle"
+                            },
+                            "HBMcN": {
+                              "fill": "$dark-text"
+                            },
+                            "br2xb": {
+                              "fill": "$pink-400"
+                            },
+                            "wjhIx": {
+                              "fill": "$dark-text"
+                            },
+                            "bh95e": {
+                              "fill": "$pink-400"
+                            },
+                            "QUEdi": {
+                              "fill": "$dark-text"
+                            },
+                            "hyVuO": {
+                              "fill": "$pink-400"
+                            },
+                            "Hj7ot": {
+                              "fill": "$dark-text"
+                            },
+                            "SxXMS": {
+                              "fill": "$pink-400"
+                            },
+                            "esVIT": {
+                              "fill": "$dark-text"
+                            },
+                            "SghaX": {
+                              "fill": "$pink-400"
+                            },
+                            "ygfza": {
+                              "fill": "$dark-text"
+                            },
+                            "fAslv": {
+                              "fill": "$pink-400"
+                            },
+                            "Bf8Ft": {
+                              "fill": "$dark-text"
+                            },
+                            "V9bNH": {
+                              "fill": "$pink-400"
+                            },
+                            "l4l5y": {
+                              "fill": "$dark-text"
+                            },
+                            "YG6gR": {
+                              "fill": "$pink-400"
+                            },
+                            "MeU7M": {
+                              "fill": "$dark-text"
+                            },
+                            "wjhbM": {
+                              "fill": "$pink-400"
+                            },
+                            "J1VkeB": {
+                              "fill": "$dark-text"
+                            },
+                            "JY54G": {
+                              "fill": "$pink-400"
+                            },
+                            "B8J9rT": {
+                              "fill": "$dark-text"
+                            },
+                            "dEiNa": {
+                              "fill": "$pink-400"
+                            },
+                            "qNuyd": {
+                              "fill": "$dark-text"
+                            },
+                            "Hlqlz": {
+                              "fill": "$pink-400"
+                            },
+                            "gPlLg": {
+                              "fill": "$dark-text"
+                            },
+                            "E7x0f1": {
+                              "fill": "$pink-400"
+                            },
+                            "aCe0l": {
+                              "fill": "$dark-text"
+                            },
+                            "gSp27": {
+                              "fill": "$pink-400"
+                            },
+                            "J3LbAF": {
+                              "stroke": "$pink-400"
+                            },
+                            "vEzOE": {
+                              "fill": "$pink-400"
+                            },
+                            "bp7Za": {
+                              "fill": "$pink-400"
+                            },
+                            "g8djY": {
+                              "fill": "$dark-text"
+                            },
+                            "j7Vpmm": {
+                              "fill": "$pink-400"
+                            },
+                            "ZFpJ3": {
+                              "fill": "$dark-text"
+                            },
+                            "iyCs1": {
+                              "fill": "$pink-400"
+                            },
+                            "x75cPz": {
+                              "fill": "$dark-text"
+                            },
+                            "T9yiT": {
+                              "fill": "$pink-400"
+                            },
+                            "Q5brU": {
+                              "fill": "$dark-text"
+                            },
+                            "hvAhA": {
+                              "fill": "$pink-400"
+                            },
+                            "xI82Q": {
+                              "fill": "$dark-text"
+                            },
+                            "P6zYoE": {
+                              "fill": "$pink-400"
+                            },
+                            "IQT2G": {
+                              "fill": "$dark-text"
+                            },
+                            "d9CKQN": {
+                              "fill": "$pink-400"
+                            },
+                            "yCEMF": {
+                              "fill": "$dark-text"
+                            },
+                            "qiIpG": {
+                              "fill": "$pink-400"
+                            },
+                            "X9mTSQ": {
+                              "fill": "$dark-text"
+                            },
+                            "DXamV": {
+                              "fill": "$pink-400"
+                            },
+                            "Y9LmLy": {
+                              "fill": "$dark-text"
+                            },
+                            "Ep8KO": {
+                              "fill": "$pink-400"
+                            },
+                            "MHxRU": {
+                              "fill": "$dark-text"
+                            },
+                            "wjVId": {
+                              "fill": "$pink-400"
+                            },
+                            "gjtvB": {
+                              "fill": "$dark-text"
+                            },
+                            "xqX0q": {
+                              "fill": "$pink-400"
+                            },
+                            "dSsui": {
+                              "fill": "$dark-text"
+                            },
+                            "mjlhf": {
+                              "fill": "$pink-400"
+                            },
+                            "wLBrL": {
+                              "fill": "$dark-text"
+                            },
+                            "w6izgt": {
+                              "fill": "$pink-400"
+                            },
+                            "w7S74": {
+                              "fill": "$dark-text"
+                            },
+                            "XjnTR": {
+                              "fill": "$pink-400"
+                            },
+                            "Kdpav": {
+                              "fill": "$dark-text"
+                            },
+                            "h8dUfm": {
+                              "fill": "$pink-400"
+                            },
+                            "F2o8x": {
+                              "fill": "$dark-text"
+                            },
+                            "w2LgBn": {
+                              "fill": "$pink-400"
+                            },
+                            "y0y4n": {
+                              "fill": "$dark-subtle"
+                            },
+                            "BgvJJ": {
+                              "fill": "$dark-subtle"
+                            },
+                            "CngnR": {
+                              "fill": "$dark-subtle"
+                            },
+                            "m1ZaVL": {
+                              "fill": "$dark-border"
+                            },
+                            "xAgln": {
+                              "fill": "$dark-muted"
+                            },
+                            "vVCBB": {
+                              "fill": "$dark-pink-tint"
+                            },
+                            "RDl7f": {
+                              "fill": "$pink-400"
+                            },
+                            "GwAZ5": {
+                              "fill": "$pink-300"
+                            },
+                            "N17HJG": {
+                              "fill": "$dark-text"
+                            },
+                            "Zwwfs": {
+                              "fill": "$dark-muted"
+                            },
+                            "JE71y": {
+                              "fill": "$dark-subtle"
+                            },
+                            "ZgXzZ": {
+                              "fill": "$dark-pink-tint"
+                            },
+                            "R8FrAx": {
+                              "fill": "$pink-400"
+                            },
+                            "K9qhmq": {
+                              "fill": "$pink-300"
+                            },
+                            "NlpzO": {
+                              "fill": "$dark-text"
+                            },
+                            "SGo4u": {
+                              "fill": "$dark-muted"
+                            },
+                            "zjiaO": {
+                              "fill": "$dark-subtle"
+                            },
+                            "j5R6eV": {
+                              "fill": "$dark-pink-tint"
+                            },
+                            "CQLLD": {
+                              "fill": "$pink-400"
+                            },
+                            "J2Jyz": {
+                              "fill": "$pink-300"
+                            },
+                            "L75o80": {
+                              "fill": "$dark-text"
+                            },
+                            "L5z9H": {
+                              "fill": "$dark-muted"
+                            },
+                            "aDDwE": {
+                              "fill": "$dark-subtle"
+                            }
                           }
-                        ]
-                      },
-                      "descendants": {
-                        "ZG0Lx": {
-                          "fill": "#ffffff26"
                         },
-                        "V8UMP4": {
-                          "fill": "$pink-100"
-                        },
-                        "C7dFXh": {
-                          "fill": "$white"
-                        },
-                        "ho3v9": {
-                          "fill": "$white"
-                        },
-                        "ho3v9/kKPrb": {
-                          "fill": "$navy-900"
-                        },
-                        "ho3v9/taeGL": {
-                          "fill": "$navy-900"
+                        {
+                          "id": "BuUuV",
+                          "type": "ref",
+                          "ref": "GLK7r",
+                          "width": "fill_container",
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 135,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "$pink-600",
+                                "position": 0
+                              },
+                              {
+                                "color": "$navy-900",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "descendants": {
+                            "ZG0Lx": {
+                              "fill": "#ffffff26"
+                            },
+                            "V8UMP4": {
+                              "fill": "$pink-100"
+                            },
+                            "C7dFXh": {
+                              "fill": "$white"
+                            },
+                            "ho3v9": {
+                              "fill": "$white"
+                            },
+                            "ho3v9/kKPrb": {
+                              "fill": "$navy-900"
+                            },
+                            "ho3v9/taeGL": {
+                              "fill": "$navy-900"
+                            }
+                          }
                         }
-                      }
+                      ]
                     }
                   ]
                 }
@@ -354638,6 +357929,151 @@
           "width": 600,
           "height": 220,
           "content": "QR & Teilen: Der QR-Code wird im Code aus der aktuellen Seiten-URL erzeugt (inkl. Turnier-Slug und Tab), hier nur Platzhalter-Muster. Desktop/TV: QR-Karte im Hero jeder Unterseite und oben in der Übersicht-Sidebar (immer weiß hinterlegt, auch im Dark Mode). Mobil: Teilen-Button im Header → native Share-API (navigator.share); ohne Unterstützung öffnet dieses Bottom-Sheet (QR zeigen, Link kopieren). Keine Team-Logos — Teams nur mit Namen."
+        },
+        {
+          "type": "frame",
+          "id": "IlRig",
+          "x": 6500,
+          "y": -11352,
+          "name": "Redesign / Home Colorful / Termin Dialog / Mobile 390",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "linear",
+            "enabled": true,
+            "rotation": 180,
+            "size": {
+              "height": 1
+            },
+            "colors": [
+              {
+                "color": "$navy-50",
+                "position": 0
+              },
+              {
+                "color": "$pink-50",
+                "position": 1
+              }
+            ]
+          },
+          "layout": "vertical",
+          "padding": 16,
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "NN4f0",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 0,
+              "name": "Backdrop",
+              "width": 390,
+              "height": 844,
+              "fill": "#00004d80"
+            },
+            {
+              "id": "B4Cdh",
+              "type": "ref",
+              "ref": "hVcO2",
+              "name": "Dialog",
+              "width": "fill_container"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "opR8x",
+          "x": 6500,
+          "y": -14852,
+          "name": "Redesign / Home Dark / Termin Dialog / Mobile 390",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "linear",
+            "enabled": true,
+            "rotation": 180,
+            "size": {
+              "height": 1
+            },
+            "colors": [
+              {
+                "color": "$dark-bg-top",
+                "position": 0
+              },
+              {
+                "color": "$dark-bg-bottom",
+                "position": 1
+              }
+            ]
+          },
+          "layout": "vertical",
+          "padding": 16,
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "y2dnFS",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 0,
+              "name": "Backdrop",
+              "width": 390,
+              "height": 844,
+              "fill": "#000000b3"
+            },
+            {
+              "id": "a1bREn",
+              "type": "ref",
+              "ref": "hVcO2",
+              "name": "Dialog",
+              "width": "fill_container",
+              "fill": "$dark-surface",
+              "descendants": {
+                "iORNj": {
+                  "fill": "$dark-pink-tint"
+                },
+                "iORNj/EENOa": {
+                  "fill": "$pink-300"
+                },
+                "Lyhf5": {
+                  "fill": "$dark-surface-2"
+                },
+                "S3C7a": {
+                  "fill": "$dark-muted"
+                },
+                "uEc5B": {
+                  "fill": "$dark-text"
+                },
+                "xb2Q2": {
+                  "fill": "$dark-muted"
+                },
+                "YP1vU": {
+                  "fill": "$dark-muted"
+                },
+                "on0km": {
+                  "fill": "$dark-muted"
+                },
+                "yl3p7": {
+                  "fill": "$dark-muted"
+                },
+                "Z6xmMs": {
+                  "fill": "$dark-muted"
+                },
+                "FLOhP": {
+                  "stroke": "$dark-text"
+                },
+                "FLOhP/lTPGp": {
+                  "fill": "$dark-text"
+                }
+              }
+            }
+          ]
         }
       ]
     }

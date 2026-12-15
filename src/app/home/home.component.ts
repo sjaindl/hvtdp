@@ -9,6 +9,7 @@ import { MatchInfo } from '../shared/match-info';
 import { News } from '../shared/news';
 import { ErrorUtil } from '../shared/utils/error.util';
 import { AnnouncementBarComponent } from '../ui/announcement-bar/announcement-bar.component';
+import { CalendarWidgetComponent } from '../ui/calendar-widget/calendar-widget.component';
 import { EmptyStateComponent } from '../ui/empty-state/empty-state.component';
 import { LastResultComponent } from '../ui/match-widgets/last-result.component';
 import { NextMatchComponent } from '../ui/match-widgets/next-match.component';
@@ -24,6 +25,7 @@ import { NewsRowComponent } from '../ui/news-row/news-row.component';
   imports: [
     RouterModule,
     AnnouncementBarComponent,
+    CalendarWidgetComponent,
     EmptyStateComponent,
     LastResultComponent,
     NextMatchComponent,

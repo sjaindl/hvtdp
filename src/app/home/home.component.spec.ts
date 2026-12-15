@@ -2,6 +2,7 @@ import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { provideTestDependencies } from '../../testing/test-providers';
+import { CalendarService } from '../services/calendar.service';
 import { ChampionshipService } from '../services/championship.service';
 import { CmsService } from '../services/cms.service';
 import { MatchInfo } from '../shared/match-info';
@@ -59,6 +60,7 @@ describe('HomeComponent', () => {
         ...provideTestDependencies(),
         { provide: ChampionshipService, useValue: championship },
         { provide: CmsService, useValue: cms },
+        { provide: CalendarService, useValue: { getEntries: () => of([]) } },
       ],
     }).compileComponents();
 
