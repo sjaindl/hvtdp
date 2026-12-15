@@ -64,31 +64,41 @@ describe('CalendarService', () => {
   it('links every type to its page', async () => {
     const entries = await load([
       entry({ type: 'match', ref: { season: '2026-2027' } }),
+      entry({ type: 'match', ref: { season: '2026/27' } }),
       entry({ type: 'club-event', ref: { slug: 'bocciaturnier' } }),
       entry({ type: 'club-event', ref: { slug: 'ohne-seite' } }),
       entry({ type: 'hallenturnier' }),
       entry({ type: 'tournament', ref: { slug: 'kicker-cup' } }),
       entry({ type: 'termin', ref: { link: '/membership' } }),
       entry({ type: 'termin', ref: { link: 'https://example.org/fest' } }),
+      entry({ type: 'termin', ref: { link: 'HTTPS://example.org/fest' } }),
+      entry({ type: 'termin', ref: { link: '//example.org/fest' } }),
       entry({ type: 'termin', ref: { link: null } }),
+      entry({ type: 'training', ref: { link: '/membership' } }),
     ]);
     expect(entries.map((e) => e.link)).toEqual([
-      { route: '/championship/2026-2027' },
+      { route: ['/championship', '2026-2027'] },
+      { route: ['/championship', '2026/27'] },
       { route: '/bocciaturnier' },
       null,
       { route: '/hallenturnier' },
       { url: `${environment.turnierUrl}/#/kicker-cup` },
       { route: '/membership' },
       { url: 'https://example.org/fest' },
+      { url: 'HTTPS://example.org/fest' },
+      null,
+      null,
       null,
     ]);
   });
 
-  it('returns an empty calendar when the request fails', async () => {
+  it('returns an empty calendar when the request fails and loads again on the next call', async () => {
     const entries = firstValueFrom(service.getEntries());
     http
       .expectOne(`${environment.cmsUrl}/api/calendar`)
       .flush('error', { status: 500, statusText: 'Server Error' });
     expect(await entries).toEqual([]);
+
+    expect(await load([entry({ type: 'termin' })])).toHaveLength(1);
   });
 });

@@ -1,4 +1,5 @@
 import { MatchGoal, MatchInfo } from '../match-info';
+import { DateUtil } from './date.util';
 
 export const OWN_TEAM = 'HV TDP Stainz';
 
@@ -67,16 +68,8 @@ export class MatchUtil {
     if (!date) {
       return '';
     }
-    const weekday = date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
-    const day = date.toLocaleDateString('de-DE', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-    const time = match.hasTime
-      ? ` · ${date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`
-      : '';
-    return `${weekday}, ${day}${time}`;
+    const time = match.hasTime ? ` · ${DateUtil.time(date)}` : '';
+    return `${DateUtil.shortWeekday(date)}, ${DateUtil.formatDate(date)}${time}`;
   }
 
   /** "Paschek (2), Jaindl" */

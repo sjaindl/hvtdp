@@ -55,6 +55,16 @@ describe('CalendarEntryDialogComponent', () => {
     expect(element.textContent).toContain('Sa, 09.01.2027 – So, 10.01.2027');
   });
 
+  it('keeps the start time of multi-day dates', () => {
+    const element = create({ end: new Date(2027, 0, 10) });
+    expect(element.textContent).toContain('Sa, 09.01.2027 · 12:30 Uhr – So, 10.01.2027');
+  });
+
+  it('labels unknown types as Termin', () => {
+    const element = create({ type: 'training' as CalendarEntry['type'] });
+    expect(element.querySelector('.badge-pink')?.textContent).toBe('Termin');
+  });
+
   it('shows no link button without a page', () => {
     const element = create({ type: 'termin', link: null });
     expect(element.querySelector('a.btn-primary')).toBeNull();

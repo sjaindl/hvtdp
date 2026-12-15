@@ -36,7 +36,6 @@ describe('CalendarUtil', () => {
     expect(CalendarUtil.monthLabel(new Date(2027, 0, 1))).toBe('Jänner 2027');
     expect(CalendarUtil.shortMonth(new Date(2027, 0, 9))).toBe('JÄN');
     expect(CalendarUtil.dayLabel(new Date(2026, 11, 19))).toBe('Samstag, 19. Dezember');
-    expect(CalendarUtil.shortWeekday(new Date(2026, 11, 19))).toBe('Sa');
   });
 
   it('compares local days and months', () => {

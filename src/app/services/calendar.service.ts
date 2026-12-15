@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, catchError, map, of, shareReplay } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CalendarEntry, CalendarEntryType, CalendarLink } from '../shared/calendar';
 import { toKickoff } from './championship.service';
+import { tournamentUrl } from './tournament-link.service';
 
 interface StrapiCalendarEntry {
   key: string;
@@ -23,28 +24,24 @@ interface StrapiCalendarEntry {
 /**
  * The club calendar from Strapi (`GET /api/calendar`, from three months back on): matches, club events, the
  * Hallenturnier, Turnierplaner tournaments and the hand-maintained `termin` entries, merged and sorted by Strapi.
- * Errors leave the calendar empty, which hides the widget.
+ * Not cached: every call loads it again, so the widget gets fresh dates and retries after an error. Errors leave
+ * the calendar empty, which hides the widget.
  */
 @Injectable({ providedIn: 'root' })
 export class CalendarService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  private readonly entries$ = this.http
-    .get<StrapiCalendarEntry[]>(`${environment.cmsUrl}/api/calendar`)
-    .pipe(
+  getEntries(): Observable<CalendarEntry[]> {
+    return this.http.get<StrapiCalendarEntry[]>(`${environment.cmsUrl}/api/calendar`).pipe(
       map((entries) =>
         entries.flatMap((entry) => {
           const start = toKickoff(entry.date, entry.time);
           return start ? [this.toEntry(entry, start)] : [];
         })
       ),
-      catchError(() => of([])),
-      shareReplay(1)
+      catchError(() => of([]))
     );
-
-  getEntries(): Observable<CalendarEntry[]> {
-    return this.entries$;
   }
 
   private toEntry(entry: StrapiCalendarEntry, start: Date): CalendarEntry {
@@ -64,19 +61,23 @@ export class CalendarService {
   private link({ type, ref }: StrapiCalendarEntry): CalendarLink | null {
     switch (type) {
       case 'match':
-        return { route: ref.season ? `/championship/${ref.season}` : '/championship' };
+        return { route: ref.season ? ['/championship', ref.season] : '/championship' };
       case 'club-event':
         // Club events have a page only when the site has a route for their slug.
         return ref.slug && this.hasRoute(ref.slug) ? { route: `/${ref.slug}` } : null;
       case 'hallenturnier':
         return { route: '/hallenturnier' };
       case 'tournament':
-        return ref.slug ? { url: `${environment.turnierUrl}/#/${ref.slug}` } : null;
+        return ref.slug ? { url: tournamentUrl(ref.slug) } : null;
       case 'termin': {
         const link = ref.link?.trim() ?? '';
-        if (/^https?:\/\//.test(link)) return { url: link };
-        return link.startsWith('/') ? { route: link } : null;
+        if (/^https?:\/\//i.test(link)) return { url: link };
+        // "//host/…" is another site without a protocol, not a page of this one.
+        return link.startsWith('/') && !link.startsWith('//') ? { route: link } : null;
       }
+      default:
+        // A type Strapi knows but this site doesn't yet.
+        return null;
     }
   }
 

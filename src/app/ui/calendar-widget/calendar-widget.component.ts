@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
+import { defer, map, repeat, shareReplay, startWith, switchMap, timer } from 'rxjs';
 import { CalendarService } from '../../services/calendar.service';
 import { CalendarEntry } from '../../shared/calendar';
 import { CalendarUtil } from '../../shared/utils/calendar.util';
+import { DateUtil } from '../../shared/utils/date.util';
 import { CalendarEntryDialogComponent } from './calendar-entry-dialog.component';
 
 /** How many dates the list shows without a selected day. */
@@ -35,12 +44,28 @@ interface CalendarDay {
 })
 export class CalendarWidgetComponent {
   private dialog = inject(MatDialog);
+  private calendar = inject(CalendarService);
 
   readonly weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-  readonly entries = toSignal(inject(CalendarService).getEntries(), { initialValue: [] });
 
-  private readonly today = CalendarUtil.startOfDay(new Date());
-  readonly month = signal(CalendarUtil.startOfMonth(this.today));
+  /** Today, again after every midnight (the page may stay open for days, e.g. on a screen in the club house). */
+  private readonly today$ = defer(() =>
+    timer(CalendarUtil.addDays(new Date(), 1).getTime() - Date.now())
+  ).pipe(
+    repeat(),
+    startWith(0),
+    map(() => CalendarUtil.startOfDay(new Date())),
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+  private readonly today = toSignal(this.today$, { requireSync: true });
+
+  /** Loaded again every day, so an open page doesn't keep old dates. */
+  readonly entries = toSignal(this.today$.pipe(switchMap(() => this.calendar.getEntries())), {
+    initialValue: [],
+  });
+
+  /** Back to the current month when the day changes. */
+  readonly month = linkedSignal(() => CalendarUtil.startOfMonth(this.today()));
   readonly selectedDay = signal<Date | null>(null);
 
   readonly monthLabel = computed(() => CalendarUtil.monthLabel(this.month()));
@@ -51,7 +76,7 @@ export class CalendarWidgetComponent {
     for (const entry of this.entries()) {
       const start = CalendarUtil.startOfDay(entry.start);
       for (let i = 0; i < MAX_DAYS; i++) {
-        const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        const day = CalendarUtil.addDays(start, i);
         if (i > 0 && (!entry.end || day > entry.end)) break;
         const key = CalendarUtil.dayKey(day);
         days.set(key, [...(days.get(key) ?? []), entry]);
@@ -69,7 +94,7 @@ export class CalendarWidgetComponent {
           date,
           key,
           inMonth: CalendarUtil.sameMonth(date, this.month()),
-          today: CalendarUtil.sameDay(date, this.today),
+          today: CalendarUtil.sameDay(date, this.today()),
           entries,
           label: `${CalendarUtil.dayLabel(date)}: ${entries.map((entry) => entry.title).join(', ')}`,
         };
@@ -82,9 +107,10 @@ export class CalendarWidgetComponent {
     const selected = this.selectedDay();
     if (selected) return this.byDay().get(CalendarUtil.dayKey(selected)) ?? [];
     const month = this.month();
-    if (CalendarUtil.sameMonth(month, this.today)) {
+    const today = this.today();
+    if (CalendarUtil.sameMonth(month, today)) {
       return this.entries()
-        .filter((entry) => (entry.end ?? CalendarUtil.startOfDay(entry.start)) >= this.today)
+        .filter((entry) => (entry.end ?? CalendarUtil.startOfDay(entry.start)) >= today)
         .slice(0, UPCOMING);
     }
     const next = CalendarUtil.addMonths(month, 1);
@@ -96,13 +122,13 @@ export class CalendarWidgetComponent {
   readonly listTitle = computed(() => {
     const selected = this.selectedDay();
     if (selected) return CalendarUtil.dayLabel(selected);
-    return CalendarUtil.sameMonth(this.month(), this.today)
+    return CalendarUtil.sameMonth(this.month(), this.today())
       ? 'Nächste Termine'
       : `Termine im ${this.month().toLocaleDateString('de-AT', { month: 'long' })}`;
   });
 
   readonly emptyText = computed(() =>
-    !this.selectedDay() && CalendarUtil.sameMonth(this.month(), this.today)
+    !this.selectedDay() && CalendarUtil.sameMonth(this.month(), this.today())
       ? 'Keine kommenden Termine'
       : 'Keine Termine in diesem Monat'
   );
@@ -142,13 +168,9 @@ export class CalendarWidgetComponent {
 
   /** "Sa · 18:00 Uhr · Gasthof Napoli", multi-day "Fr · bis 02.09. · Stainz" */
   meta(entry: CalendarEntry): string {
-    const time = entry.hasTime
-      ? `${entry.start.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`
-      : '';
-    const end = entry.end
-      ? `bis ${entry.end.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}.`
-      : '';
-    return [CalendarUtil.shortWeekday(entry.start), time, end, entry.location]
+    const time = entry.hasTime ? DateUtil.time(entry.start) : '';
+    const end = entry.end ? `bis ${DateUtil.dayMonth(entry.end)}` : '';
+    return [DateUtil.shortWeekday(entry.start), time, end, entry.location]
       .filter(Boolean)
       .join(' · ');
   }

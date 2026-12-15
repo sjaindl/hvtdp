@@ -106,6 +106,45 @@ describe('CalendarWidgetComponent', () => {
     expect(titles()).toEqual(['Trainingslager']);
   });
 
+  it('shows the end of multi-day dates in the list', async () => {
+    await create([entry('Trainingslager', new Date(2026, 11, 18), { end: new Date(2027, 0, 2) })]);
+    expect(text()).toContain('Fr · bis 02.01.');
+    expect(text()).not.toContain('02.01..');
+  });
+
+  it('marks today, also on a day with dates', async () => {
+    await create([entry('Training', new Date(2026, 11, 15, 19), { hasTime: true })]);
+    const today = element().querySelectorAll('[aria-current="date"]');
+    expect(today.length).toBe(1);
+    expect(today[0].tagName).toBe('BUTTON');
+  });
+
+  it('moves on to the next day at midnight and loads the dates again', async () => {
+    vi.useFakeTimers({
+      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
+    });
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 0));
+    const getEntries = vi.fn(() => of(ENTRIES));
+    dialog = { open: vi.fn() };
+    TestBed.configureTestingModule({
+      imports: [CalendarWidgetComponent],
+      providers: [
+        ...provideTestDependencies(),
+        { provide: CalendarService, useValue: { getEntries } },
+        { provide: MatDialog, useValue: dialog },
+      ],
+    });
+    fixture = TestBed.createComponent(CalendarWidgetComponent);
+    fixture.detectChanges();
+    expect(text()).toContain('Dezember 2026');
+
+    vi.advanceTimersByTime(60 * 60 * 1000);
+    fixture.detectChanges();
+    expect(text()).toContain('Jänner 2027');
+    expect(element().querySelector('[aria-current="date"]')?.textContent?.trim()).toBe('1');
+    expect(getEntries).toHaveBeenCalledTimes(2);
+  });
+
   it('lists only the selected day and goes back on a second tap', async () => {
     await create();
     const day = () =>

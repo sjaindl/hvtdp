@@ -1,8 +1,8 @@
 /** Where an entry comes from in Strapi (`GET /api/calendar`). */
 export type CalendarEntryType = 'match' | 'club-event' | 'hallenturnier' | 'tournament' | 'termin';
 
-/** A page of this site (router path) or another site (Turnierplaner, external links). */
-export type CalendarLink = { route: string } | { url: string };
+/** A page of this site (router path or commands) or another site (Turnierplaner, external links). */
+export type CalendarLink = { route: string | string[] } | { url: string };
 
 /** A date of the club calendar on the home page. */
 export interface CalendarEntry {

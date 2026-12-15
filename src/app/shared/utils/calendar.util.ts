@@ -20,6 +20,11 @@ export class CalendarUtil {
     return new Date(date.getFullYear(), date.getMonth(), 1);
   }
 
+  /** Midnight `count` days after the day of `date`. */
+  static addDays(date: Date, count: number): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + count);
+  }
+
   static addMonths(month: Date, count: number): Date {
     return new Date(month.getFullYear(), month.getMonth() + count, 1);
   }
@@ -50,10 +55,5 @@ export class CalendarUtil {
   /** "JÄN" */
   static shortMonth(date: Date): string {
     return date.toLocaleDateString('de-AT', { month: 'short' }).replace('.', '').toUpperCase();
-  }
-
-  /** "Sa" */
-  static shortWeekday(date: Date): string {
-    return date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
   }
 }

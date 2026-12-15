@@ -22,12 +22,16 @@ const TYPE_LABELS: Record<CalendarEntryType, string> = {
 })
 export class CalendarEntryDialogComponent {
   readonly entry = inject<CalendarEntry>(MAT_DIALOG_DATA);
-  readonly typeLabel = TYPE_LABELS[this.entry.type];
+  /** Types this site doesn't know yet show as a plain "Termin". */
+  readonly typeLabel = TYPE_LABELS[this.entry.type] ?? TYPE_LABELS.termin;
   readonly route = this.entry.link && 'route' in this.entry.link ? this.entry.link.route : null;
   readonly url = this.entry.link && 'url' in this.entry.link ? this.entry.link.url : null;
 
-  /** "Sa, 09.01.2027 · 12:30 Uhr", multi-day "Fr, 30.08.2026 – Mo, 02.09.2026" */
-  readonly dateLabel = this.entry.end
-    ? `${MatchUtil.formatDateTime({ kickoff: this.entry.start, hasTime: false })} – ${MatchUtil.formatDateTime({ kickoff: this.entry.end, hasTime: false })}`
-    : MatchUtil.formatDateTime({ kickoff: this.entry.start, hasTime: this.entry.hasTime });
+  /** "Sa, 09.01.2027 · 12:30 Uhr", multi-day "Sa, 30.08.2026 · 18:00 Uhr – Mi, 02.09.2026" */
+  readonly dateLabel = [
+    MatchUtil.formatDateTime({ kickoff: this.entry.start, hasTime: this.entry.hasTime }),
+    this.entry.end && MatchUtil.formatDateTime({ kickoff: this.entry.end, hasTime: false }),
+  ]
+    .filter(Boolean)
+    .join(' – ');
 }

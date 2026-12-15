@@ -49,6 +49,7 @@
                 "
                 [attr.aria-label]="day.label"
                 [attr.aria-pressed]="isSelected(day)"
+                [attr.aria-current]="day.today ? 'date' : null"
                 (click)="toggleDay(day)"
               >
                 <span class="leading-none">{{ day.date.getDate() }}</span>
