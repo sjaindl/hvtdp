@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, firstValueFrom, map } from 'rxjs';
 
@@ -17,17 +17,32 @@ import {
   TournamentInput,
   TournamentOverview,
 } from './admin.model';
+import { ADMIN_REQUEST } from './auth/auth.interceptor';
 
 const API = `${environment.cmsUrl}/api`;
 
+type Params = Record<string, string>;
+
+/** HttpClient whose requests are marked as the admin's, so `authInterceptor` adds the JWT. */
+function adminHttp(http: HttpClient) {
+  const context = () => new HttpContext().set(ADMIN_REQUEST, true);
+  return {
+    get: <T>(url: string, options: { params?: Params } = {}) =>
+      http.get<T>(url, { ...options, context: context() }),
+    post: <T>(url: string, body: unknown) => http.post<T>(url, body, { context: context() }),
+    put: <T>(url: string, body: unknown) => http.put<T>(url, body, { context: context() }),
+    delete: <T>(url: string) => http.delete<T>(url, { context: context() }),
+  };
+}
+
 /**
- * Requests of the admin (role Turnier-Admin; the JWT comes from `authInterceptor`): the core CRUD of the
+ * Requests of the admin (roles Turnier-Admin and Kantine; marked for `authInterceptor`, which adds the JWT): the core CRUD of the
  * tournament types and the actions of the Strapi repo's tournament controllers (draw, schedule, live entry).
  * Every call resolves once Strapi has saved the change.
  */
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
-  private http = inject(HttpClient);
+  private http = adminHttp(inject(HttpClient));
 
   private send<T>(request: Observable<T>) {
     return firstValueFrom(request);
@@ -190,9 +205,13 @@ export class AdminApiService {
     );
   }
 
-  clock(matchId: string, action: 'start' | 'pause' | 'reset') {
+  /** `at`: the second a pause belongs to (half time); Strapi stops the elapsed time there even when it arrives late. */
+  clock(matchId: string, action: 'start' | 'pause' | 'reset', at?: number) {
     return this.data(
-      this.http.post<{ data: unknown }>(`${API}/tournament-matches/${matchId}/clock`, { action })
+      this.http.post<{ data: unknown }>(`${API}/tournament-matches/${matchId}/clock`, {
+        action,
+        ...(at === undefined ? {} : { at }),
+      })
     );
   }
 }

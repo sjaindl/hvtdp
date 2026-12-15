@@ -152,7 +152,47 @@ describe('LiveEntryComponent', () => {
     component.now.set(Date.parse('2027-01-16T08:05:01.000Z'));
     TestBed.tick();
     expect(component.half()).toBe(2);
-    expect(clock).toHaveBeenCalledWith(snapshot.matches[0].id, 'pause');
+    expect(clock).toHaveBeenCalledWith(snapshot.matches[0].id, 'pause', 300);
+  });
+
+  it('leaves the clock of the second half running', () => {
+    const snapshot = fixtureSnapshot({ halves: true, matchDuration: 10 });
+    // Restarted at half time: 300 s elapsed before this run.
+    snapshot.matches[0] = {
+      ...snapshot.matches[0],
+      status: 'live',
+      clock: { startedAt: '2027-01-16T08:00:00.000Z', elapsed: 300 },
+    };
+    store.snapshot.set(adminSnapshot(snapshot));
+    const clock = vi.spyOn(TestBed.inject(AdminApiService), 'clock');
+    component.now.set(Date.parse('2027-01-16T07:59:58.000Z'));
+    TestBed.tick();
+    component.now.set(Date.parse('2027-01-16T08:00:02.000Z'));
+    TestBed.tick();
+    expect(clock).not.toHaveBeenCalled();
+  });
+
+  it('saves an event for the match the picker was opened for', async () => {
+    const api = TestBed.inject(AdminApiService);
+    const add = vi.spyOn(api, 'addEvent').mockResolvedValue(undefined as never);
+    vi.spyOn(store, 'load').mockResolvedValue();
+    component.field.set('Feld 2');
+    const match = component.current()!;
+    component.side.set('away');
+    component.openPicker(component.eventTypes()[0]);
+
+    // Another device finishes the match meanwhile: the field's next match would be current.
+    const snapshot = adminSnapshot();
+    snapshot.matches = snapshot.matches.map((entry) =>
+      entry.id === match.id ? { ...entry, status: 'finished' as const } : entry
+    );
+    store.snapshot.set(snapshot);
+    expect(component.current()?.id).toBe(match.id);
+    expect(component.side()).toBe('away');
+
+    await component.saveEvent(null);
+    expect(add).toHaveBeenCalledWith(match.id, expect.objectContaining({ side: 'away' }));
+    expect(component.current()?.id).not.toBe(match.id);
   });
 
   it('uses the own playing time of a match', () => {

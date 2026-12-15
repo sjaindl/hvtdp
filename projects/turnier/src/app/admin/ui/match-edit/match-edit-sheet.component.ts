@@ -9,12 +9,13 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { today } from '@hvtdp/shared/tournament';
 import { Match, MatchStatus } from '../../../tournament/tournament.model';
 import { formatTime } from '../../../tournament/tournament-view';
 import { AdminApiService } from '../../admin-api.service';
 import { MatchInput } from '../../admin.model';
 import { AdminTournamentService } from '../../admin-tournament.service';
-import { viennaDate, viennaIso } from '../../admin-time';
+import { viennaIso } from '../../admin-time';
 import { AdminSheetComponent } from '../sheet/admin-sheet.component';
 
 interface MatchDraft {
@@ -83,7 +84,7 @@ export class MatchEditSheetComponent implements OnInit {
     const draft = this.draft()!;
     const match = this.match();
     const date = match.scheduledAt
-      ? viennaDate(match.scheduledAt)
+      ? today(new Date(match.scheduledAt))
       : (this.store.tournament()?.date ?? null);
     const data: MatchInput = {
       field: draft.field || null,

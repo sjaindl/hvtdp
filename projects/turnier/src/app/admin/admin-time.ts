@@ -1,10 +1,5 @@
 const TIME_ZONE = 'Europe/Vienna';
 
-/** Date of a timestamp in Vienna: "2027-01-16". */
-export function viennaDate(iso: string) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date(iso));
-}
-
 /** Timestamp of a Vienna wall-clock time ("2027-01-16", "11:40" → "2027-01-16T10:40:00.000Z"), DST included. */
 export function viennaIso(date: string, time: string) {
   const [year, month, day] = date.split('-').map(Number);

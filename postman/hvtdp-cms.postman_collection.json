@@ -3593,7 +3593,7 @@
                 "events"
               ]
             },
-            "description": "Records a goal for the home side of `{{tournamentMatchId}}` (set by the admin snapshot); the server changes the score and starts the match. Undo with `DELETE …/events/:eventId`; clock: `POST …/clock` `{ action: 'start' | 'pause' | 'reset' }`.",
+            "description": "Records a goal for the home side of `{{tournamentMatchId}}` (set by the admin snapshot); the server changes the score and starts the match. Undo with `DELETE …/events/:eventId`; clock: `POST …/clock` `{ action: 'start' | 'pause' | 'reset', at?: seconds }` (a pause with `at` stops the elapsed time there, e.g. half time).",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"goal\",\n  \"side\": \"home\",\n  \"player\": \"Postman Test\",\n  \"minute\": 1\n}"

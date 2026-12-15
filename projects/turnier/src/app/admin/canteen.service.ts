@@ -5,6 +5,7 @@ import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { SnapshotLoader } from '../tournament/snapshot-loader';
 import { AdminApiService } from './admin-api.service';
 import { CanteenSnapshot } from './admin.model';
+import { runChange } from './run-change';
 
 /**
  * The Kantinenwertung open on the Kantine page (`/admin/kantine/:id`, roles Kantine and Turnier-Admin): drinks,
@@ -36,19 +37,13 @@ export class CanteenService {
     this.loader.close();
   }
 
-  /** Runs a change and loads the Kantine again; errors are shown as a toast. Returns false when it failed. */
+  /** Runs a change and loads the Kantine again (`runChange`). Returns false when it failed. */
   async run(action: () => Promise<unknown>, success?: string): Promise<boolean> {
-    this.busy.set(true);
-    try {
-      await action();
-      if (success) this.toast.show(success);
-      return true;
-    } catch (error) {
-      this.toast.showError('Das hat nicht geklappt.', error);
-      return false;
-    } finally {
-      await this.loader.load();
-      this.busy.set(false);
-    }
+    const outcome = await runChange(
+      { busy: this.busy, toast: this.toast, reload: () => this.loader.load() },
+      action,
+      { success }
+    );
+    return outcome !== null;
   }
 }

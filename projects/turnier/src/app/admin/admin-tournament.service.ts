@@ -6,6 +6,7 @@ import { SnapshotLoader } from '../tournament/snapshot-loader';
 import { TournamentView } from '../tournament/tournament-view';
 import { AdminApiService } from './admin-api.service';
 import { AdminSnapshot, TournamentOverview } from './admin.model';
+import { runChange } from './run-change';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -100,30 +101,20 @@ export class AdminTournamentService {
   }
 
   /**
-   * Runs a change and reloads the snapshot; `busy` lasts until a snapshot loaded after the change is there (not
-   * one that was already loading), so no second tap computes from the old one. Errors are shown as a toast with
-   * the server's message (e.g. "Es sind noch nicht alle Lose gezogen."); the result is undefined then.
-   * `onError` may handle an error itself (e.g. mark form fields) and return the text for the toast instead.
+   * Runs a change and reloads the snapshot (`runChange`); the result is undefined when it failed. `onError` may
+   * handle an error itself (e.g. mark form fields) and return the text for the toast instead.
    */
   async run<T>(
     action: () => Promise<T>,
     success?: string,
     options: { onError?: (error: unknown) => string | null } = {}
   ): Promise<T | undefined> {
-    this.busy.set(true);
     this.saveState.set('saving');
-    try {
-      const result = await action();
-      this.saveState.set('saved');
-      if (success) this.toast.show(success);
-      return result;
-    } catch (error) {
-      this.saveState.set('error');
-      this.toast.showError('Das hat nicht geklappt.', options.onError?.(error) ?? error);
-      return undefined;
-    } finally {
-      await this.load();
-      this.busy.set(false);
-    }
+    const outcome = await runChange(
+      { busy: this.busy, toast: this.toast, reload: () => this.load() },
+      action,
+      { ...options, success, settled: (ok) => this.saveState.set(ok ? 'saved' : 'error') }
+    );
+    return outcome?.result;
   }
 }

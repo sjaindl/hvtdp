@@ -58,10 +58,21 @@ export class CanteenComponent {
   readonly drinkNames = computed(
     () => new Map((this.snapshot()?.drinks ?? []).map((drink) => [drink.id, drink.name]))
   );
-  /** Drinks as edited on the page; rebuilt when the drinks change on the server. */
-  readonly drinkDrafts = linkedSignal(() =>
-    (this.snapshot()?.drinks ?? []).map((drink) => ({ ...drink }))
-  );
+  /**
+   * Drinks as edited on the page; rebuilt from every reload (also bookings from other devices), but a drink whose
+   * name or price is being edited and not yet saved keeps the edit.
+   */
+  readonly drinkDrafts = linkedSignal<CanteenDrink[], CanteenDrink[]>({
+    source: () => this.snapshot()?.drinks ?? [],
+    computation: (drinks, previous) =>
+      drinks.map((drink) => {
+        const draft = previous?.value.find((entry) => entry.id === drink.id);
+        const saved = previous?.source.find((entry) => entry.id === drink.id);
+        const edited =
+          draft && saved && (draft.name !== saved.name || draft.price !== saved.price);
+        return edited ? { ...drink, name: draft.name, price: draft.price } : { ...drink };
+      }),
+  });
   readonly newDrink = signal({ name: '', price: null as number | null });
 
   constructor() {
@@ -109,8 +120,9 @@ export class CanteenComponent {
 
   saveDrink(drink: CanteenDrink) {
     const name = drink.name.trim();
-    const price = Number(drink.price);
-    if (!name || !(price >= 0)) return;
+    // An emptied number field is null (Number(null) would save a free drink).
+    const price = drink.price as number | null;
+    if (!name || price === null || !(price >= 0)) return;
     const saved = this.snapshot()?.drinks.find((entry) => entry.id === drink.id);
     if (saved && saved.name === name && saved.price === price) return;
     void this.canteen.run(() => this.api.updateDrink(drink.id, { name, price }));
@@ -135,16 +147,22 @@ export class CanteenComponent {
     void this.canteen.run(() => this.api.deleteDrink(drink.id), `${drink.name} entfernt.`);
   }
 
-  /** Moves a drink one place up or down; the list is numbered 1, 2, 3 … again. */
+  /**
+   * Moves a drink one place up or down; the list is numbered 1, 2, 3 … again. Usually that changes only the two
+   * swapped drinks; the updates run in parallel, and a list left half renumbered by a failed one is put right by
+   * the next move.
+   */
   moveDrink(index: number, by: -1 | 1) {
     const drinks = [...(this.snapshot()?.drinks ?? [])];
     if (!drinks[index] || !drinks[index + by]) return;
     [drinks[index], drinks[index + by]] = [drinks[index + by], drinks[index]];
-    void this.canteen.run(async () => {
-      for (const [position, drink] of drinks.entries()) {
-        if (drink.order !== position + 1)
-          await this.api.updateDrink(drink.id, { order: position + 1 });
-      }
-    });
+    void this.canteen.run(() =>
+      Promise.all(
+        drinks
+          .map((drink, position) => ({ drink, order: position + 1 }))
+          .filter(({ drink, order }) => drink.order !== order)
+          .map(({ drink, order }) => this.api.updateDrink(drink.id, { order }))
+      )
+    );
   }
 }

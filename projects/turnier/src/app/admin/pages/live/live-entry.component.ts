@@ -97,9 +97,13 @@ export class LiveEntryComponent {
   );
   readonly setsMode = computed(() => this.store.tournament()?.scoring.setsMode ?? false);
 
-  /** The match of the route, else (desktop) the first live or upcoming one of the field. */
+  /**
+   * The match of the route, else (desktop) the first live or upcoming one of the field — but while the player
+   * picker is open the match it was opened for, so a reload (match finished on another device) can't move the
+   * event, the side or the player list to the next match.
+   */
   readonly current = computed(() => {
-    const id = this.match();
+    const id = this.match() ?? (this.picking() ? this.pickingMatch() : null);
     const matches = this.matches();
     if (id) return matches.find((match) => match.id === id) ?? null;
     const field = this.field();
@@ -142,6 +146,8 @@ export class LiveEntryComponent {
   });
   /** Event type whose player picker is open. */
   readonly picking = signal<EventType | null>(null);
+  /** Match the open picker belongs to. */
+  private readonly pickingMatch = signal<string | null>(null);
   readonly pickedPlayer = signal<string | null>(null);
   readonly editing = signal(false);
 
@@ -223,7 +229,9 @@ export class LiveEntryComponent {
       if (previous !== null && previous > 60 && remaining <= 60) untracked(() => this.alarm());
     });
     inject(DestroyRef).onDestroy(() => void this.audio?.close().catch(() => undefined));
-    // With halves the clock stops by itself at half time; the admin restarts it for the second half.
+    // With halves the clock stops by itself at half time; the admin restarts it for the second half. The pause
+    // names the half-time second, so a late one (throttled background tab) still stops the clock there; a clock
+    // restarted for the second half (elapsed already at half time) is left alone.
     effect(() => {
       const match = this.current();
       const seconds = this.seconds();
@@ -234,8 +242,8 @@ export class LiveEntryComponent {
       }
       const previous = this.lastTick?.id === match.id ? this.lastTick.seconds : null;
       this.lastTick = { id: match.id, seconds };
-      if (previous !== null && previous < half && seconds >= half) {
-        untracked(() => void this.store.run(() => this.api.clock(match.id, 'pause')));
+      if (previous !== null && previous < half && seconds >= half && match.clock.elapsed < half) {
+        untracked(() => void this.store.run(() => this.api.clock(match.id, 'pause', half)));
       }
     });
   }
@@ -348,18 +356,21 @@ export class LiveEntryComponent {
 
   openPicker(type: EventType) {
     this.pickedPlayer.set(null);
+    this.pickingMatch.set(this.current()?.id ?? null);
     this.picking.set(type);
   }
 
   async saveEvent(player: string | null) {
     const type = this.picking();
+    // Read before closing the picker, which releases current().
     const match = this.current();
-    if (!type || !match) return;
+    const side = this.side();
     this.picking.set(null);
+    if (!type || !match) return;
     await this.store.run(() =>
       this.api.addEvent(match.id, {
         type: type.key,
-        side: this.side(),
+        side,
         player,
         minute: liveMinute(match, Date.now()),
       })
