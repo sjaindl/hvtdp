@@ -1,0 +1,261 @@
+@let s = snapshot();
+
+<app-admin-page-header [context]="s?.tournament?.name ?? 'Kantine'" title="Kantinenwertung" />
+
+<div class="flex flex-col gap-6 px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8">
+  @if (s) {
+    <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div class="flex flex-col gap-6">
+        <section class="card flex flex-col gap-4 p-4 lg:p-6" aria-labelledby="book-title">
+          <h2 id="book-title" class="text-lg font-bold text-gray-900">Buchen</h2>
+
+          <div class="flex flex-col gap-1.5">
+            <span id="book-team" class="text-[13px] font-semibold text-gray-500">Team</span>
+            <div
+              class="grid grid-cols-2 gap-2 sm:grid-cols-3"
+              role="group"
+              aria-labelledby="book-team"
+            >
+              @for (entry of s.teams; track entry.id) {
+                @let chosen = team() === entry.id;
+                <button
+                  type="button"
+                  class="press flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-[15px] font-bold transition-colors"
+                  [class]="
+                    chosen
+                      ? 'border-pink-600 bg-pink-600 text-white shadow-md shadow-pink-600/30'
+                      : 'border-gray-200 bg-white text-gray-700 hover:border-gray-400'
+                  "
+                  [attr.aria-pressed]="chosen"
+                  (click)="team.set(entry.id)"
+                >
+                  @if (chosen) {
+                    <span class="material-icons text-xl" aria-hidden="true">check_circle</span>
+                  }
+                  <span class="truncate">{{ entry.name }}</span>
+                </button>
+              } @empty {
+                <p class="col-span-full text-[15px] text-gray-500">
+                  Das Turnier hat noch keine Teams.
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <span id="book-quantity" class="text-[13px] font-semibold text-gray-500">Anzahl</span>
+            <div
+              class="scrollbar-none scroll-fade -mx-4 flex gap-2 overflow-x-auto px-4"
+              role="group"
+              aria-labelledby="book-quantity"
+            >
+              @for (n of quantities; track n) {
+                <button
+                  type="button"
+                  [class]="quantity() === n ? 'chip-active' : 'chip'"
+                  [attr.aria-pressed]="quantity() === n"
+                  (click)="quantity.set(n)"
+                >
+                  {{ n }} ×
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (s.drinks.length) {
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              @for (drink of s.drinks; track drink.id) {
+                <button
+                  type="button"
+                  class="card press flex min-h-20 flex-col items-center justify-center gap-0.5 p-3 text-center transition-colors hover:border-gray-300"
+                  [disabled]="!team() || canteen.busy()"
+                  (click)="book(drink)"
+                >
+                  <span class="text-[17px] font-bold text-gray-900">{{ drink.name }}</span>
+                  <span class="text-[13px] font-semibold text-gray-500">{{
+                    money(drink.price)
+                  }}</span>
+                  @if (quantity() > 1) {
+                    <span class="text-xs font-bold text-pink-600"
+                      >{{ quantity() }} × = {{ money(quantity() * drink.price) }}</span
+                    >
+                  }
+                </button>
+              }
+            </div>
+            @if (!team()) {
+              <p class="text-[13px] text-gray-500">
+                Zuerst das Team wählen, dann das Getränk antippen.
+              </p>
+            }
+          } @else {
+            <p class="rounded-xl bg-gray-50 px-4 py-5 text-center text-[15px] text-gray-500">
+              Noch keine Getränke — lege sie unten unter „Getränke“ an.
+            </p>
+          }
+        </section>
+
+        <section class="card flex flex-col gap-2 p-4 lg:p-6" aria-labelledby="recent-title">
+          <h2 id="recent-title" class="text-lg font-bold text-gray-900">Zuletzt gebucht</h2>
+          @if (s.bookings.length) {
+            <ul class="divide-y divide-gray-100">
+              @for (booking of s.bookings; track booking.id) {
+                <li class="flex items-center gap-3 py-2.5">
+                  <span class="w-12 shrink-0 text-sm font-semibold text-gray-500">{{
+                    formatTime(booking.createdAt)
+                  }}</span>
+                  <span class="flex min-w-0 flex-1 flex-col">
+                    <span class="truncate text-[15px] font-semibold text-gray-900"
+                      >{{ booking.quantity }} × {{ drinkName(booking.drink) }}</span
+                    >
+                    <span class="truncate text-[13px] text-gray-500"
+                      >{{ teamName(booking.team) }} ·
+                      {{ money(booking.quantity * booking.price) }}</span
+                    >
+                  </span>
+                  <button
+                    type="button"
+                    class="icon-btn h-11 w-11 shrink-0 text-gray-500"
+                    [attr.aria-label]="
+                      'Stornieren: ' + booking.quantity + ' × ' + drinkName(booking.drink)
+                    "
+                    [disabled]="canteen.busy()"
+                    (click)="cancel(booking)"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">undo</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="text-[15px] text-gray-500">Noch keine Buchungen.</p>
+          }
+        </section>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <section class="card flex flex-col gap-3 p-4 lg:p-6" aria-labelledby="table-title">
+          <h2 id="table-title" class="text-lg font-bold text-gray-900">Stand</h2>
+          <ol class="flex flex-col gap-1.5">
+            @for (row of s.table; track row.team) {
+              <li class="flex min-h-11 items-center gap-3 rounded-xl bg-gray-50 px-3.5">
+                <span class="w-6 text-sm font-bold text-gray-500">{{ row.rank }}.</span>
+                <span class="min-w-0 flex-1 truncate text-[15px] font-semibold text-gray-900">{{
+                  teamName(row.team)
+                }}</span>
+                <span class="text-[13px] text-gray-500">{{ row.drinks }} Getr.</span>
+                <span class="w-20 text-right text-[15px] font-bold tabular-nums text-gray-900">{{
+                  money(row.total)
+                }}</span>
+              </li>
+            }
+          </ol>
+        </section>
+
+        <section class="card flex flex-col gap-3 p-4 lg:p-6" aria-labelledby="drinks-title">
+          <h2 id="drinks-title" class="text-lg font-bold text-gray-900">Getränke</h2>
+          @for (
+            drink of drinkDrafts();
+            track drink.id;
+            let i = $index, first = $first, last = $last
+          ) {
+            <div class="grid grid-cols-[minmax(0,1fr)_96px_auto] items-center gap-2">
+              <input
+                class="form-input"
+                [(ngModel)]="drink.name"
+                (change)="saveDrink(drink)"
+                [attr.aria-label]="'Name von Getränk ' + (i + 1)"
+              />
+              <input
+                type="number"
+                min="0"
+                step="0.1"
+                inputmode="decimal"
+                class="form-input"
+                [(ngModel)]="drink.price"
+                (change)="saveDrink(drink)"
+                [attr.aria-label]="'Preis von ' + drink.name"
+              />
+              <span class="flex items-center">
+                <button
+                  type="button"
+                  class="icon-btn h-10 w-10 text-gray-500"
+                  [attr.aria-label]="drink.name + ' nach oben'"
+                  [disabled]="first || canteen.busy()"
+                  (click)="moveDrink(i, -1)"
+                >
+                  <span class="material-icons text-xl" aria-hidden="true">arrow_upward</span>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn h-10 w-10 text-gray-500"
+                  [attr.aria-label]="drink.name + ' nach unten'"
+                  [disabled]="last || canteen.busy()"
+                  (click)="moveDrink(i, 1)"
+                >
+                  <span class="material-icons text-xl" aria-hidden="true">arrow_downward</span>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn h-10 w-10 text-gray-500"
+                  [attr.aria-label]="drink.name + ' entfernen'"
+                  [disabled]="canteen.busy()"
+                  (click)="removeDrink(drink)"
+                >
+                  <span class="material-icons text-xl" aria-hidden="true">delete</span>
+                </button>
+              </span>
+            </div>
+          }
+          @let draft = newDrink();
+          <form
+            class="grid grid-cols-[minmax(0,1fr)_96px_auto] items-center gap-2 border-t border-gray-100 pt-3"
+            (ngSubmit)="addDrink()"
+          >
+            <input
+              class="form-input"
+              name="drink-name"
+              placeholder="z. B. Bier 0,5 l"
+              aria-label="Name des neuen Getränks"
+              [ngModel]="draft.name"
+              (ngModelChange)="newDrink.set({ name: $event, price: draft.price })"
+            />
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              inputmode="decimal"
+              class="form-input"
+              name="drink-price"
+              placeholder="Preis"
+              aria-label="Preis des neuen Getränks"
+              [ngModel]="draft.price"
+              (ngModelChange)="newDrink.set({ name: draft.name, price: $event })"
+            />
+            <button
+              type="submit"
+              class="icon-btn h-12 w-12 bg-pink-600 text-white hover:bg-pink-700"
+              aria-label="Getränk hinzufügen"
+              [disabled]="!draft.name.trim() || draft.price === null || canteen.busy()"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">add</span>
+            </button>
+          </form>
+          <p class="text-[13px] text-gray-500">
+            Preise in {{ canteen.currency() }}. Eine Preisänderung gilt für neue Buchungen.
+          </p>
+        </section>
+      </div>
+    </div>
+  } @else if (canteen.state() === 'not-found') {
+    <p class="card p-6 text-center text-[15px] text-gray-500">
+      Für dieses Turnier ist keine Kantinenwertung eingeschaltet.
+    </p>
+  } @else if (canteen.state() === 'error') {
+    <p class="card p-6 text-center text-[15px] text-gray-500">
+      Die Kantine konnte nicht geladen werden. Bitte lade die Seite neu.
+    </p>
+  } @else {
+    <p class="text-center text-[15px] text-gray-500">Lädt …</p>
+  }
+</div>

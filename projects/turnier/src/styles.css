@@ -1,0 +1,49 @@
+@import 'material-icons/iconfont/filled.css' layer(base);
+
+@import 'tailwindcss' source(none);
+
+/* Design system of the club website (tokens, component utilities, animations, dark mode). */
+@import '../../../src/styles/design-system.css';
+
+@source './**/*.{html,ts}';
+/* Shared components of the club website used here (imported via @hvtdp/ui/…). */
+@source '../../../src/app/ui/**/*.{html,ts}';
+
+/* On/off switch of the admin forms: a native checkbox (add role="switch"). */
+@utility form-switch {
+  @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-gray-200 transition-colors duration-200 before:absolute before:left-0.5 before:top-0.5 before:h-6 before:w-6 before:rounded-full before:bg-white before:shadow-sm before:transition-transform before:duration-200 checked:bg-pink-600 checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-dark-surface-2 dark:checked:bg-pink-600;
+}
+
+/* Placeholder of the rich-text editor (admin): TipTap marks the empty first paragraph. */
+@utility rich-text {
+  & .tiptap p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    @apply pointer-events-none float-left h-0 text-gray-400 dark:text-dark-subtle;
+  }
+}
+
+/* Invalid form field (admin): red border and focus ring, room for the exclamation mark on the right. */
+@utility form-invalid {
+  @apply border-red-600 pr-11 focus:border-red-600 focus:ring-red-600/15 dark:border-red-400 dark:focus:border-red-400;
+}
+
+/* Last-minute warning in the live entry: a pink frame that pulses (steady with reduced motion). */
+@keyframes alarm-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 3px var(--color-pink-600);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 6px var(--color-pink-500),
+      inset 0 0 80px color-mix(in oklab, var(--color-pink-600) 55%, transparent);
+  }
+}
+
+@utility alarm-pulse {
+  box-shadow: inset 0 0 0 3px var(--color-pink-600);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: alarm-pulse 1s ease-in-out infinite;
+  }
+}

@@ -1,0 +1,14 @@
+@if (admin()) {
+  <router-outlet></router-outlet>
+} @else {
+  <div class="flex min-h-dvh flex-col">
+    <app-site-bar></app-site-bar>
+    <app-header></app-header>
+    <main class="page-bg flex-1">
+      <router-outlet></router-outlet>
+    </main>
+    <app-footer></app-footer>
+  </div>
+  <app-share-sheet></app-share-sheet>
+}
+<app-toast-host></app-toast-host>

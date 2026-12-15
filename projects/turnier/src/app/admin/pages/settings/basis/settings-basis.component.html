@@ -1,0 +1,387 @@
+@let d = draft();
+@let locked = store.drawn();
+@let e = errors();
+
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+  <div class="flex flex-col gap-6">
+    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="basis-title">
+      <h2 id="basis-title" class="text-lg font-bold text-gray-900">Basisdaten</h2>
+      <div>
+        <label class="form-label" for="t-name">Name</label>
+        <div class="relative">
+          <input
+            id="t-name"
+            class="form-input"
+            [class.form-invalid]="e['name']"
+            [attr.aria-invalid]="e['name'] ? true : null"
+            [attr.aria-describedby]="e['name'] ? 't-name-error' : null"
+            [(ngModel)]="d.name"
+            (ngModelChange)="nameChanged($event)"
+            placeholder="z. B. Hallenturnier 2027"
+            autocomplete="off"
+          />
+          @if (e['name']) {
+            <ng-container [ngTemplateOutlet]="invalidIcon"></ng-container>
+          }
+        </div>
+        <ng-container
+          [ngTemplateOutlet]="fieldError"
+          [ngTemplateOutletContext]="{ id: 't-name-error', message: e['name'] }"
+        ></ng-container>
+        <!-- The address only changes on purpose (it breaks shared links): shown as text, edited in a dialog. -->
+        <div class="mt-1 flex min-w-0 items-center gap-1 text-[13px] text-gray-500">
+          <span class="truncate">
+            Adresse: …/#/<span
+              class="font-semibold"
+              [class]="e['slug'] ? 'text-red-600 dark:text-red-400' : 'text-gray-700'"
+              >{{ d.slug || '–' }}</span
+            >
+          </span>
+          <button
+            type="button"
+            class="icon-btn h-8 w-8 shrink-0 text-gray-500"
+            aria-label="Adresse ändern"
+            (click)="openSlug()"
+          >
+            <span class="material-icons text-base" aria-hidden="true">edit</span>
+          </button>
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="t-date">Datum</label>
+          <input id="t-date" type="date" class="form-input" [(ngModel)]="d.date" />
+        </div>
+        <div>
+          <label class="form-label" for="t-start">Beginn</label>
+          <input id="t-start" type="time" class="form-input" [(ngModel)]="d.startTime" />
+        </div>
+        <div>
+          <label class="form-label" for="t-venue">Ort</label>
+          <input
+            id="t-venue"
+            class="form-input"
+            [(ngModel)]="d.venue"
+            placeholder="z. B. Sporthalle Stainz"
+          />
+        </div>
+        <div>
+          <label class="form-label" for="t-status">Status</label>
+          <select id="t-status" class="form-select" [(ngModel)]="d.status">
+            @for (status of statuses; track status[0]) {
+              <option [value]="status[0]">{{ status[1] }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <p class="-mt-2 text-[13px] text-gray-500">
+        Entwürfe sind nicht öffentlich. „Ausgelost“, „Läuft“ und „Beendet“ setzt der Turnierplaner
+        selbst.
+      </p>
+      <div>
+        <label class="form-label" for="t-lead">Kurzbeschreibung</label>
+        <input
+          id="t-lead"
+          class="form-input"
+          [(ngModel)]="d.lead"
+          placeholder="Ein Satz für den Kopf der Übersicht"
+        />
+      </div>
+      <div>
+        <!-- No <label for>: the editor is an editable div, named via aria-labelledby. -->
+        <span class="form-label" id="t-description-label">Beschreibung</span>
+        <app-rich-text-editor
+          labelledBy="t-description-label"
+          placeholder="Ablauf, Regeln, Beschreibung …"
+          [(ngModel)]="d.description"
+        />
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="form-label" for="t-stream">Livestream (YouTube-Link)</label>
+          <input
+            id="t-stream"
+            type="url"
+            class="form-input"
+            [(ngModel)]="d.livestreamUrl"
+            placeholder="https://youtube.com/live/…"
+          />
+        </div>
+        <div>
+          <label class="form-label" for="t-event">Veranstaltung (Anmeldungen)</label>
+          <select id="t-event" class="form-select" [(ngModel)]="d.clubEvent">
+            <option value="">Keine</option>
+            @for (event of clubEvents(); track event.documentId) {
+              <option [value]="event.documentId">{{ event.title }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="timeline-title">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="timeline-title" class="text-lg font-bold text-gray-900">Ablauf</h2>
+          <p class="text-[13px] text-gray-500">
+            Leer lassen: der Ablauf entsteht aus dem Spielplan.
+          </p>
+        </div>
+        <button type="button" class="chip" (click)="addTimeline()">
+          <span class="material-icons mr-1 text-lg" aria-hidden="true">add</span>
+          Punkt
+        </button>
+      </div>
+      @for (item of d.timeline; track $index; let i = $index) {
+        <div
+          class="grid grid-cols-[88px_minmax(0,1fr)_auto] items-start gap-2 sm:grid-cols-[96px_minmax(0,1fr)_minmax(0,1fr)_auto]"
+        >
+          <input
+            class="form-input"
+            [(ngModel)]="item.time"
+            placeholder="09:30"
+            [attr.aria-label]="'Zeit von Punkt ' + (i + 1)"
+          />
+          <input
+            class="form-input"
+            [(ngModel)]="item.title"
+            placeholder="Titel"
+            [attr.aria-label]="'Titel von Punkt ' + (i + 1)"
+          />
+          <input
+            class="form-input col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto"
+            [(ngModel)]="item.text"
+            placeholder="Text (optional)"
+            [attr.aria-label]="'Text von Punkt ' + (i + 1)"
+          />
+          <button
+            type="button"
+            class="icon-btn h-12 w-12 text-gray-500"
+            [attr.aria-label]="'Punkt ' + (i + 1) + ' entfernen'"
+            (click)="removeTimeline(i)"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">close</span>
+          </button>
+        </div>
+      }
+    </section>
+  </div>
+
+  <div class="flex flex-col gap-6">
+    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="play-title">
+      <h2 id="play-title" class="text-lg font-bold text-gray-900">Spielbetrieb</h2>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label" for="t-duration">Spielzeit (min)</label>
+          <input
+            id="t-duration"
+            type="number"
+            min="1"
+            class="form-input"
+            [(ngModel)]="d.matchDuration"
+          />
+        </div>
+        <div>
+          <label class="form-label" for="t-break">Pause (min)</label>
+          <input
+            id="t-break"
+            type="number"
+            min="0"
+            class="form-input"
+            [(ngModel)]="d.breakDuration"
+          />
+        </div>
+      </div>
+      <label class="flex min-h-12 items-center justify-between gap-4">
+        <span class="flex flex-col">
+          <span class="text-[15px] font-medium text-gray-900">Mit Halbzeit</span>
+          <span class="text-[13px] text-gray-500">{{
+            d.halves ? '2 × ' + d.matchDuration / 2 + ' min' : 'Spielzeit am Stück'
+          }}</span>
+        </span>
+        <input type="checkbox" role="switch" class="form-switch" [(ngModel)]="d.halves" />
+      </label>
+      @if (d.halves) {
+        <div animate.enter="animate-fade-in">
+          <label class="form-label" for="t-halftime">Halbzeitpause (min)</label>
+          <input
+            id="t-halftime"
+            type="number"
+            min="0"
+            class="form-input"
+            [(ngModel)]="d.halftimeBreak"
+          />
+        </div>
+      }
+      <p class="-mt-1 text-[13px] text-gray-500">
+        Einzelne Spiele (z. B. das Finale) können unter „Spielplan“ eine eigene Spielzeit bekommen.
+      </p>
+      <label class="flex min-h-12 items-center justify-between gap-4">
+        <span class="flex flex-col">
+          <span class="text-[15px] font-medium text-gray-900">Warnung in der letzten Minute</span>
+          <span class="text-[13px] text-gray-500"
+            >Alarm in der Live-Erfassung, z. B. wenn nicht mehr gewechselt werden darf.</span
+          >
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          class="form-switch"
+          [(ngModel)]="d.lastMinuteWarning"
+        />
+      </label>
+      <div class="flex flex-col gap-2">
+        <span class="form-label mb-0">Felder</span>
+        @for (field of d.fields; track $index; let i = $index) {
+          <div class="flex items-center gap-2">
+            <div class="relative min-w-0 flex-1">
+              <input
+                [id]="'t-field-' + i"
+                class="form-input"
+                [class.form-invalid]="e['fields']"
+                [attr.aria-invalid]="e['fields'] ? true : null"
+                [attr.aria-describedby]="e['fields'] ? 't-fields-error' : null"
+                [(ngModel)]="field.name"
+                (ngModelChange)="fieldChange.emit('fields')"
+                [attr.aria-label]="'Name von Feld ' + (i + 1)"
+              />
+              @if (e['fields']) {
+                <ng-container [ngTemplateOutlet]="invalidIcon"></ng-container>
+              }
+            </div>
+            <button
+              type="button"
+              class="icon-btn h-12 w-12 shrink-0 text-gray-500"
+              [attr.aria-label]="field.name + ' entfernen'"
+              [disabled]="d.fields.length === 1"
+              (click)="removeField(i)"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">close</span>
+            </button>
+          </div>
+        }
+        <ng-container
+          [ngTemplateOutlet]="fieldError"
+          [ngTemplateOutletContext]="{ id: 't-fields-error', message: e['fields'] }"
+        ></ng-container>
+        <button type="button" class="chip self-start" (click)="addField()">
+          <span class="material-icons mr-1 text-lg" aria-hidden="true">add</span>
+          Feld
+        </button>
+      </div>
+      @if (!creating() && locked && !store.started()) {
+        <p class="rounded-xl bg-navy-50 px-3.5 py-3 text-[13px] text-gray-700">
+          Nach Änderungen an Beginn, Feldern oder Spielzeit plane die Zeiten unter „Spielplan“ →
+          „Neu erzeugen“ neu.
+        </p>
+      }
+    </section>
+    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="canteen-title">
+      <h2 id="canteen-title" class="text-lg font-bold text-gray-900">Kantinenwertung</h2>
+      <label class="flex min-h-12 items-center justify-between gap-4">
+        <span class="flex flex-col">
+          <span class="text-[15px] font-medium text-gray-900">Kantinenwertung</span>
+          <span class="text-[13px] text-gray-500"
+            >Welches Team gibt in der Kantine am meisten aus? Gebucht wird mit einem
+            Kantine-Konto.</span
+          >
+        </span>
+        <input type="checkbox" role="switch" class="form-switch" [(ngModel)]="d.canteen" />
+      </label>
+      @if (d.canteen) {
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1" animate.enter="animate-fade-in">
+          <div>
+            <label class="form-label" for="t-currency">Währung</label>
+            <select id="t-currency" class="form-select" [(ngModel)]="d.canteenCurrency">
+              @for (currency of currencies; track currency[0]) {
+                <option [value]="currency[0]">{{ currency[1] }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="t-canteen-display">Öffentliche Anzeige</label>
+            <select id="t-canteen-display" class="form-select" [(ngModel)]="d.canteenDisplay">
+              @for (display of canteenDisplays; track display[0]) {
+                <option [value]="display[0]">{{ display[1] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+</div>
+
+<!-- Exclamation mark inside an invalid field (its wrapper is relative). -->
+<ng-template #invalidIcon>
+  <span
+    class="material-icons pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xl text-red-600 dark:text-red-400"
+    aria-hidden="true"
+    >error</span
+  >
+</ng-template>
+
+<ng-template #fieldError let-id="id" let-message="message">
+  @if (message) {
+    <p [id]="id" class="mt-1.5 text-[13px] font-medium text-red-600 dark:text-red-400" role="alert">
+      {{ message }}
+    </p>
+  }
+</ng-template>
+
+@if (slugDialog()) {
+  @let problem = slugProblem();
+  <app-admin-sheet title="Adresse ändern" icon="link" (closed)="slugDialog.set(false)">
+    <form class="flex flex-col gap-4" (ngSubmit)="applySlug()">
+      <div>
+        <label class="form-label" for="t-slug">Adresse</label>
+        <div class="flex items-stretch">
+          <span
+            class="flex items-center rounded-l-xl border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm text-gray-500"
+            >…/#/</span
+          >
+          <div class="relative min-w-0 flex-1">
+            <input
+              id="t-slug"
+              name="slug"
+              class="form-input rounded-l-none"
+              [class.form-invalid]="problem"
+              [attr.aria-invalid]="problem ? true : null"
+              [attr.aria-describedby]="problem ? 't-slug-error' : null"
+              [ngModel]="slugDraft()"
+              (ngModelChange)="slugDraft.set($event)"
+              autocomplete="off"
+              spellcheck="false"
+              data-autofocus
+            />
+            @if (problem) {
+              <ng-container [ngTemplateOutlet]="invalidIcon"></ng-container>
+            }
+          </div>
+        </div>
+        <ng-container
+          [ngTemplateOutlet]="fieldError"
+          [ngTemplateOutletContext]="{ id: 't-slug-error', message: problem }"
+        ></ng-container>
+        @if (!creating() && draft().status !== 'draft') {
+          <p class="mt-1.5 text-[13px] text-gray-500">
+            Ändern macht geteilte Links und QR-Codes ungültig.
+          </p>
+        }
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button
+          type="button"
+          class="btn border border-gray-200 bg-white text-gray-900 hover:border-gray-400"
+          (click)="slugDialog.set(false)"
+        >
+          Abbrechen
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="!!problem">
+          <span class="material-icons text-xl" aria-hidden="true">check</span>
+          Übernehmen
+        </button>
+      </div>
+    </form>
+  </app-admin-sheet>
+}

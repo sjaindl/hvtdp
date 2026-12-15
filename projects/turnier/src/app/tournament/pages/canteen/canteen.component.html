@@ -1,0 +1,69 @@
+<div class="page-container flex flex-col gap-4 pb-12 pt-4 lg:pt-8">
+  @if (canteen(); as table) {
+    @if (empty()) {
+      <app-empty-state
+        icon="local_bar"
+        title="Noch nichts gebucht"
+        text="Die Kantinenwertung startet mit dem ersten Getränk."
+      ></app-empty-state>
+    } @else {
+      @switch (table.display) {
+        @case ('bars') {
+          <ol class="card flex flex-col gap-3 p-4 lg:p-6" aria-label="Kantinenwertung">
+            @for (row of table.rows; track row.team; let i = $index) {
+              <li class="flex flex-col gap-1.5 animate-stagger-in" [style.--i]="i">
+                <span class="flex items-center gap-2 text-[15px] font-semibold text-gray-900">
+                  <span class="w-6 text-sm font-bold text-gray-500">{{ row.rank }}.</span>
+                  <span class="min-w-0 flex-1 truncate">{{ teamName(row.team) }}</span>
+                  @if (row.rank === 1) {
+                    <span class="material-icons text-xl text-pink-600" aria-hidden="true"
+                      >emoji_events</span
+                    >
+                  }
+                </span>
+                <span class="h-3 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
+                  <span
+                    class="block h-full rounded-full transition-[width] duration-700 ease-out"
+                    [class]="row.rank === 1 ? 'bg-pink-600' : 'bg-navy-700 dark:bg-navy-100'"
+                    [style.width.%]="width(row.share)"
+                  ></span>
+                </span>
+              </li>
+            }
+          </ol>
+        }
+        @default {
+          <ol class="flex flex-col gap-2" aria-label="Kantinenwertung">
+            @for (row of table.rows; track row.team; let i = $index) {
+              <li
+                class="card relative flex min-h-14 items-center gap-3 overflow-hidden px-4 py-3 animate-stagger-in"
+                [style.--i]="i"
+              >
+                @if (row.rank === 1) {
+                  <span class="absolute inset-y-0 left-0 w-1 bg-pink-600" aria-hidden="true"></span>
+                }
+                <span class="w-6 shrink-0 text-[15px] font-bold text-gray-900"
+                  >{{ row.rank }}.</span
+                >
+                <span class="min-w-0 flex-1 truncate text-[15px] font-semibold text-gray-900">{{
+                  teamName(row.team)
+                }}</span>
+                @if (table.display === 'amounts') {
+                  <span class="text-[13px] text-gray-500">{{ row.drinks }} Getränke</span>
+                  <span
+                    class="w-24 text-right text-[17px] font-extrabold tabular-nums text-gray-900"
+                    >{{ money(row.total) }}</span
+                  >
+                } @else if (row.rank === 1) {
+                  <span class="material-icons text-xl text-pink-600" aria-hidden="true"
+                    >emoji_events</span
+                  >
+                }
+              </li>
+            }
+          </ol>
+        }
+      }
+    }
+  }
+</div>

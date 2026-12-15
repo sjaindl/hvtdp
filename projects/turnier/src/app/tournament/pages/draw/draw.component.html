@@ -1,0 +1,146 @@
+@if (draw(); as d) {
+  <div class="page-container flex flex-col gap-6 pb-12 pt-6 lg:flex-row lg:items-start lg:pt-8">
+    <aside
+      class="card hidden flex-col gap-3.5 p-4 lg:flex lg:w-75 lg:shrink-0"
+      aria-label="Lostöpfe"
+    >
+      @for (pot of pots(); track pot.title; let first = $first) {
+        <div class="flex flex-col gap-1.5">
+          <h2 class="text-[13px] font-bold text-gray-500">
+            {{ pot.title }}{{ first && potsUsed() && groupCount() ? ' · gesetzt' : '' }}
+          </h2>
+          <ul class="flex flex-col gap-1">
+            @for (team of pot.teams; track team.id) {
+              @let isDrawn = drawn().has(team.id);
+              <li
+                class="flex items-center gap-2 transition-opacity duration-300"
+                [class.opacity-40]="isDrawn"
+              >
+                <span class="material-icons text-base text-gray-400" aria-hidden="true">{{
+                  isDrawn ? 'check_circle' : 'radio_button_unchecked'
+                }}</span>
+                <span class="text-sm" [class]="isDrawn ? 'text-gray-500' : 'text-gray-900'">{{
+                  team.name
+                }}</span>
+                <span class="sr-only">{{ isDrawn ? '(gezogen)' : '' }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col gap-6">
+      <section
+        class="navy-glow flex flex-col items-center gap-3 rounded-2xl p-5 text-center"
+        aria-live="polite"
+      >
+        @if (latest(); as lot) {
+          @for (index of [lot.index]; track index) {
+            <div class="flex flex-col items-center gap-3 animate-pop-in">
+              <p class="text-[13px] font-semibold text-pink-300">
+                {{ lot.pot !== null ? 'Gezogen aus Topf ' + lot.pot + ' · ' : '' }}Los
+                {{ lot.index }} von {{ total() }}
+              </p>
+              <span
+                class="flex h-24 w-24 items-center justify-center rounded-full bg-radial-[at_35%_30%] from-white to-navy-100 text-3xl font-extrabold text-navy-950 shadow-xl"
+                aria-hidden="true"
+                >{{ lot.index }}</span
+              >
+              <p class="text-[28px] font-extrabold leading-tight text-white">{{ lot.team }}</p>
+              <p class="flex items-center gap-1.5 text-[15px] font-bold text-pink-300">
+                <span class="material-icons text-base" aria-hidden="true">south</span
+                >{{ lot.target }}
+              </p>
+            </div>
+          }
+        } @else {
+          <span class="material-icons text-5xl text-pink-300" aria-hidden="true">casino</span>
+          <p class="text-xl font-extrabold text-white">Die Auslosung beginnt gleich</p>
+          <p class="text-sm text-navy-100">Die Lose erscheinen hier, sobald sie gezogen werden.</p>
+        }
+      </section>
+
+      @if (groupCount()) {
+        <div class="grid gap-4 max-lg:order-last sm:grid-cols-2 xl:grid-cols-3">
+          @for (group of groups(); track group.name) {
+            <section class="card flex flex-col gap-2 p-4" [attr.aria-label]="group.name">
+              <div class="flex items-center justify-between pb-1">
+                <h2 class="text-[17px] font-extrabold text-gray-900">{{ group.name }}</h2>
+                <span class="text-[13px] font-semibold text-gray-500"
+                  >{{ group.teams.length }}/{{ group.size }}</span
+                >
+              </div>
+              @for (team of group.teams; track team.id) {
+                <div
+                  class="flex h-11 items-center gap-2.5 rounded-xl px-3 animate-content-in"
+                  [class]="team.isNew ? 'bg-pink-50 dark:bg-dark-pink-tint' : 'bg-gray-50'"
+                >
+                  <span
+                    class="min-w-0 flex-1 truncate text-sm text-gray-900"
+                    [class]="team.isNew ? 'font-bold' : 'font-semibold'"
+                    >{{ team.name }}</span
+                  >
+                  @if (team.isNew) {
+                    <span class="badge-pink py-0.5">Neu</span>
+                  }
+                </div>
+              }
+              @for (slot of group.open; track slot) {
+                <div
+                  class="flex h-11 items-center gap-2.5 rounded-xl border border-dashed border-gray-200 px-3 dark:border-dark-border"
+                >
+                  <span class="material-icons text-lg text-gray-400" aria-hidden="true"
+                    >help_outline</span
+                  >
+                  <span class="text-sm text-gray-400">wird gezogen …</span>
+                </div>
+              }
+            </section>
+          }
+        </div>
+      } @else if (lots().length) {
+        <section class="card flex flex-col p-4 max-lg:order-last" aria-labelledby="seeding-title">
+          <h2 id="seeding-title" class="pb-2 text-[17px] font-extrabold text-gray-900">
+            Setzliste
+          </h2>
+          <ol>
+            @for (lot of lots(); track lot.team; let i = $index) {
+              <li class="flex h-11 items-center gap-3 border-t border-gray-100 animate-content-in">
+                <span class="w-6 text-sm font-bold text-gray-400 tabular-nums">{{ i + 1 }}</span>
+                <span class="text-sm font-semibold text-gray-900">{{
+                  view().teamName(lot.team)
+                }}</span>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm font-semibold text-gray-500">
+          {{ lots().length }} von {{ total() }} gezogen
+        </p>
+        @if (d.revealed === d.total && d.total > 0) {
+          <button
+            type="button"
+            class="btn min-h-10 border-2 border-pink-200 px-3.5 py-1.5 text-sm font-bold text-pink-600 hover:bg-pink-50 dark:border-pink-400/40 dark:text-pink-400"
+            [disabled]="replay() !== null"
+            (click)="startReplay()"
+          >
+            <span class="material-icons text-lg" aria-hidden="true">replay</span>
+            Auslosung nochmal ansehen
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="page-container py-10">
+    <app-empty-state
+      icon="casino"
+      title="Noch nicht ausgelost"
+      text="Die Auslosung folgt nach dem Anmeldeschluss — live, Los für Los."
+    ></app-empty-state>
+  </div>
+}

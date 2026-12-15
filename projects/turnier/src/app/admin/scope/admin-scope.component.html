@@ -1,0 +1,38 @@
+@switch (store.state()) {
+  @case ('ready') {
+    <router-outlet></router-outlet>
+  }
+  @case ('not-found') {
+    <div class="px-safe-4 py-16 lg:px-8">
+      <app-empty-state
+        icon="search_off"
+        title="Dieses Turnier gibt es nicht"
+        text="Es wurde vielleicht gelöscht."
+      >
+        <a routerLink="/admin" class="btn-primary">Alle Turniere</a>
+      </app-empty-state>
+    </div>
+  }
+  @case ('error') {
+    <div class="px-safe-4 py-16 lg:px-8">
+      <app-empty-state
+        icon="error_outline"
+        tone="error"
+        title="Daten konnten nicht geladen werden"
+        text="Bitte prüfe deine Verbindung und versuche es noch einmal."
+      >
+        <button type="button" class="btn-primary" (click)="store.load()">Erneut versuchen</button>
+      </app-empty-state>
+    </div>
+  }
+  @default {
+    <div
+      class="flex flex-col gap-4 px-safe-4 py-8 lg:px-8"
+      aria-busy="true"
+      aria-label="Wird geladen"
+    >
+      <div class="h-7 w-56 rounded-full bg-gray-200 motion-safe:animate-pulse"></div>
+      <div class="card h-64 motion-safe:animate-pulse"></div>
+    </div>
+  }
+}

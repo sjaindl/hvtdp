@@ -1,0 +1,114 @@
+@let v = view();
+<div class="page-container flex flex-col gap-8 pb-12 pt-6 lg:flex-row lg:gap-8 lg:pt-10">
+  <div class="flex min-w-0 flex-1 flex-col gap-8">
+    @if (v.champion; as champion) {
+      <section class="card-highlight flex items-center gap-4 p-5" aria-label="Turniersieger">
+        <span class="navy-glow flex h-14 w-14 shrink-0 items-center justify-center rounded-full">
+          <span class="material-icons text-3xl text-pink-300" aria-hidden="true">emoji_events</span>
+        </span>
+        <span class="flex flex-col">
+          <span class="text-[13px] font-semibold text-gray-500">Turniersieger</span>
+          <span class="text-xl font-extrabold text-gray-900">{{ champion }}</span>
+        </span>
+      </section>
+    }
+
+    @if (!v.matches.length) {
+      <app-empty-state
+        icon="calendar_month"
+        title="Spielplan folgt"
+        text="Der Spielplan entsteht mit der Auslosung. Bis dahin findest du hier die Teams und den Ablauf."
+      >
+        <a routerLink="teams" class="btn-secondary">Zu den Teams</a>
+      </app-empty-state>
+    }
+
+    @if (v.live.length) {
+      <section class="flex flex-col gap-3" aria-labelledby="live-title">
+        <h2 id="live-title" class="text-xl font-bold text-gray-900">Jetzt live</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          @for (match of v.live; track match.id) {
+            <app-match-card [match]="match"></app-match-card>
+          }
+        </div>
+      </section>
+    }
+
+    @if (upcoming().length) {
+      <section class="flex flex-col gap-3" aria-labelledby="next-title">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="next-title" class="text-xl font-bold text-gray-900">Als Nächstes</h2>
+          <a routerLink="spielplan" class="link-arrow min-h-0 text-sm">Ganzer Spielplan</a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          @for (match of upcoming(); track match.id) {
+            <app-match-card [match]="match"></app-match-card>
+          }
+        </div>
+      </section>
+    }
+
+    @if (recent().length) {
+      <section class="flex flex-col gap-3" aria-labelledby="recent-title">
+        <h2 id="recent-title" class="text-xl font-bold text-gray-900">Letzte Ergebnisse</h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          @for (match of recent(); track match.id) {
+            <app-match-card [match]="match"></app-match-card>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <aside class="flex flex-col gap-6 lg:w-100 lg:shrink-0">
+    <app-qr-card
+      class="hidden lg:block"
+      hint="QR-Code scannen — Tabelle & Ergebnisse immer aktuell."
+    ></app-qr-card>
+
+    @if (timeline().length) {
+      <section class="flex flex-col gap-3" aria-labelledby="timeline-title">
+        <h2 id="timeline-title" class="text-xl font-bold text-gray-900">Ablauf</h2>
+        <ol class="card px-5 py-2">
+          @for (item of timeline(); track $index; let i = $index) {
+            <li
+              class="flex gap-3.5 py-3"
+              [class.border-t]="i > 0"
+              [class.border-gray-100]="i > 0"
+              [attr.aria-current]="i === currentStep() ? 'step' : null"
+            >
+              <span
+                class="w-11 shrink-0 text-sm font-bold leading-5 tabular-nums"
+                [class]="i === currentStep() ? 'text-pink-600' : 'text-gray-800'"
+                >{{ item.time }}</span
+              >
+              <span class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-[15px] font-semibold leading-5 text-gray-900">{{
+                  item.title
+                }}</span>
+                @if (item.text) {
+                  <span class="text-[13px] leading-[18px] text-gray-500">{{ item.text }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    <section
+      class="flex flex-col gap-2 rounded-2xl bg-pink-50 p-5 dark:bg-dark-pink-tint"
+      aria-labelledby="mode-title"
+    >
+      <h2 id="mode-title" class="flex items-center gap-2 text-[15px] font-bold text-gray-900">
+        <span class="material-icons text-lg text-pink-600" aria-hidden="true">info</span>
+        Spielmodus
+      </h2>
+      <p class="text-sm leading-[22px] text-gray-800">{{ v.modeText }}</p>
+    </section>
+
+    @if (description()) {
+      <section class="card prose-hv p-5" [innerHTML]="description()"></section>
+    }
+  </aside>
+</div>

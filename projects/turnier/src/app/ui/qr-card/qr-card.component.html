@@ -1,0 +1,42 @@
+@let hero = variant() === 'hero';
+<div
+  class="flex items-center gap-4 rounded-2xl"
+  [class]="hero ? 'bg-white/8 p-4 ring-1 ring-white/10' : 'card p-5'"
+>
+  <app-qr-code
+    class="shrink-0"
+    [class]="hero ? 'h-30 w-30' : 'h-33 w-33 ring-1 ring-gray-200'"
+    [url]="share.url()"
+    label="QR-Code zu dieser Seite"
+  ></app-qr-code>
+  <div class="flex min-w-0 flex-col gap-1.5">
+    <p
+      class="text-base font-extrabold leading-tight"
+      [class]="hero ? 'text-white' : 'text-gray-900'"
+    >
+      {{ title() }}
+    </p>
+    <p
+      class="truncate text-[13px] font-semibold"
+      [class]="hero ? 'text-pink-300' : 'text-pink-600'"
+    >
+      {{ share.host }}
+    </p>
+    @if (hint()) {
+      <p class="text-xs leading-snug text-gray-500">{{ hint() }}</p>
+    }
+    <button
+      type="button"
+      class="btn mt-1.5 min-h-10 self-start border-2 px-3.5 py-1.5 text-sm font-bold"
+      [class]="
+        hero
+          ? 'border-white/30 text-white hover:bg-white hover:text-navy-900'
+          : 'border-pink-200 text-pink-600 hover:bg-pink-50 dark:border-pink-400/40 dark:text-pink-400'
+      "
+      (click)="share.share()"
+    >
+      <span class="material-icons text-lg" aria-hidden="true">share</span>
+      Link teilen
+    </button>
+  </div>
+</div>

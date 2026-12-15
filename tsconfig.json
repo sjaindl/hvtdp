@@ -11,7 +11,12 @@
     "experimentalDecorators": true,
     "isolatedModules": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    "paths": {
+      "@hvtdp/environment": ["./src/environments/environment.ts"],
+      "@hvtdp/testing": ["./src/testing/test-providers.ts"],
+      "@hvtdp/*": ["./src/app/*"]
+    }
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,

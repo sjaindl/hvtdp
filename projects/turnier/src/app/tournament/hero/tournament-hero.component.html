@@ -1,0 +1,88 @@
+@let view = live.view()!;
+@let t = view.tournament;
+<section class="hero">
+  <div class="page-container flex flex-col gap-12 pb-7 pt-8 lg:flex-row lg:items-center lg:py-12">
+    <div class="flex min-w-0 flex-1 flex-col gap-4 lg:gap-4.5">
+      <div class="flex flex-wrap items-center gap-2">
+        @if (t.status === 'running') {
+          <span class="badge gap-1.5 bg-pink-600 font-bold text-white">
+            <span
+              class="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse"
+              aria-hidden="true"
+            ></span>
+            LIVE
+          </span>
+        } @else {
+          <span class="badge bg-white/15 text-white">{{ statusLabels[t.status] }}</span>
+        }
+        <span class="text-[13px] font-semibold text-navy-100 lg:text-sm">{{ view.progress }}</span>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <p class="eyebrow">{{ view.sport.label }} · {{ view.snapshot.teams.length }} Teams</p>
+        <h1 class="page-title lg:text-[44px] lg:leading-[48px]">{{ t.name }}</h1>
+      </div>
+      @if (t.lead) {
+        <p class="page-lead max-w-2xl">{{ t.lead }}</p>
+      }
+
+      <ul class="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:gap-x-6">
+        @if (day()) {
+          <li class="flex items-center gap-2.5 text-sm text-navy-100 lg:gap-2">
+            <span class="material-icons text-lg text-pink-300" aria-hidden="true">event</span
+            >{{ day() }}
+          </li>
+        }
+        @if (t.venue) {
+          <li class="flex items-center gap-2.5 text-sm text-navy-100 lg:gap-2">
+            <span class="material-icons text-lg text-pink-300" aria-hidden="true">place</span
+            >{{ t.venue }}
+          </li>
+        }
+        @if (view.format) {
+          <li class="flex items-center gap-2.5 text-sm text-navy-100 lg:gap-2">
+            <span class="material-icons text-lg text-pink-300" aria-hidden="true">grid_view</span
+            >{{ view.format }}
+          </li>
+        }
+      </ul>
+
+      <div class="flex flex-wrap gap-3 pt-1">
+        @if (t.livestreamUrl) {
+          <a routerLink="livestream" class="btn-primary self-start">
+            <span class="material-icons text-xl" aria-hidden="true">play_circle</span>
+            Livestream ansehen
+          </a>
+        }
+        @if (view.matches.length) {
+          <a
+            routerLink="tabelle"
+            class="btn-secondary self-start"
+            [class.max-lg:hidden]="t.livestreamUrl"
+          >
+            Zur Live-Tabelle
+          </a>
+        }
+      </div>
+    </div>
+
+    @if (t.livestreamUrl) {
+      <a
+        routerLink="livestream"
+        class="group relative hidden aspect-video w-110 shrink-0 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl bg-navy-950 bg-cover bg-center text-center ring-1 ring-white/10 lg:flex"
+        [style.background-image]="previewBackground()"
+        aria-label="Zum Livestream"
+      >
+        <span
+          class="flex h-18 w-18 items-center justify-center rounded-full bg-white shadow-xl transition-transform duration-300 group-hover:scale-110"
+        >
+          <span class="material-icons text-[40px] text-pink-600" aria-hidden="true"
+            >play_arrow</span
+          >
+        </span>
+        <span class="text-sm font-semibold text-white">Livestream · YouTube</span>
+        <span class="text-xs text-navy-100">Wird erst beim Abspielen geladen</span>
+      </a>
+    }
+  </div>
+</section>

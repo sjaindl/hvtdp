@@ -38,9 +38,15 @@
       <nav class="hidden flex-col gap-3 lg:flex" aria-label="Verein">
         <p class="font-bold">Verein</p>
         @for (link of clubLinks; track link.path) {
-          <a [routerLink]="link.path" class="text-sm text-gray-400 hover:text-white">{{
-            link.label
-          }}</a>
+          @if (link.external) {
+            <a [href]="link.path" class="text-sm text-gray-400 hover:text-white">{{
+              link.label
+            }}</a>
+          } @else {
+            <a [routerLink]="link.path" class="text-sm text-gray-400 hover:text-white">{{
+              link.label
+            }}</a>
+          }
         }
       </nav>
 

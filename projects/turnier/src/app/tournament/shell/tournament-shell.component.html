@@ -1,0 +1,78 @@
+@switch (live.state()) {
+  @case ('ready') {
+    @let view = live.view()!;
+    @if (tab().path === '') {
+      <app-tournament-hero></app-tournament-hero>
+    } @else {
+      <app-page-intro
+        [eyebrow]="view.tournament.name"
+        [title]="tab().title"
+        [lead]="view.lead(tab().path)"
+      >
+        <app-qr-card
+          aside
+          class="hidden w-100 shrink-0 lg:block"
+          variant="hero"
+          title="Scannen & live dabei sein"
+        ></app-qr-card>
+      </app-page-intro>
+    }
+
+    <nav class="page-container pt-4 lg:hidden" aria-label="Turnier">
+      <div
+        class="scrollbar-none scroll-fade -mx-4 flex gap-2 overflow-x-auto px-4"
+        appSlidingIndicator
+      >
+        @for (item of tabs(); track item.path) {
+          <a
+            [routerLink]="item.path ? ['/', slug(), item.path] : ['/', slug()]"
+            [class]="item.path === tab().path ? 'chip-active' : 'chip'"
+            [attr.aria-current]="item.path === tab().path ? 'page' : null"
+            >{{ item.label }}</a
+          >
+        }
+      </div>
+    </nav>
+
+    <router-outlet></router-outlet>
+  }
+  @case ('not-found') {
+    <app-page-intro eyebrow="Turnierplaner" title="Turnier nicht gefunden"></app-page-intro>
+    <div class="page-container py-10">
+      <app-empty-state
+        icon="search_off"
+        title="Dieses Turnier gibt es nicht"
+        text="Vielleicht ist der Link veraltet. Hier findest du alle Turniere."
+      >
+        <a routerLink="/turniere" class="btn-primary">Alle Turniere</a>
+      </app-empty-state>
+    </div>
+  }
+  @case ('error') {
+    <app-page-intro eyebrow="Turnierplaner" title="Turnier"></app-page-intro>
+    <div class="page-container py-10">
+      <app-empty-state
+        icon="error_outline"
+        tone="error"
+        title="Daten konnten nicht geladen werden"
+        text="Bitte prüfe deine Verbindung und versuche es noch einmal."
+      >
+        <button type="button" class="btn-primary" (click)="live.load()">Erneut versuchen</button>
+      </app-empty-state>
+    </div>
+  }
+  @default {
+    <section class="hero" aria-busy="true" aria-label="Turnier wird geladen">
+      <div class="page-container flex flex-col gap-4 py-8 lg:py-12">
+        <div class="h-5 w-40 rounded-full bg-white/15 motion-safe:animate-pulse"></div>
+        <div class="h-10 w-3/4 max-w-xl rounded-xl bg-white/15 motion-safe:animate-pulse"></div>
+        <div class="h-5 w-64 rounded-full bg-white/10 motion-safe:animate-pulse"></div>
+      </div>
+    </section>
+    <div class="page-container grid gap-4 py-8 sm:grid-cols-2">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="card h-36 motion-safe:animate-pulse"></div>
+      }
+    </div>
+  }
+}
