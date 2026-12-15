@@ -2679,7 +2679,7 @@
     },
     {
       "name": "Calendar",
-      "description": "The club calendar of the home page (`GET /api/calendar`, Strapi `src/api/calendar`, merge rules in `src/utils/calendar.js`): matches, active club events, the Hallenturnier, public tournaments and the `termin` entries from three months back on, one entry per date, sorted. Cached for a minute.",
+      "description": "The club calendar of the home page (`GET /api/calendar`, Strapi `src/api/calendar`, merge rules in `src/utils/calendar.js`): matches, active club events, the Hallenturnier, public tournaments and the `termin` entries from three months back on, one entry per date, sorted. Empty while the single type \"Kalender\" is switched off. Cached for a minute.",
       "item": [
         {
           "name": "Calendar",
