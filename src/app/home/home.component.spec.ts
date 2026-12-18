@@ -5,7 +5,10 @@ import { provideTestDependencies } from '../../testing/test-providers';
 import { CalendarService } from '../services/calendar.service';
 import { ChampionshipService } from '../services/championship.service';
 import { CmsService } from '../services/cms.service';
+import { Announcement } from '../shared/announcement';
+import { CalendarEntry } from '../shared/calendar';
 import { MatchInfo } from '../shared/match-info';
+import { CalendarUtil } from '../shared/utils/calendar.util';
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
@@ -16,8 +19,10 @@ describe('HomeComponent', () => {
     MockedObject<CmsService>,
     'getNews' | 'getMatchReport' | 'getSingle' | 'getCollection'
   >;
+  let calendarEntries: CalendarEntry[];
 
   beforeEach(async () => {
+    calendarEntries = [];
     championship = {
       getLastResult: vi.fn().mockName('ChampionshipService.getLastResult'),
       getNextMatch: vi.fn().mockName('ChampionshipService.getNextMatch'),
@@ -60,7 +65,7 @@ describe('HomeComponent', () => {
         ...provideTestDependencies(),
         { provide: ChampionshipService, useValue: championship },
         { provide: CmsService, useValue: cms },
-        { provide: CalendarService, useValue: { getEntries: () => of([]) } },
+        { provide: CalendarService, useValue: { getEntries: () => of(calendarEntries) } },
       ],
     }).compileComponents();
 
@@ -81,5 +86,36 @@ describe('HomeComponent', () => {
     expect(component.lastResult()?.id).toBe(71);
     expect(cms.getMatchReport).toHaveBeenCalledWith(71);
     expect(component.reportNewsId()).toBe(8);
+  });
+
+  describe('announcement', () => {
+    const upcoming: CalendarEntry = {
+      key: 'termin-1',
+      type: 'termin',
+      title: 'Weihnachtsfeier',
+      start: CalendarUtil.addDays(new Date(), 3),
+      hasTime: false,
+      end: null,
+      location: null,
+      description: null,
+      link: null,
+    };
+
+    const create = (announcement: Announcement | null) => {
+      cms.getSingle.mockReturnValue(of(announcement));
+      calendarEntries = [upcoming];
+      fixture = TestBed.createComponent(HomeComponent);
+      fixture.detectChanges();
+      return fixture.componentInstance.announcement();
+    };
+
+    it('shows the active announcement from Strapi instead of the next date', () => {
+      expect(create({ text: ' Training fällt aus ', active: true })).toBe('Training fällt aus');
+    });
+
+    it('shows the next calendar date without an active announcement', () => {
+      expect(create({ text: 'Alt', active: false })).toMatch(/^Weihnachtsfeier – /);
+      expect(create(null)).toMatch(/^Weihnachtsfeier – /);
+    });
   });
 });

@@ -17,7 +17,9 @@
       "Read(//Users/stefanjaindl/.claude/channels/discord/**)",
       "mcp__pencil__execute",
       "mcp__pencil__browser",
-      "mcp__strapi-mcp__list_news-item"
+      "mcp__strapi-mcp__list_news-item",
+      "mcp__strapi-mcp__list_match",
+      "mcp__strapi-mcp__list_video"
     ]
   }
 }

@@ -4,7 +4,8 @@ const DISMISSED_KEY = 'hvtdp-announcement-dismissed';
 
 /**
  * Design: "Banner/Announcement" – replaces the old ticker on the home page. Shows the full text (no marquee);
- * the part before the first " – " is shown bold. Closing hides it until the announcement text changes.
+ * the part before the first " – " is shown bold. Closing hides it until the announcement text changes. The home page
+ * passes the active Strapi announcement, otherwise the next calendar date (`nextDateAnnouncement`).
  */
 @Component({
   selector: 'app-announcement-bar',

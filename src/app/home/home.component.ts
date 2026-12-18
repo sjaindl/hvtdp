@@ -1,12 +1,14 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, computed, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { forkJoin, of, switchMap } from 'rxjs';
+import { CalendarService } from '../services/calendar.service';
 import { ChampionshipService } from '../services/championship.service';
 import { CmsService } from '../services/cms.service';
-import { Announcement } from '../shared/announcement';
+import { Announcement, nextDateAnnouncement } from '../shared/announcement';
 import { MatchInfo } from '../shared/match-info';
 import { News } from '../shared/news';
+import { CalendarUtil } from '../shared/utils/calendar.util';
 import { ErrorUtil } from '../shared/utils/error.util';
 import { AnnouncementBarComponent } from '../ui/announcement-bar/announcement-bar.component';
 import { CalendarWidgetComponent } from '../ui/calendar-widget/calendar-widget.component';
@@ -36,6 +38,7 @@ import { NewsRowComponent } from '../ui/news-row/news-row.component';
 })
 export class HomeComponent implements OnInit {
   private championshipService = inject(ChampionshipService);
+  private calendarService = inject(CalendarService);
   private cmsService = inject(CmsService);
   private titleService = inject(Title);
   private metaTagService = inject(Meta);
@@ -47,17 +50,26 @@ export class HomeComponent implements OnInit {
   readonly nextMatch = signal<MatchInfo | null>(null);
   /** News id of the report of the last result. */
   readonly reportNewsId = signal<number | null>(null);
-  readonly announcement = signal('');
+  /** The active announcement from Strapi; it replaces the next calendar date. */
+  private readonly manualAnnouncement = signal('');
+  private readonly nextDate = signal('');
+  readonly announcement = computed(() => this.manualAnnouncement() || this.nextDate());
 
   ngOnInit() {
     this.loadNews();
 
-    // A failed request or an inactive announcement just leaves the announcement bar hidden.
+    // A failed request or an inactive announcement leaves the bar to the next calendar date (if any).
     this.cmsService.getSingle<Announcement>('announcement').subscribe({
       next: (announcement) =>
-        this.announcement.set(announcement?.active ? (announcement.text ?? '').trim() : ''),
-      error: () => this.announcement.set(''),
+        this.manualAnnouncement.set(announcement?.active ? (announcement.text ?? '').trim() : ''),
+      error: () => this.manualAnnouncement.set(''),
     });
+    // Errors and a switched-off calendar give no entries.
+    this.calendarService
+      .getEntries()
+      .subscribe((entries) =>
+        this.nextDate.set(nextDateAnnouncement(entries, CalendarUtil.startOfDay(new Date())))
+      );
 
     // Only the matches the widgets show are requested, not all seasons.
     forkJoin({
