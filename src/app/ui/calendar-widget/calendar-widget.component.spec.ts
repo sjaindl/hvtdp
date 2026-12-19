@@ -21,6 +21,8 @@ describe('CalendarWidgetComponent', () => {
     location: null,
     description: null,
     link: null,
+    category: null,
+    icon: 'event',
     ...fields,
   });
 
@@ -167,6 +169,17 @@ describe('CalendarWidgetComponent', () => {
       CalendarEntryDialogComponent,
       expect.objectContaining({ data: ENTRIES[1], panelClass: 'hv-dialog' })
     );
+  });
+
+  it('shows the icon of each entry in the list', async () => {
+    await create([
+      entry('Weihnachtsfeier', new Date(2026, 11, 19, 18), { icon: 'celebration' }),
+      entry('Geburtstag Jan', new Date(2026, 11, 26), { type: 'birthday', icon: 'cake' }),
+    ]);
+    const icons = [...element().querySelectorAll('ul button .material-icons')].map((e) =>
+      e.textContent?.trim()
+    );
+    expect(icons).toEqual(['celebration', 'chevron_right', 'cake', 'chevron_right']);
   });
 
   it('is hidden without dates', async () => {

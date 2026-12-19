@@ -3,7 +3,13 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, map, of } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CalendarEntry, CalendarEntryType, CalendarLink } from '../shared/calendar';
+import {
+  CalendarCategory,
+  CalendarEntry,
+  CalendarEntryType,
+  CalendarLink,
+  calendarIcon,
+} from '../shared/calendar';
 import { toKickoff } from './championship.service';
 import { tournamentUrl } from './tournament-link.service';
 
@@ -18,12 +24,14 @@ interface StrapiCalendarEntry {
   endDate: string | null;
   location: string | null;
   description: string | null;
+  category?: CalendarCategory | null;
   ref: { season?: string | null; slug?: string; link?: string | null };
 }
 
 /**
  * The club calendar from Strapi (`GET /api/calendar`, from three months back on): matches, club events, the
- * Hallenturnier, Turnierplaner tournaments and the hand-maintained `termin` entries, merged and sorted by Strapi.
+ * Hallenturnier, Turnierplaner tournaments, the hand-maintained `termin` entries and players' birthdays, merged and
+ * sorted by Strapi.
  * Not cached: every call loads it again, so the widget gets fresh dates and retries after an error. Errors leave
  * the calendar empty, which hides the widget.
  */
@@ -55,6 +63,8 @@ export class CalendarService {
       location: entry.location,
       description: entry.description,
       link: this.link(entry),
+      category: entry.category ?? null,
+      icon: calendarIcon(entry.type, entry.category ?? null),
     };
   }
 

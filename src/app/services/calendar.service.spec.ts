@@ -92,6 +92,33 @@ describe('CalendarService', () => {
     ]);
   });
 
+  it('picks an icon per type and category', async () => {
+    const entries = await load([
+      entry({ type: 'match' }),
+      entry({ type: 'match', category: 'event' }),
+      entry({ type: 'club-event' }),
+      entry({ type: 'hallenturnier' }),
+      entry({ type: 'tournament' }),
+      entry({ type: 'birthday' }),
+      entry({ type: 'termin', category: 'ausflug' }),
+      entry({ type: 'termin' }),
+      entry({ type: 'training' }),
+    ]);
+    expect(entries.map((e) => e.icon)).toEqual([
+      'sports_soccer',
+      'event',
+      'emoji_events',
+      'emoji_events',
+      'emoji_events',
+      'cake',
+      'celebration',
+      'event',
+      'event',
+    ]);
+    expect(entries[5].link).toBeNull();
+    expect(entries[6].category).toBe('ausflug');
+  });
+
   it('returns an empty calendar when the request fails and loads again on the next call', async () => {
     const entries = firstValueFrom(service.getEntries());
     http

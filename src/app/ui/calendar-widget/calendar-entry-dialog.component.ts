@@ -10,6 +10,7 @@ const TYPE_LABELS: Record<CalendarEntryType, string> = {
   hallenturnier: 'Hallenturnier',
   tournament: 'Turnier',
   termin: 'Termin',
+  birthday: 'Geburtstag',
 };
 
 /** Design: "Dialog/Termin" – details of a calendar entry with a link to its page. */
@@ -23,7 +24,10 @@ const TYPE_LABELS: Record<CalendarEntryType, string> = {
 export class CalendarEntryDialogComponent {
   readonly entry = inject<CalendarEntry>(MAT_DIALOG_DATA);
   /** Types this site doesn't know yet show as a plain "Termin". */
-  readonly typeLabel = TYPE_LABELS[this.entry.type] ?? TYPE_LABELS.termin;
+  readonly typeLabel =
+    this.entry.category === 'ausflug'
+      ? 'Ausflug'
+      : (TYPE_LABELS[this.entry.type] ?? TYPE_LABELS.termin);
   readonly route = this.entry.link && 'route' in this.entry.link ? this.entry.link.route : null;
   readonly url = this.entry.link && 'url' in this.entry.link ? this.entry.link.url : null;
 

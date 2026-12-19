@@ -2679,7 +2679,7 @@
     },
     {
       "name": "Calendar",
-      "description": "The club calendar of the home page (`GET /api/calendar`, Strapi `src/api/calendar`, merge rules in `src/utils/calendar.js`): matches, active club events, the Hallenturnier, public tournaments and the `termin` entries from three months back on, one entry per date, sorted. Empty while the single type \"Kalender\" is switched off. Cached for a minute.",
+      "description": "The club calendar of the home page (`GET /api/calendar`, Strapi `src/api/calendar`, merge rules in `src/utils/calendar.js`): matches, active club events, the Hallenturnier, public tournaments, the `termin` entries and the birthdays of Kader/Aktiv players from three months back on, one entry per date, sorted. Empty while the single type \"Kalender\" is switched off. Cached for a minute.",
       "item": [
         {
           "name": "Calendar",
@@ -2696,7 +2696,7 @@
                 "calendar"
               ]
             },
-            "description": "Entries `{ key, type, title, date, time, endDate, location, description, ref }`; `ref` holds the season of a match, the slug of a club event or tournament, the link of a termin."
+            "description": "Entries `{ key, type, title, date, time, endDate, location, description, category, ref }`; `category` is `event` (Event match), `ausflug` (termin) or null; `ref` holds the season of a match, the slug of a club event or tournament, the link of a termin."
           },
           "event": [
             {
@@ -2709,7 +2709,8 @@
                   "pm.test('Array of entries', () => pm.expect(entries).to.be.an('array'));",
                   "pm.test('Entries have type, title and date', () => {",
                   "  entries.forEach((entry) => {",
-                  "    pm.expect(['match', 'club-event', 'hallenturnier', 'tournament', 'termin']).to.include(entry.type);",
+                  "    pm.expect(['match', 'club-event', 'hallenturnier', 'tournament', 'termin', 'birthday']).to.include(entry.type);",
+                  "    pm.expect([null, 'event', 'ausflug']).to.include(entry.category);",
                   "    pm.expect(entry.title).to.be.a('string').and.not.empty;",
                   "    pm.expect(entry.date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
                   "    if (entry.time) pm.expect(entry.time).to.match(/^\\d{2}:\\d{2}$/);",

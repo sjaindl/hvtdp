@@ -108,7 +108,14 @@
             }}</span>
           </span>
           <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span class="text-sm leading-snug font-semibold text-gray-900">{{ entry.title }}</span>
+            <span class="flex items-start gap-1.5">
+              <span class="material-icons text-lg leading-5 text-pink-600" aria-hidden="true">{{
+                entry.icon
+              }}</span>
+              <span class="text-sm leading-snug font-semibold text-gray-900">{{
+                entry.title
+              }}</span>
+            </span>
             <span class="text-xs leading-snug font-medium text-gray-600">{{ meta(entry) }}</span>
           </span>
           <span class="material-icons text-xl text-gray-400" aria-hidden="true">chevron_right</span>

@@ -13,6 +13,8 @@ describe('nextDateAnnouncement', () => {
     location: 'Stadion Stainz',
     description: null,
     link: null,
+    category: null,
+    icon: 'event',
     ...overrides,
   });
 

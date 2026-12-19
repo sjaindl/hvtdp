@@ -99,6 +99,8 @@ describe('HomeComponent', () => {
       location: null,
       description: null,
       link: null,
+      category: null,
+      icon: 'event',
     };
 
     const create = (announcement: Announcement | null) => {

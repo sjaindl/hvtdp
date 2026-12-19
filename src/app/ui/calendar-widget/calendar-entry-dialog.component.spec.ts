@@ -23,6 +23,8 @@ describe('CalendarEntryDialogComponent', () => {
             location: 'Stockhalle Stainz',
             description: 'Zweierteams',
             link: { route: '/bocciaturnier' },
+            category: null,
+            icon: 'emoji_events',
             ...entry,
           } satisfies CalendarEntry,
         },
@@ -62,7 +64,15 @@ describe('CalendarEntryDialogComponent', () => {
 
   it('labels unknown types as Termin', () => {
     const element = create({ type: 'training' as CalendarEntry['type'] });
-    expect(element.querySelector('.badge-pink')?.textContent).toBe('Termin');
+    expect(element.querySelector('.badge-pink')?.textContent).toContain('Termin');
+  });
+
+  it('shows the icon and labels birthdays and Ausflüge', () => {
+    let element = create({ type: 'birthday', icon: 'cake', link: null });
+    expect(element.querySelector('.badge-pink')?.textContent).toBe('cakeGeburtstag');
+    TestBed.resetTestingModule();
+    element = create({ type: 'termin', category: 'ausflug', icon: 'celebration' });
+    expect(element.querySelector('.badge-pink')?.textContent).toBe('celebrationAusflug');
   });
 
   it('shows no link button without a page', () => {
