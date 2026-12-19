@@ -47,6 +47,17 @@ describe('nextDateAnnouncement', () => {
     );
   });
 
+  it('skips birthdays', () => {
+    const entries = [
+      entry({ type: 'birthday', title: 'Geburtstag Jan Walter', start: new Date(2027, 0, 9) }),
+      entry({ key: 'later', title: 'Später', start: new Date(2027, 0, 16), hasTime: false }),
+    ];
+    expect(nextDateAnnouncement(entries, today)).toBe(
+      'Später – Samstag, 16.01.2027 – Stadion Stainz'
+    );
+    expect(nextDateAnnouncement([entries[0]], today)).toBe('');
+  });
+
   it('is empty without an upcoming date', () => {
     expect(nextDateAnnouncement([], today)).toBe('');
     expect(nextDateAnnouncement([entry({ start: new Date(2027, 0, 8) })], today)).toBe('');

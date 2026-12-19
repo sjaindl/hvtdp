@@ -11,10 +11,12 @@ export interface Announcement {
 /**
  * The announcement shown when none is active in Strapi: the next calendar date that hasn't ended yet, as
  * "Title – Samstag, 09.01.2027 – 12:30 Uhr – Location" (time and location only when known). Empty without one.
+ * Birthdays only show in the calendar.
  */
 export function nextDateAnnouncement(entries: CalendarEntry[], today: Date): string {
   const entry = entries.find(
-    (entry) => (entry.end ?? CalendarUtil.startOfDay(entry.start)) >= today
+    (entry) =>
+      entry.type !== 'birthday' && (entry.end ?? CalendarUtil.startOfDay(entry.start)) >= today
   );
   if (!entry) return '';
   const weekday = entry.start.toLocaleDateString('de-AT', { weekday: 'long' });
