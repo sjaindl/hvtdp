@@ -115,6 +115,16 @@ export interface GroupTable {
   rows: TableRow[];
   /** Group of a second group stage before its teams are known: its places ("1. Gruppe A"). */
   placeholders: string[] | null;
+  /** Admin only, second group stage: every place with its team so far. */
+  places?: GroupPlaceInfo[];
+}
+
+/** A place of a second group stage: its team or placeholder; `manual` after a change, `bye` for a Freilos. */
+export interface GroupPlaceInfo {
+  team: string | null;
+  label: string;
+  manual?: boolean;
+  bye?: boolean;
 }
 
 /** One lot: the team and the group index (null in a KO-only draw, where the order is the seeding). */
@@ -153,8 +163,12 @@ export interface Stage {
 export interface MatchSide {
   /** Null while a KO placeholder is open. */
   team: string | null;
-  /** Team name or the placeholder ("1. Gruppe A", "Sieger Halbfinale 1"). */
+  /** Team name or the placeholder ("1. Gruppe A", "Sieger Halbfinale 1", "Freilos"). */
   label: string;
+  /** KO: no opponent here (Freilos), the other side goes through without playing. */
+  bye?: boolean;
+  /** KO: the admin changed this slot after the draw (swap, other team, Freilos). */
+  manual?: boolean;
 }
 
 export interface MatchEvent {
@@ -180,6 +194,8 @@ export interface Match {
   label: string | null;
   home: MatchSide;
   away: MatchSide;
+  /** KO: the side that goes through without playing because the other one is a Freilos. */
+  walkover?: Side | null;
   scheduledAt: string | null;
   field: string | null;
   status: MatchStatus;

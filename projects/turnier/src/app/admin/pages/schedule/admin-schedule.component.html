@@ -175,7 +175,7 @@
                     type="button"
                     class="btn min-h-10 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
                     [disabled]="store.busy() || !ready(match)"
-                    [title]="ready(match) ? '' : 'Die Teams stehen noch nicht fest.'"
+                    [title]="ready(match) ? '' : notReady(match)"
                     (click)="start(match)"
                   >
                     <span class="material-icons text-xl" aria-hidden="true">play_arrow</span>

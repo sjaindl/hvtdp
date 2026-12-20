@@ -12,6 +12,7 @@ import {
   slots,
   visibleTabs,
   winner,
+  withoutPlay,
 } from './tournament-view';
 
 describe('tournament view helpers', () => {
@@ -48,6 +49,36 @@ describe('tournament view helpers', () => {
     expect(winner(match)).toBe('away');
     expect(penaltyText(match, 'football')).toBe('n. 6m 3:4');
     expect(winner({ ...match, homePenalties: null, awayPenalties: null })).toBeNull();
+  });
+
+  it('lets the opponent of a Freilos through without playing', () => {
+    const walkover = fixtureMatch({
+      id: 'w',
+      group: null,
+      scheduledAt: '2027-01-16T07:00:00.000Z',
+      home: { team: null, label: 'Freilos', bye: true },
+      walkover: 'away',
+    });
+    expect(withoutPlay(walkover)).toBe(true);
+    expect(winner(walkover)).toBe('away');
+    expect(slots([walkover])[0].state).toBe('finished');
+    const snapshot = fixtureSnapshot();
+    snapshot.matches = [walkover, ...snapshot.matches];
+    const view = new TournamentView(snapshot);
+    expect(view.upcoming(5)).not.toContain(walkover);
+    expect(view.current?.id).not.toBe('w');
+  });
+
+  it('drops a group match against a place with a Freilos, but not a KO match still waiting', () => {
+    const dropped = fixtureMatch({ away: { team: null, label: 'Freilos', bye: true } });
+    expect(withoutPlay(dropped)).toBe(true);
+    expect(winner(dropped)).toBeNull();
+    const waiting = fixtureMatch({
+      group: null,
+      home: { team: null, label: 'Freilos', bye: true },
+      away: { team: null, label: 'Sieger Halbfinale 1' },
+    });
+    expect(withoutPlay(waiting)).toBe(false);
   });
 
   it('groups matches into time slots with a state', () => {

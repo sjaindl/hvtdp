@@ -10,6 +10,8 @@ import {
   CanteenTournament,
   ClubEventSummary,
   DrinkInput,
+  GroupPlace,
+  KnockoutSlot,
   MatchInput,
   Presets,
   StageInput,
@@ -180,6 +182,36 @@ export class AdminApiService {
 
   drawReset(id: string) {
     return this.send(this.http.delete(`${API}/tournaments/${id}/draw`));
+  }
+
+  /** KO after the draw: swap two slots of a round. */
+  knockoutSwap(id: string, a: KnockoutSlot, b: KnockoutSlot) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/knockout/swap`, { a, b }));
+  }
+
+  /** KO after the draw: put a team (id) or a Freilos ('bye') into a slot. */
+  knockoutSet(id: string, slot: KnockoutSlot, team: string) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/knockout/slot`, { ...slot, team }));
+  }
+
+  /** KO after the draw: the slot's planned placeholder again. */
+  knockoutReset(id: string, slot: KnockoutSlot) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/knockout/reset`, slot));
+  }
+
+  /** Zwischenrunde before it starts: swap two places of the stage. */
+  groupSwap(id: string, a: GroupPlace, b: GroupPlace) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/groups/swap`, { a, b }));
+  }
+
+  /** Zwischenrunde before it starts: put a team (id) or a Freilos ('bye') into a place. */
+  groupPlace(id: string, place: GroupPlace, team: string) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/groups/place`, { ...place, team }));
+  }
+
+  /** Zwischenrunde before it starts: the place's planned placeholder again. */
+  groupReset(id: string, place: GroupPlace) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/groups/reset`, place));
   }
 
   reschedule(id: string) {

@@ -23,6 +23,7 @@ import {
   matchMinutes,
   runningSet,
   setNumber,
+  withoutPlay,
 } from '../../../tournament/tournament-view';
 import { ThemeToggleComponent } from '../../../ui/theme-toggle/theme-toggle.component';
 import { AdminApiService } from '../../admin-api.service';
@@ -129,14 +130,14 @@ export class LiveEntryComponent {
     const list = this.matches()
       .filter((match) => !field || match.field === field)
       .sort(byMatchOrder);
-    // Open matches first in time order, finished ones at the end.
-    return [
-      ...list.filter((match) => match.status !== 'finished'),
-      ...list.filter((match) => match.status === 'finished').reverse(),
-    ];
+    // Open matches first in time order, finished ones (and those a Freilos settled) at the end.
+    const done = (match: Match) => match.status === 'finished' || withoutPlay(match);
+    return [...list.filter((match) => !done(match)), ...list.filter(done).reverse()];
   });
   readonly nextId = computed(
-    () => this.fieldMatches().find((match) => match.status === 'scheduled')?.id ?? null
+    () =>
+      this.fieldMatches().find((match) => match.status === 'scheduled' && !withoutPlay(match))
+        ?.id ?? null
   );
 
   /** Back to home when another match is chosen; reloads of the same match keep it (open player picker). */

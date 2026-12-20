@@ -40,18 +40,18 @@ describe('AdminDrawComponent drag and drop', () => {
 
   it('swaps the dragged team with the team it is dropped on', async () => {
     const { event, reset } = dropOn('t3');
-    component.dragStarted('t1');
-    await component.dragEnded('t1', event);
+    component.swap.started('t1');
+    await component.swap.ended('t1', event);
     expect(reset).toHaveBeenCalled();
     expect(swap).toHaveBeenCalledWith('tid', 't1', 't3');
-    expect(component.dragging()).toBeNull();
+    expect(component.swap.dragging()).toBeNull();
   });
 
   it('does nothing when dropped beside the teams, and the closing click picks nothing', async () => {
     const { event } = dropOn(null);
-    await component.dragEnded('t1', event);
+    await component.swap.ended('t1', event);
     expect(swap).not.toHaveBeenCalled();
-    await component.pick('t1');
-    expect(component.swapA()).toBeNull();
+    await component.swap.pick('t1');
+    expect(component.swap.picked()).toBeNull();
   });
 });
