@@ -360,6 +360,17 @@
   @apply block min-h-12 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 inset-shadow-2xs focus:border-pink-600 focus:outline-hidden focus:ring-4 focus:ring-pink-600/15 dark:border-dark-border dark:bg-dark-surface dark:text-dark-text dark:placeholder:text-dark-subtle dark:focus:border-pink-600;
 }
 
+/* Number inputs without the browser's up/down spinner (e.g. jersey numbers). */
+@utility no-spinner {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
 @utility form-textarea {
   /* Grows with the text while typing (field-sizing; other browsers keep the fixed height). */
   @apply form-input field-sizing-content min-h-[140px] max-h-[60dvh] py-3.5;
