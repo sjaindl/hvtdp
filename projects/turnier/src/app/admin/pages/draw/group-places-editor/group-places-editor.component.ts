@@ -1,12 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { CdkDrag } from '@angular/cdk/drag-drop';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
 import { Stage } from '../../../../tournament/tournament.model';
 import { AdminApiService } from '../../../admin-api.service';
 import { GroupPlace } from '../../../admin.model';
 import { AdminTournamentService } from '../../../admin-tournament.service';
+import { SlotEditor } from '../../../ui/slot-editor';
+import { SlotRowComponent } from '../../../ui/slot-row/slot-row.component';
 import { SlotSheetComponent } from '../../../ui/slot-sheet/slot-sheet.component';
-import { SwapDrag } from '../../../ui/swap-drag';
 
 const placeKey = (place: GroupPlace) => `${place.group}:${place.index}`;
 const placeOf = (key: string): GroupPlace => {
@@ -23,7 +23,7 @@ const placeOf = (key: string): GroupPlace => {
   selector: 'app-group-places-editor',
   templateUrl: './group-places-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CdkDrag, SlotSheetComponent],
+  imports: [SlotRowComponent, SlotSheetComponent],
   host: { class: 'flex flex-col gap-4' },
 })
 export class GroupPlacesEditorComponent {
@@ -33,15 +33,15 @@ export class GroupPlacesEditorComponent {
   readonly stage = input.required<Stage>();
   readonly placeKey = placeKey;
 
-  readonly swap = new SwapDrag(
-    'place',
-    () => !this.locked() && !this.store.busy(),
-    (a, b) =>
-      this.store.run(
-        () => this.api.groupSwap(this.store.id()!, placeOf(a), placeOf(b)),
-        'Getauscht.'
-      )
-  );
+  readonly slots = new SlotEditor<GroupPlace>({
+    attribute: 'place',
+    key: placeKey,
+    slot: placeOf,
+    editable: () => !this.locked(),
+    swap: (a, b) => this.api.groupSwap(this.store.id()!, a, b),
+    set: (place, team) => this.api.groupPlace(this.store.id()!, place, team),
+    reset: (place) => this.api.groupReset(this.store.id()!, place),
+  });
 
   readonly groups = computed(() => this.stage().groups.filter((group) => group.places));
 
@@ -52,46 +52,24 @@ export class GroupPlacesEditorComponent {
     )
   );
 
-  /** The place whose actions are open. */
-  readonly editing = signal<GroupPlace | null>(null);
   readonly editPlace = computed(() => {
-    const place = this.editing();
+    const place = this.slots.editing();
     if (!place) return null;
     const group = this.groups().find((entry) => entry.id === place.group);
     const info = group?.places?.[place.index];
     return group && info ? { group, info } : null;
   });
 
-  open(group: string, index: number) {
-    this.editing.set({ group, index });
-  }
-
-  close() {
-    this.editing.set(null);
-  }
-
-  private async change(action: (place: GroupPlace) => Promise<unknown>, message: string) {
-    const place = this.editing();
-    if (!place) return;
-    const done = await this.store.run(async () => (await action(place)) ?? true, message);
-    if (done) this.close();
-  }
-
-  setTeam(team: string) {
-    void this.change(
-      (place) => this.api.groupPlace(this.store.id()!, place, team),
-      'Team eingesetzt.'
-    );
-  }
-
-  setBye() {
-    void this.change(
-      (place) => this.api.groupPlace(this.store.id()!, place, 'bye'),
-      'Freilos gesetzt.'
-    );
-  }
-
-  reset() {
-    void this.change((place) => this.api.groupReset(this.store.id()!, place), 'Zurückgesetzt.');
-  }
+  /** Teams in the other places of the stage: they cannot be put in. */
+  readonly taken = computed(() => {
+    const place = this.slots.editing();
+    if (!place) return [];
+    return this.groups()
+      .flatMap((group) =>
+        (group.places ?? [])
+          .filter((_, index) => !(group.id === place.group && index === place.index))
+          .map((info) => info.team)
+      )
+      .filter((team): team is string => !!team);
+  });
 }

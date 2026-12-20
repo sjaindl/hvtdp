@@ -3674,7 +3674,7 @@
                 "reset"
               ]
             },
-            "description": "Manual KO changes after the draw (Turnier-Admin): `POST …/knockout/reset` `{ match, side }` gives a slot its planned placeholder again; `POST …/knockout/swap` `{ a: { match, side }, b: { match, side } }` swaps two slots of a round; `POST …/knockout/slot` `{ match, side, team }` puts a team (documentId) or a Freilos (`'bye'`) into a slot. Set `match` to a KO match documentId; an unknown match or an unchanged slot answers 400.",
+            "description": "Gives a KO slot its planned placeholder again (Turnier-Admin), undoing a swap if needed. Set `match` to a KO match documentId; an unknown match or an unchanged slot answers 400.",
             "body": {
               "mode": "raw",
               "raw": "{\"match\": \"<KO match documentId>\", \"side\": \"home\"}"
@@ -3687,6 +3687,108 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Reset or refused with a message', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));",
+                  "if (pm.response.code === 400) pm.test('Message', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "KO: swap two slots (local only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/{{tournamentId}}/knockout/swap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "{{tournamentId}}",
+                "knockout",
+                "swap"
+              ]
+            },
+            "description": "Swaps two slots of the same KO round and placement block (Turnier-Admin). Slots of different rounds or of a started match answer 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"a\": {\"match\": \"<KO match documentId>\", \"side\": \"home\"}, \"b\": {\"match\": \"<KO match documentId>\", \"side\": \"away\"}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Swapped or refused with a message', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));",
+                  "if (pm.response.code === 400) pm.test('Message', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "KO: set a slot (local only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/{{tournamentId}}/knockout/slot",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "{{tournamentId}}",
+                "knockout",
+                "slot"
+              ]
+            },
+            "description": "Puts a team (documentId) or a Freilos (`'bye'`) into a KO slot (Turnier-Admin). A team that already plays in the round, an open round or a started match answer 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"match\": \"<KO match documentId>\", \"side\": \"home\", \"team\": \"bye\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Set or refused with a message', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));",
                   "if (pm.response.code === 400) pm.test('Message', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
                 ]
               }
@@ -3725,7 +3827,7 @@
                 "reset"
               ]
             },
-            "description": "Manual changes to a second group stage (Zwischenrunde) before it starts (Turnier-Admin): `POST …/groups/reset` `{ group, index }` gives a place its planned placeholder again; `POST …/groups/swap` `{ a: { group, index }, b: { group, index } }` swaps two places of the stage; `POST …/groups/place` `{ group, index, team }` puts a team (documentId) or a Freilos (`'bye'`, the group plays without the place) into a place. Set `group` to a group documentId of the second stage; an unknown group, an unchanged place or a started stage answers 400.",
+            "description": "Gives a place of a second group stage (Zwischenrunde) its planned placeholder again (Turnier-Admin). Set `group` to a group documentId of the second stage; an unknown group, an unchanged place or a started stage answers 400.",
             "body": {
               "mode": "raw",
               "raw": "{\"group\": \"<group documentId>\", \"index\": 0}"
@@ -3738,6 +3840,108 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Reset or refused with a message', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));",
+                  "if (pm.response.code === 400) pm.test('Message', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Gruppen: swap two places (local only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/{{tournamentId}}/groups/swap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "{{tournamentId}}",
+                "groups",
+                "swap"
+              ]
+            },
+            "description": "Swaps two places of a second group stage (Zwischenrunde) before it starts (Turnier-Admin), also across its groups. Places of different stages or a started stage answer 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"a\": {\"group\": \"<group documentId>\", \"index\": 0}, \"b\": {\"group\": \"<group documentId>\", \"index\": 1}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Swapped or refused with a message', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));",
+                  "if (pm.response.code === 400) pm.test('Message', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Gruppen: set a place (local only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/{{tournamentId}}/groups/place",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "{{tournamentId}}",
+                "groups",
+                "place"
+              ]
+            },
+            "description": "Puts a team (documentId) or a Freilos (`'bye'`, the group plays without the place) into a place of a Zwischenrunde (Turnier-Admin). A team that already plays in the stage or a started stage answer 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"group\": \"<group documentId>\", \"index\": 0, \"team\": \"bye\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Set or refused with a message', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));",
                   "if (pm.response.code === 400) pm.test('Message', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
                 ]
               }

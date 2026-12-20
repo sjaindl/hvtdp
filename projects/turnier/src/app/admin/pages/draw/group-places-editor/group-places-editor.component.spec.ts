@@ -70,7 +70,7 @@ describe('GroupPlacesEditorComponent', () => {
       source: { reset: vi.fn() },
     } as unknown as CdkDragEnd;
 
-    await component.swap.ended('gC:0', event);
+    await component.slots.swap.ended('gC:0', event);
     expect(swap).toHaveBeenCalledWith('tid', { group: 'gC', index: 0 }, { group: 'gD', index: 1 });
   });
 
@@ -86,9 +86,9 @@ describe('GroupPlacesEditorComponent', () => {
   it('gives the open place a Freilos', async () => {
     const { component } = await render();
     const set = vi.spyOn(api, 'groupPlace').mockResolvedValue({ ok: true } as never);
-    component.open('gD', 0);
-    component.setBye();
-    await vi.waitFor(() => expect(component.editing()).toBeNull());
+    component.slots.open({ group: 'gD', index: 0 });
+    component.slots.setBye();
+    await vi.waitFor(() => expect(component.slots.editing()).toBeNull());
     expect(set).toHaveBeenCalledWith('tid', { group: 'gD', index: 0 }, 'bye');
   });
 });

@@ -18,7 +18,10 @@
         >
           <option [ngValue]="null" disabled>Team wählen</option>
           @for (t of sortedTeams(); track t.id) {
-            <option [ngValue]="t.id">{{ t.name }}</option>
+            @let isTaken = takenTeams().has(t.id);
+            <option [ngValue]="t.id" [disabled]="isTaken">
+              {{ t.name }}{{ isTaken ? ' (spielt schon)' : '' }}
+            </option>
           }
         </select>
         <button

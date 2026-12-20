@@ -184,6 +184,17 @@ describe('TournamentView', () => {
     );
   });
 
+  it('counts a round with a dropped match (Freilos place) as played', () => {
+    const snapshot = fixtureSnapshot();
+    const bye = { team: null, label: 'Freilos', bye: true };
+    snapshot.matches = [
+      fixtureMatch({ id: 'r1', group: 'gZ', round: 1, status: 'finished' }),
+      fixtureMatch({ id: 'r1b', group: 'gZ', round: 1, away: bye }),
+      fixtureMatch({ id: 'r2', group: 'gZ', round: 2 }),
+    ];
+    expect(new TournamentView(snapshot).groupRounds('gZ')).toEqual({ played: 1, total: 2 });
+  });
+
   it('names the field of a match only when there are several', () => {
     const match = fixtureMatch({ field: 'Feld 1' });
     expect(new TournamentView(fixtureSnapshot()).fieldLabel(match)).toBe('Feld 1');

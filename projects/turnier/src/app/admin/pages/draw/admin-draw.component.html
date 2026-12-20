@@ -322,7 +322,7 @@
       }
 
       @if (draw.confirmed) {
-        @for (later of laterStages(); track later.id) {
+        @for (later of editableStages(); track later.id) {
           @if (later.type === 'knockout') {
             <app-knockout-editor [stage]="later"></app-knockout-editor>
           } @else {

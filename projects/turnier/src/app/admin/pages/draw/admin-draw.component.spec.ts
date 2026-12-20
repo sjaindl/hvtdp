@@ -2,6 +2,7 @@ import { CdkDragEnd } from '@angular/cdk/drag-drop';
 import { TestBed } from '@angular/core/testing';
 
 import { provideTestDependencies } from '@hvtdp/testing';
+import { fixtureSnapshot } from '../../../tournament/testing/snapshot.fixture';
 import { AdminApiService } from '../../admin-api.service';
 import { AdminTournamentService } from '../../admin-tournament.service';
 import { AdminDrawComponent } from './admin-draw.component';
@@ -53,5 +54,40 @@ describe('AdminDrawComponent drag and drop', () => {
     expect(swap).not.toHaveBeenCalled();
     await component.swap.pick('t1');
     expect(component.swap.picked()).toBeNull();
+  });
+});
+
+describe('AdminDrawComponent editable stages', () => {
+  function editable(stages: (snapshot: ReturnType<typeof fixtureSnapshot>) => void) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: provideTestDependencies() });
+    const store = TestBed.inject(AdminTournamentService);
+    const snapshot = fixtureSnapshot();
+    stages(snapshot);
+    store.snapshot.set({
+      ...snapshot,
+      teams: snapshot.teams.map((team) => ({ ...team, contact: null })),
+    });
+    const component = TestBed.runInInjectionContext(() => new AdminDrawComponent());
+    return component.editableStages().map((stage) => stage.id);
+  }
+
+  it('offers every KO stage, also the only stage of a KO tournament', () => {
+    expect(editable(() => {})).toEqual(['ko']);
+    expect(editable((snapshot) => (snapshot.stages = snapshot.stages.slice(1)))).toEqual(['ko']);
+  });
+
+  it('offers a group stage only with places to change', () => {
+    const second = (places: boolean) => (snapshot: ReturnType<typeof fixtureSnapshot>) => {
+      const [groups, ko] = snapshot.stages;
+      const group = {
+        ...groups.groups[0],
+        id: 'gZ',
+        places: places ? [{ team: null, label: '1. Gruppe A' }] : undefined,
+      };
+      snapshot.stages = [groups, { ...groups, id: 'zr', groups: [group] }, ko];
+    };
+    expect(editable(second(true))).toEqual(['zr', 'ko']);
+    expect(editable(second(false))).toEqual(['ko']);
   });
 });

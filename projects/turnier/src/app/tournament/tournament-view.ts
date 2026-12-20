@@ -538,12 +538,17 @@ export class TournamentView {
     }
   }
 
-  /** Played rounds of a group ("nach 2 von 3 Runden"): rounds whose matches are all finished. */
+  /**
+   * Played rounds of a group ("nach 2 von 3 Runden"): rounds whose matches are all finished or dropped (against a
+   * Freilos place).
+   */
   groupRounds(groupId: string): { played: number; total: number } {
     const matches = this.matches.filter((match) => match.group === groupId);
     const rounds = [...new Set(matches.map((match) => match.round ?? 0))];
     const played = rounds.filter((round) =>
-      matches.every((match) => match.round !== round || match.status === 'finished')
+      matches.every(
+        (match) => match.round !== round || match.status === 'finished' || withoutPlay(match)
+      )
     );
     return { played: played.length, total: rounds.length };
   }

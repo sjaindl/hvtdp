@@ -1,0 +1,43 @@
+@let k = key();
+@let s = swap();
+<button
+  type="button"
+  class="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-3 text-left text-[15px] transition-colors"
+  [class]="
+    s.dropTarget() === k
+      ? 'border-2 border-dashed border-pink-600 bg-pink-50'
+      : s.picked() === k || s.dragging() === k
+        ? 'relative z-10 border-2 border-navy-700 bg-navy-50 shadow-lg dark:border-navy-100'
+        : 'border border-transparent ' + background()
+  "
+  [class.cursor-grab]="!locked()"
+  [attr.data-slot]="attribute() === 'slot' && !locked() ? k : null"
+  [attr.data-place]="attribute() === 'place' && !locked() ? k : null"
+  cdkDrag
+  [cdkDragDisabled]="locked() || busy()"
+  [cdkDragStartDelay]="{ touch: 150, mouse: 0 }"
+  (cdkDragStarted)="s.started(k)"
+  (cdkDragMoved)="s.moved(k, $event)"
+  (cdkDragEnded)="s.ended(k, $event)"
+  [disabled]="locked()"
+  [attr.aria-pressed]="locked() ? null : s.picked() === k"
+  (click)="s.pick(k)"
+>
+  <span
+    class="min-w-0 truncate"
+    [class]="team() ? 'font-semibold text-gray-900' : 'italic text-gray-500'"
+    >{{ label() }}</span
+  >
+  @if (manual()) {
+    <span class="badge-neutral shrink-0 text-[11px] text-gray-700">manuell</span>
+  }
+</button>
+<button
+  type="button"
+  class="icon-btn h-10 w-10 shrink-0 text-gray-500"
+  [disabled]="locked() || busy()"
+  [attr.aria-label]="label() + ' ändern'"
+  (click)="edit.emit()"
+>
+  <span class="material-icons text-xl" aria-hidden="true">more_vert</span>
+</button>

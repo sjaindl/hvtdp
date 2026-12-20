@@ -20,7 +20,7 @@ export class MatchCardComponent {
   readonly sides = ['home', 'away'] as const;
 
   readonly winner = computed(() => winner(this.match()));
-  /** KO match decided by a Freilos. */
+  /** Match without play: KO walkover or a group match against a Freilos place. */
   readonly withoutPlay = computed(() => withoutPlay(this.match()));
   readonly time = computed(() => formatTime(this.match().scheduledAt));
   readonly penalties = computed(() =>

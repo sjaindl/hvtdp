@@ -13,7 +13,8 @@ import { AdminSheetComponent } from '../sheet/admin-sheet.component';
 
 /**
  * Sheet for one planned place after the draw (KO slot, place of a Zwischenrunde): put another team into it, give
- * it a Freilos or reset it to its placeholder (only offered when `manual`).
+ * it a Freilos or reset it to its placeholder (only offered when `manual`). Teams in other places of the round are
+ * listed as "spielt schon" and cannot be picked (Strapi refuses them too).
  */
 @Component({
   selector: 'app-slot-sheet',
@@ -27,6 +28,8 @@ export class SlotSheetComponent {
   readonly teams = input.required<Team[]>();
   /** The team the place holds now. */
   readonly current = input<string | null>(null);
+  /** Teams that already play in the round or stage: listed, but they cannot be picked. */
+  readonly taken = input<string[]>([]);
   readonly bye = input(false);
   readonly manual = input(false);
   readonly busy = input(false);
@@ -40,6 +43,9 @@ export class SlotSheetComponent {
 
   readonly sortedTeams = computed(() =>
     [...this.teams()].sort((a, b) => a.name.localeCompare(b.name, 'de'))
+  );
+  readonly takenTeams = computed(
+    () => new Set(this.taken().filter((team) => team !== this.current()))
   );
   readonly team = linkedSignal(() => this.current());
 

@@ -61,8 +61,12 @@ export class AdminDrawComponent {
   readonly stage = computed(() => this.store.snapshot()?.stages[0] ?? null);
   readonly draw = computed(() => this.stage()?.draw ?? null);
   readonly teams = computed(() => this.store.snapshot()?.teams ?? []);
-  /** The stages after the first, which can still be changed after the draw (Zwischenrunde, KO). */
-  readonly laterStages = computed(() => (this.store.snapshot()?.stages ?? []).slice(1));
+  /** The stages that can still be changed after the draw: every KO stage and a Zwischenrunde with its places. */
+  readonly editableStages = computed(() =>
+    (this.store.snapshot()?.stages ?? []).filter(
+      (stage) => stage.type === 'knockout' || stage.groups.some((group) => group.places?.length)
+    )
+  );
   readonly groupStage = computed(() => this.stage()?.type === 'groups');
   readonly groupCount = computed(() =>
     this.groupStage() ? Math.max(1, this.stage()?.groupCount ?? 1) : 0
