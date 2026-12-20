@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { Match } from '../../../tournament/tournament.model';
-import { byMatchOrder, formatTime } from '../../../tournament/tournament-view';
+import { byMatchOrder, formatTime, withoutPlay } from '../../../tournament/tournament-view';
 import { AdminApiService } from '../../admin-api.service';
 import { AdminTournamentService } from '../../admin-tournament.service';
 import { MatchEditSheetComponent } from '../../ui/match-edit/match-edit-sheet.component';
@@ -51,6 +51,7 @@ export class AdminScheduleComponent {
   }
 
   score(match: Match) {
+    if (withoutPlay(match)) return match.walkover ? 'kampflos' : 'entfällt';
     if (match.homeScore === null || match.awayScore === null) return '–';
     const penalties =
       match.homePenalties !== null && match.awayPenalties !== null
@@ -61,6 +62,13 @@ export class AdminScheduleComponent {
 
   ready(match: Match) {
     return !!match.home.team && !!match.away.team;
+  }
+
+  /** Why a match can't be started yet. */
+  notReady(match: Match) {
+    return withoutPlay(match)
+      ? 'Freilos: das Spiel entfällt.'
+      : 'Die Teams stehen noch nicht fest.';
   }
 
   async start(match: Match) {

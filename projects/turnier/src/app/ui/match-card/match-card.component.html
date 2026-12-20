@@ -22,10 +22,16 @@
         <span class="badge-neutral shrink-0 text-gray-800">{{ penalties() ?? 'Beendet' }}</span>
       }
       @default {
-        <span class="flex shrink-0 items-center gap-1 text-[13px] font-bold text-gray-800">
-          <span class="material-icons text-sm text-gray-500" aria-hidden="true">schedule</span>
-          {{ time() }}
-        </span>
+        @if (withoutPlay()) {
+          <span class="badge-neutral shrink-0 text-gray-800">{{
+            m.walkover ? 'Kampflos' : 'Entfällt'
+          }}</span>
+        } @else {
+          <span class="flex shrink-0 items-center gap-1 text-[13px] font-bold text-gray-800">
+            <span class="material-icons text-sm text-gray-500" aria-hidden="true">schedule</span>
+            {{ time() }}
+          </span>
+        }
       }
     }
   </div>

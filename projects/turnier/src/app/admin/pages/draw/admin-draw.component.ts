@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { CdkDrag, CdkDragEnd, CdkDragMove } from '@angular/cdk/drag-drop';
+import { CdkDrag } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -10,6 +10,9 @@ import { AdminApiService } from '../../admin-api.service';
 import { publicUrl } from '../../admin-host';
 import { AdminTournamentService } from '../../admin-tournament.service';
 import { AdminPageHeaderComponent } from '../../ui/page-header/admin-page-header.component';
+import { SwapDrag } from '../../ui/swap-drag';
+import { GroupPlacesEditorComponent } from './group-places-editor/group-places-editor.component';
+import { KnockoutEditorComponent } from './knockout-editor/knockout-editor.component';
 
 const MODES = [
   {
@@ -23,13 +26,22 @@ const MODES = [
 /**
  * "Auslosung" (design: "Turnierplaner Admin / Auslosung"): settings, then the draw of the first stage — live
  * (one lot per click, the public page shows each one) or all at once. Before confirming, two teams can be
- * swapped by tapping them; confirming creates the groups and the whole schedule.
+ * swapped by dragging or tapping them; confirming creates the groups and the whole schedule. Afterwards the places
+ * of a Zwischenrunde (`GroupPlacesEditorComponent`) and the KO slots (`KnockoutEditorComponent`) can still be
+ * changed.
  */
 @Component({
   selector: 'app-admin-draw',
   templateUrl: './admin-draw.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, AdminPageHeaderComponent, CdkDrag],
+  imports: [
+    FormsModule,
+    RouterLink,
+    AdminPageHeaderComponent,
+    CdkDrag,
+    GroupPlacesEditorComponent,
+    KnockoutEditorComponent,
+  ],
 })
 export class AdminDrawComponent {
   readonly store = inject(AdminTournamentService);
@@ -39,17 +51,22 @@ export class AdminDrawComponent {
 
   readonly modes = MODES;
   readonly mode = signal<'live' | 'instant'>('live');
-  /** First team picked for a swap. */
-  readonly swapA = signal<string | null>(null);
-  /** Team being dragged and the team under the pointer (dropping there swaps the two). */
-  readonly dragging = signal<string | null>(null);
-  readonly dropTarget = signal<string | null>(null);
-  /** The click that ends a drag must not pick the team for a tap swap. */
-  private dragged = false;
+  /** Swapping two drawn teams (data-team) before the draw is confirmed. */
+  readonly swap = new SwapDrag(
+    'team',
+    () => this.canSwap(),
+    (a, b) => this.store.run(() => this.api.drawSwap(this.store.id()!, a, b), 'Getauscht.')
+  );
 
   readonly stage = computed(() => this.store.snapshot()?.stages[0] ?? null);
   readonly draw = computed(() => this.stage()?.draw ?? null);
   readonly teams = computed(() => this.store.snapshot()?.teams ?? []);
+  /** The stages that can still be changed after the draw: every KO stage and a Zwischenrunde with its places. */
+  readonly editableStages = computed(() =>
+    (this.store.snapshot()?.stages ?? []).filter(
+      (stage) => stage.type === 'knockout' || stage.groups.some((group) => group.places?.length)
+    )
+  );
   readonly groupStage = computed(() => this.stage()?.type === 'groups');
   readonly groupCount = computed(() =>
     this.groupStage() ? Math.max(1, this.stage()?.groupCount ?? 1) : 0
@@ -119,51 +136,6 @@ export class AdminDrawComponent {
 
   canSwap() {
     return this.complete() && !this.draw()?.confirmed;
-  }
-
-  async pick(team: string) {
-    if (!this.canSwap() || this.dragged) return;
-    const first = this.swapA();
-    if (!first || first === team) {
-      this.swapA.set(first === team ? null : team);
-      return;
-    }
-    this.swapA.set(null);
-    await this.store.run(() => this.api.drawSwap(this.store.id()!, first, team), 'Getauscht.');
-  }
-
-  // Drag and drop: drop a team onto another to swap them.
-
-  /** The team below a point, other than the dragged one (marked with data-team). */
-  private teamAt(point: { x: number; y: number }, dragged: string) {
-    return (
-      document
-        .elementsFromPoint(point.x, point.y)
-        .map((element) => element.closest<HTMLElement>('[data-team]')?.dataset['team'])
-        .find((team) => team && team !== dragged) ?? null
-    );
-  }
-
-  dragStarted(team: string) {
-    this.swapA.set(null);
-    this.dragging.set(team);
-  }
-
-  dragMoved(team: string, event: CdkDragMove) {
-    this.dropTarget.set(this.teamAt(event.pointerPosition, team));
-  }
-
-  async dragEnded(team: string, event: CdkDragEnd) {
-    const target = this.teamAt(event.dropPoint, team);
-    // The team snaps back; the swap comes with the reloaded draw.
-    event.source.reset();
-    this.dragging.set(null);
-    this.dropTarget.set(null);
-    this.dragged = true;
-    setTimeout(() => (this.dragged = false));
-    if (target) {
-      await this.store.run(() => this.api.drawSwap(this.store.id()!, team, target), 'Getauscht.');
-    }
   }
 
   setGroupCount(count: number) {

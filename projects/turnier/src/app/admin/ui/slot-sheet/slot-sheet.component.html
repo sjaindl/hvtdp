@@ -1,0 +1,65 @@
+<app-admin-sheet
+  [title]="title()"
+  [subtitle]="subtitle()"
+  icon="swap_horiz"
+  (closed)="closed.emit()"
+>
+  <div class="flex flex-col gap-4">
+    <form class="flex flex-col gap-2" (ngSubmit)="submit()">
+      <label class="form-label" for="slot-team">Team einsetzen</label>
+      <div class="flex gap-2">
+        <select
+          id="slot-team"
+          name="team"
+          class="form-select flex-1"
+          data-autofocus
+          [ngModel]="team()"
+          (ngModelChange)="team.set($event)"
+        >
+          <option [ngValue]="null" disabled>Team wählen</option>
+          @for (t of sortedTeams(); track t.id) {
+            @let isTaken = takenTeams().has(t.id);
+            <option [ngValue]="t.id" [disabled]="isTaken">
+              {{ t.name }}{{ isTaken ? ' (spielt schon)' : '' }}
+            </option>
+          }
+        </select>
+        <button
+          type="submit"
+          class="btn-primary shrink-0 px-5"
+          [disabled]="busy() || !team() || team() === current()"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">check</span>
+          Einsetzen
+        </button>
+      </div>
+    </form>
+
+    <div class="grid gap-3" [class.grid-cols-2]="manual()">
+      <button
+        type="button"
+        class="btn border border-gray-200 bg-white text-gray-900 hover:border-gray-400"
+        [disabled]="busy() || bye()"
+        (click)="setBye.emit()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">block</span>
+        Freilos
+      </button>
+      @if (manual()) {
+        <button
+          type="button"
+          class="btn border border-gray-200 bg-white text-gray-900 hover:border-gray-400"
+          [disabled]="busy()"
+          (click)="restore.emit()"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">restart_alt</span>
+          Zurücksetzen
+        </button>
+      }
+    </div>
+    <p class="text-[13px] text-gray-500">
+      Freilos: {{ byeHint() }} Zurücksetzen stellt den ursprünglichen Platzhalter wieder her (z. B.
+      „1. Gruppe A“).
+    </p>
+  </div>
+</app-admin-sheet>

@@ -1,0 +1,73 @@
+<div class="flex items-center justify-between gap-3">
+  <h2 class="text-lg font-bold text-gray-900">{{ stage().name }}</h2>
+</div>
+
+<p class="card flex items-start gap-2.5 p-4 text-sm text-gray-700 sm:px-5">
+  <span class="material-icons text-xl text-pink-600" aria-hidden="true">info</span>
+  <span>
+    Fällt ein Team aus? Zum Tauschen einen Platz auf einen anderen derselben Runde ziehen oder beide
+    nacheinander antippen. Über <span class="font-semibold">⋮</span> setzt du ein anderes Team oder
+    ein Freilos ein — dann kommt der Gegner kampflos weiter.
+  </span>
+</p>
+
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  @for (round of rounds(); track round.name) {
+    <section class="card flex flex-col gap-3 p-4" [attr.aria-label]="round.name">
+      <h3 class="px-1 text-base font-bold text-gray-900">{{ round.name }}</h3>
+      @for (match of round.matches; track match.id) {
+        @let locked = !editable(match);
+        <div class="flex flex-col gap-1.5 rounded-xl bg-gray-50 p-1.5">
+          <p
+            class="flex items-center justify-between gap-2 px-1.5 text-xs font-semibold text-gray-500"
+          >
+            <span class="truncate">{{ match.label ?? match.roundName }}</span>
+            <span class="shrink-0">
+              @if (locked) {
+                <span class="inline-flex items-center gap-1">
+                  <span class="material-icons text-sm" aria-hidden="true">lock</span>
+                  {{ match.status === 'live' ? 'läuft' : 'beendet' }}
+                </span>
+              } @else {
+                {{ formatTime(match.scheduledAt) }}
+              }
+            </span>
+          </p>
+          @for (side of sides; track side) {
+            @let s = match[side];
+            <app-slot-row
+              [key]="slotKey({ match: match.id, side })"
+              [label]="s.label"
+              [team]="s.team"
+              [manual]="!!s.manual"
+              [locked]="locked"
+              [busy]="store.busy()"
+              [swap]="slots.swap"
+              attribute="slot"
+              (edit)="slots.open({ match: match.id, side })"
+            ></app-slot-row>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+@if (editMatch(); as match) {
+  @let s = match[slots.editing()!.side];
+  <app-slot-sheet
+    title="KO-Platz ändern"
+    [subtitle]="(match.label ?? match.roundName) + ' · ' + s.label"
+    [teams]="store.snapshot()?.teams ?? []"
+    [current]="s.team"
+    [taken]="taken()"
+    [bye]="!!s.bye"
+    [manual]="!!s.manual"
+    [busy]="store.busy()"
+    byeHint="der Gegner kommt kampflos in die nächste Runde."
+    (setTeam)="slots.setTeam($event)"
+    (setBye)="slots.setBye()"
+    (restore)="slots.reset()"
+    (closed)="slots.close()"
+  ></app-slot-sheet>
+}

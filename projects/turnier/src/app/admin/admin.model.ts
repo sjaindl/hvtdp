@@ -2,6 +2,7 @@ import {
   CanteenDisplay,
   EventType,
   Scoring,
+  Side,
   Sport,
   Team,
   Tiebreaker,
@@ -173,6 +174,18 @@ export interface MatchInput {
   field?: string | null;
   /** Own playing time in minutes; null = the tournament's default. */
   duration?: number | null;
+}
+
+/** One side of a KO match, for the manual KO changes after the draw. */
+export interface KnockoutSlot {
+  match: string;
+  side: Side;
+}
+
+/** A place of a group of the second group stage (Zwischenrunde), for the manual changes before it starts. */
+export interface GroupPlace {
+  group: string;
+  index: number;
 }
 
 export interface ClubEventSummary {

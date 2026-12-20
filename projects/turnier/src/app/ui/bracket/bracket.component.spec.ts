@@ -55,6 +55,19 @@ describe('BracketComponent', () => {
     ]);
   });
 
+  it('shows a walkover as decided without a score', async () => {
+    const element = await render([
+      fixtureMatch({
+        ...ko('KO-1-1', 1, 'Finale', null),
+        home: { team: null, label: 'Freilos', bye: true },
+        walkover: 'away',
+      }),
+    ]);
+    const list = element.querySelector('.lg\\:hidden')!;
+    expect(list.textContent).toContain('kampflos weiter');
+    expect(list.querySelector('span.font-bold')?.textContent?.trim()).toBe('SG Stallhofen');
+  });
+
   it('still finds the third-place match of older plans by its slot', async () => {
     const element = await render([
       ko('KO-1-1', 1, 'Halbfinale', null),

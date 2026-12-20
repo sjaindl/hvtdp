@@ -114,8 +114,21 @@ export function clockSeconds(match: Match, now: number) {
 
 const hasScore = (match: Match) => match.homeScore !== null && match.awayScore !== null;
 
-/** Winning side of a finished match (penalties decide a level score), null for a draw or no result. */
+/**
+ * Match that is not played because of a Freilos: a KO walkover or a Freilos on both sides, or a group match
+ * against a place with a Freilos (Zwischenrunde).
+ */
+export const withoutPlay = (match: Match) =>
+  match.group
+    ? !!match.home.bye || !!match.away.bye
+    : !!match.walkover || (!!match.home.bye && !!match.away.bye);
+
+/**
+ * Winning side of a finished match (penalties decide a level score) or of a walkover, null for a draw or no
+ * result.
+ */
 export function winner(match: Match): Side | null {
+  if (match.walkover) return match.walkover;
   if (match.status !== 'finished' || !hasScore(match)) return null;
   if (match.homeScore !== match.awayScore)
     return match.homeScore! > match.awayScore! ? 'home' : 'away';
@@ -168,7 +181,7 @@ export function slots(matches: Match[]): MatchSlot[] {
   for (const slot of result) {
     slot.state = slot.matches.some((match) => match.status === 'live')
       ? 'live'
-      : slot.matches.every((match) => match.status === 'finished')
+      : slot.matches.every((match) => match.status === 'finished' || withoutPlay(match))
         ? 'finished'
         : 'scheduled';
   }
@@ -314,7 +327,9 @@ export class TournamentView {
 
   /** Scheduled matches of the next `slotCount` start times. */
   upcoming(slotCount = 2): Match[] {
-    const scheduled = this.matches.filter((match) => match.status === 'scheduled');
+    const scheduled = this.matches.filter(
+      (match) => match.status === 'scheduled' && !withoutPlay(match)
+    );
     const times = [...new Set(scheduled.map((match) => match.scheduledAt))].slice(0, slotCount);
     return scheduled.filter((match) => times.includes(match.scheduledAt));
   }
@@ -329,7 +344,10 @@ export class TournamentView {
 
   /** The match that is on now (or next): live first, then the next scheduled one. */
   get current(): Match | undefined {
-    return this.live[0] ?? this.matches.find((match) => match.status === 'scheduled');
+    return (
+      this.live[0] ??
+      this.matches.find((match) => match.status === 'scheduled' && !withoutPlay(match))
+    );
   }
 
   /** Field of a match; null with a single field, where it tells nothing. */
@@ -520,12 +538,17 @@ export class TournamentView {
     }
   }
 
-  /** Played rounds of a group ("nach 2 von 3 Runden"): rounds whose matches are all finished. */
+  /**
+   * Played rounds of a group ("nach 2 von 3 Runden"): rounds whose matches are all finished or dropped (against a
+   * Freilos place).
+   */
   groupRounds(groupId: string): { played: number; total: number } {
     const matches = this.matches.filter((match) => match.group === groupId);
     const rounds = [...new Set(matches.map((match) => match.round ?? 0))];
     const played = rounds.filter((round) =>
-      matches.every((match) => match.round !== round || match.status === 'finished')
+      matches.every(
+        (match) => match.round !== round || match.status === 'finished' || withoutPlay(match)
+      )
     );
     return { played: played.length, total: rounds.length };
   }

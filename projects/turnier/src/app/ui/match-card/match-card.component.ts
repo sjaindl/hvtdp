@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 
 import { Match } from '../../tournament/tournament.model';
 import { TournamentLiveService } from '../../tournament/tournament-live.service';
-import { formatTime, penaltyText, winner } from '../../tournament/tournament-view';
+import { formatTime, penaltyText, winner, withoutPlay } from '../../tournament/tournament-view';
 
 /**
  * A match with status, score and goals (design: "TP/MatchCard", scheduled / live / finished). The live match
@@ -20,6 +20,8 @@ export class MatchCardComponent {
   readonly sides = ['home', 'away'] as const;
 
   readonly winner = computed(() => winner(this.match()));
+  /** Match without play: KO walkover or a group match against a Freilos place. */
+  readonly withoutPlay = computed(() => withoutPlay(this.match()));
   readonly time = computed(() => formatTime(this.match().scheduledAt));
   readonly penalties = computed(() =>
     penaltyText(this.match(), this.live.view()?.tournament.sport ?? 'other')
