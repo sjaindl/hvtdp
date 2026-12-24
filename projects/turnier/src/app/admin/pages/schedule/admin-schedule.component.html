@@ -45,7 +45,8 @@
         }
       </div>
       <p class="hidden text-[13px] text-gray-500 md:block">
-        Zeiten und Ergebnisse über „Bearbeiten“ ändern
+        Spiel am Griff auf ein anderes ziehen, um die beiden zu tauschen · Zeiten und Ergebnisse
+        über „Bearbeiten“
       </p>
     </div>
 
@@ -54,11 +55,12 @@
         class="hidden items-center gap-3 border-b border-gray-100 bg-gray-50 px-5 py-3 text-xs font-semibold text-gray-500 lg:grid"
         [class]="
           multipleFields()
-            ? 'grid-cols-[64px_72px_120px_minmax(0,1fr)_88px_96px_136px]'
-            : 'grid-cols-[64px_120px_minmax(0,1fr)_88px_96px_136px]'
+            ? 'grid-cols-[40px_64px_72px_120px_minmax(0,1fr)_88px_96px_136px]'
+            : 'grid-cols-[40px_64px_120px_minmax(0,1fr)_88px_96px_136px]'
         "
         aria-hidden="true"
       >
+        <span></span>
         <span>Zeit</span>
         @if (multipleFields()) {
           <span>Feld</span>
@@ -71,15 +73,35 @@
       </div>
       <ul class="divide-y divide-gray-100">
         @for (match of matches(); track match.id) {
+          @let swappable = match.status === 'scheduled';
           <li
-            class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 lg:px-5"
+            class="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 lg:px-5"
             [class]="
-              multipleFields()
-                ? 'lg:grid-cols-[64px_72px_120px_minmax(0,1fr)_88px_96px_136px]'
-                : 'lg:grid-cols-[64px_120px_minmax(0,1fr)_88px_96px_136px]'
+              (multipleFields()
+                ? 'lg:grid-cols-[40px_64px_72px_120px_minmax(0,1fr)_88px_96px_136px] '
+                : 'lg:grid-cols-[40px_64px_120px_minmax(0,1fr)_88px_96px_136px] ') +
+              highlight(match)
             "
             [class.bg-pink-50]="match.status === 'live'"
+            [attr.data-match]="swappable ? match.id : null"
+            cdkDrag
+            [cdkDragDisabled]="!swappable || store.busy()"
+            [cdkDragStartDelay]="{ touch: 150, mouse: 0 }"
+            (cdkDragStarted)="order.started(match.id)"
+            (cdkDragMoved)="order.moved(match.id, $event)"
+            (cdkDragEnded)="order.ended(match.id, $event)"
           >
+            <span class="row-span-2 lg:row-span-1">
+              @if (swappable) {
+                <span
+                  class="flex h-10 w-10 cursor-grab touch-none items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 active:cursor-grabbing"
+                  cdkDragHandle
+                  title="Auf ein anderes Spiel ziehen, um die beiden zu tauschen"
+                >
+                  <span class="material-icons text-xl" aria-hidden="true">drag_indicator</span>
+                </span>
+              }
+            </span>
             <span class="flex items-center gap-2 text-[13px] text-gray-500 lg:contents">
               <span class="text-[15px] font-bold text-gray-900">{{
                 formatTime(match.scheduledAt)
@@ -92,7 +114,7 @@
               <span class="lg:text-sm">{{ round(match) }}</span>
             </span>
             <span
-              class="row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 text-[15px] font-semibold text-gray-900 lg:row-start-auto"
+              class="col-start-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 text-[15px] font-semibold text-gray-900 lg:col-start-auto lg:row-start-auto"
             >
               <span class="truncate" [class.text-gray-500]="!match.home.team">{{
                 match.home.label
@@ -103,11 +125,11 @@
               }}</span>
             </span>
             <span
-              class="row-start-2 justify-self-end text-base font-extrabold text-gray-900 lg:row-start-auto lg:justify-self-start"
+              class="col-start-3 row-start-2 justify-self-end text-base font-extrabold text-gray-900 lg:col-start-auto lg:row-start-auto lg:justify-self-start"
               >{{ score(match) }}</span
             >
             <span
-              class="col-start-2 row-start-1 justify-self-end lg:col-start-auto lg:row-start-auto lg:justify-self-start"
+              class="col-start-3 row-start-1 justify-self-end lg:col-start-auto lg:row-start-auto lg:justify-self-start"
             >
               @switch (match.status) {
                 @case ('live') {
@@ -137,7 +159,7 @@
               }
             </span>
             <span
-              class="col-span-2 flex justify-end gap-2 lg:col-span-1"
+              class="col-span-3 flex justify-end gap-2 lg:col-span-1"
               [class.max-lg:hidden]="match.status === 'finished'"
             >
               @switch (match.status) {

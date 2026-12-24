@@ -3950,6 +3950,57 @@
           "response": []
         },
         {
+          "name": "Spielplan: swap two matches (local only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{turnierJwt}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tournaments/{{tournamentId}}/schedule/swap",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tournaments",
+                "{{tournamentId}}",
+                "schedule",
+                "swap"
+              ]
+            },
+            "description": "Swaps the times and fields of two scheduled matches (Turnier-Admin). A started match, a team playing twice at once, a field taken twice or a match before one it depends on answer 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"a\": \"<match documentId>\", \"b\": \"<match documentId>\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Swapped or refused with a message', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));",
+                  "if (pm.response.code === 400) pm.test('Message', () => pm.expect(pm.response.json().error.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
           "name": "Match: add a goal (local only)",
           "request": {
             "method": "POST",
