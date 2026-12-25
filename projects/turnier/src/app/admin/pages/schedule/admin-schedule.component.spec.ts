@@ -35,7 +35,11 @@ describe('AdminScheduleComponent', () => {
     });
     const fixture = TestBed.createComponent(AdminScheduleComponent);
     await fixture.whenStable();
-    return { component: fixture.componentInstance, element: fixture.nativeElement as HTMLElement };
+    return {
+      fixture,
+      component: fixture.componentInstance,
+      element: fixture.nativeElement as HTMLElement,
+    };
   }
 
   it('swaps the match it is dropped on', async () => {
@@ -54,12 +58,35 @@ describe('AdminScheduleComponent', () => {
   });
 
   it('swaps nothing when handles are only tapped', async () => {
-    const { element } = await render([match('m1', 0), match('m2', 12)]);
-    const swap = vi.spyOn(api, 'matchSwap');
+    const { element, fixture } = await render([match('m1', 0), match('m2', 12)]);
+    const swap = vi.spyOn(api, 'matchSwap').mockResolvedValue(undefined as never);
     const handles = element.querySelectorAll<HTMLElement>('[cdkDragHandle]');
-    handles[0].click();
-    handles[1].click();
+    for (const handle of [handles[0], handles[1], handles[0]])
+      handle.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    await fixture.whenStable();
     expect(swap).not.toHaveBeenCalled();
+  });
+
+  it('swaps two matches whose handles are activated by keyboard', async () => {
+    const { element, fixture } = await render([match('m1', 0), match('m2', 12)]);
+    const swap = vi.spyOn(api, 'matchSwap').mockResolvedValue(undefined as never);
+    const handles = element.querySelectorAll<HTMLButtonElement>('button[cdkDragHandle]');
+    handles[0].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+    await fixture.whenStable();
+    expect(handles[0].getAttribute('aria-pressed')).toBe('true');
+    expect(handles[1].getAttribute('aria-label')).toContain('tauschen');
+    handles[1].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+    await fixture.whenStable();
+    expect(swap).toHaveBeenCalledWith('tid', 'm1', 'm2');
+  });
+
+  it('leaves out the handle column when no match can be swapped', async () => {
+    const { component, element } = await render([
+      match('m1', 0, { status: 'finished', homeScore: 1, awayScore: 0 }),
+    ]);
+    expect(component.anySwappable()).toBe(false);
+    expect(component.columns()).not.toContain('40px');
+    expect(element.querySelector('li')!.children.length).toBe(5);
   });
 
   it('leaves started matches out of the swap', async () => {
