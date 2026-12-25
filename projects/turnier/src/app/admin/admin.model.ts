@@ -133,6 +133,7 @@ export interface TournamentInput {
   canteenDisplay: CanteenDisplay;
   canteenCurrency: string;
   usePots: boolean;
+  plannedTeams: number | null;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];
   eventTypes: EventType[];

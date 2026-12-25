@@ -140,6 +140,7 @@ export function fixtureSnapshot(
       canteenDisplay: 'amounts',
       canteenCurrency: 'EUR',
       usePots: false,
+      plannedTeams: null,
       scoring: {
         pointsWin: 3,
         pointsDraw: 1,

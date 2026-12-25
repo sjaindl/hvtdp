@@ -38,6 +38,34 @@
           </button>
         }
       </div>
+      <div class="flex flex-col gap-1.5 sm:max-w-xs">
+        <label class="form-label mb-0" for="planned-teams">Geplante Teams</label>
+        <input
+          id="planned-teams"
+          type="number"
+          min="2"
+          max="256"
+          class="form-input"
+          data-testid="planned-teams"
+          [placeholder]="placementTeams()"
+          [disabled]="locked"
+          [(ngModel)]="d.plannedTeams"
+        />
+      </div>
+      @if (missingTeams(); as missing) {
+        <p class="-mt-2 text-[13px] text-gray-700" data-testid="teams-missing">
+          Geplant für {{ missing.planned }} Teams – {{ missing.entered }} eingetragen, es
+          {{ missing.count === 1 ? 'fehlt' : 'fehlen' }} noch {{ missing.count }}.
+        </p>
+      } @else if (!d.plannedTeams) {
+        <p class="-mt-2 text-[13px] text-gray-500">
+          @if (teamCount() < 2) {
+            Leer: {{ placementTeams() }} Teams angenommen, bis Teams eingetragen sind.
+          } @else {
+            Leer: richtet sich nach den {{ teamCount() }} eingetragenen Teams.
+          }
+        </p>
+      }
     </section>
 
     <section
@@ -178,9 +206,13 @@
             @if (previewText()?.groupSizes?.[i]; as size) {
               <p class="-mt-1 text-[13px] text-gray-500">
                 @if (i === 0) {
-                  Bei {{ teamCount() }} Teams: {{ size }} Teams je Gruppe.
+                  Bei {{ previewTeams() }} Teams: {{ size }} Teams je Gruppe.
                 } @else {
                   {{ size }} Teams je Gruppe.
+                }
+                @if (fewerGroups(i, stage); as groups) {
+                  Nur {{ groups }} {{ groups === 1 ? 'Gruppe' : 'Gruppen' }}, da jede Gruppe
+                  mindestens 2 Teams braucht.
                 }
               </p>
             }
@@ -286,12 +318,6 @@
                     ko.byes ? ' (' + ko.byes + (ko.byes === 1 ? ' Freilos' : ' Freilose') + ')' : ''
                   }}
                   – ergibt sich aus der Teamzahl.
-                </p>
-              }
-              @if (teamCount() < 2) {
-                <p class="mt-1.5 text-[13px] text-gray-500">
-                  Annahme: {{ placementTeams() }} Teams – passt sich an, sobald Teams eingetragen
-                  sind.
                 </p>
               }
             </div>
@@ -400,8 +426,8 @@
         </p>
       } @else {
         <p class="text-[15px] leading-6 text-navy-100">
-          Sobald Teams eingetragen sind, steht hier, wie viele Spiele es werden und wie lange der
-          Tag dauert.
+          Sobald Teams eingetragen oder geplant sind, steht hier, wie viele Spiele es werden und wie
+          lange der Tag dauert.
         </p>
       }
     </section>

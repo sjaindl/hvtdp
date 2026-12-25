@@ -522,9 +522,20 @@ export function assumedTeams(stages: StageDraft[]): number {
   return Math.max(2, groups.groupCount || 1) * ((groups.advancePerGroup || 1) + 2);
 }
 
-/** Team count for the options and the saved placement games: the entered teams, or `assumedTeams`. */
-export function optionTeams(stages: StageDraft[], entered: number): number {
-  return entered >= 2 ? entered : assumedTeams(stages);
+/** "Geplante Teams" as Strapi takes it: a whole number from 2 to 256, otherwise none. */
+export const plannedTeams = (value: number | null | undefined): number | null =>
+  Number.isInteger(value) && value! >= 2 && value! <= 256 ? value! : null;
+
+/**
+ * Team count for the options and the saved placement games: the planned teams ("Geplante Teams"), or without a plan
+ * the entered ones (`assumedTeams` while there are none); more entered teams than planned win.
+ */
+export function optionTeams(
+  stages: StageDraft[],
+  entered: number,
+  planned: number | null = null
+): number {
+  return Math.max(entered, planned ?? (entered >= 2 ? entered : assumedTeams(stages)));
 }
 
 const PLACE_NAMES: Record<number, string> = {

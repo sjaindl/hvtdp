@@ -20,6 +20,7 @@ import {
   formatPreview,
   knockoutSetup,
   optionTeams,
+  plannedTeams,
   playablePlacements,
   realGroupCount,
   startRoundChoices,
@@ -183,6 +184,14 @@ export class SettingsFormatComponent {
     return Math.max(Math.min(8, groups - 1), stage.advanceBest || 0);
   }
 
+  /** Groups the stage at `index` really gets with the planned or entered teams, when fewer than set (null otherwise). */
+  fewerGroups(index: number, stage: StageDraft) {
+    const teams = this.previewTeams();
+    if (teams < 2) return null;
+    const groups = realGroupCount(this.draft().stages, index, teams);
+    return groups < (stage.groupCount || 1) ? groups : null;
+  }
+
   numbers(from: number, to: number) {
     return Array.from({ length: to - from + 1 }, (_, index) => from + index);
   }
@@ -191,9 +200,27 @@ export class SettingsFormatComponent {
     return this.store.snapshot()?.teams.length ?? 0;
   }
 
-  /** Team count for the placement options: the entered teams, or an assumption while there are none. */
+  /** Team count for the options: "Geplante Teams", else the entered teams, or an assumption while there are none. */
   placementTeams() {
-    return optionTeams(this.draft().stages, this.teamCount());
+    return optionTeams(
+      this.draft().stages,
+      this.teamCount(),
+      plannedTeams(this.draft().plannedTeams)
+    );
+  }
+
+  /** Team count for the preview of the day: planned or entered, not the assumption. */
+  previewTeams() {
+    return plannedTeams(this.draft().plannedTeams) || this.teamCount() >= 2
+      ? this.placementTeams()
+      : 0;
+  }
+
+  /** "Geplant für 8 Teams – 4 eingetragen, es fehlen noch 4." while registrations are missing. */
+  missingTeams() {
+    const planned = plannedTeams(this.draft().plannedTeams);
+    const entered = this.teamCount();
+    return planned && entered < planned ? { planned, entered, count: planned - entered } : null;
   }
 
   /** The last `knockoutInfo` per stage with the inputs it was built from: change detection runs on every keystroke. */
@@ -258,7 +285,7 @@ export class SettingsFormatComponent {
 
   previewText() {
     const draft = this.draft();
-    const preview = formatPreview(draft.stages, this.teamCount(), {
+    const preview = formatPreview(draft.stages, this.previewTeams(), {
       fields: draft.fields.length,
       // The half-time break makes every slot longer, like in the Strapi schedule.
       matchMinutes: draft.matchDuration + (draft.halves ? draft.halftimeBreak || 0 : 0),

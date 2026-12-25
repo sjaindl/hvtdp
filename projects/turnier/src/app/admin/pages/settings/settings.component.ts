@@ -21,7 +21,13 @@ import { FieldErrors, fieldErrorSummary, fieldErrors } from '../../field-errors'
 import { AdminPageHeaderComponent } from '../../ui/page-header/admin-page-header.component';
 import { AdminWizardStepsComponent } from '../../ui/wizard-steps/admin-wizard-steps.component';
 import { SettingsBasisComponent } from './basis/settings-basis.component';
-import { StageDraft, optionTeams, playablePlacements } from './format-preview';
+import {
+  StageDraft,
+  assumedTeams,
+  optionTeams,
+  plannedTeams,
+  playablePlacements,
+} from './format-preview';
 import { SettingsFormatComponent } from './format/settings-format.component';
 import { SettingsScoringComponent } from './scoring/settings-scoring.component';
 import { Draft, SETTING_STEPS, STEPS, Step, clone, draftOf, emptyDraft } from './settings-draft';
@@ -171,6 +177,7 @@ export class SettingsComponent {
       canteenDisplay: draft.canteenDisplay,
       canteenCurrency: draft.canteenCurrency,
       usePots: draft.usePots,
+      plannedTeams: plannedTeams(draft.plannedTeams),
       clubEvent: draft.clubEvent || null,
       scoring: draft.scoring,
       tiebreakers: draft.tiebreakers,
@@ -268,6 +275,7 @@ export class SettingsComponent {
       this.toast.showError('Bitte prüfe die markierten Felder.', fieldErrorSummary(problems));
       return null;
     }
+    this.keepAssumedTeams();
     this.saving.set(true);
     try {
       if (this.creating()) {
@@ -315,10 +323,29 @@ export class SettingsComponent {
     }
   }
 
-  /** Only the placement games the stage can play: Strapi refuses the draw for a place without a game of its own. */
+  /**
+   * Without "Geplante Teams" and before teams are entered, the format step shows its systems for an assumed team
+   * count: saved as the plan, so the chosen system stays when the first registrations come in.
+   */
+  private keepAssumedTeams() {
+    const draft = this.draft();
+    if (plannedTeams(draft.plannedTeams) || !draft.stages.length || this.enteredTeams() >= 2)
+      return;
+    draft.plannedTeams = assumedTeams(draft.stages);
+  }
+
+  private enteredTeams() {
+    return this.creating() ? 0 : (this.store.snapshot()?.teams.length ?? 0);
+  }
+
+  /**
+   * Only the placement games the stage can play with the planned (or entered) teams: Strapi refuses the draw for a
+   * place without a game of its own.
+   */
   private stageInput(stage: StageDraft, index: number) {
-    const stages = this.draft().stages;
-    const teams = optionTeams(stages, this.store.snapshot()?.teams.length ?? 0);
+    const draft = this.draft();
+    const stages = draft.stages;
+    const teams = optionTeams(stages, this.enteredTeams(), plannedTeams(draft.plannedTeams));
     return {
       name: stage.name.trim() || (stage.type === 'groups' ? 'Gruppenphase' : 'KO-Phase'),
       type: stage.type,

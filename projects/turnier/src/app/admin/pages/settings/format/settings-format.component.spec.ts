@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
 import { provideTestDependencies } from '@hvtdp/testing';
+import { fixtureSnapshot } from '../../../../tournament/testing/snapshot.fixture';
+import { AdminTournamentService } from '../../../admin-tournament.service';
 import { Draft, NEW_GROUP_STAGE, NEW_KNOCKOUT_STAGE, clone, emptyDraft } from '../settings-draft';
 import { SettingsFormatComponent } from './settings-format.component';
 
@@ -126,5 +128,37 @@ describe('SettingsFormatComponent KO system', () => {
     await fixture.whenStable();
     expect(draft.stages[0]).toMatchObject({ advancePerGroup: 4, advanceBest: 0 });
     expect(draft.stages[1].placements).toEqual([3]);
+  });
+
+  it('keeps the planned system while teams are missing', async () => {
+    TestBed.configureTestingModule({ providers: provideTestDependencies() });
+    // 4 teams entered (the fixture), the KO-only Viertelfinale with Platz 5 and 7 planned for 8.
+    const snapshot = fixtureSnapshot();
+    TestBed.inject(AdminTournamentService).snapshot.set({
+      ...snapshot,
+      teams: snapshot.teams.map((team) => ({ ...team, contact: null })),
+    });
+    const draft: Draft = {
+      ...emptyDraft('football', undefined),
+      plannedTeams: 8,
+      stages: [{ ...clone(NEW_KNOCKOUT_STAGE), placements: [3, 5, 7], placementMode: 'ranked' }],
+    };
+    const fixture = TestBed.createComponent(SettingsFormatComponent);
+    fixture.componentRef.setInput('draft', draft);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(radio(element, 'Platz 5 und 7 direkt').getAttribute('aria-checked')).toBe('true');
+    expect(element.querySelector('[data-testid=teams-missing]')?.textContent).toContain(
+      'Geplant für 8 Teams – 4 eingetragen, es fehlen noch 4.'
+    );
+
+    // Without a plan the entered teams decide: only a Halbfinale.
+    draft.plannedTeams = null;
+    fixture.componentRef.setInput('draft', { ...draft });
+    await fixture.whenStable();
+    expect(element.querySelector('[data-testid=teams-missing]')).toBeNull();
+    expect(radio(element, 'Platz 5 und 7 direkt')).toBeUndefined();
+    expect(element.textContent).toContain('Leer: richtet sich nach den 4 eingetragenen Teams.');
   });
 });

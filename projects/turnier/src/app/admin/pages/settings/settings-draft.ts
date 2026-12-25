@@ -38,6 +38,8 @@ export interface Draft {
   canteenDisplay: CanteenDisplay;
   canteenCurrency: string;
   usePots: boolean;
+  /** Teams the format is planned for; null: the entered teams (or an assumption while there are none). */
+  plannedTeams: number | null;
   clubEvent: string;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];
@@ -93,6 +95,7 @@ export function emptyDraft(sport: Sport, preset: SportPreset | undefined): Draft
     canteenDisplay: 'amounts',
     canteenCurrency: 'EUR',
     usePots: true,
+    plannedTeams: null,
     clubEvent: '',
     scoring: clone(
       preset?.scoring ?? {
@@ -134,6 +137,7 @@ export function draftOf(snapshot: AdminSnapshot, clubEvents: ClubEventSummary[])
     canteenDisplay: tournament.canteenDisplay ?? 'amounts',
     canteenCurrency: tournament.canteenCurrency ?? 'EUR',
     usePots: tournament.usePots !== false,
+    plannedTeams: tournament.plannedTeams ?? null,
     clubEvent:
       clubEvents.find((event) => event.slug === tournament.clubEvent?.slug)?.documentId ?? '',
     scoring: clone(tournament.scoring),

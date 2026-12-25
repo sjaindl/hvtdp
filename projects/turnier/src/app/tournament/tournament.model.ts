@@ -70,6 +70,8 @@ export interface Tournament {
   canteenDisplay: CanteenDisplay;
   canteenCurrency: string;
   usePots: boolean | null;
+  /** Teams the format is planned for (the admin's format step), null when not set. */
+  plannedTeams: number | null;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];
   eventTypes: EventType[];

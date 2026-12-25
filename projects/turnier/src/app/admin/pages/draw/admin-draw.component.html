@@ -32,6 +32,19 @@
       <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <section class="card flex flex-col gap-3 p-5 lg:p-6" aria-labelledby="draw-settings">
           <h2 id="draw-settings" class="text-lg font-bold text-gray-900">Einstellungen</h2>
+          @if (missingTeams(); as missing) {
+            <p
+              class="rounded-xl bg-navy-50 px-3.5 py-3 text-[13px] text-gray-700"
+              data-testid="draw-teams-missing"
+            >
+              Geplant für {{ missing.planned }} Teams, eingetragen
+              {{ missing.entered === 1 ? 'ist' : 'sind' }} {{ missing.entered }} – die Auslosung
+              richtet sich nach den eingetragenen Teams.
+              <a [routerLink]="['/admin', store.id(), 'teams']" class="font-semibold text-pink-600"
+                >Teams eintragen</a
+              >
+            </p>
+          }
           @if (groupStage()) {
             <div>
               <label class="form-label" for="draw-groups">Gruppen</label>

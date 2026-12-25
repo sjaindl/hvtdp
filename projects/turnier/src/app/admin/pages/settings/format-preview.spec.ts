@@ -11,6 +11,7 @@ import {
   knockoutSetup,
   modeMatters,
   optionTeams,
+  plannedTeams,
   placementOptions,
   playablePlacements,
   realGroupCount,
@@ -139,6 +140,17 @@ describe('format preview', () => {
     expect(playablePlacements([all], 0, 7)).toEqual([3, 5]);
     expect(optionTeams([all], 0)).toBe(8);
     expect(optionTeams([all], 5)).toBe(5);
+    // Planned teams win over fewer entered ones, more entered teams over the plan.
+    expect(optionTeams([all], 4, 8)).toBe(8);
+    expect(optionTeams([all], 0, 12)).toBe(12);
+    expect(optionTeams([all], 10, 8)).toBe(10);
+    expect(plannedTeams(8)).toBe(8);
+    expect([plannedTeams(1), plannedTeams(2.5), plannedTeams(null), plannedTeams(300)]).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 
   it('counts the groups a stage really gets', () => {
