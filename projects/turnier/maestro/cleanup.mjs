@@ -2,13 +2,23 @@
 // Deletes the tournaments the Maestro flows created ("Maestro …") from the local Strapi, with their draw, teams
 // and stages (Strapi doesn't remove related entries on its own).
 //
-//   node projects/turnier/maestro/cleanup.mjs [--dry-run]
+//   node projects/turnier/maestro/cleanup.mjs [--dry-run] [--allow-remote]
 //
-// Env: CMS_URL (default http://localhost:1337), TP_EMAIL / TP_PASSWORD (Turnier-Admin, local test user by default),
-// TP_PREFIX (name prefix, default "Maestro ").
-const CMS = `${process.env.CMS_URL ?? 'http://localhost:1337'}/api`;
+// Env: CMS_URL (default http://localhost:1337; another host only with --allow-remote), TP_EMAIL / TP_PASSWORD
+// (Turnier-Admin; the local test user only on localhost), TP_PREFIX (name prefix, default "Maestro ").
+const CMS_URL = process.env.CMS_URL ?? 'http://localhost:1337';
+const CMS = `${CMS_URL}/api`;
 const PREFIX = process.env.TP_PREFIX ?? 'Maestro ';
 const dryRun = process.argv.includes('--dry-run');
+const local = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(CMS_URL).hostname);
+if (!local && !process.argv.includes('--allow-remote')) {
+  console.error(`${CMS_URL} ist kein lokales Strapi – nur mit --allow-remote (und TP_EMAIL/TP_PASSWORD).`);
+  process.exit(1);
+}
+if (!local && !(process.env.TP_EMAIL && process.env.TP_PASSWORD)) {
+  console.error('Für ein entferntes Strapi braucht es TP_EMAIL und TP_PASSWORD.');
+  process.exit(1);
+}
 
 async function call(method, path, body, jwt) {
   const res = await fetch(`${CMS}${path}`, {

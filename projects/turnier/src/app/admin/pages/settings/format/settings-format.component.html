@@ -168,7 +168,7 @@
                     class="form-select bg-white"
                     [(ngModel)]="stage.advanceBest"
                   >
-                    @for (n of numbers(0, bestLimit(stage)); track n) {
+                    @for (n of numbers(0, bestLimit(i, stage)); track n) {
                       <option [ngValue]="n">{{ n || 'keine' }}</option>
                     }
                   </select>

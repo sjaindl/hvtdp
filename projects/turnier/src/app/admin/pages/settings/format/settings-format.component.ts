@@ -9,28 +9,51 @@ import { AdminTournamentService } from '../../../admin-tournament.service';
 import { AdminAuthService } from '../../../auth/admin-auth.service';
 import { AdminSheetComponent } from '../../../ui/sheet/admin-sheet.component';
 import { PlacementMode, Sport } from '../../../../tournament/tournament.model';
-import { firstKoRound } from '../../../../tournament/tournament-view';
+import { bracketSize, firstKoRound } from '../../../../tournament/tournament-view';
 import {
-  KO_TEMPLATES,
   KnockoutRound,
   KnockoutTemplate,
   StageDraft,
-  activeTemplate,
-  assumedTeams,
   crossOver,
   currentAdvanceRule,
   durationText,
   formatPreview,
-  knockoutRounds,
-  knockoutTeams,
-  modeMatters,
-  placementOptions,
+  knockoutSetup,
+  optionTeams,
+  playablePlacements,
+  realGroupCount,
   startRoundChoices,
   withTemplate,
 } from '../format-preview';
 import { FieldErrors } from '../../../field-errors';
 import { withFixedFields } from '../scoring/event-rules';
 import { Draft, NEW_GROUP_STAGE, NEW_KNOCKOUT_STAGE, clone } from '../settings-draft';
+
+/** "Viertelfinale → Platz 7, Platz 5, Halbfinale → Platz 3, Finale" */
+const flowText = (rounds: KnockoutRound[]) =>
+  rounds
+    .map((round) => round.map((game) => game.name.replace('Spiel um ', '')).join(', '))
+    .join(' → ');
+
+/** What the format step shows for the KO stage at `index` (see `SettingsFormatComponent.knockoutInfo`). */
+function knockoutInfoOf(stages: StageDraft[], index: number, teams: number) {
+  const setup = knockoutSetup(stages, index, teams);
+  return {
+    ...setup,
+    templates: setup.templates.map(({ template, rounds, matches }) => ({
+      ...template,
+      flow: flowText(rounds),
+      matches,
+    })),
+    active: setup.active?.id ?? null,
+    startListed: setup.starts.some((start) => start.teams === setup.teams),
+    startName: firstKoRound(setup.teams),
+    byes: bracketSize(setup.teams) - setup.teams,
+    rule: currentAdvanceRule(stages, index),
+  };
+}
+
+type KnockoutInfo = ReturnType<typeof knockoutInfoOf>;
 
 /** Step "Format" of the settings: sport template, stages, the preview of the day and the pots switch. */
 @Component({
@@ -66,7 +89,7 @@ export class SettingsFormatComponent {
     {
       value: 'ranked',
       title: 'Direkt, gereiht',
-      text: 'Die Verlierer werden gereiht (knappste Niederlage, dann mehr eigene Tore bzw. Punkte, dann Los): 1. gegen 2. um Platz 5, 3. gegen 4. um Platz 7.',
+      text: 'Die Verlierer werden nach ihrem Spiel gereiht (Reihung des Turniers, z. B. knappste Niederlage, dann mehr eigene Tore bzw. Punkte, dann Los): 1. gegen 2. um Platz 5, 3. gegen 4. um Platz 7.',
     },
   ];
 
@@ -151,9 +174,13 @@ export class SettingsFormatComponent {
     return crossOver(this.draft().stages, index, this.placementTeams());
   }
 
-  /** "Beste X. weiter": up to 8, fewer than the groups (the current value stays selectable). */
-  bestLimit(stage: StageDraft) {
-    return Math.max(Math.min(8, (stage.groupCount || 1) - 1), stage.advanceBest || 0);
+  /**
+   * "Beste X. weiter": up to 8, fewer than the groups the stage really gets (at least two teams each), the current
+   * value stays selectable.
+   */
+  bestLimit(index: number, stage: StageDraft) {
+    const groups = realGroupCount(this.draft().stages, index, this.placementTeams());
+    return Math.max(Math.min(8, groups - 1), stage.advanceBest || 0);
   }
 
   numbers(from: number, to: number) {
@@ -166,49 +193,26 @@ export class SettingsFormatComponent {
 
   /** Team count for the placement options: the entered teams, or an assumption while there are none. */
   placementTeams() {
-    const teams = this.teamCount();
-    return teams >= 2 ? teams : assumedTeams(this.draft().stages);
+    return optionTeams(this.draft().stages, this.teamCount());
   }
+
+  /** The last `knockoutInfo` per stage with the inputs it was built from: change detection runs on every keystroke. */
+  private knockoutCache = new Map<number, { key: string; info: KnockoutInfo }>();
 
   /**
    * Everything the KO stage at `index` shows: the templates that fit (with their flow and match count), the start
-   * rounds (after a group stage), the possible placement games, whether the mode matters and the rounds.
+   * rounds (after a group stage), the possible placement games, whether the mode matters and the rounds. Built
+   * again only when the stages (names aside) or the team count change.
    */
   knockoutInfo(index: number) {
     const stages = this.draft().stages;
     const teams = this.placementTeams();
-    const entrants = knockoutTeams(stages, index, teams);
-    const size = entrants > 1 ? 2 ** Math.ceil(Math.log2(entrants)) : 0;
-    const starts = startRoundChoices(stages, index, teams);
-    const rounds = knockoutRounds(stages, index, teams);
-    const withMode = (placementMode: PlacementMode) =>
-      knockoutRounds(stages, index, teams, { ...stages[index], placementMode }).matches;
-    return {
-      templates: KO_TEMPLATES.flatMap((template) => {
-        const applied = withTemplate(stages, index, teams, template);
-        if (!applied) return [];
-        const preview = knockoutRounds(applied, index, teams);
-        return [{ ...template, flow: this.flowText(preview.rounds), matches: preview.matches }];
-      }),
-      active: activeTemplate(stages, index, teams)?.id ?? null,
-      starts,
-      teams: entrants,
-      startListed: starts.some((start) => start.teams === entrants),
-      startName: firstKoRound(entrants),
-      byes: size - entrants,
-      rule: currentAdvanceRule(stages, index),
-      options: placementOptions(stages, index, teams),
-      modeMatters: modeMatters(stages, index, teams),
-      modeMatches: { bracket: withMode('bracket'), ranked: withMode('ranked') },
-      rounds,
-    };
-  }
-
-  /** "Viertelfinale → Platz 7, Platz 5, Halbfinale → Platz 3, Finale" */
-  private flowText(rounds: KnockoutRound[]) {
-    return rounds
-      .map((round) => round.map((game) => game.name.replace('Spiel um ', '')).join(', '))
-      .join(' → ');
+    const key = JSON.stringify([teams, stages.map((stage) => ({ ...stage, name: undefined }))]);
+    const cached = this.knockoutCache.get(index);
+    if (cached?.key === key) return cached.info;
+    const info = knockoutInfoOf(stages, index, teams);
+    this.knockoutCache.set(index, { key, info });
+    return info;
   }
 
   /** "4 × Viertelfinale · Spiel um Platz 7" */
@@ -228,7 +232,7 @@ export class SettingsFormatComponent {
       previous.advancePerGroup = applied[index - 1].advancePerGroup;
       previous.advanceBest = applied[index - 1].advanceBest;
     }
-    stages[index].placements = [...template.placements];
+    stages[index].placements = applied[index].placements;
     stages[index].placementMode = template.placementMode;
   }
 
@@ -244,8 +248,7 @@ export class SettingsFormatComponent {
     if (!start) return;
     stages[index - 1].advancePerGroup = start.advancePerGroup;
     stages[index - 1].advanceBest = start.advanceBest;
-    const possible = new Set(this.knockoutInfo(index).options.map((option) => option.place));
-    stages[index].placements = stages[index].placements.filter((place) => possible.has(place));
+    stages[index].placements = playablePlacements(stages, index, this.placementTeams());
   }
 
   togglePlacement(stage: StageDraft, place: number, on: boolean) {

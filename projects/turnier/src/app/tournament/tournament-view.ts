@@ -254,7 +254,12 @@ export function roundName(matchCount: number): string {
 
 /** Name of the first KO round for a number of qualified teams (the bracket is filled up to a power of two). */
 export function firstKoRound(entrants: number): string | null {
-  return entrants > 1 ? roundName(2 ** Math.ceil(Math.log2(entrants)) / 2) : null;
+  return entrants > 1 ? roundName(bracketSize(entrants) / 2) : null;
+}
+
+/** Slots of a KO bracket for `entrants` teams: the next power of two, byes fill it up (0 below two teams). */
+export function bracketSize(entrants: number): number {
+  return entrants > 1 ? 2 ** Math.ceil(Math.log2(entrants)) : 0;
 }
 
 export interface EventLine {

@@ -8,8 +8,12 @@ import {
   activeTemplate,
   formatPreview,
   knockoutRounds,
+  knockoutSetup,
   modeMatters,
+  optionTeams,
   placementOptions,
+  playablePlacements,
+  realGroupCount,
   slugify,
   startRoundChoices,
   withTemplate,
@@ -112,6 +116,37 @@ describe('format preview', () => {
     expect(modeMatters([knockout], 0, 8)).toBe(false);
   });
 
+  it('lets the mode matter for any place of a block of more than two teams', () => {
+    // Platz 7 alone: the 5–8 placement round first in "bracket", one direct game in "ranked".
+    const seventh = { ...knockout, placements: [3, 7], placementMode: 'ranked' as const };
+    expect(modeMatters([seventh], 0, 8)).toBe(true);
+    const setup = knockoutSetup([seventh], 0, 8);
+    expect(setup.modeMatches).toEqual({ bracket: 11, ranked: 9 });
+    expect(setup.active).toBeNull();
+    // Two groups: the thirds and fourths play each other in either mode.
+    const twoGroups = [
+      groups({ groupCount: 2, advanceBest: 0 }),
+      { ...knockout, placements: [5, 7] },
+    ];
+    expect(modeMatters(twoGroups, 1, 8)).toBe(false);
+  });
+
+  it('keeps only the placement games the stage can play', () => {
+    const all = { ...knockout, placements: [3, 5, 7] };
+    expect(playablePlacements([all], 0, 8)).toEqual([3, 5, 7]);
+    // 4 teams: no quarter-final losers; 7 teams: the third quarter-final loser gets Platz 7 without a game.
+    expect(playablePlacements([all], 0, 4)).toEqual([3]);
+    expect(playablePlacements([all], 0, 7)).toEqual([3, 5]);
+    expect(optionTeams([all], 0)).toBe(8);
+    expect(optionTeams([all], 5)).toBe(5);
+  });
+
+  it('counts the groups a stage really gets', () => {
+    expect(realGroupCount([groups({ groupCount: 8 }), knockout], 0, 8)).toBe(4);
+    expect(realGroupCount([groups({ groupCount: 3 }), knockout], 0, 12)).toBe(3);
+    expect(realGroupCount([knockout], 0, 8)).toBe(0);
+  });
+
   it('offers start rounds after a group stage and applies the templates', () => {
     const stages = [groups({ groupCount: 4, advancePerGroup: 2, advanceBest: 0 }), knockout];
     expect(startRoundChoices(stages, 1, 16)).toEqual([
@@ -141,6 +176,15 @@ describe('format preview', () => {
     // KO only: a template must fit the number of teams.
     expect(withTemplate([knockout], 0, 8, af)).toBeNull();
     expect(withTemplate([knockout], 0, 6, ranked)).not.toBeNull();
+  });
+
+  it('shows the applied template as active in a KO-only tournament with byes', () => {
+    const ranked = KO_TEMPLATES.find((template) => template.id === 'vf-357-ranked')!;
+    // 6 teams: only two quarter-finals, so their losers play Platz 5 and nobody Platz 7.
+    const applied = withTemplate([knockout], 0, 6, ranked)!;
+    expect(applied[0]).toMatchObject({ placements: [3, 5], placementMode: 'ranked' });
+    expect(activeTemplate(applied, 0, 6)?.id).toBe('vf-357-ranked');
+    expect(activeTemplate([knockout], 0, 6)?.id).toBe('vf-3');
   });
 
   it('offers a Sechzehntelfinale for many teams', () => {

@@ -1,5 +1,10 @@
 import { PlacementMode } from '../../../tournament/tournament.model';
-import { firstKoRound, groupName, roundName } from '../../../tournament/tournament-view';
+import {
+  bracketSize,
+  firstKoRound,
+  groupName,
+  roundName,
+} from '../../../tournament/tournament-view';
 
 export interface StageDraft {
   /** documentId; missing for a stage that is not saved yet. */
@@ -92,7 +97,7 @@ function placementBlock(
     }
     return;
   }
-  let slots = 2 ** Math.ceil(Math.log2(teams));
+  let slots = bracketSize(teams);
   let alive = teams;
   for (let round = 1; slots > 1; round++) {
     const count = slots / 2;
@@ -190,30 +195,86 @@ const selectionOf = (stage: StageDraft): Selection => ({
   mode: stage.placementMode ?? 'bracket',
 });
 
+/** The KO stage at `index` of the shapes: its teams and the stage before. */
+interface KnockoutBase {
+  entrants: number;
+  previous: StageShape | null;
+}
+
+const knockoutBase = (shapes: StageShape[], index: number): KnockoutBase => ({
+  entrants: shapes[index]?.teams ?? 0,
+  previous: shapes[index - 1] ?? null,
+});
+
+const gamesOf = (base: KnockoutBase, selection: Selection): KnockoutGames =>
+  base.entrants < 2
+    ? { matches: 0, options: [], games: [] }
+    : knockoutGames(base.entrants, base.previous, selection);
+
+/** Every placement game the stage can play (the same places in both modes). */
+const optionsOf = (base: KnockoutBase) => gamesOf(base, { places: null, mode: 'bracket' }).options;
+
+/** The selected games in both modes: the mode matters when they differ (e.g. Platz 5 or 7 from the quarter-finals). */
+function modesOf(base: KnockoutBase, stage: StageDraft) {
+  const selection = selectionOf(stage);
+  const bracket = gamesOf(base, { ...selection, mode: 'bracket' });
+  const ranked = gamesOf(base, { ...selection, mode: 'ranked' });
+  return {
+    bracket,
+    ranked,
+    matters: JSON.stringify(bracket.games) !== JSON.stringify(ranked.games),
+  };
+}
+
+/** The games by round in play order, plus the number of matches (for the overview in the format step). */
+function roundsOf(result: KnockoutGames): { rounds: KnockoutRound[]; matches: number } {
+  const rounds: KnockoutRound[] = [];
+  const games = [...result.games].sort((a, b) => a.round - b.round || b.place - a.place);
+  for (const game of games) {
+    const round = (rounds[game.round - 1] ??= []);
+    const entry = round.find((other) => other.name === game.name);
+    if (entry) entry.count++;
+    else round.push({ name: game.name, count: 1 });
+  }
+  return { rounds: rounds.filter(Boolean), matches: result.matches };
+}
+
+/** The selected places the stage can play, sorted (a place left over from another start round or team count drops out). */
+const playableOf = (stage: StageDraft, options: PlacementOption[]) => {
+  const possible = new Set(options.map((option) => option.place));
+  return (stage.placements ?? []).filter((place) => possible.has(place)).sort((a, b) => a - b);
+};
+
 /** The placement games the KO stage at `index` can play with `teams` teams (the same in both modes). */
 export function placementOptions(
   stages: StageDraft[],
   index: number,
   teams: number
 ): PlacementOption[] {
-  const shapes = stageShapes(stages, teams);
-  const entrants = shapes[index]?.teams ?? 0;
-  if (entrants < 2) return [];
-  return knockoutGames(entrants, shapes[index - 1] ?? null, { places: null, mode: 'bracket' })
-    .options;
+  return optionsOf(knockoutBase(stageShapes(stages, teams), index));
 }
 
-/** Whether the mode matters: a selected game's block has more than two teams (e.g. the quarter-final losers). */
+/**
+ * The selected placement games of the KO stage at `index` that it can play: what is saved, since Strapi refuses
+ * places that get no game of their own.
+ */
+export function playablePlacements(stages: StageDraft[], index: number, teams: number): number[] {
+  return playableOf(stages[index], placementOptions(stages, index, teams));
+}
+
+/** Whether the mode matters: the selected games differ between the modes. */
 export function modeMatters(stages: StageDraft[], index: number, teams: number) {
-  const selected = new Set(stages[index]?.placements ?? []);
-  return placementOptions(stages, index, teams).some(
-    (option) => selected.has(option.place) && option.blockTeams > 2
-  );
+  return modesOf(knockoutBase(stageShapes(stages, teams), index), stages[index]).matters;
 }
 
 /** Teams in the KO stage at `index`. */
 export function knockoutTeams(stages: StageDraft[], index: number, teams: number) {
   return stageShapes(stages, teams)[index]?.teams ?? 0;
+}
+
+/** Groups the group stage at `index` really gets (at least two teams each, so maybe fewer than set). */
+export function realGroupCount(stages: StageDraft[], index: number, teams: number) {
+  return stageShapes(stages, teams)[index]?.sizes.length ?? 0;
 }
 
 /**
@@ -226,19 +287,7 @@ export function knockoutRounds(
   teams: number,
   stage: StageDraft = stages[index]
 ): { rounds: KnockoutRound[]; matches: number } {
-  const shapes = stageShapes(stages, teams);
-  const entrants = shapes[index]?.teams ?? 0;
-  if (entrants < 2) return { rounds: [], matches: 0 };
-  const result = knockoutGames(entrants, shapes[index - 1] ?? null, selectionOf(stage));
-  const rounds: KnockoutRound[] = [];
-  const games = [...result.games].sort((a, b) => a.round - b.round || b.place - a.place);
-  for (const game of games) {
-    const round = (rounds[game.round - 1] ??= []);
-    const entry = round.find((other) => other.name === game.name);
-    if (entry) entry.count++;
-    else round.push({ name: game.name, count: 1 });
-  }
-  return { rounds: rounds.filter(Boolean), matches: result.matches };
+  return roundsOf(gamesOf(knockoutBase(stageShapes(stages, teams), index), selectionOf(stage)));
 }
 
 export interface StartRound {
@@ -363,54 +412,104 @@ export const KO_TEMPLATES: KnockoutTemplate[] = [
   },
 ];
 
-/** The KO stage at `index` with a template applied, without changing anything (for its preview). */
+/**
+ * The KO stage at `index` with a template applied, without changing anything (for its preview): the start round
+ * via the group stage before, and the template's placement games the stage can play, with its mode.
+ */
 export function withTemplate(
   stages: StageDraft[],
   index: number,
   teams: number,
-  template: KnockoutTemplate
+  template: KnockoutTemplate,
+  starts: StartRound[] = startRoundChoices(stages, index, teams)
 ): StageDraft[] | null {
   const copy = stages.map((stage) => ({ ...stage, placements: [...(stage.placements ?? [])] }));
   const previous = copy[index - 1];
   if (previous?.type === 'groups') {
-    const start = startRoundChoices(stages, index, teams).find(
-      (choice) => choice.teams === template.teams
-    );
+    const start = starts.find((choice) => choice.teams === template.teams);
     if (!start) return null;
     previous.advancePerGroup = start.advancePerGroup;
     previous.advanceBest = start.advanceBest;
-  } else {
+  } else if (bracketSize(Math.max(2, teams)) !== template.teams) {
     // KO only: the teams decide the first round.
-    const size = 2 ** Math.ceil(Math.log2(Math.max(2, teams)));
-    if (size !== template.teams) return null;
+    return null;
   }
   copy[index] = {
     ...copy[index],
     placements: [...template.placements],
     placementMode: template.placementMode,
   };
+  copy[index].placements = playablePlacements(copy, index, teams);
   return copy;
+}
+
+/** Whether `applied` (a template applied with `withTemplate`) is what the stages have now. */
+function matchesTemplate(
+  stages: StageDraft[],
+  applied: StageDraft[],
+  index: number,
+  playable: number[],
+  matters: boolean
+) {
+  const [previous, stage] = [stages[index - 1], stages[index]];
+  const [appliedPrevious, appliedStage] = [applied[index - 1], applied[index]];
+  return (
+    (!previous ||
+      ((previous.advancePerGroup || 1) === (appliedPrevious.advancePerGroup || 1) &&
+        (previous.advanceBest || 0) === (appliedPrevious.advanceBest || 0))) &&
+    appliedStage.placements.join() === playable.join() &&
+    (!matters || appliedStage.placementMode === stage.placementMode)
+  );
+}
+
+export interface KnockoutSetup {
+  /** Teams in the KO stage. */
+  teams: number;
+  /** Start rounds after a group stage. */
+  starts: StartRound[];
+  options: PlacementOption[];
+  modeMatters: boolean;
+  /** KO matches with the selected games in each mode. */
+  modeMatches: Record<PlacementMode, number>;
+  rounds: { rounds: KnockoutRound[]; matches: number };
+  /** The templates that fit, with their rounds. */
+  templates: { template: KnockoutTemplate; rounds: KnockoutRound[]; matches: number }[];
+  /** The template the stage matches, if any (the mode only counts where it matters). */
+  active: KnockoutTemplate | null;
+}
+
+/** Everything the format step shows for the KO stage at `index`, computed once. */
+export function knockoutSetup(stages: StageDraft[], index: number, teams: number): KnockoutSetup {
+  const stage = stages[index];
+  const base = knockoutBase(stageShapes(stages, teams), index);
+  const starts = startRoundChoices(stages, index, teams);
+  const options = optionsOf(base);
+  const playable = playableOf(stage, options);
+  const modes = modesOf(base, stage);
+  const current = stage.placementMode === 'ranked' ? modes.ranked : modes.bracket;
+  let active: KnockoutTemplate | null = null;
+  const templates = KO_TEMPLATES.flatMap((template) => {
+    const applied = withTemplate(stages, index, teams, template, starts);
+    if (!applied) return [];
+    if (!active && matchesTemplate(stages, applied, index, playable, modes.matters))
+      active = template;
+    return [{ template, ...knockoutRounds(applied, index, teams) }];
+  });
+  return {
+    teams: base.entrants,
+    starts,
+    options,
+    modeMatters: modes.matters,
+    modeMatches: { bracket: modes.bracket.matches, ranked: modes.ranked.matches },
+    rounds: roundsOf(current),
+    templates,
+    active,
+  };
 }
 
 /** The template the KO stage at `index` matches, if any (the mode only counts where it matters). */
 export function activeTemplate(stages: StageDraft[], index: number, teams: number) {
-  const stage = stages[index];
-  const entrants = knockoutTeams(stages, index, teams);
-  // Only the games the stage can play (a place left over from another start round doesn't count).
-  const possible = new Set(placementOptions(stages, index, teams).map((option) => option.place));
-  const placements = (stage.placements ?? [])
-    .filter((place) => possible.has(place))
-    .sort((a, b) => a - b)
-    .join();
-  const matters = modeMatters(stages, index, teams);
-  return (
-    KO_TEMPLATES.find(
-      (template) =>
-        template.teams === entrants &&
-        template.placements.join() === placements &&
-        (!matters || template.placementMode === stage.placementMode)
-    ) ?? null
-  );
+  return knockoutSetup(stages, index, teams).active;
 }
 
 /**
@@ -421,6 +520,11 @@ export function assumedTeams(stages: StageDraft[]): number {
   const groups = stages.find((stage) => stage.type === 'groups');
   if (!groups || stages.length === 1) return 8;
   return Math.max(2, groups.groupCount || 1) * ((groups.advancePerGroup || 1) + 2);
+}
+
+/** Team count for the options and the saved placement games: the entered teams, or `assumedTeams`. */
+export function optionTeams(stages: StageDraft[], entered: number): number {
+  return entered >= 2 ? entered : assumedTeams(stages);
 }
 
 const PLACE_NAMES: Record<number, string> = {
