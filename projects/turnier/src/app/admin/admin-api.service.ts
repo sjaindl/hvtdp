@@ -218,6 +218,11 @@ export class AdminApiService {
     return this.send(this.http.post(`${API}/tournaments/${id}/schedule`, {}));
   }
 
+  /** Swaps the times and fields of two scheduled matches (ids). */
+  matchSwap(id: string, a: string, b: string) {
+    return this.send(this.http.post(`${API}/tournaments/${id}/schedule/swap`, { a, b }));
+  }
+
   updateMatch(id: string, data: MatchInput) {
     return this.data(this.http.put<{ data: unknown }>(`${API}/tournament-matches/${id}`, { data }));
   }
