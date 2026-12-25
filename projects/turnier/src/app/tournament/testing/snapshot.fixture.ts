@@ -38,8 +38,8 @@ const groupStage: Stage = {
   doubleRoundRobin: false,
   advancePerGroup: 1,
   advanceBest: 0,
-  thirdPlace: false,
-  placeUntil: 0,
+  placements: [],
+  placementMode: 'bracket',
   draw: {
     mode: 'live',
     total: 4,
@@ -140,6 +140,7 @@ export function fixtureSnapshot(
       canteenDisplay: 'amounts',
       canteenCurrency: 'EUR',
       usePots: false,
+      plannedTeams: null,
       scoring: {
         pointsWin: 3,
         pointsDraw: 1,

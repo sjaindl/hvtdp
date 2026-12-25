@@ -1,0 +1,26 @@
+# Opens the wizard, fills Basisdaten with a unique name ("Maestro <NAME> <timestamp>") and goes on to the
+# step Format, which starts without stages.
+url: http://localhost:4201
+---
+- openLink: http://localhost:4201/#/admin/neu
+- runFlow: login.yaml
+- openLink: http://localhost:4201/#/admin/neu
+- extendedWaitUntil:
+    visible:
+      css: "#t-name"
+    timeout: 15000
+- evalScript: ${output.stamp = String(Date.now()).slice(-6)}
+- tapOn:
+    css: "#t-name"
+- inputText: Maestro ${NAME} ${output.stamp}
+- runFlow: next-step.yaml
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=settings][data-step=format]"
+    timeout: 15000
+- runFlow:
+    file: see.yaml
+    env:
+      TARGET: "[data-testid=stages-empty]"
+- assertNotVisible:
+    css: "[data-testid=add-stage]"

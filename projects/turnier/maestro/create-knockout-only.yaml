@@ -1,0 +1,41 @@
+# KO only: the start round follows from the teams (info, no choice); the template "Viertelfinale" with Spiel um
+# Platz 3 gives 8 KO games. Nothing can follow a KO stage.
+url: http://localhost:4201
+name: Turnier anlegen – nur KO
+tags:
+  - turnierplaner
+  - wizard
+---
+- runFlow:
+    file: subflows/new-tournament.yaml
+    env:
+      NAME: KO
+
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-knockout]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-0][data-type=knockout]"
+- assertNotVisible:
+    css: "[data-testid=stages-empty]"
+- assertNotVisible:
+    css: "[data-testid=add-stage]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=ko-start-round]"
+- assertNotVisible:
+    css: "[data-testid=ko-start-round] select"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=ko-template-vf-3]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=ko-rounds][data-matches='8']"
+
+- runFlow: subflows/finish.yaml

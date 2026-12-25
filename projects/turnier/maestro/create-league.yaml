@@ -1,0 +1,41 @@
+# Nur Gruppen (Liga): removing the only stage brings the empty state back; a single group stage is saved.
+url: http://localhost:4201
+name: Turnier anlegen – nur Gruppen
+tags:
+  - turnierplaner
+  - wizard
+---
+- runFlow:
+    file: subflows/new-tournament.yaml
+    env:
+      NAME: Liga
+
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-groups]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-remove-0]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stages-empty]"
+- assertNotVisible:
+    css: "[data-testid=stage-0]"
+
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-groups]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-0][data-type=groups]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=add-stage]"
+
+- runFlow: subflows/finish.yaml

@@ -111,6 +111,28 @@ describe('KnockoutEditorComponent', () => {
     expect(component.slots.swap.picked()).toBe('KO-2-1:home');
   });
 
+  it('swaps slots between the placement games of a round, but not with the main bracket', async () => {
+    const placement = (id: string, place: number) =>
+      semi(id, {
+        round: 2,
+        place,
+        roundName: `Spiel um Platz ${place}`,
+        label: `Spiel um Platz ${place}`,
+      });
+    const final = semi('KO-2-1', { round: 2, roundName: 'Finale', label: 'Finale' });
+    const { component } = await render([placement('KO-P5', 5), placement('KO-P7', 7), final]);
+    const swap = vi.spyOn(api, 'knockoutSwap').mockResolvedValue(undefined as never);
+    await component.slots.swap.pick('KO-2-1:home');
+    await component.slots.swap.pick('KO-P5:away');
+    expect(swap).not.toHaveBeenCalled();
+    await component.slots.swap.pick('KO-P7:home');
+    expect(swap).toHaveBeenCalledWith(
+      'tid',
+      { match: 'KO-P5', side: 'away' },
+      { match: 'KO-P7', side: 'home' }
+    );
+  });
+
   it('closes the sheet and drops the pick when the match starts elsewhere', async () => {
     const { component, fixture, store } = await render([semi('KO-1-1'), semi('KO-1-2')]);
     component.slots.open({ match: 'KO-1-1', side: 'home' });

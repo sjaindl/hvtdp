@@ -61,6 +61,12 @@ export class AdminDrawComponent {
   readonly stage = computed(() => this.store.snapshot()?.stages[0] ?? null);
   readonly draw = computed(() => this.stage()?.draw ?? null);
   readonly teams = computed(() => this.store.snapshot()?.teams ?? []);
+  /** Teams still missing for the planned format ("Geplante Teams" in the settings); the draw uses the entered ones. */
+  readonly missingTeams = computed(() => {
+    const planned = this.store.snapshot()?.tournament.plannedTeams ?? null;
+    const entered = this.teams().length;
+    return planned && entered < planned ? { planned, entered } : null;
+  });
   /** The stages that can still be changed after the draw: every KO stage and a Zwischenrunde with its places. */
   readonly editableStages = computed(() =>
     (this.store.snapshot()?.stages ?? []).filter(

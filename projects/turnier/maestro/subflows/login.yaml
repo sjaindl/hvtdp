@@ -1,0 +1,24 @@
+# Logs in as Turnier-Admin when the login page shows. Credentials: TP_EMAIL / TP_PASSWORD (local test user by default).
+url: http://localhost:4201
+---
+- extendedWaitUntil:
+    visible:
+      css: "#login-email, #t-name, [data-testid=settings]"
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        css: "#login-email"
+    commands:
+      - tapOn:
+          css: "#login-email"
+      - inputText: ${TP_EMAIL || 'turnier-test@example.com'}
+      - tapOn:
+          css: "#login-password"
+      - inputText: ${TP_PASSWORD || 'Turnier-Test-1'}
+      - tapOn:
+          css: "button[type=submit]"
+      - extendedWaitUntil:
+          notVisible:
+            css: "#login-email"
+          timeout: 15000

@@ -70,6 +70,8 @@ export interface Tournament {
   canteenDisplay: CanteenDisplay;
   canteenCurrency: string;
   usePots: boolean | null;
+  /** Teams the format is planned for (the admin's format step), null when not set. */
+  plannedTeams: number | null;
   scoring: Scoring;
   tiebreakers: Tiebreaker[];
   eventTypes: EventType[];
@@ -142,6 +144,8 @@ export interface DrawState {
   sequence: DrawLot[];
 }
 
+export type PlacementMode = 'bracket' | 'ranked';
+
 export interface Stage {
   id: string;
   name: string;
@@ -151,9 +155,10 @@ export interface Stage {
   doubleRoundRobin: boolean | null;
   advancePerGroup: number | null;
   advanceBest: number | null;
-  /** Old switch; `placeUntil` is the last place played out (4 = Spiel um Platz 3, 8 = also 5 and 7 …). */
-  thirdPlace: boolean | null;
-  placeUntil: number;
+  /** Placement games of a KO stage ("um Platz 3" = 3, …; the final always). */
+  placements: number[];
+  /** How the losers of a round reach them: a placement round of their own, or ranked by their defeat. */
+  placementMode: PlacementMode;
   draw: DrawState | null;
   groups: GroupTable[];
   /** Ranking of the teams placed `rank` in their group ("Beste Dritte"), `count` of them advance. */

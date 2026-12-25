@@ -21,7 +21,13 @@ import { FieldErrors, fieldErrorSummary, fieldErrors } from '../../field-errors'
 import { AdminPageHeaderComponent } from '../../ui/page-header/admin-page-header.component';
 import { AdminWizardStepsComponent } from '../../ui/wizard-steps/admin-wizard-steps.component';
 import { SettingsBasisComponent } from './basis/settings-basis.component';
-import { StageDraft } from './format-preview';
+import {
+  StageDraft,
+  assumedTeams,
+  optionTeams,
+  plannedTeams,
+  playablePlacements,
+} from './format-preview';
 import { SettingsFormatComponent } from './format/settings-format.component';
 import { SettingsScoringComponent } from './scoring/settings-scoring.component';
 import { Draft, SETTING_STEPS, STEPS, Step, clone, draftOf, emptyDraft } from './settings-draft';
@@ -42,8 +48,8 @@ const BASIS_FIELD_IDS: Record<string, string> = {
 /**
  * "Neues Turnier" and "Einstellungen" (design: "Turnierplaner Admin / Neues Turnier – Format"): Basisdaten,
  * Format (sport template, stages, preview) and Wertung (points, tiebreakers, event types) as the first three
- * steps; Teams, Auslosung and Spielplan are the other admin pages. A new tournament is created as a draft with
- * the first "Weiter". Each step is its own component (`basis/`, `format/`, `scoring/`) that edits the plain draft
+ * steps; Teams, Auslosung and Spielplan are the other admin pages. A new tournament is created as a draft once it
+ * has stages ("Weiter" after the format step, or "Entwurf speichern"); "Weiter" from Basisdaten only checks them. Each step is its own component (`basis/`, `format/`, `scoring/`) that edits the plain draft
  * object in place with ngModel; this page saves it. The draft is rebuilt from the snapshot
  * when another tournament opens or after saving, not on every reload, so edits survive background updates;
  * saving sends only the fields changed since then, so it does not undo changes made meanwhile elsewhere
@@ -171,6 +177,7 @@ export class SettingsComponent {
       canteenDisplay: draft.canteenDisplay,
       canteenCurrency: draft.canteenCurrency,
       usePots: draft.usePots,
+      plannedTeams: plannedTeams(draft.plannedTeams),
       clubEvent: draft.clubEvent || null,
       scoring: draft.scoring,
       tiebreakers: draft.tiebreakers,
@@ -208,7 +215,7 @@ export class SettingsComponent {
     );
   }
 
-  private problems(): FieldErrors {
+  private problems({ stages = true } = {}): FieldErrors {
     const draft = this.draft();
     const errors: FieldErrors = {};
     if (!draft.name.trim()) errors['name'] = 'Bitte gib dem Turnier einen Namen.';
@@ -216,14 +223,27 @@ export class SettingsComponent {
       errors['slug'] = 'Nur Kleinbuchstaben, Ziffern und Bindestriche.';
     if (!draft.fields.some((field) => field.name.trim()))
       errors['fields'] = 'Es braucht mindestens ein Feld.';
+    if (stages && !draft.stages.length) errors['stages'] = 'Lege mindestens eine Turnierstufe an.';
     return errors;
+  }
+
+  /** Opens the step "Format" at its stages (their empty state shows the error). */
+  private showStages() {
+    if (this.step() !== 'format') this.goTo('format');
+    afterNextRender(
+      () => document.getElementById('stages-title')?.scrollIntoView({ block: 'center' }),
+      { injector: this.injector }
+    );
   }
 
   /** Marks the fields, opens the step that holds them and focuses the first one. */
   private showErrors(errors: FieldErrors) {
     this.errors.set(errors);
     const first = Object.keys(errors).find((field) => field in BASIS_FIELD_IDS);
-    if (!first) return;
+    if (!first) {
+      if (errors['stages']) this.showStages();
+      return;
+    }
     if (this.step() !== 'basis') this.goTo('basis');
     afterNextRender(() => document.getElementById(BASIS_FIELD_IDS[first])?.focus(), {
       injector: this.injector,
@@ -255,6 +275,7 @@ export class SettingsComponent {
       this.toast.showError('Bitte prüfe die markierten Felder.', fieldErrorSummary(problems));
       return null;
     }
+    this.keepAssumedTeams();
     this.saving.set(true);
     try {
       if (this.creating()) {
@@ -302,7 +323,29 @@ export class SettingsComponent {
     }
   }
 
+  /**
+   * Without "Geplante Teams" and before teams are entered, the format step shows its systems for an assumed team
+   * count: saved as the plan, so the chosen system stays when the first registrations come in.
+   */
+  private keepAssumedTeams() {
+    const draft = this.draft();
+    if (plannedTeams(draft.plannedTeams) || !draft.stages.length || this.enteredTeams() >= 2)
+      return;
+    draft.plannedTeams = assumedTeams(draft.stages);
+  }
+
+  private enteredTeams() {
+    return this.creating() ? 0 : (this.store.snapshot()?.teams.length ?? 0);
+  }
+
+  /**
+   * Only the placement games the stage can play with the planned (or entered) teams: Strapi refuses the draw for a
+   * place without a game of its own.
+   */
   private stageInput(stage: StageDraft, index: number) {
+    const draft = this.draft();
+    const stages = draft.stages;
+    const teams = optionTeams(stages, this.enteredTeams(), plannedTeams(draft.plannedTeams));
     return {
       name: stage.name.trim() || (stage.type === 'groups' ? 'Gruppenphase' : 'KO-Phase'),
       type: stage.type,
@@ -311,8 +354,8 @@ export class SettingsComponent {
       doubleRoundRobin: stage.doubleRoundRobin,
       advancePerGroup: stage.advancePerGroup,
       advanceBest: stage.advanceBest,
-      thirdPlace: stage.placeUntil >= 4,
-      placeUntil: stage.placeUntil,
+      placements: stage.type === 'knockout' ? playablePlacements(stages, index, teams) : [],
+      placementMode: stage.placementMode,
     };
   }
 
@@ -351,6 +394,18 @@ export class SettingsComponent {
 
   async next() {
     const index = SETTING_STEPS.indexOf(this.step());
+    // A new tournament is created only once it has stages: from Basisdaten it goes on to the format step unsaved.
+    if (this.creating() && this.step() === 'basis') {
+      const problems = this.problems({ stages: false });
+      if (Object.keys(problems).length) {
+        this.showErrors(problems);
+        this.toast.showError('Bitte prüfe die markierten Felder.', fieldErrorSummary(problems));
+        return;
+      }
+      this.errors.set({});
+      this.goTo(SETTING_STEPS[index + 1]);
+      return;
+    }
     const id = await this.save();
     if (!id) return;
     if (index < SETTING_STEPS.length - 1) {

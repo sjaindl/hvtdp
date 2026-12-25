@@ -23,12 +23,18 @@ const slotOf = (key: string): KnockoutSlot => {
 };
 const SIDES = ['home', 'away'] as const;
 
-/** Same round and placement block, like Strapi's `sameRound`: only such slots can be swapped. */
-const sameRound = (a: Match, b: Match) => a.round === b.round && placeOf(a) === placeOf(b);
+/**
+ * Same round, and both in the main bracket or both placement games, like Strapi's `sameRound`: only such slots can
+ * be swapped. All placement games of a round count as one on purpose, whatever their block (Platz 3, 5 and 7 after
+ * the semi-finals as well), so the admin decides who plays where.
+ */
+const sameRound = (a: Match, b: Match) =>
+  a.round === b.round && (placeOf(a) === null) === (placeOf(b) === null);
 
 /**
- * KO stage after the draw, for when a team withdraws or goes home: swap two slots of a round (drag one onto the
- * other or tap both), put another team into a slot, give it a Freilos (the opponent goes through without
+ * KO stage after the draw, for when a team withdraws or goes home or a pairing should be different: swap two slots
+ * of a round (drag one onto the other or tap both; all placement games of a round count as one, so e.g. the
+ * quarter-final losers can be moved between Platz 5 and Platz 7), put another team into a slot, give it a Freilos (the opponent goes through without
  * playing) or reset it to its placeholder. Slots of matches that have started are locked.
  */
 @Component({

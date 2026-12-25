@@ -1,0 +1,10 @@
+# Scrolls the element with the CSS selector TARGET to the middle of the screen and taps it.
+url: http://localhost:4201
+---
+- scrollUntilVisible:
+    element:
+      css: ${TARGET}
+    centerElement: true
+    timeout: 10000
+- tapOn:
+    css: ${TARGET}

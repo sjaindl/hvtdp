@@ -1,7 +1,7 @@
 @let t = store.tournament();
 @let d = draft();
 
-<app-admin-page-header [context]="t?.name ?? null" title="Teams & Spieler">
+<app-admin-page-header data-testid="teams-page" [context]="t?.name ?? null" title="Teams & Spieler">
   @if (t?.clubEvent) {
     <button
       type="button"

@@ -1,0 +1,42 @@
+# Gruppen → Zwischenrunde → KO: after two group stages only KO can follow, added right away without the dialog.
+url: http://localhost:4201
+name: Turnier anlegen – Zwischenrunde und KO
+tags:
+  - turnierplaner
+  - wizard
+---
+- runFlow:
+    file: subflows/new-tournament.yaml
+    env:
+      NAME: Zwischenrunde
+
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-groups]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=add-stage]"
+- tapOn:
+    css: "[role=dialog] [data-testid=stage-choice-groups]"
+- assertNotVisible:
+    css: "[role=dialog]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=add-stage]"
+- assertNotVisible:
+    css: "[role=dialog]"
+- assertNotVisible:
+    css: "[data-testid=add-stage]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-1][data-type=groups]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-2][data-type=knockout]"
+
+- runFlow: subflows/finish.yaml

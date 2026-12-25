@@ -38,16 +38,49 @@
           </button>
         }
       </div>
+      <div class="flex flex-col gap-1.5 sm:max-w-xs">
+        <label class="form-label mb-0" for="planned-teams">Geplante Teams</label>
+        <input
+          id="planned-teams"
+          type="number"
+          min="2"
+          max="256"
+          class="form-input"
+          data-testid="planned-teams"
+          [placeholder]="placementTeams()"
+          [disabled]="locked"
+          [(ngModel)]="d.plannedTeams"
+        />
+      </div>
+      @if (missingTeams(); as missing) {
+        <p class="-mt-2 text-[13px] text-gray-700" data-testid="teams-missing">
+          Geplant für {{ missing.planned }} Teams – {{ missing.entered }} eingetragen, es
+          {{ missing.count === 1 ? 'fehlt' : 'fehlen' }} noch {{ missing.count }}.
+        </p>
+      } @else if (!d.plannedTeams) {
+        <p class="-mt-2 text-[13px] text-gray-500">
+          @if (teamCount() < 2) {
+            Leer: {{ placementTeams() }} Teams angenommen, bis Teams eingetragen sind.
+          } @else {
+            Leer: richtet sich nach den {{ teamCount() }} eingetragenen Teams.
+          }
+        </p>
+      }
     </section>
 
-    <section class="card flex flex-col gap-4 p-5 lg:p-6" aria-labelledby="stages-title">
+    <section
+      class="card flex flex-col gap-4 p-5 lg:p-6"
+      aria-labelledby="stages-title"
+      data-testid="stages"
+    >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 id="stages-title" class="text-lg font-bold text-gray-900">Turnierstufen</h2>
-        @if (canAddStage()) {
+        @if (canAddStage() && d.stages.length) {
           <button
             type="button"
             class="btn min-h-11 border border-gray-200 bg-white px-4 text-[15px] text-gray-900 hover:border-gray-400"
             [attr.aria-haspopup]="stageChoices().length > 1 ? 'dialog' : null"
+            data-testid="add-stage"
             (click)="addStageClicked()"
           >
             <span class="material-icons text-xl" aria-hidden="true">add</span>
@@ -60,10 +93,31 @@
           Die Auslosung ist bestätigt. Um das Format zu ändern, setze sie unter „Auslosung“ zurück.
         </p>
       }
+      @if (!d.stages.length && !locked) {
+        <app-empty-state
+          data-testid="stages-empty"
+          icon="account_tree"
+          title="Noch keine Turnierstufe"
+          text="Lege fest, wie gespielt wird: Gruppen (jeder gegen jeden) und danach KO, nur Gruppen (Liga) oder nur KO. Weitere Stufen wie eine Zwischenrunde fügst du danach hinzu."
+        >
+          @if (errors()['stages']; as error) {
+            <p
+              class="mb-3 text-[13px] font-medium text-red-600"
+              role="alert"
+              data-testid="stages-error"
+            >
+              {{ error }}
+            </p>
+          }
+          <ng-container *ngTemplateOutlet="stageChoiceCards; context: { $implicit: false }" />
+        </app-empty-state>
+      }
       @for (stage of d.stages; track $index; let i = $index) {
         <fieldset
           class="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-4"
           [disabled]="locked"
+          [attr.data-testid]="'stage-' + i"
+          [attr.data-type]="stage.type"
         >
           <div class="flex items-center gap-3">
             <span
@@ -83,7 +137,7 @@
               type="button"
               class="icon-btn h-10 w-10 shrink-0 text-gray-500"
               [attr.aria-label]="stage.name + ' entfernen'"
-              [disabled]="d.stages.length === 1"
+              [attr.data-testid]="'stage-remove-' + i"
               (click)="removeStage(i)"
             >
               <span class="material-icons text-xl" aria-hidden="true">delete</span>
@@ -115,7 +169,7 @@
                   class="form-select bg-white"
                   [(ngModel)]="stage.groupCount"
                 >
-                  @for (n of numbers(1, 8); track n) {
+                  @for (n of numbers(1, 16); track n) {
                     <option [ngValue]="n">{{ n }}</option>
                   }
                 </select>
@@ -142,7 +196,7 @@
                     class="form-select bg-white"
                     [(ngModel)]="stage.advanceBest"
                   >
-                    @for (n of numbers(0, 4); track n) {
+                    @for (n of numbers(0, bestLimit(i, stage)); track n) {
                       <option [ngValue]="n">{{ n || 'keine' }}</option>
                     }
                   </select>
@@ -152,9 +206,13 @@
             @if (previewText()?.groupSizes?.[i]; as size) {
               <p class="-mt-1 text-[13px] text-gray-500">
                 @if (i === 0) {
-                  Bei {{ teamCount() }} Teams: {{ size }} Teams je Gruppe.
+                  Bei {{ previewTeams() }} Teams: {{ size }} Teams je Gruppe.
                 } @else {
                   {{ size }} Teams je Gruppe.
+                }
+                @if (fewerGroups(i, stage); as groups) {
+                  Nur {{ groups }} {{ groups === 1 ? 'Gruppe' : 'Gruppen' }}, da jede Gruppe
+                  mindestens 2 Teams braucht.
                 }
               </p>
             }
@@ -183,39 +241,172 @@
               />
             </label>
           } @else {
-            @if (previewText()?.knockout; as knockout) {
-              <p class="text-[15px] text-gray-700">
-                Start: <span class="font-semibold text-gray-900">{{ knockout }}</span>. Bei
-                Gleichstand wird die Entscheidung (z. B. Sechsmeterschießen) eingetragen.
-              </p>
+            @let ko = knockoutInfo(i);
+            @if (ko.templates.length) {
+              <div class="flex flex-col gap-2">
+                <span class="form-label mb-0" [id]="'ko-template-' + i">Vorlage</span>
+                <div
+                  class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                  role="radiogroup"
+                  [attr.aria-labelledby]="'ko-template-' + i"
+                >
+                  @for (template of ko.templates; track template.id) {
+                    @let selected = ko.active === template.id;
+                    <button
+                      type="button"
+                      role="radio"
+                      [attr.aria-checked]="selected"
+                      class="press flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-colors"
+                      [class]="
+                        selected
+                          ? 'border-2 border-pink-600 bg-pink-50'
+                          : 'border-gray-200 bg-white hover:border-gray-400'
+                      "
+                      [attr.data-testid]="'ko-template-' + template.id"
+                      (click)="applyTemplate(i, template)"
+                    >
+                      <span class="text-[15px] font-bold text-gray-900">{{ template.title }}</span>
+                      <span class="text-[13px] text-gray-700">{{ template.flow }}</span>
+                      <span class="text-[13px] text-gray-500"
+                        >{{ template.hint ? template.hint + ' · ' : ''
+                        }}{{ template.matches }} KO-Spiele</span
+                      >
+                    </button>
+                  }
+                </div>
+                <p class="text-[13px] text-gray-500">
+                  @if (ko.active) {
+                    Startrunde, Platzierungsspiele und Modus lassen sich unten weiter anpassen.
+                  } @else {
+                    <span class="badge-neutral mr-1">Eigenes System</span>
+                    Unten frei eingestellt – oder eine Vorlage wählen.
+                  }
+                </p>
+              </div>
             }
-            @let options = placementOptions(i);
-            @let games = playedGames(options, stage.placeUntil);
-            <div>
-              <label class="form-label" [for]="'place-until-' + i">Platzierungen ausspielen</label>
-              <select
-                [id]="'place-until-' + i"
-                class="form-select bg-white"
-                [(ngModel)]="stage.placeUntil"
-              >
-                @for (choice of placeChoices(options, stage.placeUntil); track choice.value) {
-                  <option [ngValue]="choice.value">{{ choice.label }}</option>
-                }
-              </select>
-              <p class="mt-1.5 text-[13px] text-gray-500">
-                @if (games) {
-                  Spiele {{ games }}.
-                } @else if (options.length) {
-                  Nur das Finale, die übrigen Plätze bleiben offen.
-                } @else {
-                  Bei dieser Teamanzahl gibt es keine Platzierungsspiele.
-                }
-                @if (teamCount() < 2) {
-                  Annahme: {{ placementTeams() }} Teams – passt sich an, sobald Teams eingetragen
-                  sind.
-                }
-              </p>
+
+            <div data-testid="ko-start-round">
+              @if (ko.starts.length) {
+                <label class="form-label" [for]="'start-round-' + i">Startrunde</label>
+                <select
+                  [id]="'start-round-' + i"
+                  class="form-select bg-white"
+                  [ngModel]="ko.teams"
+                  (ngModelChange)="setStartRound(i, $event)"
+                >
+                  @for (start of ko.starts; track start.teams) {
+                    <option [ngValue]="start.teams">
+                      {{ start.name }} ({{ start.teams }} Teams: {{ start.rule }})
+                    </option>
+                  }
+                  @if (!ko.startListed && ko.teams > 1) {
+                    <option [ngValue]="ko.teams">
+                      {{ ko.startName }} ({{ ko.teams }} Teams, {{ ko.byes }}
+                      {{ ko.byes === 1 ? 'Freilos' : 'Freilose' }})
+                    </option>
+                  }
+                </select>
+                <p class="mt-1.5 text-[13px] text-gray-500">
+                  Weiter kommen {{ ko.rule }} ({{ ko.teams }} Teams). Das stellt „Weiter je Gruppe“
+                  und „Beste weiter“ bei {{ d.stages[i - 1].name }} ein.
+                </p>
+              } @else if (ko.startName) {
+                <span class="form-label">Startrunde</span>
+                <p class="text-[15px] text-gray-700">
+                  <span class="font-semibold text-gray-900">{{ ko.startName }}</span> mit
+                  {{ ko.teams }} Teams{{
+                    ko.byes ? ' (' + ko.byes + (ko.byes === 1 ? ' Freilos' : ' Freilose') + ')' : ''
+                  }}
+                  – ergibt sich aus der Teamzahl.
+                </p>
+              }
             </div>
+
+            <fieldset class="flex flex-col">
+              <legend class="form-label">Platzierungsspiele</legend>
+              <p class="text-[13px] text-gray-500">
+                Das Finale wird immer gespielt. Hake an, um welche Plätze außerdem gespielt wird.
+              </p>
+              @for (option of ko.options; track option.place) {
+                <label class="flex min-h-12 items-center gap-3">
+                  <input
+                    type="checkbox"
+                    class="form-checkbox"
+                    [checked]="stage.placements.includes(option.place)"
+                    (change)="togglePlacement(stage, option.place, $any($event.target).checked)"
+                  />
+                  <span class="flex flex-col">
+                    <span class="text-[15px] font-medium text-gray-900">{{ option.label }}</span>
+                    <span class="text-[13px] text-gray-500">{{ option.hint }}</span>
+                  </span>
+                </label>
+              } @empty {
+                <p class="mt-1 text-[13px] text-gray-500">
+                  Bei dieser Teamanzahl gibt es keine Platzierungsspiele.
+                </p>
+              }
+            </fieldset>
+
+            @if (ko.modeMatters) {
+              <div class="flex flex-col gap-2">
+                <span class="form-label mb-0" [id]="'ko-mode-' + i"
+                  >Wie kommen die Verlierer zu ihren Spielen?</span
+                >
+                <div
+                  class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                  role="radiogroup"
+                  [attr.aria-labelledby]="'ko-mode-' + i"
+                >
+                  @for (mode of modes; track mode.value) {
+                    @let selected = stage.placementMode === mode.value;
+                    <button
+                      type="button"
+                      role="radio"
+                      [attr.aria-checked]="selected"
+                      class="press flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-colors"
+                      [class]="
+                        selected
+                          ? 'border-2 border-pink-600 bg-pink-50'
+                          : 'border-gray-200 bg-white hover:border-gray-400'
+                      "
+                      [attr.data-testid]="'ko-mode-' + mode.value"
+                      (click)="stage.placementMode = mode.value"
+                    >
+                      <span class="text-[15px] font-bold text-gray-900">{{ mode.title }}</span>
+                      <span class="text-[13px] text-gray-700">{{ mode.text }}</span>
+                      <span class="text-[13px] text-gray-500"
+                        >{{ ko.modeMatches[mode.value] }} KO-Spiele</span
+                      >
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (ko.rounds.rounds.length) {
+              <div
+                class="rounded-xl border border-gray-200 bg-white px-3.5 py-3"
+                data-testid="ko-rounds"
+                [attr.data-matches]="ko.rounds.matches"
+              >
+                <p class="text-[13px] font-semibold text-gray-900">
+                  Ablauf · {{ ko.rounds.matches }} KO-Spiele
+                </p>
+                <ol class="mt-1.5 flex flex-col gap-1">
+                  @for (round of ko.rounds.rounds; track $index) {
+                    <li class="text-[13px] text-gray-700">
+                      <span class="font-semibold text-gray-900">{{ $index + 1 }}.</span>
+                      {{ roundText(round) }}
+                    </li>
+                  }
+                </ol>
+              </div>
+            }
+            <p class="text-[13px] text-gray-500">
+              Bei Gleichstand wird die Entscheidung (z. B. Sechsmeterschießen) eingetragen. Nach der
+              Auslosung lassen sich die Paarungen unter „Auslosung“ tauschen oder neu besetzen –
+              auch die gereihten Plätze.
+            </p>
           }
         </fieldset>
       }
@@ -228,10 +419,15 @@
       @if (previewText(); as preview) {
         <p class="text-xl font-extrabold leading-tight">{{ preview.title }}</p>
         <p class="text-[13px] leading-5 text-navy-100">{{ preview.text }}</p>
+      } @else if (!d.stages.length) {
+        <p class="text-[15px] leading-6 text-navy-100">
+          Lege eine Turnierstufe an, dann steht hier, wie viele Spiele es werden und wie lange der
+          Tag dauert.
+        </p>
       } @else {
         <p class="text-[15px] leading-6 text-navy-100">
-          Sobald Teams eingetragen sind, steht hier, wie viele Spiele es werden und wie lange der
-          Tag dauert.
+          Sobald Teams eingetragen oder geplant sind, steht hier, wie viele Spiele es werden und wie
+          lange der Tag dauert.
         </p>
       }
     </section>
@@ -257,50 +453,59 @@
     icon="add"
     (closed)="choosingStage.set(false)"
   >
-    <div class="flex flex-col gap-3">
-      <button
-        type="button"
-        class="card-interactive flex items-start gap-3.5 p-4 text-left"
-        data-autofocus
-        (click)="addStage('groups')"
-      >
-        <span class="icon-tile shrink-0" aria-hidden="true">
-          <span class="material-icons text-2xl">grid_view</span>
-        </span>
-        <span class="flex flex-col gap-0.5">
-          <span class="text-[15px] font-bold text-gray-900">{{
-            later ? 'Zwischenrunde (Gruppen)' : 'Gruppenphase'
-          }}</span>
-          <span class="text-[13px] text-gray-500">
-            @if (later) {
-              Die Qualifizierten spielen in neuen Gruppen jeder gegen jeden, fest nach Platzierung
-              aufgeteilt.
-            } @else {
-              Gruppen, in denen jeder gegen jeden spielt (eine Gruppe = Liga).
-            }
-          </span>
-        </span>
-      </button>
-      <button
-        type="button"
-        class="card-interactive flex items-start gap-3.5 p-4 text-left"
-        (click)="addStage('knockout')"
-      >
-        <span class="icon-tile shrink-0" aria-hidden="true">
-          <span class="material-icons text-2xl">account_tree</span>
-        </span>
-        <span class="flex flex-col gap-0.5">
-          <span class="text-[15px] font-bold text-gray-900">KO-Phase</span>
-          <span class="text-[13px] text-gray-500">
-            @if (later) {
-              Die Qualifizierten spielen im KO-System bis zum Finale, auf Wunsch mit
-              Platzierungsspielen.
-            } @else {
-              KO-System mit allen Teams, gesetzt nach der Auslosung.
-            }
-          </span>
-        </span>
-      </button>
-    </div>
+    <ng-container *ngTemplateOutlet="stageChoiceCards; context: { $implicit: later }" />
   </app-admin-sheet>
 }
+
+<!-- The kinds of stage to add: in the sheet "Stufe hinzufügen" and in the empty state. -->
+<ng-template #stageChoiceCards let-later>
+  <div class="flex flex-col gap-3 text-left">
+    <button
+      type="button"
+      class="card-interactive flex items-start gap-3.5 p-4 text-left"
+      data-autofocus
+      data-testid="stage-choice-groups"
+      (click)="addStage('groups')"
+    >
+      <span class="icon-tile shrink-0" aria-hidden="true">
+        <span class="material-icons text-2xl">grid_view</span>
+      </span>
+      <span class="flex flex-col gap-0.5">
+        <span class="text-[15px] font-bold text-gray-900">{{
+          later ? 'Zwischenrunde (Gruppen)' : 'Gruppenphase'
+        }}</span>
+        <span class="text-[13px] text-gray-500">
+          @if (later) {
+            Die Qualifizierten spielen in neuen Gruppen jeder gegen jeden, fest nach Platzierung
+            aufgeteilt.
+          } @else {
+            Gruppen, in denen jeder gegen jeden spielt (eine Gruppe = Liga).
+          }
+        </span>
+      </span>
+    </button>
+    <button
+      type="button"
+      class="card-interactive flex items-start gap-3.5 p-4 text-left"
+      data-testid="stage-choice-knockout"
+      (click)="addStage('knockout')"
+    >
+      <span class="icon-tile shrink-0" aria-hidden="true">
+        <span class="material-icons text-2xl">account_tree</span>
+      </span>
+      <span class="flex flex-col gap-0.5">
+        <span class="text-[15px] font-bold text-gray-900">KO-Phase</span>
+        <span class="text-[13px] text-gray-500">
+          @if (later) {
+            Die Qualifizierten spielen im KO-System bis zum Finale, je nach Teamzahl ab dem
+            Sechzehntelfinale. Vorlagen wie „Viertelfinale mit Spiel um Platz 3“ oder „alle Plätze
+            ausspielen“, auch frei einstellbar.
+          } @else {
+            KO-System mit allen Teams, gesetzt nach der Auslosung, auf Wunsch mit
+            Platzierungsspielen.
+          }
+        </span>
+      </span>
+    </button>
+  </div>
+</ng-template>

@@ -1,0 +1,67 @@
+# Gruppen → KO: "Weiter" without a stage is refused, then a group stage plus a KO stage from the template
+# "Viertelfinale · alle Plätze" (ranked), switched to the mode with a placement round.
+url: http://localhost:4201
+name: Turnier anlegen – Gruppen und KO
+tags:
+  - turnierplaner
+  - wizard
+---
+- runFlow:
+    file: subflows/new-tournament.yaml
+    env:
+      NAME: Gruppen KO
+
+- runFlow: subflows/next-step.yaml
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stages-error]"
+- assertVisible:
+    css: "[data-testid=settings][data-step=format]"
+
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-groups]"
+- assertNotVisible:
+    css: "[data-testid=stages-empty]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=add-stage]"
+- assertVisible:
+    css: "[role=dialog] [data-testid=stage-choice-groups]"
+- tapOn:
+    css: "[role=dialog] [data-testid=stage-choice-knockout]"
+- assertNotVisible:
+    css: "[role=dialog]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-1][data-type=knockout]"
+
+# 2 groups, assumed 8 teams: Viertelfinale.
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=ko-start-round]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=ko-template-vf-357-ranked]"
+- assertVisible:
+    css: "[data-testid=ko-template-vf-357-ranked][aria-checked=true]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=ko-rounds][data-matches='10']"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=ko-mode-bracket]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=ko-rounds][data-matches='12']"
+
+- runFlow: subflows/finish.yaml
