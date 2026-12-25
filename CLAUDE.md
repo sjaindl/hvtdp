@@ -31,7 +31,8 @@ npm run start:turnier
 npm run build:turnier
 npm run test:turnier
 
-# Turnierplaner UI flows (Maestro, web; needs start:turnier + local Strapi with a Turnier-Admin, TP_EMAIL/TP_PASSWORD)
+# Turnierplaner UI flows (Maestro, web; needs start:turnier + local Strapi with a Turnier-Admin, TP_EMAIL/TP_PASSWORD).
+# Flows select by `data-testid` (state in data-* attributes, e.g. data-step, data-matches), never by visible text.
 maestro test --platform web projects/turnier/maestro
 node projects/turnier/maestro/cleanup.mjs [--dry-run]   # deletes the "Maestro …" tournaments the flows created
 
