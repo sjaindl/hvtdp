@@ -46,26 +46,28 @@ export interface Draft {
   stages: StageDraft[];
 }
 
-export const DEFAULT_STAGES: StageDraft[] = [
-  {
-    name: 'Gruppenphase',
-    type: 'groups',
-    groupCount: 2,
-    doubleRoundRobin: false,
-    advancePerGroup: 2,
-    advanceBest: 0,
-    placeUntil: 0,
-  },
-  {
-    name: 'KO-Phase',
-    type: 'knockout',
-    groupCount: 1,
-    doubleRoundRobin: false,
-    advancePerGroup: 0,
-    advanceBest: 0,
-    placeUntil: 0,
-  },
-];
+/** A new tournament starts without stages; "Stufe hinzufügen" adds these. */
+export const NEW_GROUP_STAGE: StageDraft = {
+  name: 'Gruppenphase',
+  type: 'groups',
+  groupCount: 2,
+  doubleRoundRobin: false,
+  advancePerGroup: 2,
+  advanceBest: 0,
+  placements: [],
+  placementMode: 'bracket',
+};
+
+export const NEW_KNOCKOUT_STAGE: StageDraft = {
+  name: 'KO-Phase',
+  type: 'knockout',
+  groupCount: 1,
+  doubleRoundRobin: false,
+  advancePerGroup: 0,
+  advanceBest: 0,
+  placements: [],
+  placementMode: 'bracket',
+};
 
 export const clone = <T>(value: T): T => structuredClone(value);
 
@@ -105,7 +107,7 @@ export function emptyDraft(sport: Sport, preset: SportPreset | undefined): Draft
     tiebreakers: clone(preset?.tiebreakers ?? ['diff', 'scored', 'headToHead', 'lots']),
     eventTypes: clone(preset?.eventTypes ?? []).map(withFixedFields),
     timeline: [],
-    stages: clone(DEFAULT_STAGES),
+    stages: [],
   };
 }
 
@@ -146,7 +148,8 @@ export function draftOf(snapshot: AdminSnapshot, clubEvents: ClubEventSummary[])
       doubleRoundRobin: stage.doubleRoundRobin ?? false,
       advancePerGroup: stage.advancePerGroup ?? 2,
       advanceBest: stage.advanceBest ?? 0,
-      placeUntil: stage.placeUntil ?? (stage.thirdPlace ? 4 : 0),
+      placements: stage.placements ?? [],
+      placementMode: stage.placementMode ?? 'bracket',
     })),
   };
 }

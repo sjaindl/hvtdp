@@ -8,6 +8,7 @@ export const FIELD_LABELS: Record<string, string> = {
   name: 'Name',
   slug: 'Adresse',
   fields: 'Felder',
+  stages: 'Turnierstufen',
   date: 'Datum',
   startTime: 'Beginn',
   venue: 'Ort',

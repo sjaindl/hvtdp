@@ -1,6 +1,7 @@
 import {
   CanteenDisplay,
   EventType,
+  PlacementMode,
   Scoring,
   Side,
   Sport,
@@ -149,8 +150,8 @@ export interface StageInput {
   doubleRoundRobin: boolean;
   advancePerGroup: number;
   advanceBest: number;
-  thirdPlace: boolean;
-  placeUntil: number;
+  placements: number[];
+  placementMode: PlacementMode;
 }
 
 export interface TeamInput {

@@ -1,0 +1,73 @@
+# Gruppen → KO: "Weiter" without a stage is refused, then a group stage plus a KO stage from the template
+# "Viertelfinale · alle Plätze", in both placement modes.
+url: http://localhost:4201
+name: Turnier anlegen – Gruppen und KO
+tags:
+  - turnierplaner
+  - wizard
+---
+- runFlow:
+    file: subflows/new-tournament.yaml
+    env:
+      NAME: Gruppen KO
+
+- scrollUntilVisible:
+    element: "\\s*Weiter: Wertung\\s*"
+- tapOn: "\\s*Weiter: Wertung\\s*"
+- scrollUntilVisible:
+    element: "\\s*Lege mindestens eine Turnierstufe an.\\s*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "\\s*Noch keine Turnierstufe\\s*"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "\\s*Gruppenphase\\s*"
+    centerElement: true
+- tapOn: "\\s*Gruppenphase\\s*"
+- assertNotVisible: "\\s*Noch keine Turnierstufe\\s*"
+- scrollUntilVisible:
+    element: "\\s*Stufe hinzufügen\\s*"
+    centerElement: true
+- tapOn: "\\s*Stufe hinzufügen\\s*"
+- scrollUntilVisible:
+    element: "\\s*Zwischenrunde \\(Gruppen\\)\\s*"
+    timeout: 10000
+# The dialog's card (the empty state is gone by now).
+- tapOn: "\\s*KO-Phase\\s*"
+- assertNotVisible:
+    css: "[role=dialog]"
+
+# 2 groups, assumed 8 teams: Viertelfinale.
+- scrollUntilVisible:
+    element: "\\s*Vorlage\\s*"
+- scrollUntilVisible:
+    element: "\\s*Startrunde\\s*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "\\s*Platz 5 und 7 direkt, Verlierer gereiht · .*\\s*"
+    centerElement: true
+- tapOn: "\\s*Platz 5 und 7 direkt, Verlierer gereiht · .*\\s*"
+- scrollUntilVisible:
+    element: "\\s*Wie kommen die Verlierer zu ihren Spielen\\?\\s*"
+- scrollUntilVisible:
+    element: "\\s*Ablauf · 10 KO-Spiele\\s*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "\\s*Mit Platzierungsrunde\\s*"
+    centerElement: true
+- tapOn: "\\s*Mit Platzierungsrunde\\s*"
+- scrollUntilVisible:
+    element: "\\s*Ablauf · 12 KO-Spiele\\s*"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "\\s*Weiter: Wertung\\s*"
+- tapOn: "\\s*Weiter: Wertung\\s*"
+- scrollUntilVisible:
+    element: "\\s*Weiter: Teams\\s*"
+    timeout: 15000
+- tapOn: "\\s*Weiter: Teams\\s*"
+- extendedWaitUntil:
+    visible: "\\s*Teams & Spieler\\s*"
+    timeout: 15000

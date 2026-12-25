@@ -1,0 +1,42 @@
+# Nur Gruppen (Liga): removing the only stage brings the empty state back; a single group stage is saved.
+url: http://localhost:4201
+name: Turnier anlegen – nur Gruppen
+tags:
+  - turnierplaner
+  - wizard
+---
+- runFlow:
+    file: subflows/new-tournament.yaml
+    env:
+      NAME: Liga
+
+- scrollUntilVisible:
+    element: "\\s*Gruppenphase\\s*"
+    centerElement: true
+- tapOn: "\\s*Gruppenphase\\s*"
+- scrollUntilVisible:
+    element: "\\s*Gruppen\\s*"
+    timeout: 10000
+- tapOn:
+    css: "[aria-label='Gruppenphase entfernen']"
+- scrollUntilVisible:
+    element: "\\s*Noch keine Turnierstufe\\s*"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "\\s*Gruppenphase\\s*"
+    centerElement: true
+- tapOn: "\\s*Gruppenphase\\s*"
+- scrollUntilVisible:
+    element: "\\s*Stufe hinzufügen\\s*"
+    timeout: 10000
+- scrollUntilVisible:
+    element: "\\s*Weiter: Wertung\\s*"
+- tapOn: "\\s*Weiter: Wertung\\s*"
+- scrollUntilVisible:
+    element: "\\s*Weiter: Teams\\s*"
+    timeout: 15000
+- tapOn: "\\s*Weiter: Teams\\s*"
+- extendedWaitUntil:
+    visible: "\\s*Teams & Spieler\\s*"
+    timeout: 15000

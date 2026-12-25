@@ -1,0 +1,3 @@
+# Maestro workspace of the Turnierplaner admin (web, Chromium). The subflows/ folder is only run from the flows.
+flows:
+  - "*"

@@ -28,7 +28,7 @@
       />
     }
     @case ('format') {
-      <app-settings-format [draft]="d" [creating]="creating()" />
+      <app-settings-format [draft]="d" [creating]="creating()" [errors]="errors()" />
     }
     @case ('wertung') {
       <app-settings-scoring [draft]="d" [creating]="creating()" />

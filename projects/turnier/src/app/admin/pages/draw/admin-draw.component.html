@@ -42,7 +42,7 @@
                 (ngModelChange)="setGroupCount($event)"
                 [disabled]="store.busy()"
               >
-                @for (n of numbers(1, 8); track n) {
+                @for (n of numbers(1, 16); track n) {
                   <option [ngValue]="n">{{ n }} {{ n === 1 ? 'Gruppe (Liga)' : 'Gruppen' }}</option>
                 }
               </select>

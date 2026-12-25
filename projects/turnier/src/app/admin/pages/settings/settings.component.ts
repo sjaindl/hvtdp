@@ -216,14 +216,29 @@ export class SettingsComponent {
       errors['slug'] = 'Nur Kleinbuchstaben, Ziffern und Bindestriche.';
     if (!draft.fields.some((field) => field.name.trim()))
       errors['fields'] = 'Es braucht mindestens ein Feld.';
+    // A new tournament is created on the first "Weiter", before its stages are set.
+    if (this.step() !== 'basis' && !draft.stages.length)
+      errors['stages'] = 'Lege mindestens eine Turnierstufe an.';
     return errors;
+  }
+
+  /** Opens the step "Format" at its stages (their empty state shows the error). */
+  private showStages() {
+    if (this.step() !== 'format') this.goTo('format');
+    afterNextRender(
+      () => document.getElementById('stages-title')?.scrollIntoView({ block: 'center' }),
+      { injector: this.injector }
+    );
   }
 
   /** Marks the fields, opens the step that holds them and focuses the first one. */
   private showErrors(errors: FieldErrors) {
     this.errors.set(errors);
     const first = Object.keys(errors).find((field) => field in BASIS_FIELD_IDS);
-    if (!first) return;
+    if (!first) {
+      if (errors['stages']) this.showStages();
+      return;
+    }
     if (this.step() !== 'basis') this.goTo('basis');
     afterNextRender(() => document.getElementById(BASIS_FIELD_IDS[first])?.focus(), {
       injector: this.injector,
@@ -311,8 +326,8 @@ export class SettingsComponent {
       doubleRoundRobin: stage.doubleRoundRobin,
       advancePerGroup: stage.advancePerGroup,
       advanceBest: stage.advanceBest,
-      thirdPlace: stage.placeUntil >= 4,
-      placeUntil: stage.placeUntil,
+      placements: stage.type === 'knockout' ? stage.placements : [],
+      placementMode: stage.placementMode,
     };
   }
 

@@ -1,3 +1,4 @@
+import { PlacementMode } from '../../../tournament/tournament.model';
 import { firstKoRound, groupName, roundName } from '../../../tournament/tournament-view';
 
 export interface StageDraft {
@@ -9,8 +10,10 @@ export interface StageDraft {
   doubleRoundRobin: boolean;
   advancePerGroup: number;
   advanceBest: number;
-  /** Last place a KO stage plays out (0 = only the final, 4 = Spiel um Platz 3, 8 = also 5 and 7 …). */
-  placeUntil: number;
+  /** Placement games of a KO stage (3 = Spiel um Platz 3, 5 and 7 = the quarter-final losers …). */
+  placements: number[];
+  /** How the losers of a round reach their games: a placement round of their own, or ranked. */
+  placementMode: PlacementMode;
 }
 
 export interface PlacementOption {
@@ -19,7 +22,12 @@ export interface PlacementOption {
   label: string;
   /** Who plays for it: "Verlierer Viertelfinale", "3. der Gruppen". */
   hint: string;
+  /** Teams of its block: with more than two, the mode decides how they get to the game. */
+  blockTeams: number;
 }
+
+/** Games of one round of a KO stage, e.g. [{ name: 'Halbfinale', count: 2 }, { name: 'Spiel um Platz 5', count: 1 }]. */
+export type KnockoutRound = { name: string; count: number }[];
 
 export interface FormatPreview {
   matches: number;
@@ -40,34 +48,78 @@ const roundRobinMatches = (teams: number, double: boolean) =>
 interface KnockoutGames {
   matches: number;
   options: PlacementOption[];
+  /** The games by round, in play order (the lower places first, as in Strapi). */
+  games: { round: number; place: number; name: string }[];
+}
+
+/** The selected placement games (null = every possible one) and the mode. */
+interface Selection {
+  places: Set<number> | null;
+  mode: PlacementMode;
+}
+
+const selects = (selection: Selection, place: number) =>
+  !selection.places || selection.places.has(place);
+
+/** A block of the places [base, last] is needed when a selected game lies in it. */
+const wantsBlock = (selection: Selection, base: number, last: number) =>
+  !selection.places || [...selection.places].some((place) => place >= base && place < last);
+
+function addGame(result: KnockoutGames, round: number, place: number, name: string) {
+  result.matches++;
+  result.games.push({ round, place, name });
 }
 
 /**
  * One block of places as Strapi's `bracket()` (structure.js) builds it, counting only: the losers of each round
- * play for the places below the winners; blocks whose best place is beyond `until` are left out.
+ * play for the places below the winners ("bracket"), or are ranked and play 1. against 2. … ("ranked"); blocks
+ * without a selected game are left out.
  */
 function placementBlock(
   teams: number,
   base: number,
-  until: number,
+  depth: number,
+  selection: Selection,
   hint: string,
   result: KnockoutGames
 ) {
-  if (teams < 2 || base > until) return;
+  if (teams < 2 || (base > 1 && !wantsBlock(selection, base, base + teams - 1))) return;
+  if (base > 1 && selection.mode === 'ranked' && teams > 2) {
+    for (let i = 0; i + 1 < teams; i += 2) {
+      const place = base + i;
+      result.options.push({ place, label: `Spiel um Platz ${place}`, hint, blockTeams: teams });
+      if (selects(selection, place)) addGame(result, depth, place, `Spiel um Platz ${place}`);
+    }
+    return;
+  }
   let slots = 2 ** Math.ceil(Math.log2(teams));
   let alive = teams;
-  while (slots > 1) {
+  for (let round = 1; slots > 1; round++) {
     const count = slots / 2;
     // Byes: of `count` pairings only `alive - count` are real matches.
     const played = alive - count;
-    result.matches += played;
-    if (count === 1 && base > 1 && played === 1) {
-      result.options.push({ place: base, label: `Spiel um Platz ${base}`, hint });
+    if (base === 1) {
+      for (let i = 0; i < played; i++) addGame(result, depth + round - 1, 1, roundName(count));
+    } else if (count === 1) {
+      if (played === 1) {
+        result.options.push({
+          place: base,
+          label: `Spiel um Platz ${base}`,
+          hint,
+          blockTeams: teams,
+        });
+        if (selects(selection, base))
+          addGame(result, depth + round - 1, base, `Spiel um Platz ${base}`);
+      }
+    } else {
+      const name = `Platzierung ${base}–${base + teams - 1}`;
+      for (let i = 0; i < played; i++) addGame(result, depth + round - 1, base, name);
     }
     placementBlock(
       played,
       base + count,
-      until,
+      depth + round,
+      selection,
       base === 1 ? `Verlierer ${roundName(count)}` : hint,
       result
     );
@@ -111,22 +163,21 @@ function stageShapes(stages: StageDraft[], teams: number): StageShape[] {
 
 /**
  * Matches of a KO stage with its placement games: the main bracket, the blocks of its losers and, after a group
- * stage without "best thirds", one block per rank of the teams that are out (3. der Gruppen, 4. …), each game
- * down to place `until` (Infinity lists every possible game).
+ * stage without "best thirds", one block per rank of the teams that are out (3. der Gruppen, 4. …).
  */
 function knockoutGames(
   entrants: number,
   previous: StageShape | null,
-  until: number
+  selection: Selection
 ): KnockoutGames {
-  const result: KnockoutGames = { matches: 0, options: [] };
-  placementBlock(entrants, 1, Math.max(2, until), '', result);
+  const result: KnockoutGames = { matches: 0, options: [], games: [] };
+  placementBlock(entrants, 1, 1, selection, '', result);
   if (previous?.stage.type === 'groups' && !previous.stage.advanceBest) {
     let base = entrants + 1;
     const largest = Math.max(0, ...previous.sizes);
     for (let rank = (previous.stage.advancePerGroup || 1) + 1; rank <= largest; rank++) {
       const count = previous.sizes.filter((size) => size >= rank).length;
-      placementBlock(count, base, Math.max(2, until), `${rank}. der Gruppen`, result);
+      placementBlock(count, base, 1, selection, `${rank}. der Gruppen`, result);
       base += count;
     }
   }
@@ -134,7 +185,12 @@ function knockoutGames(
   return result;
 }
 
-/** The placement games the KO stage at `index` can play with `teams` teams. */
+const selectionOf = (stage: StageDraft): Selection => ({
+  places: new Set(stage.placements ?? []),
+  mode: stage.placementMode ?? 'bracket',
+});
+
+/** The placement games the KO stage at `index` can play with `teams` teams (the same in both modes). */
 export function placementOptions(
   stages: StageDraft[],
   index: number,
@@ -142,7 +198,219 @@ export function placementOptions(
 ): PlacementOption[] {
   const shapes = stageShapes(stages, teams);
   const entrants = shapes[index]?.teams ?? 0;
-  return entrants < 2 ? [] : knockoutGames(entrants, shapes[index - 1] ?? null, Infinity).options;
+  if (entrants < 2) return [];
+  return knockoutGames(entrants, shapes[index - 1] ?? null, { places: null, mode: 'bracket' })
+    .options;
+}
+
+/** Whether the mode matters: a selected game's block has more than two teams (e.g. the quarter-final losers). */
+export function modeMatters(stages: StageDraft[], index: number, teams: number) {
+  const selected = new Set(stages[index]?.placements ?? []);
+  return placementOptions(stages, index, teams).some(
+    (option) => selected.has(option.place) && option.blockTeams > 2
+  );
+}
+
+/** Teams in the KO stage at `index`. */
+export function knockoutTeams(stages: StageDraft[], index: number, teams: number) {
+  return stageShapes(stages, teams)[index]?.teams ?? 0;
+}
+
+/**
+ * The rounds of the KO stage at `index` with its selected placement games, in play order, plus the number of
+ * matches (for the overview in the format step).
+ */
+export function knockoutRounds(
+  stages: StageDraft[],
+  index: number,
+  teams: number,
+  stage: StageDraft = stages[index]
+): { rounds: KnockoutRound[]; matches: number } {
+  const shapes = stageShapes(stages, teams);
+  const entrants = shapes[index]?.teams ?? 0;
+  if (entrants < 2) return { rounds: [], matches: 0 };
+  const result = knockoutGames(entrants, shapes[index - 1] ?? null, selectionOf(stage));
+  const rounds: KnockoutRound[] = [];
+  const games = [...result.games].sort((a, b) => a.round - b.round || b.place - a.place);
+  for (const game of games) {
+    const round = (rounds[game.round - 1] ??= []);
+    const entry = round.find((other) => other.name === game.name);
+    if (entry) entry.count++;
+    else round.push({ name: game.name, count: 1 });
+  }
+  return { rounds: rounds.filter(Boolean), matches: result.matches };
+}
+
+export interface StartRound {
+  /** Teams in the KO stage. */
+  teams: number;
+  /** "Viertelfinale" */
+  name: string;
+  advancePerGroup: number;
+  advanceBest: number;
+  /** "je Gruppe 2 + 2 beste Dritte" */
+  rule: string;
+}
+
+/** "je Gruppe 2 + 2 beste Dritte", "je Gruppe der Erste" */
+function advanceRule(perGroup: number, best: number) {
+  const base = perGroup === 1 ? 'je Gruppe der Erste' : `je Gruppe ${perGroup}`;
+  if (!best) return base;
+  const place = PLACE_NAMES[perGroup + 1] ?? `${perGroup + 1}.-Platzierter`;
+  const plural = place.endsWith('er') ? `${place.slice(0, -2)}e` : place;
+  return `${base} + ${best === 1 ? `der beste ${plural}` : `${best} beste ${plural}`}`;
+}
+
+/**
+ * Start rounds a KO stage after a group stage can have (Finale … Sechzehntelfinale), each with how many teams of
+ * every group go through and how many of the next rank fill it up. Empty for a KO-only tournament: there the
+ * teams decide the first round.
+ */
+export function startRoundChoices(
+  stages: StageDraft[],
+  index: number,
+  teams: number
+): StartRound[] {
+  const previous = stageShapes(stages, teams)[index - 1];
+  if (!previous || previous.stage.type !== 'groups') return [];
+  const groups = previous.sizes.length;
+  const smallest = Math.min(...previous.sizes);
+  const choices: StartRound[] = [];
+  for (const size of [2, 4, 8, 16, 32]) {
+    const perGroup = Math.floor(size / groups);
+    const best = size - perGroup * groups;
+    const nextRank = previous.sizes.filter((groupSize) => groupSize > perGroup).length;
+    if (perGroup < 1 || perGroup > 4 || perGroup > smallest || best > 8 || best > nextRank)
+      continue;
+    choices.push({
+      teams: size,
+      name: roundName(size / 2),
+      advancePerGroup: perGroup,
+      advanceBest: best,
+      rule: advanceRule(perGroup, best),
+    });
+  }
+  return choices;
+}
+
+/** "je Gruppe 2 + 2 beste Dritte" for the group stage before the KO stage at `index`. */
+export function currentAdvanceRule(stages: StageDraft[], index: number) {
+  const previous = stages[index - 1];
+  if (previous?.type !== 'groups') return null;
+  return advanceRule(previous.advancePerGroup || 1, previous.advanceBest || 0);
+}
+
+export interface KnockoutTemplate {
+  id: string;
+  title: string;
+  /** Teams in the KO stage (its first round). */
+  teams: number;
+  placements: number[];
+  placementMode: PlacementMode;
+  /** What the mode means for this template, if it matters. */
+  hint: string | null;
+}
+
+/** Ready-made KO systems for the format step. */
+export const KO_TEMPLATES: KnockoutTemplate[] = [
+  {
+    id: 'sf-3',
+    title: 'Sechzehntelfinale',
+    teams: 32,
+    placements: [3],
+    placementMode: 'bracket',
+    hint: null,
+  },
+  {
+    id: 'af-3',
+    title: 'Achtelfinale',
+    teams: 16,
+    placements: [3],
+    placementMode: 'bracket',
+    hint: null,
+  },
+  {
+    id: 'vf-3',
+    title: 'Viertelfinale',
+    teams: 8,
+    placements: [3],
+    placementMode: 'bracket',
+    hint: null,
+  },
+  {
+    id: 'vf-357-ranked',
+    title: 'Viertelfinale · alle Plätze',
+    teams: 8,
+    placements: [3, 5, 7],
+    placementMode: 'ranked',
+    hint: 'Platz 5 und 7 direkt, Verlierer gereiht',
+  },
+  {
+    id: 'vf-357-bracket',
+    title: 'Viertelfinale · alle Plätze',
+    teams: 8,
+    placements: [3, 5, 7],
+    placementMode: 'bracket',
+    hint: 'mit Platzierungsrunde 5–8',
+  },
+  {
+    id: 'hf-3',
+    title: 'Halbfinale',
+    teams: 4,
+    placements: [3],
+    placementMode: 'bracket',
+    hint: null,
+  },
+];
+
+/** The KO stage at `index` with a template applied, without changing anything (for its preview). */
+export function withTemplate(
+  stages: StageDraft[],
+  index: number,
+  teams: number,
+  template: KnockoutTemplate
+): StageDraft[] | null {
+  const copy = stages.map((stage) => ({ ...stage, placements: [...(stage.placements ?? [])] }));
+  const previous = copy[index - 1];
+  if (previous?.type === 'groups') {
+    const start = startRoundChoices(stages, index, teams).find(
+      (choice) => choice.teams === template.teams
+    );
+    if (!start) return null;
+    previous.advancePerGroup = start.advancePerGroup;
+    previous.advanceBest = start.advanceBest;
+  } else {
+    // KO only: the teams decide the first round.
+    const size = 2 ** Math.ceil(Math.log2(Math.max(2, teams)));
+    if (size !== template.teams) return null;
+  }
+  copy[index] = {
+    ...copy[index],
+    placements: [...template.placements],
+    placementMode: template.placementMode,
+  };
+  return copy;
+}
+
+/** The template the KO stage at `index` matches, if any (the mode only counts where it matters). */
+export function activeTemplate(stages: StageDraft[], index: number, teams: number) {
+  const stage = stages[index];
+  const entrants = knockoutTeams(stages, index, teams);
+  // Only the games the stage can play (a place left over from another start round doesn't count).
+  const possible = new Set(placementOptions(stages, index, teams).map((option) => option.place));
+  const placements = (stage.placements ?? [])
+    .filter((place) => possible.has(place))
+    .sort((a, b) => a - b)
+    .join();
+  const matters = modeMatters(stages, index, teams);
+  return (
+    KO_TEMPLATES.find(
+      (template) =>
+        template.teams === entrants &&
+        template.placements.join() === placements &&
+        (!matters || template.placementMode === stage.placementMode)
+    ) ?? null
+  );
 }
 
 /**
@@ -276,7 +544,7 @@ export function formatPreview(
       matches += knockoutGames(
         shape.teams,
         shapes[index - 1] ?? null,
-        shape.stage.placeUntil ?? 0
+        selectionOf(shape.stage)
       ).matches;
       knockoutTeams = shape.teams;
       knockoutStart = firstKoRound(shape.teams);

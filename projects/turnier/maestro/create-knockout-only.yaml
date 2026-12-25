@@ -1,0 +1,43 @@
+# KO only: the start round follows from the teams (info, no choice); the template "Viertelfinale" with Spiel um
+# Platz 3 gives 8 KO games.
+url: http://localhost:4201
+name: Turnier anlegen – nur KO
+tags:
+  - turnierplaner
+  - wizard
+---
+- runFlow:
+    file: subflows/new-tournament.yaml
+    env:
+      NAME: KO
+
+- scrollUntilVisible:
+    element: "\\s*KO-Phase\\s*"
+    centerElement: true
+- tapOn: "\\s*KO-Phase\\s*"
+- assertNotVisible: "\\s*Noch keine Turnierstufe\\s*"
+# Nothing follows a KO stage: no button to add one.
+- assertNotVisible: "\\s*(?:KO-Phase hinzufügen|Stufe hinzufügen)\\s*"
+- scrollUntilVisible:
+    element: "\\s*Vorlage\\s*"
+- scrollUntilVisible:
+    element: "\\s*Startrunde\\s*"
+    timeout: 10000
+- tapOn:
+    text: "\\s*Viertelfinale\\s*"
+    childOf:
+      css: "button[role=radio]"
+- scrollUntilVisible:
+    element: "\\s*Ablauf · 8 KO-Spiele\\s*"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "\\s*Weiter: Wertung\\s*"
+- tapOn: "\\s*Weiter: Wertung\\s*"
+- scrollUntilVisible:
+    element: "\\s*Weiter: Teams\\s*"
+    timeout: 15000
+- tapOn: "\\s*Weiter: Teams\\s*"
+- extendedWaitUntil:
+    visible: "\\s*Teams & Spieler\\s*"
+    timeout: 15000

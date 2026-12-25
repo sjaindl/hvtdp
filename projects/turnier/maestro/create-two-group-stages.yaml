@@ -1,0 +1,52 @@
+# Gruppen → Zwischenrunde → KO: after two group stages only KO can follow, added right away without the dialog.
+url: http://localhost:4201
+name: Turnier anlegen – Zwischenrunde und KO
+tags:
+  - turnierplaner
+  - wizard
+---
+- runFlow:
+    file: subflows/new-tournament.yaml
+    env:
+      NAME: Zwischenrunde
+
+- scrollUntilVisible:
+    element: "\\s*Gruppenphase\\s*"
+    centerElement: true
+- tapOn: "\\s*Gruppenphase\\s*"
+- scrollUntilVisible:
+    element: "\\s*Stufe hinzufügen\\s*"
+    centerElement: true
+- tapOn: "\\s*Stufe hinzufügen\\s*"
+- scrollUntilVisible:
+    element: "\\s*Zwischenrunde \\(Gruppen\\)\\s*"
+    centerElement: true
+- tapOn: "\\s*Zwischenrunde \\(Gruppen\\)\\s*"
+- assertNotVisible:
+    css: "[role=dialog]"
+- scrollUntilVisible:
+    element: "\\s*KO-Phase hinzufügen\\s*"
+    centerElement: true
+- tapOn: "\\s*KO-Phase hinzufügen\\s*"
+- assertNotVisible:
+    css: "[role=dialog]"
+- assertNotVisible: "\\s*(?:KO-Phase hinzufügen|Stufe hinzufügen)\\s*"
+- scrollUntilVisible:
+    element:
+      css: "[aria-label='Zwischenrunde entfernen']"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      css: "[aria-label='KO-Phase entfernen']"
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: "\\s*Weiter: Wertung\\s*"
+- tapOn: "\\s*Weiter: Wertung\\s*"
+- scrollUntilVisible:
+    element: "\\s*Weiter: Teams\\s*"
+    timeout: 15000
+- tapOn: "\\s*Weiter: Teams\\s*"
+- extendedWaitUntil:
+    visible: "\\s*Teams & Spieler\\s*"
+    timeout: 15000

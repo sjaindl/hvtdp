@@ -26,8 +26,8 @@ const zwischenrunde: Stage = {
   doubleRoundRobin: false,
   advancePerGroup: 1,
   advanceBest: 0,
-  thirdPlace: false,
-  placeUntil: 0,
+  placements: [],
+  placementMode: 'bracket',
   draw: null,
   groups: [
     group('gC', 'Gruppe C', ['1. Gruppe A', '2. Gruppe B']),
