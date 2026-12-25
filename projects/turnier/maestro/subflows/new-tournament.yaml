@@ -13,11 +13,14 @@ url: http://localhost:4201
 - tapOn:
     css: "#t-name"
 - inputText: Maestro ${NAME} ${output.stamp}
-- scrollUntilVisible:
-    element: "\\s*Weiter: Format\\s*"
-- tapOn: "\\s*Weiter: Format\\s*"
+- runFlow: next-step.yaml
 - extendedWaitUntil:
-    visible: "\\s*Turnierstufen\\s*"
+    visible:
+      css: "[data-testid=settings][data-step=format]"
     timeout: 15000
-- assertVisible: "\\s*Noch keine Turnierstufe\\s*"
-- assertNotVisible: "\\s*Stufe hinzufügen\\s*"
+- runFlow:
+    file: see.yaml
+    env:
+      TARGET: "[data-testid=stages-empty]"
+- assertNotVisible:
+    css: "[data-testid=add-stage]"

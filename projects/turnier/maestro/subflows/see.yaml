@@ -1,0 +1,9 @@
+# Scrolls until the element with the CSS selector TARGET is on screen (fails if it doesn't show up). Part of it is
+# enough: a KO stage card is taller than the screen.
+url: http://localhost:4201
+---
+- scrollUntilVisible:
+    element:
+      css: ${TARGET}
+    visibilityPercentage: 10
+    timeout: 10000

@@ -10,33 +10,32 @@ tags:
     env:
       NAME: Liga
 
-- scrollUntilVisible:
-    element: "\\s*Gruppenphase\\s*"
-    centerElement: true
-- tapOn: "\\s*Gruppenphase\\s*"
-- scrollUntilVisible:
-    element: "\\s*Gruppen\\s*"
-    timeout: 10000
-- tapOn:
-    css: "[aria-label='Gruppenphase entfernen']"
-- scrollUntilVisible:
-    element: "\\s*Noch keine Turnierstufe\\s*"
-    timeout: 10000
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-groups]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-remove-0]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stages-empty]"
+- assertNotVisible:
+    css: "[data-testid=stage-0]"
 
-- scrollUntilVisible:
-    element: "\\s*Gruppenphase\\s*"
-    centerElement: true
-- tapOn: "\\s*Gruppenphase\\s*"
-- scrollUntilVisible:
-    element: "\\s*Stufe hinzufügen\\s*"
-    timeout: 10000
-- scrollUntilVisible:
-    element: "\\s*Weiter: Wertung\\s*"
-- tapOn: "\\s*Weiter: Wertung\\s*"
-- scrollUntilVisible:
-    element: "\\s*Weiter: Teams\\s*"
-    timeout: 15000
-- tapOn: "\\s*Weiter: Teams\\s*"
-- extendedWaitUntil:
-    visible: "\\s*Teams & Spieler\\s*"
-    timeout: 15000
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-groups]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-0][data-type=groups]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=add-stage]"
+
+- runFlow: subflows/finish.yaml

@@ -10,43 +10,33 @@ tags:
     env:
       NAME: Zwischenrunde
 
-- scrollUntilVisible:
-    element: "\\s*Gruppenphase\\s*"
-    centerElement: true
-- tapOn: "\\s*Gruppenphase\\s*"
-- scrollUntilVisible:
-    element: "\\s*Stufe hinzufügen\\s*"
-    centerElement: true
-- tapOn: "\\s*Stufe hinzufügen\\s*"
-- scrollUntilVisible:
-    element: "\\s*Zwischenrunde \\(Gruppen\\)\\s*"
-    centerElement: true
-- tapOn: "\\s*Zwischenrunde \\(Gruppen\\)\\s*"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-groups]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=add-stage]"
+- tapOn:
+    css: "[role=dialog] [data-testid=stage-choice-groups]"
 - assertNotVisible:
     css: "[role=dialog]"
-- scrollUntilVisible:
-    element: "\\s*KO-Phase hinzufügen\\s*"
-    centerElement: true
-- tapOn: "\\s*KO-Phase hinzufügen\\s*"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=add-stage]"
 - assertNotVisible:
     css: "[role=dialog]"
-- assertNotVisible: "\\s*(?:KO-Phase hinzufügen|Stufe hinzufügen)\\s*"
-- scrollUntilVisible:
-    element:
-      css: "[aria-label='Zwischenrunde entfernen']"
-    timeout: 10000
-- scrollUntilVisible:
-    element:
-      css: "[aria-label='KO-Phase entfernen']"
-    timeout: 10000
+- assertNotVisible:
+    css: "[data-testid=add-stage]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-1][data-type=groups]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-2][data-type=knockout]"
 
-- scrollUntilVisible:
-    element: "\\s*Weiter: Wertung\\s*"
-- tapOn: "\\s*Weiter: Wertung\\s*"
-- scrollUntilVisible:
-    element: "\\s*Weiter: Teams\\s*"
-    timeout: 15000
-- tapOn: "\\s*Weiter: Teams\\s*"
-- extendedWaitUntil:
-    visible: "\\s*Teams & Spieler\\s*"
-    timeout: 15000
+- runFlow: subflows/finish.yaml

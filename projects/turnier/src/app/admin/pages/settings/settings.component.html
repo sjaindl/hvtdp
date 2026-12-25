@@ -14,7 +14,11 @@
   </button>
 </app-admin-page-header>
 
-<div class="flex min-w-0 flex-col gap-6 px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8">
+<div
+  class="flex min-w-0 flex-col gap-6 px-safe-4 py-6 sm:px-safe-6 lg:px-8 lg:py-8"
+  data-testid="settings"
+  [attr.data-step]="step()"
+>
   <app-admin-wizard-steps [current]="step()" />
 
   @switch (step()) {
@@ -44,7 +48,13 @@
       <span class="material-icons text-xl" aria-hidden="true">arrow_back</span>
       Zurück
     </button>
-    <button type="button" class="btn-primary" [disabled]="saving()" (click)="next()">
+    <button
+      type="button"
+      class="btn-primary"
+      data-testid="wizard-next"
+      [disabled]="saving()"
+      (click)="next()"
+    >
       <span class="material-icons text-xl" aria-hidden="true">arrow_forward</span>
       {{ nextLabel() }}
     </button>

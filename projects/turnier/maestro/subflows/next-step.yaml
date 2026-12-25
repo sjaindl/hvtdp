@@ -1,0 +1,9 @@
+# Taps "Weiter" of the settings wizard (below the fold, so it scrolls there first).
+url: http://localhost:4201
+---
+- scrollUntilVisible:
+    element:
+      css: "[data-testid=wizard-next]"
+    timeout: 15000
+- tapOn:
+    css: "[data-testid=wizard-next]"

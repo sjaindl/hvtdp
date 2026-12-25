@@ -1,0 +1,13 @@
+# From the step Format: on to Wertung, then to the teams page.
+url: http://localhost:4201
+---
+- runFlow: next-step.yaml
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=settings][data-step=wertung]"
+    timeout: 15000
+- runFlow: next-step.yaml
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=teams-page]"
+    timeout: 15000

@@ -1,5 +1,5 @@
 # KO only: the start round follows from the teams (info, no choice); the template "Viertelfinale" with Spiel um
-# Platz 3 gives 8 KO games.
+# Platz 3 gives 8 KO games. Nothing can follow a KO stage.
 url: http://localhost:4201
 name: Turnier anlegen – nur KO
 tags:
@@ -11,33 +11,31 @@ tags:
     env:
       NAME: KO
 
-- scrollUntilVisible:
-    element: "\\s*KO-Phase\\s*"
-    centerElement: true
-- tapOn: "\\s*KO-Phase\\s*"
-- assertNotVisible: "\\s*Noch keine Turnierstufe\\s*"
-# Nothing follows a KO stage: no button to add one.
-- assertNotVisible: "\\s*(?:KO-Phase hinzufügen|Stufe hinzufügen)\\s*"
-- scrollUntilVisible:
-    element: "\\s*Vorlage\\s*"
-- scrollUntilVisible:
-    element: "\\s*Startrunde\\s*"
-    timeout: 10000
-- tapOn:
-    text: "\\s*Viertelfinale\\s*"
-    childOf:
-      css: "button[role=radio]"
-- scrollUntilVisible:
-    element: "\\s*Ablauf · 8 KO-Spiele\\s*"
-    timeout: 10000
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=stage-choice-knockout]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=stage-0][data-type=knockout]"
+- assertNotVisible:
+    css: "[data-testid=stages-empty]"
+- assertNotVisible:
+    css: "[data-testid=add-stage]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=ko-start-round]"
+- assertNotVisible:
+    css: "[data-testid=ko-start-round] select"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=ko-template-vf-3]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=ko-rounds][data-matches='8']"
 
-- scrollUntilVisible:
-    element: "\\s*Weiter: Wertung\\s*"
-- tapOn: "\\s*Weiter: Wertung\\s*"
-- scrollUntilVisible:
-    element: "\\s*Weiter: Teams\\s*"
-    timeout: 15000
-- tapOn: "\\s*Weiter: Teams\\s*"
-- extendedWaitUntil:
-    visible: "\\s*Teams & Spieler\\s*"
-    timeout: 15000
+- runFlow: subflows/finish.yaml
