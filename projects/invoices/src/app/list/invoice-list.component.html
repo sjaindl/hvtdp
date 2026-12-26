@@ -1,0 +1,89 @@
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">Rechnungen</h1>
+    @if (year(); as year) {
+      <p class="mt-1 text-[15px] text-gray-600">
+        {{ year }}: {{ sums().issued }} verrechnet
+        @if (sums().openCents) {
+          · <span class="font-semibold text-pink-700">{{ sums().open }} offen</span>
+        }
+      </p>
+    }
+  </div>
+  <a routerLink="/neu" class="btn-primary" data-testid="new-invoice">
+    <span class="material-icons text-xl" aria-hidden="true">add</span>
+    Neue Rechnung
+  </a>
+</div>
+
+@if (years().length > 1) {
+  <div class="scroll-fade scrollbar-none -mx-1 mt-5 flex gap-2 overflow-x-auto px-1 py-1">
+    @for (y of years(); track y) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip-active]="y === year()"
+        [attr.aria-pressed]="y === year()"
+        (click)="selectYear(y)"
+      >
+        {{ y }}
+      </button>
+    }
+  </div>
+}
+
+@if (invoices() === null && !failed()) {
+  <p class="mt-8 text-gray-500">Lädt …</p>
+} @else if (failed()) {
+  <app-empty-state class="mt-8" icon="cloud_off" tone="error" title="Keine Verbindung">
+    <button type="button" class="btn-secondary mt-4" (click)="load()">Erneut versuchen</button>
+  </app-empty-state>
+} @else if (!shown().length) {
+  <app-empty-state
+    class="mt-8"
+    icon="receipt_long"
+    title="Noch keine Rechnungen"
+    text="Lege die erste Rechnung an."
+  />
+} @else {
+  <ul class="mt-5 flex flex-col gap-2.5" data-testid="invoice-list">
+    @for (invoice of shown(); track invoice.documentId) {
+      <li>
+        <a
+          [routerLink]="['/', invoice.documentId]"
+          class="card card-interactive flex items-center gap-4 px-4 py-3.5"
+          [attr.data-state]="invoice.state"
+        >
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="flex items-center gap-2">
+              <span class="font-bold tabular-nums text-gray-900">{{
+                invoice.number ?? 'Entwurf'
+              }}</span>
+              @if (invoice.state !== 'draft') {
+                <span
+                  class="badge"
+                  [class.badge-pink]="invoice.state === 'issued'"
+                  [class.badge-neutral]="invoice.state !== 'issued'"
+                  >{{ labels[invoice.state] }}</span
+                >
+              }
+            </span>
+            <span class="truncate text-[15px] text-gray-700">
+              {{ invoice.recipient.name || '–' }}
+              @if (invoice.subject) {
+                · {{ invoice.subject }}
+              }
+            </span>
+            <span class="text-[13px] text-gray-500">{{ formatDate(invoice.date) }}</span>
+          </span>
+          <span
+            class="shrink-0 text-right font-bold tabular-nums text-gray-900"
+            [class.line-through]="invoice.state === 'cancelled'"
+            >{{ money(invoice.total) }}</span
+          >
+          <span class="material-icons text-gray-400" aria-hidden="true">chevron_right</span>
+        </a>
+      </li>
+    }
+  </ul>
+}

@@ -1,0 +1,125 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+
+import { environment } from '@hvtdp/environment';
+import { Invoice, InvoiceDraft, InvoiceSettings, InvoiceState } from './invoice.model';
+
+const PAGE_SIZE = 100;
+
+/** HTTP calls to the invoices Strapi (see the README of hvtdp-strapi-invoices for the endpoints). */
+@Injectable({ providedIn: 'root' })
+export class InvoiceApiService {
+  private http = inject(HttpClient);
+  private base = `${environment.invoicesCmsUrl}/api`;
+
+  /** All invoices with their recipient, newest first (page by page). */
+  async list(): Promise<Invoice[]> {
+    const invoices: Invoice[] = [];
+    for (let page = 1; ; page++) {
+      const response = await firstValueFrom(
+        this.http.get<{ data: Invoice[]; meta: { pagination: { pageCount: number } } }>(
+          `${this.base}/invoices`,
+          {
+            params: {
+              'populate[recipient]': 'true',
+              'sort[0]': 'date:desc',
+              'sort[1]': 'number:desc',
+              'pagination[page]': page,
+              'pagination[pageSize]': PAGE_SIZE,
+            },
+          }
+        )
+      );
+      invoices.push(...response.data);
+      if (page >= response.meta.pagination.pageCount) return invoices;
+    }
+  }
+
+  async get(documentId: string): Promise<Invoice> {
+    const response = await firstValueFrom(
+      this.http.get<{ data: Invoice }>(`${this.base}/invoices/${documentId}`, {
+        params: { 'populate[recipient]': 'true', 'populate[items]': 'true' },
+      })
+    );
+    return response.data;
+  }
+
+  async settings(): Promise<InvoiceSettings> {
+    const response = await firstValueFrom(
+      this.http.get<{ data: InvoiceSettings }>(`${this.base}/invoice-setting`)
+    );
+    return response.data;
+  }
+
+  async create(draft: InvoiceDraft): Promise<Invoice> {
+    const response = await firstValueFrom(
+      this.http.post<{ data: Invoice }>(`${this.base}/invoices`, { data: toData(draft) })
+    );
+    return response.data;
+  }
+
+  async update(documentId: string, draft: InvoiceDraft): Promise<Invoice> {
+    const response = await firstValueFrom(
+      this.http.put<{ data: Invoice }>(`${this.base}/invoices/${documentId}`, {
+        data: toData(draft),
+      })
+    );
+    return response.data;
+  }
+
+  async remove(documentId: string) {
+    await firstValueFrom(this.http.delete(`${this.base}/invoices/${documentId}`));
+  }
+
+  /** Assigns the number, stores the PDF; the invoice can't be changed afterwards. */
+  async issue(documentId: string): Promise<Invoice> {
+    const response = await firstValueFrom(
+      this.http.post<{ data: Invoice }>(`${this.base}/invoices/${documentId}/issue`, {})
+    );
+    return response.data;
+  }
+
+  /** Paid, cancelled or open again (the only changes of an issued invoice). */
+  async setState(documentId: string, state: InvoiceState, paidAt: string | null) {
+    await firstValueFrom(
+      this.http.put(`${this.base}/invoices/${documentId}`, { data: { state, paidAt } })
+    );
+  }
+
+  /** The PDF: rendered on the fly for a draft (`preview`), the stored one of an issued invoice. */
+  pdf(documentId: string, issued: boolean): Promise<Blob> {
+    return firstValueFrom(
+      this.http.get(`${this.base}/invoices/${documentId}/${issued ? 'pdf' : 'preview'}`, {
+        responseType: 'blob',
+      })
+    );
+  }
+}
+
+/** Only the fields the editor owns; the items without their component ids (Strapi replaces the list). */
+function toData(draft: InvoiceDraft) {
+  return {
+    date: draft.date,
+    serviceDate: draft.serviceDate || null,
+    subject: draft.subject,
+    salutation: draft.salutation,
+    intro: draft.intro,
+    paymentTerms: draft.paymentTerms,
+    recipient: {
+      name: draft.recipient.name,
+      addition: draft.recipient.addition || null,
+      street: draft.recipient.street || null,
+      zip: draft.recipient.zip || null,
+      city: draft.recipient.city || null,
+      country: draft.recipient.country || null,
+      email: draft.recipient.email || null,
+    },
+    items: draft.items.map((item) => ({
+      description: item.description,
+      quantity: Number(item.quantity),
+      unit: item.unit || null,
+      unitPrice: Number(item.unitPrice),
+    })),
+  };
+}
