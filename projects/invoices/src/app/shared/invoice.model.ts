@@ -23,6 +23,11 @@ export interface InvoiceDraft {
   /** "2026-12-26" */
   date: string;
   serviceDate: string | null;
+  /**
+   * Booked to the previous year (e.g. written in January for the year before): the number carries that year and the
+   * list counts the invoice to it. null: the year of `date`.
+   */
+  fiscalYear?: number | null;
   subject: string;
   salutation: string;
   intro: string;
@@ -79,6 +84,17 @@ export interface InvoiceSettings {
   salutation: string | null;
   intro: string | null;
   paymentTerms: string | null;
+}
+
+/** The year an invoice counts to in the list: its fiscal year, else the year of its date. */
+export function invoiceYear(invoice: Pick<InvoiceDraft, 'date' | 'fiscalYear'>) {
+  return invoice.fiscalYear ?? Number(invoice.date.slice(0, 4));
+}
+
+/** The fiscal year to save: only the year before the date's differs from the default (null). */
+export function fiscalYearOf(invoice: Pick<InvoiceDraft, 'date' | 'fiscalYear'>) {
+  const year = Number(invoice.date.slice(0, 4));
+  return invoice.fiscalYear === year - 1 ? invoice.fiscalYear : null;
 }
 
 export const STATE_LABELS: Record<InvoiceState, string> = {

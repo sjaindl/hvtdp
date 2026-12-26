@@ -21,6 +21,7 @@ import {
   InvoiceState,
   Recipient,
   STATE_LABELS,
+  fiscalYearOf,
 } from '../shared/invoice.model';
 import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from '../shared/money';
 
@@ -69,6 +70,12 @@ export class InvoiceEditorComponent implements OnInit {
 
   readonly state = computed<InvoiceState>(() => this.invoice()?.state ?? 'draft');
   readonly readonly = computed(() => this.state() !== 'draft');
+  /** The years an invoice of `date` can count to: its own, or the year before. */
+  readonly fiscalYears = (date: string) => {
+    const year = Number(date.slice(0, 4));
+    return year ? [year, year - 1] : [];
+  };
+  readonly fiscalYearOf = fiscalYearOf;
   readonly title = computed(() => {
     const invoice = this.invoice();
     if (!invoice) return 'Neue Rechnung';
@@ -87,7 +94,11 @@ export class InvoiceEditorComponent implements OnInit {
       if (documentId) {
         const invoice = await this.api.get(documentId);
         this.invoice.set(invoice);
-        this.draft.set({ ...draftOf(invoice, invoice.date), serviceDate: invoice.serviceDate });
+        this.draft.set({
+          ...draftOf(invoice, invoice.date),
+          serviceDate: invoice.serviceDate,
+          fiscalYear: invoice.fiscalYear ?? null,
+        });
       } else {
         const source = this.von();
         this.draft.set(

@@ -124,6 +124,26 @@
               [(ngModel)]="draft.serviceDate"
             />
           </div>
+          <div>
+            <label class="form-label" for="fiscal-year"
+              >Buchungsjahr
+              <span class="font-normal text-gray-500">(Nummer und Jahresliste)</span></label
+            >
+            <select
+              id="fiscal-year"
+              class="form-select"
+              name="fiscal-year"
+              data-testid="fiscal-year"
+              [ngModel]="fiscalYearOf(draft)"
+              (ngModelChange)="draft.fiscalYear = $event"
+            >
+              @for (year of fiscalYears(draft.date); track year; let first = $first) {
+                <option [ngValue]="first ? null : year">
+                  {{ year }}{{ first ? '' : ' (Vorjahr)' }}
+                </option>
+              }
+            </select>
+          </div>
           <div class="sm:col-span-2">
             <label class="form-label" for="subject">Betreff</label>
             <input

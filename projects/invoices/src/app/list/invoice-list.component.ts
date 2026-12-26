@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
-import { Invoice, STATE_LABELS } from '../shared/invoice.model';
+import { Invoice, STATE_LABELS, invoiceYear } from '../shared/invoice.model';
 import { formatDate, formatMoney, toCents } from '../shared/money';
 
 /** Invoices of one year (chips, newest first) with the sums of the year; drafts first. */
@@ -23,7 +23,7 @@ export class InvoiceListComponent {
   private chosenYear = signal<string | null>(null);
 
   readonly years = computed(() =>
-    [...new Set((this.invoices() ?? []).map((invoice) => invoice.date.slice(0, 4)))]
+    [...new Set((this.invoices() ?? []).map((invoice) => String(invoiceYear(invoice))))]
       .sort()
       .reverse()
   );
@@ -31,8 +31,8 @@ export class InvoiceListComponent {
 
   readonly shown = computed(() => {
     const year = this.year();
-    const invoices = (this.invoices() ?? []).filter((invoice) =>
-      invoice.date.startsWith(year ?? '')
+    const invoices = (this.invoices() ?? []).filter(
+      (invoice) => String(invoiceYear(invoice)) === year
     );
     return [
       ...invoices.filter((invoice) => invoice.state === 'draft'),

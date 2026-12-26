@@ -10,6 +10,7 @@ import {
   InvoiceDraft,
   InvoiceSettings,
   InvoiceState,
+  fiscalYearOf,
 } from './invoice.model';
 
 const PAGE_SIZE = 100;
@@ -140,6 +141,7 @@ function toData(draft: InvoiceDraft) {
   return {
     date: draft.date,
     serviceDate: draft.serviceDate || null,
+    fiscalYear: fiscalYearOf(draft),
     subject: draft.subject,
     salutation: draft.salutation,
     intro: draft.intro,
