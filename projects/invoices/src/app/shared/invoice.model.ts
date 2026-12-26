@@ -39,6 +39,38 @@ export interface Invoice extends InvoiceDraft {
   total: number | null;
   issuedAt: string | null;
   paidAt: string | null;
+  /** `import`: an earlier invoice brought in with its original document (see the import page). */
+  source?: 'app' | 'import' | null;
+  /** File name of the imported document. */
+  sourceName?: string | null;
+}
+
+/** An imported invoice is issued, paid or cancelled right away. */
+export type ImportState = Exclude<InvoiceState, 'draft'>;
+
+/** What the import read from a document and the review page edits. */
+export interface ImportInvoice extends InvoiceDraft {
+  number: string;
+  /** The number printed on the document, when it was taken and `number` is a suggestion. */
+  printedNumber?: string;
+  state: ImportState;
+  paidAt: string | null;
+}
+
+/** Answer of `POST /api/invoices/import/parse` for one uploaded file. */
+export interface ImportResult {
+  /** SHA-256 of the upload; the import refers to the kept PDF by it. */
+  hash: string;
+  name: string;
+  /** null when the document has no readable text. */
+  invoice: Omit<ImportInvoice, 'state' | 'paidAt'> | null;
+  /** The total printed on the document. */
+  total: number | null;
+  /** Keep the file from being imported until they are fixed in the review. */
+  errors: string[];
+  warnings: string[];
+  /** An invoice imported from the same file earlier. */
+  duplicate: { documentId: string; number: string } | null;
 }
 
 /** Defaults for new invoices (single type `invoice-setting`). */

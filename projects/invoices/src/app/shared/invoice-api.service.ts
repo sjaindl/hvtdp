@@ -3,7 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '@hvtdp/environment';
-import { Invoice, InvoiceDraft, InvoiceSettings, InvoiceState } from './invoice.model';
+import {
+  ImportInvoice,
+  ImportResult,
+  Invoice,
+  InvoiceDraft,
+  InvoiceSettings,
+  InvoiceState,
+} from './invoice.model';
 
 const PAGE_SIZE = 100;
 
@@ -85,6 +92,37 @@ export class InvoiceApiService {
     await firstValueFrom(
       this.http.put(`${this.base}/invoices/${documentId}`, { data: { state, paidAt } })
     );
+  }
+
+  /** Reads one document for the import (Strapi keeps its PDF for a day). */
+  async parseImport(file: File): Promise<ImportResult> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    const response = await firstValueFrom(
+      this.http.post<{ data: ImportResult }>(`${this.base}/invoices/import/parse`, form)
+    );
+    return response.data;
+  }
+
+  /** The PDF of a document read for the import (Word files as converted by Strapi). */
+  importPdf(hash: string): Promise<Blob> {
+    return firstValueFrom(
+      this.http.get(`${this.base}/invoices/import/${hash}`, { responseType: 'blob' })
+    );
+  }
+
+  /** Creates the reviewed invoice; its stored PDF is the imported document. */
+  async importInvoice(hash: string, name: string, invoice: ImportInvoice): Promise<Invoice> {
+    const data = {
+      ...toData(invoice),
+      number: invoice.number.trim(),
+      state: invoice.state,
+      paidAt: invoice.state === 'paid' ? invoice.paidAt || invoice.date : null,
+    };
+    const response = await firstValueFrom(
+      this.http.post<{ data: Invoice }>(`${this.base}/invoices/import`, { hash, name, data })
+    );
+    return response.data;
   }
 
   /** The PDF: rendered on the fly for a draft (`preview`), the stored one of an issued invoice. */

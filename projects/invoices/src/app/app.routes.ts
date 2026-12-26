@@ -28,6 +28,12 @@ export const routes: Routes = [
         title: 'Neue Rechnung · Rechnungen',
       },
       {
+        path: 'import',
+        loadComponent: () =>
+          import('./import/invoice-import.component').then((m) => m.InvoiceImportComponent),
+        title: 'Importieren · Rechnungen',
+      },
+      {
         path: ':documentId',
         loadComponent: () =>
           import('./editor/invoice-editor.component').then((m) => m.InvoiceEditorComponent),

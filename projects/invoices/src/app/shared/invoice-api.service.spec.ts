@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { environment } from '@hvtdp/environment';
 import { provideTestDependencies } from '@hvtdp/testing';
 import { InvoiceApiService } from './invoice-api.service';
-import { InvoiceDraft } from './invoice.model';
+import { ImportInvoice, InvoiceDraft } from './invoice.model';
 
 const BASE = `${environment.invoicesCmsUrl}/api`;
 
@@ -66,5 +66,58 @@ describe('InvoiceApiService', () => {
     const stored = api.pdf('doc-1', true);
     http.expectOne(`${BASE}/invoices/doc-1/pdf`).flush(new Blob(['%PDF']));
     await stored;
+  });
+
+  it('uploads one file for reading and fetches its PDF', async () => {
+    const file = new File(['%PDF'], '2024_12_01_01.pdf', { type: 'application/pdf' });
+    const parse = api.parseImport(file);
+    const request = http.expectOne(`${BASE}/invoices/import/parse`);
+    expect(request.request.method).toBe('POST');
+    const body = request.request.body as FormData;
+    expect((body.get('file') as File).name).toBe('2024_12_01_01.pdf');
+    request.flush({ data: { hash: 'abc', name: file.name, errors: [], warnings: [] } });
+    expect((await parse).hash).toBe('abc');
+
+    const pdf = api.importPdf('abc');
+    http.expectOne(`${BASE}/invoices/import/abc`).flush(new Blob(['%PDF']));
+    await pdf;
+  });
+
+  it('imports the reviewed invoice with number, state and payment date', async () => {
+    const invoice = {
+      number: ' 2024120101 ',
+      date: '2024-12-01',
+      serviceDate: null,
+      subject: 'Sponsoring',
+      salutation: '',
+      intro: '',
+      paymentTerms: '',
+      recipient: { name: 'Muster GmbH' },
+      items: [{ description: 'Sponsoring', quantity: 1, unitPrice: 150 }],
+      state: 'paid',
+      paidAt: '',
+    } as ImportInvoice;
+    const done = api.importInvoice('abc', '2024_12_01_01.pdf', invoice);
+    const request = http.expectOne(`${BASE}/invoices/import`);
+    expect(request.request.body.hash).toBe('abc');
+    expect(request.request.body.name).toBe('2024_12_01_01.pdf');
+    expect(request.request.body.data).toMatchObject({
+      number: '2024120101',
+      state: 'paid',
+      paidAt: '2024-12-01',
+      recipient: { name: 'Muster GmbH', street: null },
+    });
+    request.flush({ data: { documentId: 'doc-9' } });
+    expect((await done).documentId).toBe('doc-9');
+
+    const open = api.importInvoice('def', 'x.pdf', {
+      ...invoice,
+      state: 'issued',
+      paidAt: '2024-12-05',
+    });
+    const second = http.expectOne(`${BASE}/invoices/import`);
+    expect(second.request.body.data.paidAt).toBeNull();
+    second.flush({ data: { documentId: 'doc-10' } });
+    await open;
   });
 });

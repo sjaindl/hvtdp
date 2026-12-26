@@ -21,6 +21,11 @@
     @if (invoice.paidAt) {
       <span class="text-sm text-gray-500">bezahlt am {{ formatDate(invoice.paidAt) }}</span>
     }
+    @if (invoice.source === 'import') {
+      <span class="text-sm text-gray-500" data-testid="imported-from"
+        >importiert{{ invoice.sourceName ? ' aus ' + invoice.sourceName : '' }}</span
+      >
+    }
   }
 </div>
 
