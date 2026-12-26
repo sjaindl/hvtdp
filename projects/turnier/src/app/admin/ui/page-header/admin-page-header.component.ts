@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { ThemeToggleComponent } from '../../../ui/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@hvtdp/ui/theme-toggle/theme-toggle.component';
 
 /**
  * Title bar of an admin page: context line ("Admin", tournament name) and title, actions projected on the right,

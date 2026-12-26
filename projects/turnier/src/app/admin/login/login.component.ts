@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { ThemeToggleComponent } from '../../ui/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@hvtdp/ui/theme-toggle/theme-toggle.component';
 import { publicUrl } from '../admin-host';
 import { AdminAuthService, LoginError } from '../auth/admin-auth.service';
 
