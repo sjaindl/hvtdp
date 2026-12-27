@@ -2,11 +2,12 @@ import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   computed,
+  effect,
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -24,6 +25,7 @@ import {
   fiscalYearOf,
 } from '../shared/invoice.model';
 import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from '../shared/money';
+import { openInTab } from '../shared/open-in-tab';
 
 const emptyItem = (): InvoiceItem => ({ description: '', quantity: 1, unit: null, unitPrice: 0 });
 
@@ -50,7 +52,7 @@ const draftOf = (invoice: Invoice, date = today()): InvoiceDraft => ({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink],
 })
-export class InvoiceEditorComponent implements OnInit {
+export class InvoiceEditorComponent {
   private api = inject(InvoiceApiService);
   private router = inject(Router);
   private toast = inject(ToastService);
@@ -88,11 +90,27 @@ export class InvoiceEditorComponent implements OnInit {
   readonly itemCents = itemCents;
   readonly totalCents = totalCents;
 
-  async ngOnInit() {
-    try {
+  /** Counts the loads, so a slower earlier one doesn't overwrite the current invoice. */
+  private loads = 0;
+
+  constructor() {
+    // The router reuses this component between URLs of the same route (e.g. Back from /B to /A): load again.
+    effect(() => {
       const documentId = this.documentId();
+      const von = this.von();
+      untracked(() => void this.load(documentId, von));
+    });
+  }
+
+  private async load(documentId: string | undefined, von: string | undefined) {
+    const load = ++this.loads;
+    this.invoice.set(null);
+    this.draft.set(null);
+    this.error.set(null);
+    try {
       if (documentId) {
         const invoice = await this.api.get(documentId);
+        if (load !== this.loads) return;
         this.invoice.set(invoice);
         this.draft.set({
           ...draftOf(invoice, invoice.date),
@@ -100,15 +118,15 @@ export class InvoiceEditorComponent implements OnInit {
           fiscalYear: invoice.fiscalYear ?? null,
         });
       } else {
-        const source = this.von();
-        this.draft.set(
-          source
-            ? draftOf(await this.api.get(source))
-            : this.fromSettings(await this.api.settings())
-        );
+        const draft = von
+          ? draftOf(await this.api.get(von))
+          : this.fromSettings(await this.api.settings());
+        if (load !== this.loads) return;
+        this.draft.set(draft);
       }
       if (!this.readonly()) void this.loadRecipients();
     } catch (error) {
+      if (load !== this.loads) return;
       this.error.set('Die Rechnung konnte nicht geladen werden.');
       this.toast.showError('Die Rechnung konnte nicht geladen werden.', error);
     }
@@ -130,16 +148,7 @@ export class InvoiceEditorComponent implements OnInit {
 
   private async loadRecipients() {
     try {
-      const seen = new Set<string>();
-      const recipients: Recipient[] = [];
-      for (const invoice of await this.api.list()) {
-        const name = invoice.recipient?.name?.trim();
-        if (name && !seen.has(name)) {
-          seen.add(name);
-          recipients.push(invoice.recipient);
-        }
-      }
-      this.recipients.set(recipients);
+      this.recipients.set(await this.api.recipients());
     } catch {
       // Suggestions only.
     }
@@ -180,6 +189,18 @@ export class InvoiceEditorComponent implements OnInit {
 
   /** Saves the draft (creates it on `/neu`); returns its documentId, or null when it couldn't be saved. */
   async save(showToast = true): Promise<string | null> {
+    const created = !this.invoice();
+    const documentId = await this.persist();
+    // `/neu` → `/:documentId` is another route: the router replaces this component, which then loads the invoice.
+    if (documentId && created) {
+      await this.router.navigate(['/', documentId], { replaceUrl: true });
+    }
+    if (documentId && showToast) this.toast.show('Gespeichert');
+    return documentId;
+  }
+
+  /** Saves the draft without leaving `/neu`; returns its documentId, or null when it couldn't be saved. */
+  private async persist(): Promise<string | null> {
     const draft = this.draft();
     if (!draft || this.readonly()) return null;
     const problem = this.problem(draft);
@@ -194,10 +215,6 @@ export class InvoiceEditorComponent implements OnInit {
         ? await this.api.update(current.documentId, draft)
         : await this.api.create(draft);
       this.invoice.set({ ...saved, recipient: draft.recipient, items: draft.items });
-      if (!current) {
-        await this.router.navigate(['/', saved.documentId], { replaceUrl: true });
-      }
-      if (showToast) this.toast.show('Gespeichert');
       return saved.documentId;
     } catch (error) {
       this.toast.showError('Speichern fehlgeschlagen.', error);
@@ -209,21 +226,15 @@ export class InvoiceEditorComponent implements OnInit {
 
   /** Opens the PDF in a new tab: the preview of the (saved) draft, or the stored PDF. */
   async openPdf() {
-    // Opened before the first await, otherwise the browser blocks the popup.
-    const tab = this.document.defaultView?.open('', '_blank');
-    const documentId = this.readonly() ? this.invoice()?.documentId : await this.save(false);
-    if (!documentId) {
-      tab?.close();
-      return;
-    }
-    this.busy.set(true);
     try {
-      const url = URL.createObjectURL(await this.api.pdf(documentId, this.readonly()));
-      if (tab) tab.location.href = url;
-      else this.document.defaultView?.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      await openInTab(this.document.defaultView, async () => {
+        const issued = this.readonly();
+        const documentId = issued ? this.invoice()?.documentId : await this.save(false);
+        if (!documentId) return null;
+        this.busy.set(true);
+        return this.api.pdf(documentId, issued);
+      });
     } catch (error) {
-      tab?.close();
       this.toast.showError('PDF konnte nicht erstellt werden.', error);
     } finally {
       this.busy.set(false);
@@ -259,7 +270,9 @@ export class InvoiceEditorComponent implements OnInit {
     ) {
       return;
     }
-    const documentId = await this.save(false);
+    // Saved and issued before leaving `/neu`: this component would be replaced by the navigation.
+    const created = !this.invoice();
+    const documentId = await this.persist();
     if (!documentId) return;
     this.busy.set(true);
     try {
@@ -271,6 +284,8 @@ export class InvoiceEditorComponent implements OnInit {
     } finally {
       this.busy.set(false);
     }
+    // The new component loads the invoice as it is now: issued, or still the saved draft.
+    if (created) await this.router.navigate(['/', documentId], { replaceUrl: true });
   }
 
   async setState(state: InvoiceState) {

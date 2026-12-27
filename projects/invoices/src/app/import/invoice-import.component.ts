@@ -7,6 +7,7 @@ import { ErrorUtil } from '@hvtdp/shared/utils/error.util';
 import { InvoiceApiService } from '../shared/invoice-api.service';
 import { ImportInvoice, ImportResult, InvoiceItem } from '../shared/invoice.model';
 import { formatDate, formatMoney, itemCents, toCents, totalCents } from '../shared/money';
+import { openInTab } from '../shared/open-in-tab';
 import { FileGroup, groupFiles, problems, uniqueNumbers } from './import-files';
 
 type RowStatus = 'waiting' | 'reading' | 'ready' | 'importing' | 'imported' | 'failed';
@@ -156,21 +157,13 @@ export class InvoiceImportComponent {
 
   /** Shows the document: the local file for a PDF, Strapi's conversion for a Word file. */
   async view(row: ImportRow) {
-    // Opened before the first await, otherwise the browser blocks the popup.
-    const tab = this.document.defaultView?.open('', '_blank');
     try {
-      const blob =
+      await openInTab(this.document.defaultView, async () =>
         /\.pdf$/i.test(row.file.name) || !row.result
           ? row.file
-          : await this.api.importPdf(row.result.hash);
-      const url = URL.createObjectURL(
-        blob.type ? blob : new Blob([blob], { type: 'application/pdf' })
+          : this.api.importPdf(row.result.hash)
       );
-      if (tab) tab.location.href = url;
-      else this.document.defaultView?.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {
-      tab?.close();
       row.message = ErrorUtil.message(error);
       this.refresh();
     }
@@ -229,27 +222,30 @@ export class InvoiceImportComponent {
   private async read(row: ImportRow) {
     row.status = 'reading';
     this.refresh();
-    for (const file of [row.file, ...row.alternatives]) {
+    const files = [row.file, ...row.alternatives];
+    // Files that couldn't be read; the row keeps showing the file its result belongs to.
+    const failed: { file: File; message: string }[] = [];
+    for (const file of files) {
       try {
         const result = await this.api.parseImport(file);
         row.file = file;
         row.result = result;
         // A PDF without text layer: its Word twin, if there is one, has the content.
-        if (
-          result.errors.some((error) => NO_TEXT.test(error)) &&
-          file !== row.alternatives.at(-1)
-        ) {
+        if (result.errors.some((error) => NO_TEXT.test(error)) && file !== files.at(-1)) {
           continue;
         }
         break;
       } catch (error) {
-        row.file = file;
-        row.message = ErrorUtil.message(error);
+        failed.push({ file, message: ErrorUtil.message(error) });
       }
     }
+    const failures = failed.map(({ file, message }) =>
+      files.length > 1 ? `${file.name}: ${message}` : message
+    );
     const result = row.result;
     if (!result) {
       row.status = 'failed';
+      row.message = failures.join(' · ');
       row.expanded = true;
       this.refresh();
       return;
@@ -265,17 +261,26 @@ export class InvoiceImportComponent {
         }
       : null;
     // Missing fields are checked live (`problems`), so they disappear once filled in; the notes are the warnings.
-    row.notes = [...result.warnings];
+    row.notes = [...result.warnings, ...failures.map((failure) => `Nicht lesbar: ${failure}`)];
     row.status = 'ready';
     row.selected = !result.duplicate && !problems(row.invoice).length;
     row.expanded = !row.selected;
     this.refresh();
   }
 
-  /** Two files of the batch with the same printed number: the later one gets the next free number. */
+  /**
+   * Two files of the batch with the same printed number: the later one gets the next free number. Numbers imported
+   * before in this session are taken as well.
+   */
   private applyUniqueNumbers() {
     const pending = this.rows().filter((row) => row.status === 'ready' && row.invoice);
-    const changed = uniqueNumbers(pending.map((row) => row.invoice!));
+    const imported = this.rows()
+      .filter((row) => row.status === 'imported' && row.invoice)
+      .map((row) => row.invoice!.number);
+    const changed = uniqueNumbers(
+      pending.map((row) => row.invoice!),
+      imported
+    );
     for (const row of pending) {
       const printed = changed.get(row.invoice!);
       if (!printed) continue;

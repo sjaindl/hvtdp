@@ -2,7 +2,8 @@ import { ImportInvoice } from '../shared/invoice.model';
 
 /** Files the import reads: PDF and Word, also without extension (Strapi tells the format by the content). */
 const SUPPORTED = /\.(pdf|docx?)$/i;
-const HAS_EXTENSION = /\.[a-z0-9]{1,5}$/i;
+/** A dotted suffix with a letter: "Rechnung 2022.03" has no extension, it is part of the name. */
+const HAS_EXTENSION = /\.(?=[a-z0-9]*[a-z])[a-z0-9]{1,5}$/i;
 
 /** One invoice of a batch: the file to read first and its twins (same name, other format) to fall back on. */
 export interface FileGroup {
@@ -59,10 +60,14 @@ export function freeNumber(number: string, taken: Iterable<string>) {
 
 /**
  * Numbers must be unique, also within one batch (the archive has invoices with the same printed number): a later
- * invoice with a number already used in the batch gets the next free one. Returns the changed numbers.
+ * invoice with a number already used in the batch, or in `taken` (e.g. imported before), gets the next free one.
+ * Returns the changed numbers.
  */
-export function uniqueNumbers(invoices: ImportInvoice[]): Map<ImportInvoice, string> {
-  const used = new Set<string>();
+export function uniqueNumbers(
+  invoices: ImportInvoice[],
+  taken: Iterable<string> = []
+): Map<ImportInvoice, string> {
+  const used = new Set([...taken].map((number) => number.trim()));
   const changed = new Map<ImportInvoice, string>();
   for (const invoice of invoices) {
     const number = invoice.number.trim();
@@ -71,7 +76,7 @@ export function uniqueNumbers(invoices: ImportInvoice[]): Map<ImportInvoice, str
       invoice.number = freeNumber(number, used);
       changed.set(invoice, number);
     }
-    used.add(invoice.number);
+    used.add(invoice.number.trim());
   }
   return changed;
 }
@@ -83,6 +88,8 @@ export function problems(invoice: ImportInvoice | null): string[] {
   if (!invoice.number?.trim()) list.push('Rechnungsnummer fehlt.');
   if (!invoice.date) list.push('Rechnungsdatum fehlt.');
   if (!invoice.recipient.name?.trim()) list.push('Empfänger fehlt.');
-  if (!invoice.items.some((item) => item.description?.trim())) list.push('Positionen fehlen.');
+  if (!invoice.items.length) list.push('Positionen fehlen.');
+  else if (invoice.items.some((item) => !item.description?.trim()))
+    list.push('Jede Position braucht eine Beschreibung.');
   return list;
 }

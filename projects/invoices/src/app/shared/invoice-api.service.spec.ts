@@ -35,6 +35,30 @@ describe('InvoiceApiService', () => {
     expect((await list).map((invoice) => invoice.documentId)).toEqual(['a', 'b']);
   });
 
+  it('loads the recipients once, latest first, until an invoice is written', async () => {
+    const recipients = api.recipients();
+    const request = http.expectOne((r) => r.url === `${BASE}/invoices`);
+    expect(request.request.params.get('fields[0]')).toBe('date');
+    request.flush({
+      data: [
+        { documentId: 'a', recipient: { name: 'Muster GmbH', city: 'Graz' } },
+        { documentId: 'b', recipient: { name: 'Muster GmbH ', city: 'Wien' } },
+        { documentId: 'c', recipient: { name: 'Verein' } },
+      ],
+      meta: { pagination: { pageCount: 1 } },
+    });
+    expect((await recipients).map((r) => r.city ?? r.name)).toEqual(['Graz', 'Verein']);
+    expect(await api.recipients()).toBe(await recipients);
+
+    const removed = api.remove('a');
+    http.expectOne(`${BASE}/invoices/a`).flush(null);
+    await removed;
+    void api.recipients();
+    http
+      .expectOne((r) => r.url === `${BASE}/invoices`)
+      .flush({ data: [], meta: { pagination: { pageCount: 1 } } });
+  });
+
   it('sends only the editor fields, items without ids and as numbers', async () => {
     const draft = {
       date: '2026-12-26',

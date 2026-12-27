@@ -10,6 +10,7 @@ import {
   InvoiceDraft,
   InvoiceSettings,
   InvoiceState,
+  Recipient,
   fiscalYearOf,
 } from './invoice.model';
 
@@ -21,8 +22,34 @@ export class InvoiceApiService {
   private http = inject(HttpClient);
   private base = `${environment.invoicesCmsUrl}/api`;
 
+  /** The earlier recipients, cached until an invoice is written. */
+  private recipientsCache: Promise<Recipient[]> | null = null;
+
   /** All invoices with their recipient, newest first (page by page). */
-  async list(): Promise<Invoice[]> {
+  list(): Promise<Invoice[]> {
+    return this.pages();
+  }
+
+  /** Earlier recipients by name, latest first (for the editor's suggestions; only the recipients are loaded). */
+  recipients(): Promise<Recipient[]> {
+    this.recipientsCache ??= this.pages({ 'fields[0]': 'date' }).then(
+      (invoices) => {
+        const byName = new Map<string, Recipient>();
+        for (const invoice of invoices) {
+          const name = invoice.recipient?.name?.trim();
+          if (name && !byName.has(name)) byName.set(name, invoice.recipient);
+        }
+        return [...byName.values()];
+      },
+      (error) => {
+        this.recipientsCache = null;
+        throw error;
+      }
+    );
+    return this.recipientsCache;
+  }
+
+  private async pages(params: Record<string, string> = {}): Promise<Invoice[]> {
     const invoices: Invoice[] = [];
     for (let page = 1; ; page++) {
       const response = await firstValueFrom(
@@ -30,6 +57,7 @@ export class InvoiceApiService {
           `${this.base}/invoices`,
           {
             params: {
+              ...params,
               'populate[recipient]': 'true',
               'sort[0]': 'date:desc',
               'sort[1]': 'number:desc',
@@ -64,6 +92,7 @@ export class InvoiceApiService {
     const response = await firstValueFrom(
       this.http.post<{ data: Invoice }>(`${this.base}/invoices`, { data: toData(draft) })
     );
+    this.recipientsCache = null;
     return response.data;
   }
 
@@ -73,11 +102,13 @@ export class InvoiceApiService {
         data: toData(draft),
       })
     );
+    this.recipientsCache = null;
     return response.data;
   }
 
   async remove(documentId: string) {
     await firstValueFrom(this.http.delete(`${this.base}/invoices/${documentId}`));
+    this.recipientsCache = null;
   }
 
   /** Assigns the number, stores the PDF; the invoice can't be changed afterwards. */
@@ -123,6 +154,7 @@ export class InvoiceApiService {
     const response = await firstValueFrom(
       this.http.post<{ data: Invoice }>(`${this.base}/invoices/import`, { hash, name, data })
     );
+    this.recipientsCache = null;
     return response.data;
   }
 

@@ -27,12 +27,15 @@ describe('import files', () => {
       file('2025_04_11_01.pages'),
       file('.DS_Store'),
       file('2024_01_01_01.PDF'),
+      file('Rechnung 2022.03'),
+      file('Rechnung 2022.03.docx'),
     ]);
     expect(groups.map((group) => [group.file.name, group.alternatives.map((f) => f.name)])).toEqual(
       [
         ['2024_01_01_01.PDF', []],
         ['2026_10_19_01.pdf', ['2026_10_19_01.docx']],
         ['2026_10_19_02', []],
+        ['Rechnung 2022.03', ['Rechnung 2022.03.docx']],
       ]
     );
     expect(skipped.map((f) => f.name)).toEqual([
@@ -65,6 +68,17 @@ describe('import files', () => {
     expect([...changed.values()]).toEqual(['2022020001', '2022020001']);
   });
 
+  it('compares numbers without surrounding spaces and keeps numbers taken before', () => {
+    const [first, second] = [invoice('2022020001 '), invoice('2022020001')];
+    uniqueNumbers([first, second]);
+    expect(second.number).toBe('2022020002');
+
+    const later = invoice('2023010001');
+    const changed = uniqueNumbers([later], ['2023010001']);
+    expect(later.number).toBe('2023010002');
+    expect(changed.get(later)).toBe('2023010001');
+  });
+
   it('lists what keeps an invoice from being imported', () => {
     expect(problems(invoice('1'))).toEqual([]);
     expect(problems(null)).toHaveLength(1);
@@ -75,5 +89,8 @@ describe('import files', () => {
       'Empfänger fehlt.',
       'Positionen fehlen.',
     ]);
+    const blank = invoice('1');
+    blank.items.push({ description: ' ', quantity: 1, unitPrice: 0 });
+    expect(problems(blank)).toEqual(['Jede Position braucht eine Beschreibung.']);
   });
 });
