@@ -1,0 +1,395 @@
+<a
+  routerLink="/"
+  class="tap-area inline-flex items-center gap-1 text-sm font-semibold text-gray-600 hover:text-pink-700"
+>
+  <span class="material-icons text-lg" aria-hidden="true">arrow_back</span>
+  Alle Rechnungen
+</a>
+
+<div class="mt-2 flex flex-wrap items-center gap-3">
+  <h1 class="page-title" data-testid="invoice-title">{{ title() }}</h1>
+  @if (invoice(); as invoice) {
+    @if (invoice.state !== 'draft') {
+      <span
+        class="badge"
+        [class.badge-pink]="invoice.state === 'issued'"
+        [class.badge-neutral]="invoice.state !== 'issued'"
+        [attr.data-state]="invoice.state"
+        >{{ labels[invoice.state] }}</span
+      >
+    }
+    @if (invoice.paidAt) {
+      <span class="text-sm text-gray-500">bezahlt am {{ formatDate(invoice.paidAt) }}</span>
+    }
+    @if (invoice.source === 'import') {
+      <span class="text-sm text-gray-500" data-testid="imported-from"
+        >importiert{{ invoice.sourceName ? ' aus ' + invoice.sourceName : '' }}</span
+      >
+    }
+  }
+</div>
+
+@if (error(); as error) {
+  <p class="mt-6 text-gray-600">{{ error }}</p>
+} @else if (draft(); as draft) {
+  <form class="mt-5 flex flex-col gap-5" (ngSubmit)="save()" novalidate>
+    <fieldset class="contents" [disabled]="readonly() || busy()">
+      <section class="card p-5">
+        <h2 class="card-title">Empfänger</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-6">
+          <div class="sm:col-span-6">
+            <label class="form-label" for="r-name">Name / Firma</label>
+            <input
+              id="r-name"
+              class="form-input"
+              name="r-name"
+              list="recipients"
+              autocomplete="off"
+              data-testid="recipient-name"
+              [(ngModel)]="draft.recipient.name"
+              (change)="pickRecipient(draft)"
+            />
+            <datalist id="recipients">
+              @for (recipient of recipients(); track recipient.name) {
+                <option [value]="recipient.name"></option>
+              }
+            </datalist>
+          </div>
+          <div class="sm:col-span-6">
+            <label class="form-label" for="r-addition"
+              >Zusatz <span class="font-normal text-gray-500">(optional, z. H. …)</span></label
+            >
+            <input
+              id="r-addition"
+              class="form-input"
+              name="r-addition"
+              [(ngModel)]="draft.recipient.addition"
+            />
+          </div>
+          <div class="sm:col-span-6">
+            <label class="form-label" for="r-street">Straße</label>
+            <input
+              id="r-street"
+              class="form-input"
+              name="r-street"
+              autocomplete="off"
+              [(ngModel)]="draft.recipient.street"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label" for="r-zip">PLZ</label>
+            <input
+              id="r-zip"
+              class="form-input"
+              name="r-zip"
+              inputmode="numeric"
+              autocomplete="off"
+              [(ngModel)]="draft.recipient.zip"
+            />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="form-label" for="r-city">Ort</label>
+            <input
+              id="r-city"
+              class="form-input"
+              name="r-city"
+              autocomplete="off"
+              [(ngModel)]="draft.recipient.city"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="card p-5">
+        <h2 class="card-title">Rechnung</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="form-label" for="date">Rechnungsdatum</label>
+            <input
+              id="date"
+              class="form-input"
+              type="date"
+              name="date"
+              required
+              [(ngModel)]="draft.date"
+            />
+          </div>
+          <div>
+            <label class="form-label" for="service-date">Leistungsdatum</label>
+            <input
+              id="service-date"
+              class="form-input"
+              type="date"
+              name="service-date"
+              [(ngModel)]="draft.serviceDate"
+            />
+          </div>
+          <div>
+            <label class="form-label" for="fiscal-year"
+              >Buchungsjahr
+              <span class="font-normal text-gray-500">(Nummer und Jahresliste)</span></label
+            >
+            <select
+              id="fiscal-year"
+              class="form-select"
+              name="fiscal-year"
+              data-testid="fiscal-year"
+              [ngModel]="fiscalYearOf(draft)"
+              (ngModelChange)="draft.fiscalYear = $event"
+            >
+              @for (year of fiscalYears(draft.date); track year; let first = $first) {
+                <option [ngValue]="first ? null : year">
+                  {{ year }}{{ first ? '' : ' (Vorjahr)' }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label" for="subject">Betreff</label>
+            <input
+              id="subject"
+              class="form-input"
+              name="subject"
+              data-testid="subject"
+              [(ngModel)]="draft.subject"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label" for="salutation">Anrede</label>
+            <input
+              id="salutation"
+              class="form-input"
+              name="salutation"
+              [(ngModel)]="draft.salutation"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label" for="intro">Text</label>
+            <textarea
+              id="intro"
+              class="form-textarea"
+              rows="4"
+              name="intro"
+              [(ngModel)]="draft.intro"
+            ></textarea>
+          </div>
+          <div>
+            <label class="form-label" for="payment-terms">Zahlungsziel</label>
+            <input
+              id="payment-terms"
+              class="form-input"
+              name="payment-terms"
+              [(ngModel)]="draft.paymentTerms"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="card p-5">
+        <h2 class="card-title">Positionen</h2>
+        <ol
+          class="mt-4 flex flex-col gap-4"
+          data-testid="items"
+          [attr.data-items]="draft.items.length"
+        >
+          @for (item of draft.items; track $index; let i = $index, first = $first, last = $last) {
+            <li
+              class="grid grid-cols-[1fr_auto] gap-3 border-b border-gray-200 pb-4 last:border-0 last:pb-0 sm:grid-cols-[1fr_6rem_8rem_7rem_auto] sm:items-end"
+            >
+              <div class="col-span-2 sm:col-span-1">
+                <label class="form-label" [for]="'desc-' + i">Beschreibung</label>
+                <input
+                  class="form-input"
+                  [id]="'desc-' + i"
+                  [name]="'desc-' + i"
+                  data-testid="item-description"
+                  [(ngModel)]="item.description"
+                />
+              </div>
+              <div class="grid grid-cols-2 gap-3 sm:contents">
+                <div>
+                  <label class="form-label" [for]="'qty-' + i">Menge</label>
+                  <input
+                    class="form-input no-spinner"
+                    type="number"
+                    step="any"
+                    min="0"
+                    [id]="'qty-' + i"
+                    [name]="'qty-' + i"
+                    data-testid="item-quantity"
+                    [(ngModel)]="item.quantity"
+                  />
+                </div>
+                <div>
+                  <label class="form-label" [for]="'price-' + i">Preis €</label>
+                  <input
+                    class="form-input no-spinner"
+                    type="number"
+                    step="0.01"
+                    [id]="'price-' + i"
+                    [name]="'price-' + i"
+                    data-testid="item-price"
+                    [(ngModel)]="item.unitPrice"
+                  />
+                </div>
+              </div>
+              <p
+                class="self-center text-right font-bold tabular-nums text-gray-900 sm:self-end sm:pb-3"
+              >
+                {{ amount(item) }}
+              </p>
+              @if (!readonly()) {
+                <div class="flex justify-end gap-0.5 self-center sm:self-end">
+                  <button
+                    type="button"
+                    class="icon-btn text-gray-600"
+                    aria-label="Nach oben"
+                    [disabled]="first"
+                    (click)="moveItem(draft, i, -1)"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">arrow_upward</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn text-gray-600"
+                    aria-label="Nach unten"
+                    [disabled]="last"
+                    (click)="moveItem(draft, i, 1)"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">arrow_downward</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn text-gray-600"
+                    aria-label="Position entfernen"
+                    (click)="removeItem(draft, i)"
+                  >
+                    <span class="material-icons text-xl" aria-hidden="true">delete_outline</span>
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ol>
+        @if (!readonly()) {
+          <button
+            type="button"
+            class="btn-secondary mt-4"
+            data-testid="add-item"
+            (click)="addItem(draft)"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">add</span>
+            Position
+          </button>
+        }
+        <div class="mt-5 flex items-baseline justify-between border-t border-gray-200 pt-4">
+          <span class="font-semibold text-gray-700"
+            >Gesamt <span class="font-normal text-gray-500">(0 % USt)</span></span
+          >
+          <span class="text-xl font-extrabold tabular-nums text-gray-900" data-testid="total">{{
+            money(totalCents(draft.items))
+          }}</span>
+        </div>
+      </section>
+    </fieldset>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      @switch (state()) {
+        @case ('draft') {
+          <button
+            type="button"
+            class="btn-primary"
+            data-testid="issue"
+            [disabled]="busy()"
+            (click)="issue()"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">task_alt</span>
+            Ausstellen
+          </button>
+          <button
+            type="button"
+            class="btn-secondary"
+            data-testid="preview"
+            [disabled]="busy()"
+            (click)="openPdf()"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">visibility</span>
+            Vorschau
+          </button>
+          <button type="submit" class="btn-secondary" data-testid="save" [disabled]="busy()">
+            Speichern
+          </button>
+          @if (invoice()) {
+            <button
+              type="button"
+              class="btn-secondary text-pink-700"
+              [disabled]="busy()"
+              (click)="remove()"
+            >
+              Löschen
+            </button>
+          }
+        }
+        @default {
+          <button
+            type="button"
+            class="btn-primary"
+            data-testid="open-pdf"
+            [disabled]="busy()"
+            (click)="openPdf()"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">picture_as_pdf</span>
+            PDF öffnen
+          </button>
+          <button type="button" class="btn-secondary" [disabled]="busy()" (click)="download()">
+            <span class="material-icons text-xl" aria-hidden="true">download</span>
+            Herunterladen
+          </button>
+          @if (state() === 'issued') {
+            <button
+              type="button"
+              class="btn-secondary"
+              data-testid="mark-paid"
+              [disabled]="busy()"
+              (click)="setState('paid')"
+            >
+              Als bezahlt markieren
+            </button>
+          }
+          @if (state() === 'paid') {
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="busy()"
+              (click)="setState('issued')"
+            >
+              Wieder offen
+            </button>
+          }
+          @if (state() !== 'cancelled') {
+            <button
+              type="button"
+              class="btn-secondary text-pink-700"
+              [disabled]="busy()"
+              (click)="setState('cancelled')"
+            >
+              Stornieren
+            </button>
+          }
+        }
+      }
+      @if (invoice(); as invoice) {
+        <a
+          class="btn-secondary"
+          [routerLink]="['/neu']"
+          [queryParams]="{ von: invoice.documentId }"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">content_copy</span>
+          Kopieren
+        </a>
+      }
+    </div>
+  </form>
+} @else {
+  <p class="mt-6 text-gray-500">Lädt …</p>
+}

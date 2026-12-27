@@ -6,7 +6,7 @@ import { CLUB_URL } from '../../shared/links';
 import { TournamentLiveService } from '../../tournament/tournament-live.service';
 import { visibleTabs } from '../../tournament/tournament-view';
 import { ShareService } from '../../ui/share-sheet/share.service';
-import { ThemeToggleComponent } from '../../ui/theme-toggle/theme-toggle.component';
+import { ThemeToggleComponent } from '@hvtdp/ui/theme-toggle/theme-toggle.component';
 
 /**
  * Sticky header (design: "TP/Header/Mobile|Desktop"): brand, the tabs of the open tournament (from lg on; phones

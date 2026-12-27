@@ -8,4 +8,6 @@ export const environment = {
   cmsUrl: 'http://localhost:1337',
   /** Turnierplaner (projects/turnier): schedules, tables and live results of the club's tournaments. */
   turnierUrl: 'http://localhost:4201',
+  /** Strapi instance of the invoices (projects/invoices), separate from the club CMS. */
+  invoicesCmsUrl: 'http://localhost:1338',
 };

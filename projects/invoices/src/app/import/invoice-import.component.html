@@ -1,0 +1,398 @@
+<a
+  routerLink="/"
+  class="tap-area inline-flex items-center gap-1 text-sm font-semibold text-gray-600 hover:text-pink-700"
+>
+  <span class="material-icons text-lg" aria-hidden="true">arrow_back</span>
+  Alle Rechnungen
+</a>
+
+<h1 class="page-title mt-2">Rechnungen importieren</h1>
+<p class="mt-1 max-w-2xl text-[15px] text-gray-600">
+  Frühere Rechnungen als PDF- oder Word-Datei, eine oder viele auf einmal. Jede Datei wird gelesen
+  und kann vor dem Import geprüft werden; gespeichert wird das Originaldokument.
+</p>
+
+<label
+  for="import-files"
+  class="card mt-5 flex cursor-pointer flex-col items-center gap-2 border-2 border-dashed px-5 py-8 text-center"
+  [class.border-pink-500]="dragging()"
+  [class.opacity-60]="busy()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <span class="material-icons text-4xl text-pink-700" aria-hidden="true">upload_file</span>
+  <span class="font-semibold text-gray-900">Dateien hierher ziehen oder auswählen</span>
+  <span class="text-sm text-gray-500"
+    >PDF, Word (.docx, .doc). Gibt es zu einer Rechnung PDF und Word, wird das PDF verwendet.</span
+  >
+  <input
+    id="import-files"
+    data-testid="import-files"
+    type="file"
+    multiple
+    class="sr-only"
+    [disabled]="busy()"
+    (change)="onPick($event)"
+  />
+</label>
+
+@if (progress(); as progress) {
+  <p class="mt-4 text-[15px] text-gray-700" role="status" data-testid="import-progress">
+    {{ progress.label }} {{ progress.done + 1 }} von {{ progress.total }} …
+  </p>
+}
+
+@if (skipped().length) {
+  <p class="mt-4 text-sm text-gray-500">Übersprungen (kein PDF/Word): {{ skipped().join(', ') }}</p>
+}
+
+@if (rows().length) {
+  <div class="mt-6 flex flex-wrap items-center gap-2.5">
+    <button
+      type="button"
+      class="btn-primary"
+      data-testid="import-submit"
+      [disabled]="busy() || !selectedRows().length"
+      (click)="importSelected()"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">file_download_done</span>
+      {{ selectedRows().length }}
+      {{ selectedRows().length === 1 ? 'Rechnung' : 'Rechnungen' }} importieren
+    </button>
+    <button type="button" class="btn-secondary" [disabled]="busy()" (click)="selectAll(true)">
+      Alle auswählen
+    </button>
+    <button type="button" class="btn-secondary" [disabled]="busy()" (click)="selectAll(false)">
+      Keine
+    </button>
+    <span class="text-sm text-gray-500"
+      >{{ importable().length }} von {{ rows().length }} bereit</span
+    >
+  </div>
+
+  <ul class="mt-4 flex flex-col gap-2.5">
+    @for (row of rows(); track row.id) {
+      <li class="card" data-testid="import-row" [attr.data-status]="row.status">
+        <div class="flex items-center gap-3 px-4 py-3">
+          @if (row.status === 'ready' && !problems(row).length) {
+            <input
+              type="checkbox"
+              class="form-checkbox"
+              [id]="'select-' + row.id"
+              [name]="'select-' + row.id"
+              [attr.aria-label]="'Importieren: ' + row.file.name"
+              [disabled]="busy()"
+              [(ngModel)]="row.selected"
+              (ngModelChange)="refresh()"
+            />
+          }
+          <button
+            type="button"
+            class="flex min-w-0 flex-1 items-center gap-3 text-left"
+            [attr.aria-expanded]="row.expanded"
+            (click)="toggle(row)"
+          >
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="font-bold tabular-nums text-gray-900">{{
+                  row.invoice?.number || row.file.name
+                }}</span>
+                <span
+                  class="badge"
+                  [class.badge-pink]="statusOf(row).tone === 'pink'"
+                  [class.badge-neutral]="statusOf(row).tone === 'neutral'"
+                  [class.badge-dark]="statusOf(row).tone === 'dark'"
+                  >{{ statusOf(row).label }}</span
+                >
+              </span>
+              <span class="truncate text-[15px] text-gray-700">
+                {{ row.invoice?.recipient?.name || '–' }}
+                @if (row.invoice?.date) {
+                  · {{ formatDate(row.invoice?.date) }}
+                }
+              </span>
+              <span class="truncate text-[13px] text-gray-500">{{ row.file.name }}</span>
+            </span>
+            @if (row.invoice; as invoice) {
+              <span class="shrink-0 text-right font-bold tabular-nums text-gray-900">{{
+                total(invoice)
+              }}</span>
+            }
+            <span class="material-icons text-gray-400" aria-hidden="true">{{
+              row.expanded ? 'expand_less' : 'expand_more'
+            }}</span>
+          </button>
+        </div>
+
+        @if (row.expanded) {
+          <div class="border-t border-gray-200 px-4 py-4">
+            @if (row.message) {
+              <p class="text-[15px] font-semibold text-pink-700">{{ row.message }}</p>
+            }
+            @if (row.notes.length || problems(row).length) {
+              <ul class="flex flex-col gap-1 text-[15px] text-gray-700">
+                @for (problem of problems(row); track problem) {
+                  <li class="flex gap-2 font-semibold text-pink-700">
+                    <span class="material-icons text-lg" aria-hidden="true">error_outline</span
+                    >{{ problem }}
+                  </li>
+                }
+                @for (note of row.notes; track $index) {
+                  <li class="flex gap-2">
+                    <span class="material-icons text-lg text-pink-700" aria-hidden="true">info</span
+                    >{{ note }}
+                  </li>
+                }
+              </ul>
+            }
+            @if (row.result?.duplicate; as duplicate) {
+              <p class="mt-2 text-[15px] text-gray-700">
+                Diese Datei wurde schon als
+                <a
+                  class="font-semibold text-pink-700 underline"
+                  [routerLink]="['/', duplicate.documentId]"
+                  >{{ duplicate.number }}</a
+                >
+                importiert.
+              </p>
+            }
+
+            <div class="mt-3 flex flex-wrap gap-2.5">
+              @if (row.result) {
+                <button type="button" class="btn-secondary" (click)="view(row)">
+                  <span class="material-icons text-xl" aria-hidden="true">visibility</span>
+                  Dokument ansehen
+                </button>
+              }
+              @if (row.status === 'imported') {
+                <a class="btn-secondary" [routerLink]="['/', row.documentId]">
+                  <span class="material-icons text-xl" aria-hidden="true">open_in_new</span>
+                  Rechnung öffnen
+                </a>
+              }
+              @if (row.status === 'failed' && row.invoice) {
+                <button type="button" class="btn-secondary" (click)="retry(row)">
+                  Nochmal prüfen
+                </button>
+              }
+              @if (row.status !== 'imported' && row.status !== 'importing') {
+                <button
+                  type="button"
+                  class="btn-secondary text-pink-700"
+                  [disabled]="busy()"
+                  (click)="remove(row)"
+                >
+                  Entfernen
+                </button>
+              }
+            </div>
+
+            @if (row.status === 'ready' && row.invoice; as invoice) {
+              <fieldset class="mt-4 grid gap-4 sm:grid-cols-6" [disabled]="busy()">
+                <div class="sm:col-span-2">
+                  <label class="form-label" [for]="'number-' + row.id">Nummer</label>
+                  <input
+                    class="form-input tabular-nums"
+                    [id]="'number-' + row.id"
+                    [name]="'number-' + row.id"
+                    [(ngModel)]="invoice.number"
+                    (ngModelChange)="refresh()"
+                  />
+                  @if (invoice.printedNumber && invoice.printedNumber !== invoice.number) {
+                    <p class="mt-1 text-[13px] text-gray-500">
+                      Gedruckt: {{ invoice.printedNumber }}
+                    </p>
+                  }
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="form-label" [for]="'date-' + row.id">Rechnungsdatum</label>
+                  <input
+                    class="form-input"
+                    type="date"
+                    [id]="'date-' + row.id"
+                    [name]="'date-' + row.id"
+                    [(ngModel)]="invoice.date"
+                    (ngModelChange)="refresh()"
+                  />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="form-label" [for]="'service-' + row.id">Leistungsdatum</label>
+                  <input
+                    class="form-input"
+                    type="date"
+                    [id]="'service-' + row.id"
+                    [name]="'service-' + row.id"
+                    [(ngModel)]="invoice.serviceDate"
+                  />
+                </div>
+                <div class="sm:col-span-6">
+                  <label class="form-label" [for]="'subject-' + row.id">Betreff</label>
+                  <input
+                    class="form-input"
+                    [id]="'subject-' + row.id"
+                    [name]="'subject-' + row.id"
+                    [(ngModel)]="invoice.subject"
+                  />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="form-label" [for]="'state-' + row.id">Status</label>
+                  <select
+                    class="form-select"
+                    [id]="'state-' + row.id"
+                    [name]="'state-' + row.id"
+                    [(ngModel)]="invoice.state"
+                    (ngModelChange)="refresh()"
+                  >
+                    <option value="paid">Bezahlt</option>
+                    <option value="issued">Offen</option>
+                    <option value="cancelled">Storniert</option>
+                  </select>
+                </div>
+                @if (invoice.state === 'paid') {
+                  <div class="sm:col-span-3">
+                    <label class="form-label" [for]="'paid-' + row.id">Bezahlt am</label>
+                    <input
+                      class="form-input"
+                      type="date"
+                      [id]="'paid-' + row.id"
+                      [name]="'paid-' + row.id"
+                      [(ngModel)]="invoice.paidAt"
+                    />
+                  </div>
+                }
+
+                <h3 class="card-title sm:col-span-6">Empfänger</h3>
+                <div class="sm:col-span-6">
+                  <label class="form-label" [for]="'r-name-' + row.id">Name / Firma</label>
+                  <input
+                    class="form-input"
+                    [id]="'r-name-' + row.id"
+                    [name]="'r-name-' + row.id"
+                    [(ngModel)]="invoice.recipient.name"
+                    (ngModelChange)="refresh()"
+                  />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="form-label" [for]="'r-addition-' + row.id">Zusatz</label>
+                  <input
+                    class="form-input"
+                    [id]="'r-addition-' + row.id"
+                    [name]="'r-addition-' + row.id"
+                    [(ngModel)]="invoice.recipient.addition"
+                  />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="form-label" [for]="'r-street-' + row.id">Straße</label>
+                  <input
+                    class="form-input"
+                    [id]="'r-street-' + row.id"
+                    [name]="'r-street-' + row.id"
+                    [(ngModel)]="invoice.recipient.street"
+                  />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="form-label" [for]="'r-zip-' + row.id">PLZ</label>
+                  <input
+                    class="form-input"
+                    [id]="'r-zip-' + row.id"
+                    [name]="'r-zip-' + row.id"
+                    [(ngModel)]="invoice.recipient.zip"
+                  />
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="form-label" [for]="'r-city-' + row.id">Ort</label>
+                  <input
+                    class="form-input"
+                    [id]="'r-city-' + row.id"
+                    [name]="'r-city-' + row.id"
+                    [(ngModel)]="invoice.recipient.city"
+                  />
+                </div>
+
+                <h3 class="card-title sm:col-span-6">Positionen</h3>
+                <ol class="flex flex-col gap-3 sm:col-span-6">
+                  @for (item of invoice.items; track $index; let i = $index) {
+                    <li
+                      class="grid grid-cols-[1fr_auto] gap-3 sm:grid-cols-[1fr_6rem_8rem_7rem_auto] sm:items-end"
+                    >
+                      <div class="col-span-2 sm:col-span-1">
+                        <label class="form-label" [for]="'desc-' + row.id + '-' + i"
+                          >Beschreibung</label
+                        >
+                        <input
+                          class="form-input"
+                          [id]="'desc-' + row.id + '-' + i"
+                          [name]="'desc-' + row.id + '-' + i"
+                          [(ngModel)]="item.description"
+                          (ngModelChange)="refresh()"
+                        />
+                      </div>
+                      <div class="grid grid-cols-2 gap-3 sm:contents">
+                        <div>
+                          <label class="form-label" [for]="'qty-' + row.id + '-' + i">Menge</label>
+                          <input
+                            class="form-input no-spinner"
+                            type="number"
+                            step="any"
+                            min="0"
+                            [id]="'qty-' + row.id + '-' + i"
+                            [name]="'qty-' + row.id + '-' + i"
+                            [(ngModel)]="item.quantity"
+                            (ngModelChange)="refresh()"
+                          />
+                        </div>
+                        <div>
+                          <label class="form-label" [for]="'price-' + row.id + '-' + i"
+                            >Preis €</label
+                          >
+                          <input
+                            class="form-input no-spinner"
+                            type="number"
+                            step="0.01"
+                            [id]="'price-' + row.id + '-' + i"
+                            [name]="'price-' + row.id + '-' + i"
+                            [(ngModel)]="item.unitPrice"
+                            (ngModelChange)="refresh()"
+                          />
+                        </div>
+                      </div>
+                      <p
+                        class="self-center text-right font-bold tabular-nums text-gray-900 sm:self-end sm:pb-3"
+                      >
+                        {{ amount(item) }}
+                      </p>
+                      <button
+                        type="button"
+                        class="icon-btn self-center text-gray-600 sm:self-end"
+                        aria-label="Position entfernen"
+                        (click)="removeItem(invoice, i)"
+                      >
+                        <span class="material-icons text-xl" aria-hidden="true"
+                          >delete_outline</span
+                        >
+                      </button>
+                    </li>
+                  }
+                </ol>
+                <div class="flex flex-wrap items-baseline justify-between gap-3 sm:col-span-6">
+                  <button type="button" class="btn-secondary" (click)="addItem(invoice)">
+                    <span class="material-icons text-xl" aria-hidden="true">add</span>
+                    Position
+                  </button>
+                  <span class="text-[15px] text-gray-700">
+                    Gesamt
+                    <span class="font-bold tabular-nums text-gray-900">{{ total(invoice) }}</span>
+                    @if (printed(row); as printed) {
+                      <span class="text-gray-500"> · gedruckt {{ printed }}</span>
+                    }
+                  </span>
+                </div>
+              </fieldset>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}

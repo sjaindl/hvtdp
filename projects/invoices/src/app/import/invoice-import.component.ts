@@ -1,0 +1,294 @@
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+
+import { ErrorUtil } from '@hvtdp/shared/utils/error.util';
+import { InvoiceApiService } from '../shared/invoice-api.service';
+import { ImportInvoice, ImportResult, InvoiceItem } from '../shared/invoice.model';
+import { formatDate, formatMoney, itemCents, toCents, totalCents } from '../shared/money';
+import { openInTab } from '../shared/open-in-tab';
+import { FileGroup, groupFiles, problems, uniqueNumbers } from './import-files';
+
+type RowStatus = 'waiting' | 'reading' | 'ready' | 'importing' | 'imported' | 'failed';
+
+/** One uploaded invoice on its way: read, reviewed (plain draft object with ngModel), imported. */
+interface ImportRow {
+  id: number;
+  /** The file that was read: the PDF, or its Word twin when the PDF had no text. */
+  file: File;
+  alternatives: File[];
+  status: RowStatus;
+  result: ImportResult | null;
+  invoice: ImportInvoice | null;
+  /** Warnings of the reading, plus numbers changed within the batch. */
+  notes: string[];
+  selected: boolean;
+  expanded: boolean;
+  /** Why reading or importing failed. */
+  message: string | null;
+  documentId: string | null;
+}
+
+const NO_TEXT = /keinen lesbaren Text/;
+
+/**
+ * `/import`: earlier invoices from PDF or Word files, one or a whole batch. Every file is read by Strapi (one after
+ * the other, with progress), then reviewed here: what was read can be corrected, the state is "bezahlt" unless
+ * changed. "Importieren" creates the checked invoices with their original document as PDF.
+ */
+@Component({
+  selector: 'app-invoice-import',
+  templateUrl: './invoice-import.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink],
+})
+export class InvoiceImportComponent {
+  private api = inject(InvoiceApiService);
+  private document = inject(DOCUMENT);
+
+  readonly rows = signal<ImportRow[]>([]);
+  readonly skipped = signal<string[]>([]);
+  readonly progress = signal<{ label: string; done: number; total: number } | null>(null);
+  readonly dragging = signal(false);
+  private nextId = 1;
+
+  readonly money = formatMoney;
+  readonly formatDate = formatDate;
+  readonly problems = (row: ImportRow) => (row.status === 'ready' ? problems(row.invoice) : []);
+  readonly amount = (item: InvoiceItem) => formatMoney(itemCents(item));
+  readonly total = (invoice: ImportInvoice) => formatMoney(totalCents(invoice.items));
+  readonly printed = (row: ImportRow) =>
+    row.result?.total == null ? null : formatMoney(toCents(row.result.total));
+
+  /** Rows that can be imported now (read, nothing missing). */
+  importable() {
+    return this.rows().filter((row) => row.status === 'ready' && !problems(row.invoice).length);
+  }
+
+  selectedRows() {
+    return this.importable().filter((row) => row.selected);
+  }
+
+  busy() {
+    return this.progress() !== null;
+  }
+
+  statusOf(row: ImportRow): { label: string; tone: 'pink' | 'neutral' | 'dark' } {
+    switch (row.status) {
+      case 'waiting':
+        return { label: 'Wartet', tone: 'neutral' };
+      case 'reading':
+        return { label: 'Wird gelesen …', tone: 'neutral' };
+      case 'importing':
+        return { label: 'Wird importiert …', tone: 'neutral' };
+      case 'imported':
+        return { label: 'Importiert', tone: 'dark' };
+      case 'failed':
+        return { label: 'Fehlgeschlagen', tone: 'pink' };
+    }
+    if (row.result?.duplicate) return { label: 'Schon importiert', tone: 'neutral' };
+    if (problems(row.invoice).length) return { label: 'Unvollständig', tone: 'pink' };
+    if (row.notes.length) return { label: 'Prüfen', tone: 'pink' };
+    return { label: 'Bereit', tone: 'neutral' };
+  }
+
+  onPick(event: Event) {
+    const input = event.target as HTMLInputElement;
+    void this.add([...(input.files ?? [])]);
+    input.value = '';
+  }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    this.dragging.set(true);
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.dragging.set(false);
+    void this.add([...(event.dataTransfer?.files ?? [])]);
+  }
+
+  /** Reads the new files one after the other (Strapi converts Word files, which takes a moment). */
+  async add(files: File[]) {
+    if (!files.length || this.busy()) return;
+    const { groups, skipped } = groupFiles(files);
+    this.skipped.update((names) => [...names, ...skipped.map((file) => file.name)]);
+    const rows = groups.map((group) => this.newRow(group));
+    this.rows.update((existing) => [...existing, ...rows]);
+
+    for (const [index, row] of rows.entries()) {
+      this.progress.set({ label: 'Lese', done: index, total: rows.length });
+      await this.read(row);
+    }
+    this.progress.set(null);
+    this.applyUniqueNumbers();
+  }
+
+  toggle(row: ImportRow) {
+    row.expanded = !row.expanded;
+    this.refresh();
+  }
+
+  selectAll(selected: boolean) {
+    for (const row of this.importable()) row.selected = selected;
+    this.refresh();
+  }
+
+  /** Re-renders after a row object changed (the rows are mutable drafts). */
+  refresh() {
+    this.rows.update((rows) => [...rows]);
+  }
+
+  addItem(invoice: ImportInvoice) {
+    invoice.items.push({ description: '', quantity: 1, unit: null, unitPrice: 0 });
+    this.refresh();
+  }
+
+  removeItem(invoice: ImportInvoice, index: number) {
+    invoice.items.splice(index, 1);
+    this.refresh();
+  }
+
+  remove(row: ImportRow) {
+    this.rows.update((rows) => rows.filter((other) => other !== row));
+  }
+
+  /** Shows the document: the local file for a PDF, Strapi's conversion for a Word file. */
+  async view(row: ImportRow) {
+    try {
+      await openInTab(this.document.defaultView, async () =>
+        /\.pdf$/i.test(row.file.name) || !row.result
+          ? row.file
+          : this.api.importPdf(row.result.hash)
+      );
+    } catch (error) {
+      row.message = ErrorUtil.message(error);
+      this.refresh();
+    }
+  }
+
+  /** Imports the checked rows one after the other; each row shows its own result. */
+  async importSelected() {
+    const rows = this.selectedRows();
+    for (const [index, row] of rows.entries()) {
+      this.progress.set({ label: 'Importiere', done: index, total: rows.length });
+      row.status = 'importing';
+      row.message = null;
+      this.refresh();
+      try {
+        const invoice = await this.api.importInvoice(
+          row.result!.hash,
+          row.result!.name,
+          row.invoice!
+        );
+        row.status = 'imported';
+        row.documentId = invoice.documentId;
+        row.expanded = false;
+      } catch (error) {
+        row.status = 'failed';
+        row.message = ErrorUtil.message(error);
+        row.expanded = true;
+      }
+      this.refresh();
+    }
+    this.progress.set(null);
+  }
+
+  /** A failed import goes back to the review, e.g. after changing a taken number. */
+  retry(row: ImportRow) {
+    row.status = 'ready';
+    row.selected = true;
+    this.refresh();
+  }
+
+  private newRow(group: FileGroup): ImportRow {
+    return {
+      id: this.nextId++,
+      file: group.file,
+      alternatives: group.alternatives,
+      status: 'waiting',
+      result: null,
+      invoice: null,
+      notes: [],
+      selected: false,
+      expanded: false,
+      message: null,
+      documentId: null,
+    };
+  }
+
+  private async read(row: ImportRow) {
+    row.status = 'reading';
+    this.refresh();
+    const files = [row.file, ...row.alternatives];
+    // Files that couldn't be read; the row keeps showing the file its result belongs to.
+    const failed: { file: File; message: string }[] = [];
+    for (const file of files) {
+      try {
+        const result = await this.api.parseImport(file);
+        row.file = file;
+        row.result = result;
+        // A PDF without text layer: its Word twin, if there is one, has the content.
+        if (result.errors.some((error) => NO_TEXT.test(error)) && file !== files.at(-1)) {
+          continue;
+        }
+        break;
+      } catch (error) {
+        failed.push({ file, message: ErrorUtil.message(error) });
+      }
+    }
+    const failures = failed.map(({ file, message }) =>
+      files.length > 1 ? `${file.name}: ${message}` : message
+    );
+    const result = row.result;
+    if (!result) {
+      row.status = 'failed';
+      row.message = failures.join(' · ');
+      row.expanded = true;
+      this.refresh();
+      return;
+    }
+    row.message = null;
+    row.invoice = result.invoice
+      ? {
+          ...result.invoice,
+          recipient: { ...result.invoice.recipient },
+          items: result.invoice.items.map((item) => ({ ...item })),
+          state: 'paid',
+          paidAt: result.invoice.date,
+        }
+      : null;
+    // Missing fields are checked live (`problems`), so they disappear once filled in; the notes are the warnings.
+    row.notes = [...result.warnings, ...failures.map((failure) => `Nicht lesbar: ${failure}`)];
+    row.status = 'ready';
+    row.selected = !result.duplicate && !problems(row.invoice).length;
+    row.expanded = !row.selected;
+    this.refresh();
+  }
+
+  /**
+   * Two files of the batch with the same printed number: the later one gets the next free number. Numbers imported
+   * before in this session are taken as well.
+   */
+  private applyUniqueNumbers() {
+    const pending = this.rows().filter((row) => row.status === 'ready' && row.invoice);
+    const imported = this.rows()
+      .filter((row) => row.status === 'imported' && row.invoice)
+      .map((row) => row.invoice!.number);
+    const changed = uniqueNumbers(
+      pending.map((row) => row.invoice!),
+      imported
+    );
+    for (const row of pending) {
+      const printed = changed.get(row.invoice!);
+      if (!printed) continue;
+      row.notes.push(
+        `Die Nummer ${printed} kommt im Stapel mehrfach vor, vorgeschlagen ist ${row.invoice!.number}.`
+      );
+      row.expanded = true;
+    }
+    this.refresh();
+  }
+}
