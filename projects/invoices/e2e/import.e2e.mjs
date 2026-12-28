@@ -7,8 +7,11 @@ import { APP, cleanupHint, openApp, stamp } from './app.mjs';
 import { invoicePdf } from './fixtures.mjs';
 
 const customer = `Maestro Import ${stamp}`;
-/** Numbers starting with 99 can't clash with the app's YYYYMMDDNN. */
-const number = (n) => `99${stamp}${String(n).padStart(2, '0')}`;
+/**
+ * Numbers starting with 9999 can't clash with the app's YYYYMMDDNN, and month 00 keeps them from reading as dated
+ * (else Strapi warns that the number's year isn't the invoice date's, depending on the stamp).
+ */
+const number = (n) => `999900${stamp}${String(n).padStart(2, '0')}`;
 const items = (description, cents = 30000) => [{ description, quantity: 1, cents }];
 
 let browser;
@@ -113,7 +116,7 @@ test('a batch with the same printed number twice: the second gets a free number'
   assert.equal(await row(one.name).locator('[data-testid=import-number]').count(), 0); // collapsed: nothing to fix
   const second = row(two.name);
   assert.equal(await second.locator('[data-testid=import-number]').inputValue(), number(6));
-  assert.match(await second.locator('[data-testid=import-note]').first().innerText(), /mehrfach/);
+  assert.equal(await second.locator('[data-testid=import-note]', { hasText: 'mehrfach' }).count(), 1);
 
   await importSelected([one.name, two.name]);
 });
@@ -123,4 +126,11 @@ test('files that are no PDF/Word are skipped, the others read', async () => {
   await upload([file, { name: `notiz-${stamp}.txt`, mimeType: 'text/plain', buffer: Buffer.from('keine Rechnung') }]);
   assert.match(await page.locator('[data-testid=import-skipped]').innerText(), new RegExp(`notiz-${stamp}\\.txt`));
   assert.equal(await row(file.name).getAttribute('data-status'), 'ready');
+
+  // "Alle entfernen" asks (a row isn't imported) and discards the list and the skipped files.
+  const [dialog] = await Promise.all([page.waitForEvent('dialog'), page.click('[data-testid=import-remove-all]')]);
+  assert.match(dialog.message(), /1 noch nicht importierte Rechnung geht verloren/);
+  await page.locator('[data-testid=import-row]').first().waitFor({ state: 'detached' });
+  assert.equal(await page.locator('[data-testid=import-skipped]').count(), 0);
+  assert.ok(await page.locator('[data-testid=import-files]').isEnabled());
 });

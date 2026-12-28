@@ -161,6 +161,21 @@ export class InvoiceImportComponent {
     this.rows.update((rows) => rows.filter((other) => other !== row));
   }
 
+  /** Discards the whole list; asks first while rows that aren't imported would be lost with what was corrected. */
+  removeAll() {
+    const pending = this.rows().filter((row) => row.status !== 'imported').length;
+    if (
+      pending &&
+      !confirm(
+        `Import verwerfen? ${pending} noch nicht importierte ${pending === 1 ? 'Rechnung geht' : 'Rechnungen gehen'} verloren.`
+      )
+    ) {
+      return;
+    }
+    this.rows.set([]);
+    this.skipped.set([]);
+  }
+
   /** Shows the document: the local file for a PDF, Strapi's conversion for a Word file. */
   async view(row: ImportRow) {
     try {
