@@ -1,0 +1,110 @@
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">Vorlagen</h1>
+    <p class="mt-1 max-w-2xl text-[15px] text-gray-600">
+      Neue Rechnungen werden mit der aktiven Vorlage ausgestellt, ausgestellte behalten ihre.
+    </p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <label class="btn-secondary cursor-pointer" [class.opacity-60]="uploading()">
+      <span class="material-icons text-xl" aria-hidden="true">upload_file</span>
+      Word-Vorlage hochladen
+      <input
+        type="file"
+        class="sr-only"
+        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        data-testid="template-upload"
+        [disabled]="uploading()"
+        (change)="upload($event)"
+      />
+    </label>
+    <a routerLink="/vorlagen/neu" class="btn-primary" data-testid="new-template">
+      <span class="material-icons text-xl" aria-hidden="true">add</span>
+      Neue Vorlage
+    </a>
+  </div>
+</div>
+
+@if (templates() === null && !failed()) {
+  <p class="mt-8 text-gray-500">Lädt …</p>
+} @else if (failed()) {
+  <app-empty-state class="mt-8" icon="cloud_off" tone="error" title="Keine Verbindung">
+    <button type="button" class="btn-secondary mt-4" (click)="load()">Erneut versuchen</button>
+  </app-empty-state>
+} @else if (!templates()?.length) {
+  <app-empty-state
+    class="mt-8"
+    icon="description"
+    title="Noch keine Vorlage"
+    text="Lege eine im Designer an oder lade eine Word-Vorlage hoch."
+  />
+} @else {
+  <ul class="mt-5 flex flex-col gap-2.5" data-testid="template-list">
+    @for (template of templates(); track template.documentId) {
+      <li
+        class="card flex flex-wrap items-center gap-3 px-4 py-3.5"
+        data-testid="template-row"
+        [attr.data-name]="template.name"
+        [attr.data-kind]="template.kind"
+        [attr.data-active]="template.active"
+      >
+        <span class="material-icons text-gray-500" aria-hidden="true">
+          {{ template.kind === 'html' ? 'design_services' : 'description' }}
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="truncate font-bold text-gray-900">{{ template.name }}</span>
+          <span class="text-[15px] text-gray-600">
+            {{ template.kind === 'html' ? 'Designer' : 'Word' }}
+          </span>
+        </span>
+        @if (template.active) {
+          <span class="badge-pink">Aktiv</span>
+        } @else {
+          <button
+            type="button"
+            class="chip"
+            data-testid="template-activate"
+            (click)="activate(template)"
+          >
+            Aktivieren
+          </button>
+        }
+        @if (template.kind === 'html') {
+          <a
+            class="chip"
+            data-testid="template-edit"
+            [routerLink]="['/vorlagen', template.documentId]"
+          >
+            Bearbeiten
+          </a>
+          <a
+            class="chip"
+            data-testid="template-copy"
+            routerLink="/vorlagen/neu"
+            [queryParams]="{ von: template.documentId }"
+            >Duplizieren</a
+          >
+        } @else {
+          <a
+            class="chip"
+            data-testid="template-convert"
+            routerLink="/vorlagen/neu"
+            [queryParams]="{ von: template.documentId }"
+            >Im Designer bearbeiten</a
+          >
+        }
+        @if (!template.active) {
+          <button
+            type="button"
+            class="icon-btn text-gray-600"
+            data-testid="template-delete"
+            aria-label="Vorlage löschen"
+            (click)="remove(template)"
+          >
+            <span class="material-icons" aria-hidden="true">delete</span>
+          </button>
+        }
+      </li>
+    }
+  </ul>
+}

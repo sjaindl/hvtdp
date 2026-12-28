@@ -64,8 +64,31 @@ export const routes: Routes = [
         title: 'Einstellungen · Rechnungen',
       },
       {
+        path: 'vorlagen',
+        loadComponent: () =>
+          import('./templates/template-list.component').then((m) => m.TemplateListComponent),
+        title: 'Vorlagen · Rechnungen',
+      },
+      {
+        path: 'vorlagen/neu',
+        loadComponent: () =>
+          import('./templates/template-designer.component').then(
+            (m) => m.TemplateDesignerComponent
+          ),
+        title: 'Neue Vorlage · Rechnungen',
+      },
+      {
+        path: 'vorlagen/:documentId',
+        loadComponent: () =>
+          import('./templates/template-designer.component').then(
+            (m) => m.TemplateDesignerComponent
+          ),
+        title: 'Vorlage · Rechnungen',
+      },
+      {
         path: 'api',
-        loadComponent: () => import('./api-docs/api-docs.component').then((m) => m.ApiDocsComponent),
+        loadComponent: () =>
+          import('./api-docs/api-docs.component').then((m) => m.ApiDocsComponent),
         title: 'API · Rechnungen',
       },
       {

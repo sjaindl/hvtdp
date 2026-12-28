@@ -1,0 +1,62 @@
+# Vorlagen: a new template in the designer — text typed after the subject, a placeholder from the palette, a page
+# margin — is saved and listed. Previews, activation and the Word upload are covered by e2e/templates.e2e.mjs.
+# The template is named "Maestro Vorlage …" (cleanup.mjs removes it).
+url: http://localhost:4202
+name: Vorlagen – neue Vorlage im Designer
+tags:
+  - rechnungen
+  - vorlagen
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /vorlagen/neu
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=template-body] [data-block=positionen]"
+    timeout: 15000
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=template-name]"
+- eraseText: 40
+- inputText: Maestro Vorlage ${MAESTRO_STAMP || 'Flow'}
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=template-body] h3"
+- inputText: " Nr. "
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=insert-nummer]"
+- assertVisible:
+    css: "[data-testid=template-body] h3 [data-placeholder=nummer]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=page-left]"
+- eraseText: 3
+- inputText: "30"
+- assertVisible:
+    css: "[data-testid=template-sheet][data-page-version]"
+# Save sits above the sheet: scroll back up to it.
+- scrollUntilVisible:
+    element:
+      css: "[data-testid=template-save]"
+    direction: UP
+    timeout: 10000
+- tapOn:
+    css: "[data-testid=template-save]"
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=template-activate]"
+    timeout: 10000
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /vorlagen
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=template-row][data-kind=html][data-name^='Maestro Vorlage']"
+    timeout: 10000

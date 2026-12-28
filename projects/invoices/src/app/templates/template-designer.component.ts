@@ -1,0 +1,414 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  ViewEncapsulation,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { Editor } from '@tiptap/core';
+import Image from '@tiptap/extension-image';
+import { TableKit } from '@tiptap/extension-table';
+import TextAlign from '@tiptap/extension-text-align';
+import { FontSize, TextStyle } from '@tiptap/extension-text-style';
+import StarterKit from '@tiptap/starter-kit';
+
+import { ToastService } from '@hvtdp/ui/toast/toast.service';
+import { InvoiceApiService } from '../shared/invoice-api.service';
+import { InvoiceTemplate, TemplateFont, TemplatePage } from '../shared/invoice.model';
+import { openInTab } from '../shared/open-in-tab';
+import { PLACEHOLDER_GROUPS } from './placeholders';
+import { DEFAULT_PAGE, STARTER_FOOTER, STARTER_HTML } from './starter-template';
+import { ItemsTable, Placeholder } from './template-nodes';
+
+type Part = 'body' | 'footer';
+type Align = 'left' | 'center' | 'right';
+
+/** Images go into the template as data: URIs; bigger ones make every PDF heavy. */
+const MAX_IMAGE = 1_500_000;
+const FONT_SIZES = ['8pt', '9pt', '10pt', '11pt', '12pt', '14pt', '16pt', '20pt', '24pt'];
+
+/** Mirrors `FONTS` of the Strapi repo's html-template.js. */
+const FONT_FAMILIES: Record<TemplateFont, string> = {
+  sans: 'Arial, "Liberation Sans", Helvetica, sans-serif',
+  serif: '"Times New Roman", "Liberation Serif", Times, serif',
+  narrow: '"Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif',
+};
+
+interface ToolbarState {
+  part: Part;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  block: 'paragraph' | '1' | '2' | '3';
+  align: Align;
+  bulletList: boolean;
+  orderedList: boolean;
+  inTable: boolean;
+  fontSize: string;
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
+const IDLE: ToolbarState = {
+  part: 'body',
+  bold: false,
+  italic: false,
+  underline: false,
+  block: 'paragraph',
+  align: 'left',
+  bulletList: false,
+  orderedList: false,
+  inTable: false,
+  fontSize: '',
+  canUndo: false,
+  canRedo: false,
+};
+
+/**
+ * The template designer: an A4 sheet with the template's body and footer as two TipTap editors (text, headings,
+ * alignment, sizes, tables for the letterhead, images, placeholders as chips, the item table as one block) and the
+ * page setup. Saves an HTML template (Strapi cleans and stores it, html-template.js), „Vorschau“ prints the unsaved
+ * state with the newest invoice. `/vorlagen/neu?von=<documentId>` starts from another template (a Word template is
+ * converted to HTML; its header and footer stay behind).
+ */
+@Component({
+  selector: 'app-template-designer',
+  templateUrl: './template-designer.component.html',
+  styleUrl: './template-designer.component.css',
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink],
+})
+export class TemplateDesignerComponent {
+  /** Route param; empty on `/vorlagen/neu`. */
+  readonly documentId = input<string>();
+  /** `?von=`: the template a new one starts from. */
+  readonly von = input<string>();
+
+  private api = inject(InvoiceApiService);
+  private toast = inject(ToastService);
+  private router = inject(Router);
+
+  readonly groups = PLACEHOLDER_GROUPS;
+  readonly fontSizes = FONT_SIZES;
+  readonly fonts: { value: TemplateFont; label: string }[] = [
+    { value: 'sans', label: 'Arial' },
+    { value: 'serif', label: 'Times New Roman' },
+    { value: 'narrow', label: 'Arial Narrow' },
+  ];
+  readonly margins: { key: 'top' | 'right' | 'bottom' | 'left' | 'footer'; label: string }[] = [
+    { key: 'top', label: 'Oben' },
+    { key: 'bottom', label: 'Unten' },
+    { key: 'left', label: 'Links' },
+    { key: 'right', label: 'Rechts' },
+    { key: 'footer', label: 'Fußzeile' },
+  ];
+
+  readonly loaded = signal(false);
+  readonly failed = signal(false);
+  readonly saving = signal(false);
+  readonly template = signal<InvoiceTemplate | null>(null);
+  readonly state = signal<ToolbarState>(IDLE);
+  /** The draft's name and page setup (ngModel), re-rendered via `refresh`. */
+  name = '';
+  page: TemplatePage = { ...DEFAULT_PAGE };
+  readonly pageVersion = signal(0);
+  readonly sheetStyle = computed(() => {
+    this.pageVersion();
+    const { top, right, bottom, left, size, font } = this.page;
+    return {
+      padding: `${top}mm ${right}mm ${bottom}mm ${left}mm`,
+      'font-size': `${size}pt`,
+      'font-family': FONT_FAMILIES[font],
+    };
+  });
+  readonly footerStyle = computed(() => {
+    this.pageVersion();
+    const { right, left, size, font, footer } = this.page;
+    return {
+      padding: `2mm ${right}mm 2mm ${left}mm`,
+      'min-height': `${footer}mm`,
+      'font-size': `${Math.max(6, size - 2)}pt`,
+      'font-family': FONT_FAMILIES[font],
+    };
+  });
+
+  private bodyHost = viewChild.required<ElementRef<HTMLElement>>('body');
+  private footerHost = viewChild.required<ElementRef<HTMLElement>>('footer');
+  private imageInput = viewChild.required<ElementRef<HTMLInputElement>>('image');
+  private editors: Record<Part, Editor | null> = { body: null, footer: null };
+  private part: Part = 'body';
+
+  constructor() {
+    afterNextRender(() => void this.load());
+    inject(DestroyRef).onDestroy(() => {
+      this.editors.body?.destroy();
+      this.editors.footer?.destroy();
+    });
+  }
+
+  private async load() {
+    let html = STARTER_HTML;
+    let footer = STARTER_FOOTER;
+    try {
+      const documentId = this.documentId();
+      const source = this.von();
+      if (documentId) {
+        const template = await this.api.template(documentId);
+        if (template.kind !== 'html') {
+          // A Word template opens as a new HTML template.
+          void this.router.navigate(['/vorlagen/neu'], {
+            queryParams: { von: documentId },
+            replaceUrl: true,
+          });
+          return;
+        }
+        this.template.set(template);
+        this.name = template.name;
+        html = template.html ?? '';
+        footer = template.footerHtml ?? '';
+        this.page = { ...DEFAULT_PAGE, ...template.page };
+      } else if (source) {
+        const [original, content] = await Promise.all([
+          this.api.template(source),
+          this.api.convertTemplate(source),
+        ]);
+        this.name = `${original.name} (${original.kind === 'html' ? 'Kopie' : 'bearbeitet'})`;
+        html = content.html;
+        footer = content.footerHtml ?? '';
+        this.page = { ...DEFAULT_PAGE, ...content.page };
+      } else {
+        this.name = 'Neue Vorlage';
+      }
+    } catch (error) {
+      this.failed.set(true);
+      this.toast.showError('Vorlage konnte nicht geladen werden', error);
+      return;
+    }
+    this.editors.body = this.createEditor(this.bodyHost().nativeElement, html, 'body', 'Vorlage');
+    this.editors.footer = this.createEditor(
+      this.footerHost().nativeElement,
+      footer,
+      'footer',
+      'Fußzeile'
+    );
+    this.pageVersion.update((v) => v + 1);
+    this.loaded.set(true);
+  }
+
+  private createEditor(element: HTMLElement, content: string, part: Part, label: string) {
+    return new Editor({
+      element,
+      extensions: [
+        StarterKit.configure({
+          code: false,
+          codeBlock: false,
+          blockquote: false,
+          link: false,
+          heading: { levels: [1, 2, 3] },
+        }),
+        TextStyle,
+        FontSize,
+        TextAlign.configure({ types: ['heading', 'paragraph'] }),
+        TableKit.configure({ table: { resizable: true, cellMinWidth: 40 } }),
+        Image.configure({
+          allowBase64: true,
+          resize: { enabled: true, alwaysPreserveAspectRatio: true, minWidth: 24, minHeight: 16 },
+        }),
+        Placeholder,
+        ...(part === 'body' ? [ItemsTable] : []),
+      ],
+      content,
+      editorProps: {
+        attributes: {
+          class: 'template-content',
+          role: 'textbox',
+          'aria-multiline': 'true',
+          'aria-label': label,
+          'data-testid': `template-${part}`,
+        },
+      },
+      onFocus: () => {
+        this.part = part;
+        this.updateState();
+      },
+      onTransaction: () => this.updateState(),
+    });
+  }
+
+  private get editor(): Editor | null {
+    return this.editors[this.part];
+  }
+
+  private updateState() {
+    const editor = this.editor;
+    if (!editor) return;
+    const heading = [1, 2, 3].find((level) => editor.isActive('heading', { level }));
+    const align =
+      (['center', 'right'] as const).find((value) => editor.isActive({ textAlign: value })) ??
+      'left';
+    this.state.set({
+      part: this.part,
+      bold: editor.isActive('bold'),
+      italic: editor.isActive('italic'),
+      underline: editor.isActive('underline'),
+      block: heading ? (String(heading) as ToolbarState['block']) : 'paragraph',
+      align,
+      bulletList: editor.isActive('bulletList'),
+      orderedList: editor.isActive('orderedList'),
+      inTable: editor.isActive('table'),
+      fontSize: (editor.getAttributes('textStyle')['fontSize'] as string | undefined) ?? '',
+      canUndo: editor.can().undo(),
+      canRedo: editor.can().redo(),
+    });
+  }
+
+  private chain() {
+    return this.editor?.chain().focus();
+  }
+
+  toggle(format: 'bold' | 'italic' | 'underline' | 'bulletList' | 'orderedList') {
+    const chain = this.chain();
+    if (!chain) return;
+    const commands = {
+      bold: () => chain.toggleBold(),
+      italic: () => chain.toggleItalic(),
+      underline: () => chain.toggleUnderline(),
+      bulletList: () => chain.toggleBulletList(),
+      orderedList: () => chain.toggleOrderedList(),
+    };
+    commands[format]().run();
+  }
+
+  setBlock(block: string) {
+    const chain = this.chain();
+    if (!chain) return;
+    if (block === 'paragraph') chain.setParagraph().run();
+    else chain.setHeading({ level: Number(block) as 1 | 2 | 3 }).run();
+  }
+
+  align(value: Align) {
+    this.chain()?.setTextAlign(value).run();
+  }
+
+  setFontSize(size: string) {
+    const chain = this.chain();
+    if (!chain) return;
+    if (size) chain.setFontSize(size).run();
+    else chain.unsetFontSize().run();
+  }
+
+  undo() {
+    this.chain()?.undo().run();
+  }
+
+  redo() {
+    this.chain()?.redo().run();
+  }
+
+  insertTable() {
+    this.chain()?.insertTable({ rows: 2, cols: 2, withHeaderRow: false }).run();
+  }
+
+  table(action: 'addRowAfter' | 'addColumnAfter' | 'deleteRow' | 'deleteColumn' | 'deleteTable') {
+    const chain = this.chain();
+    if (chain) chain[action]().run();
+  }
+
+  insertRule() {
+    this.chain()?.setHorizontalRule().run();
+  }
+
+  insertItems() {
+    this.part = 'body';
+    this.chain()?.insertItemsTable().run();
+  }
+
+  insertPlaceholder(key: string, footerOnly = false) {
+    if (footerOnly) this.part = 'footer';
+    this.chain()?.insertPlaceholder(key).run();
+  }
+
+  pickImage() {
+    this.imageInput().nativeElement.click();
+  }
+
+  imagePicked(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > MAX_IMAGE) {
+      this.toast.show('Das Bild ist zu groß (höchstens 1,5 MB).', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () =>
+      this.chain()
+        ?.setImage({ src: String(reader.result), alt: file.name })
+        .run();
+    reader.readAsDataURL(file);
+  }
+
+  /** After a change of the page setup (ngModel). */
+  refresh() {
+    this.pageVersion.update((v) => v + 1);
+  }
+
+  private draft() {
+    return {
+      name: this.name,
+      html: this.editors.body?.getHTML() ?? '',
+      footerHtml: this.editors.footer?.isEmpty ? '' : (this.editors.footer?.getHTML() ?? ''),
+      page: { ...this.page },
+    };
+  }
+
+  async preview() {
+    try {
+      const { html, footerHtml, page } = this.draft();
+      await openInTab(window, () => this.api.previewTemplate({ html, footerHtml, page }));
+    } catch (error) {
+      this.toast.showError('Vorschau fehlgeschlagen', error);
+    }
+  }
+
+  async save() {
+    if (!this.name.trim()) {
+      this.toast.show('Bitte einen Namen eingeben.', 'error');
+      return;
+    }
+    this.saving.set(true);
+    try {
+      const saved = await this.api.saveTemplate(this.draft(), this.template()?.documentId);
+      this.template.set(saved);
+      this.toast.show('Vorlage gespeichert');
+      if (!this.documentId())
+        void this.router.navigate(['/vorlagen', saved.documentId], { replaceUrl: true });
+    } catch (error) {
+      this.toast.showError('Speichern fehlgeschlagen', error);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  async activate() {
+    const template = this.template();
+    if (!template) return;
+    try {
+      await this.api.activateTemplate(template.documentId);
+      this.template.set({ ...template, active: true });
+      this.toast.show(`„${template.name}“ ist jetzt die aktive Vorlage`);
+    } catch (error) {
+      this.toast.showError('Aktivieren fehlgeschlagen', error);
+    }
+  }
+}

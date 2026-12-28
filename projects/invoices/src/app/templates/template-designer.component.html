@@ -1,0 +1,354 @@
+<div class="flex flex-wrap items-center gap-3">
+  <a routerLink="/vorlagen" class="icon-btn text-gray-700" aria-label="Zurück zu den Vorlagen">
+    <span class="material-icons" aria-hidden="true">arrow_back</span>
+  </a>
+  <div class="min-w-0 flex-1">
+    <label class="sr-only" for="template-name">Name</label>
+    <input
+      id="template-name"
+      class="form-input text-lg font-bold"
+      data-testid="template-name"
+      [(ngModel)]="name"
+      [disabled]="!loaded()"
+    />
+  </div>
+  @if (template(); as template) {
+    @if (template.active) {
+      <span class="badge-pink" data-testid="template-active">Aktiv</span>
+    } @else {
+      <button
+        type="button"
+        class="btn-secondary"
+        data-testid="template-activate"
+        (click)="activate()"
+      >
+        Aktivieren
+      </button>
+    }
+  }
+  <button
+    type="button"
+    class="btn-secondary"
+    data-testid="template-preview"
+    [disabled]="!loaded()"
+    (click)="preview()"
+  >
+    <span class="material-icons text-xl" aria-hidden="true">visibility</span>
+    Vorschau
+  </button>
+  <button
+    type="button"
+    class="btn-primary"
+    data-testid="template-save"
+    [disabled]="!loaded() || saving()"
+    (click)="save()"
+  >
+    <span class="material-icons text-xl" aria-hidden="true">save</span>
+    Speichern
+  </button>
+</div>
+
+@if (failed()) {
+  <p class="mt-6 text-red-700">Die Vorlage konnte nicht geladen werden.</p>
+}
+
+<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]" [class.hidden]="failed()">
+  <section class="min-w-0" aria-label="Vorlage">
+    @let tb = state();
+    <div
+      class="sticky top-2 z-10 flex flex-wrap items-center gap-0.5 rounded-xl border border-gray-200 bg-white px-1.5 py-1 shadow-sm dark:border-dark-border dark:bg-dark-surface"
+      role="toolbar"
+      aria-label="Formatierung"
+      data-testid="template-toolbar"
+      [attr.data-part]="tb.part"
+    >
+      <select
+        class="form-select h-10 min-h-10 w-auto rounded-lg py-0 pl-3 text-sm font-semibold"
+        aria-label="Absatzformat"
+        data-testid="tb-block"
+        [ngModel]="tb.block"
+        (ngModelChange)="setBlock($event)"
+      >
+        <option value="paragraph">Text</option>
+        <option value="1">Titel</option>
+        <option value="2">Überschrift</option>
+        <option value="3">Zwischentitel</option>
+      </select>
+      <select
+        class="form-select h-10 min-h-10 w-auto rounded-lg py-0 pl-3 text-sm"
+        aria-label="Schriftgröße"
+        data-testid="tb-size"
+        [ngModel]="tb.fontSize"
+        (ngModelChange)="setFontSize($event)"
+      >
+        <option value="">Größe</option>
+        @for (size of fontSizes; track size) {
+          <option [value]="size">{{ size }}</option>
+        }
+      </select>
+      <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-dark-border" aria-hidden="true"></span>
+      @for (
+        button of [
+          { format: 'bold', icon: 'format_bold', label: 'Fett', active: tb.bold },
+          { format: 'italic', icon: 'format_italic', label: 'Kursiv', active: tb.italic },
+          {
+            format: 'underline',
+            icon: 'format_underlined',
+            label: 'Unterstrichen',
+            active: tb.underline,
+          },
+          {
+            format: 'bulletList',
+            icon: 'format_list_bulleted',
+            label: 'Aufzählung',
+            active: tb.bulletList,
+          },
+          {
+            format: 'orderedList',
+            icon: 'format_list_numbered',
+            label: 'Nummerierte Liste',
+            active: tb.orderedList,
+          },
+        ];
+        track button.format
+      ) {
+        <button
+          type="button"
+          class="icon-btn h-10 w-10 rounded-lg text-gray-700"
+          [class.bg-pink-50]="button.active"
+          [class.text-pink-700]="button.active"
+          [attr.aria-pressed]="button.active"
+          [attr.aria-label]="button.label"
+          [attr.data-testid]="'tb-' + button.format"
+          [title]="button.label"
+          (mousedown)="$event.preventDefault()"
+          (click)="toggle($any(button.format))"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">{{ button.icon }}</span>
+        </button>
+      }
+      <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-dark-border" aria-hidden="true"></span>
+      @for (
+        option of [
+          { value: 'left', icon: 'format_align_left', label: 'Linksbündig' },
+          { value: 'center', icon: 'format_align_center', label: 'Zentriert' },
+          { value: 'right', icon: 'format_align_right', label: 'Rechtsbündig' },
+        ];
+        track option.value
+      ) {
+        <button
+          type="button"
+          class="icon-btn h-10 w-10 rounded-lg text-gray-700"
+          [class.bg-pink-50]="tb.align === option.value"
+          [class.text-pink-700]="tb.align === option.value"
+          [attr.aria-pressed]="tb.align === option.value"
+          [attr.aria-label]="option.label"
+          [attr.data-testid]="'tb-align-' + option.value"
+          [title]="option.label"
+          (mousedown)="$event.preventDefault()"
+          (click)="align($any(option.value))"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">{{ option.icon }}</span>
+        </button>
+      }
+      <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-dark-border" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 rounded-lg text-gray-700"
+        title="Tabelle (z. B. Briefkopf)"
+        aria-label="Tabelle einfügen"
+        data-testid="tb-table"
+        (mousedown)="$event.preventDefault()"
+        (click)="insertTable()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">table_chart</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 rounded-lg text-gray-700"
+        title="Bild (Logo)"
+        aria-label="Bild einfügen"
+        data-testid="tb-image"
+        (mousedown)="$event.preventDefault()"
+        (click)="pickImage()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">image</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 rounded-lg text-gray-700"
+        title="Linie"
+        aria-label="Linie einfügen"
+        data-testid="tb-rule"
+        (mousedown)="$event.preventDefault()"
+        (click)="insertRule()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">horizontal_rule</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 rounded-lg text-gray-700"
+        title="Positionen-Tabelle"
+        aria-label="Positionen-Tabelle einfügen"
+        data-testid="tb-items"
+        [disabled]="tb.part === 'footer'"
+        (mousedown)="$event.preventDefault()"
+        (click)="insertItems()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">receipt_long</span>
+      </button>
+      <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-dark-border" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 rounded-lg text-gray-700 disabled:opacity-40"
+        aria-label="Rückgängig"
+        title="Rückgängig"
+        [disabled]="!tb.canUndo"
+        (mousedown)="$event.preventDefault()"
+        (click)="undo()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">undo</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn h-10 w-10 rounded-lg text-gray-700 disabled:opacity-40"
+        aria-label="Wiederholen"
+        title="Wiederholen"
+        [disabled]="!tb.canRedo"
+        (mousedown)="$event.preventDefault()"
+        (click)="redo()"
+      >
+        <span class="material-icons text-xl" aria-hidden="true">redo</span>
+      </button>
+      @if (tb.inTable) {
+        <span class="basis-full" aria-hidden="true"></span>
+        <span class="px-2 text-sm text-gray-600">Tabelle:</span>
+        @for (
+          action of [
+            { action: 'addRowAfter', label: '+ Zeile' },
+            { action: 'addColumnAfter', label: '+ Spalte' },
+            { action: 'deleteRow', label: '− Zeile' },
+            { action: 'deleteColumn', label: '− Spalte' },
+            { action: 'deleteTable', label: 'Tabelle löschen' },
+          ];
+          track action.action
+        ) {
+          <button
+            type="button"
+            class="chip"
+            [attr.data-testid]="'tb-' + action.action"
+            (mousedown)="$event.preventDefault()"
+            (click)="table($any(action.action))"
+          >
+            {{ action.label }}
+          </button>
+        }
+      }
+    </div>
+    <input
+      #image
+      type="file"
+      class="hidden"
+      accept="image/png,image/jpeg,image/gif,image/webp"
+      (change)="imagePicked($event)"
+    />
+
+    <div class="mt-4 overflow-x-auto overscroll-x-contain pb-2">
+      <div
+        class="template-sheet"
+        data-testid="template-sheet"
+        [style]="sheetStyle()"
+        [attr.data-page-version]="pageVersion()"
+      >
+        <div #body></div>
+      </div>
+      <div class="template-sheet template-footer" [style]="footerStyle()">
+        <span class="template-footer-label">Fußzeile (jede Seite)</span>
+        <div #footer></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="flex flex-col gap-5" aria-label="Platzhalter und Seite">
+    <section class="card p-4" data-testid="template-placeholders">
+      <h2 class="font-bold text-gray-900">Platzhalter</h2>
+      <p class="mt-1 text-sm text-gray-600">
+        An der Cursorposition einfügen; im PDF steht der Wert der Rechnung.
+      </p>
+      <button
+        type="button"
+        class="chip mt-3 gap-1.5"
+        data-testid="insert-items"
+        (mousedown)="$event.preventDefault()"
+        (click)="insertItems()"
+      >
+        <span class="material-icons text-base" aria-hidden="true">receipt_long</span>
+        Positionen-Tabelle
+      </button>
+      @for (group of groups; track group.label) {
+        <h3 class="mt-3 text-sm font-semibold text-gray-700">{{ group.label }}</h3>
+        <div class="mt-1.5 flex flex-wrap gap-1.5">
+          @for (item of group.items; track item.key) {
+            <button
+              type="button"
+              class="chip"
+              [attr.data-testid]="'insert-' + item.key"
+              (mousedown)="$event.preventDefault()"
+              (click)="insertPlaceholder(item.key, group.footerOnly)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="card p-4" data-testid="template-page">
+      <h2 class="font-bold text-gray-900">Seite (A4)</h2>
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        @for (margin of margins; track margin.key) {
+          <label class="flex flex-col gap-1 text-sm">
+            <span class="form-label">{{ margin.label }} (mm)</span>
+            <input
+              class="form-input"
+              type="number"
+              min="0"
+              max="60"
+              [attr.data-testid]="'page-' + margin.key"
+              [(ngModel)]="page[margin.key]"
+              (ngModelChange)="refresh()"
+            />
+          </label>
+        }
+        <label class="flex flex-col gap-1 text-sm">
+          <span class="form-label">Schriftgröße (pt)</span>
+          <input
+            class="form-input"
+            type="number"
+            min="7"
+            max="16"
+            data-testid="page-size"
+            [(ngModel)]="page.size"
+            (ngModelChange)="refresh()"
+          />
+        </label>
+        <label class="col-span-2 flex flex-col gap-1 text-sm">
+          <span class="form-label">Schrift</span>
+          <select
+            class="form-select"
+            data-testid="page-font"
+            [(ngModel)]="page.font"
+            (ngModelChange)="refresh()"
+          >
+            @for (font of fonts; track font.value) {
+              <option [value]="font.value">{{ font.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <p class="mt-3 text-xs text-gray-500">
+        Die Schrift im PDF hängt von den Schriften des PDF-Dienstes ab und kann leicht abweichen.
+      </p>
+    </section>
+  </aside>
+</div>

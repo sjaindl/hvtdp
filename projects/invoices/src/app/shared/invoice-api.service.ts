@@ -14,6 +14,8 @@ import {
   InvoiceDraft,
   InvoiceSettings,
   InvoiceState,
+  InvoiceTemplate,
+  TemplatePage,
   PaymentTerm,
   Vocabulary,
   fiscalYearOf,
@@ -48,6 +50,14 @@ export type SettingsDraft = Omit<InvoiceSettings, 'paymentTerm'> & {
   paymentTerm: string | null;
   importServiceKey: string | null;
 };
+
+/** An HTML template as the designer saves it. */
+export interface TemplateDraft {
+  name: string;
+  html: string;
+  footerHtml: string;
+  page: TemplatePage;
+}
 
 /** A payment term as the payment terms page saves it. */
 export type PaymentTermDraft = Omit<PaymentTerm, 'documentId'>;
@@ -338,6 +348,85 @@ export class InvoiceApiService {
   /** Refused by Strapi while an invoice, a customer or the settings use the term (deactivate it instead). */
   async removePaymentTerm(documentId: string) {
     await firstValueFrom(this.http.delete(`${this.base}/payment-terms/${documentId}`));
+  }
+
+  /** All templates, the active one first, then by name. */
+  templates(): Promise<InvoiceTemplate[]> {
+    return this.pages<InvoiceTemplate>('invoice-templates', {
+      'populate[file][fields][0]': 'name',
+      'populate[file][fields][1]': 'url',
+      'sort[0]': 'active:desc',
+      'sort[1]': 'name:asc',
+    });
+  }
+
+  async template(documentId: string): Promise<InvoiceTemplate> {
+    const response = await firstValueFrom(
+      this.http.get<{ data: InvoiceTemplate }>(`${this.base}/invoice-templates/${documentId}`, {
+        params: { 'populate[file][fields][0]': 'name' },
+      })
+    );
+    return response.data;
+  }
+
+  /** Creates an HTML template, or updates it with `documentId` (Strapi cleans the markup). */
+  async saveTemplate(draft: TemplateDraft, documentId?: string): Promise<InvoiceTemplate> {
+    const data = {
+      name: draft.name.trim(),
+      kind: 'html',
+      html: draft.html,
+      footerHtml: draft.footerHtml,
+      page: draft.page,
+    };
+    const url = `${this.base}/invoice-templates${documentId ? `/${documentId}` : ''}`;
+    const response = await firstValueFrom(
+      documentId
+        ? this.http.put<{ data: InvoiceTemplate }>(url, { data })
+        : this.http.post<{ data: InvoiceTemplate }>(url, { data })
+    );
+    return response.data;
+  }
+
+  /** Makes the template the active one; Strapi switches the others off. */
+  async activateTemplate(documentId: string) {
+    await firstValueFrom(
+      this.http.put(`${this.base}/invoice-templates/${documentId}`, { data: { active: true } })
+    );
+  }
+
+  /** Refused by Strapi for the active template and one invoices were issued with. */
+  async removeTemplate(documentId: string) {
+    await firstValueFrom(this.http.delete(`${this.base}/invoice-templates/${documentId}`));
+  }
+
+  /** A Word template (.docx), inactive until activated. */
+  async uploadTemplate(file: File, name: string): Promise<InvoiceTemplate> {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('name', name);
+    const response = await firstValueFrom(
+      this.http.post<{ data: InvoiceTemplate }>(`${this.base}/invoice-templates/upload`, form)
+    );
+    return response.data;
+  }
+
+  /** A template's content for the designer (a Word template converted to HTML). */
+  async convertTemplate(
+    documentId: string
+  ): Promise<{ html: string; footerHtml: string | null; page: TemplatePage | null }> {
+    const response = await firstValueFrom(
+      this.http.post<{
+        data: { html: string; footerHtml: string | null; page: TemplatePage | null };
+      }>(`${this.base}/invoice-templates/${documentId}/convert`, {})
+    );
+    return response.data;
+  }
+
+  /** The designer's unsaved state as PDF, filled with the newest invoice (or a sample). */
+  previewTemplate(draft: Omit<TemplateDraft, 'name'>): Promise<Blob> {
+    return firstValueFrom(
+      this.http.post(`${this.base}/invoice-templates/preview`, draft, { responseType: 'blob' })
+    );
   }
 
   /** The PDF: rendered on the fly for a draft (`preview`), the stored one of an issued invoice. */

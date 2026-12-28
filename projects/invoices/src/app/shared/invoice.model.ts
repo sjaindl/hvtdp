@@ -206,6 +206,33 @@ export interface InvoiceSettings {
   importServiceKeySet: boolean;
 }
 
+export type TemplateKind = 'docx' | 'html';
+export type TemplateFont = 'sans' | 'serif' | 'narrow';
+
+/** Page setup of an HTML template: margins and footer height in mm, font size in pt (Strapi html-template.js). */
+export interface TemplatePage {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+  footer: number;
+  font: TemplateFont;
+  size: number;
+}
+
+/** An invoice template: a Word file (`docx`) or the designer's HTML (`html`); one is active. */
+export interface InvoiceTemplate {
+  documentId: string;
+  name: string;
+  kind: TemplateKind;
+  html: string | null;
+  footerHtml: string | null;
+  page: TemplatePage | null;
+  active: boolean;
+  file: { name: string; url: string } | null;
+  updatedAt: string;
+}
+
 /** The year an invoice counts to in the list: its fiscal year, else the year of its date. */
 export function invoiceYear(invoice: Pick<InvoiceDraft, 'date' | 'fiscalYear'>) {
   return invoice.fiscalYear ?? Number(invoice.date.slice(0, 4));
