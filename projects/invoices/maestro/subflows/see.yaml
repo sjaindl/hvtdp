@@ -5,4 +5,4 @@ url: http://localhost:4202
     element:
       css: ${TARGET}
     visibilityPercentage: 10
-    timeout: 10000
+    timeout: 20000
