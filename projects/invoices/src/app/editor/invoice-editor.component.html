@@ -7,7 +7,9 @@
 </a>
 
 <div class="mt-2 flex flex-wrap items-center gap-3">
-  <h1 class="page-title" data-testid="invoice-title">{{ title() }}</h1>
+  <h1 class="page-title" data-testid="invoice-title" [attr.data-state]="state()">
+    {{ title() }}
+  </h1>
   @if (invoice(); as invoice) {
     @if (invoice.state !== 'draft') {
       <span
@@ -18,8 +20,13 @@
         >{{ labels[invoice.state] }}</span
       >
     }
+    @if (overdue()) {
+      <span class="badge badge-pink" data-testid="overdue">Überfällig</span>
+    }
     @if (invoice.paidAt) {
       <span class="text-sm text-gray-500">bezahlt am {{ formatDate(invoice.paidAt) }}</span>
+    } @else if (invoice.state === 'issued' && invoice.dueDate) {
+      <span class="text-sm text-gray-500">fällig am {{ formatDate(invoice.dueDate) }}</span>
     }
     @if (invoice.source === 'import') {
       <span class="text-sm text-gray-500" data-testid="imported-from"
@@ -35,25 +42,48 @@
   <form class="mt-5 flex flex-col gap-5" (ngSubmit)="save()" novalidate>
     <fieldset class="contents" [disabled]="readonly() || busy()">
       <section class="card p-5">
-        <h2 class="card-title">Empfänger</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="card-title">Empfänger</h2>
+          @if (customer(); as customer) {
+            <a
+              class="tap-area inline-flex items-center gap-1 text-sm font-semibold text-pink-700 hover:underline"
+              data-testid="customer-link"
+              [routerLink]="['/kunden', customer.documentId]"
+            >
+              <span class="material-icons text-lg" aria-hidden="true">person</span>
+              Kunde {{ customer.name }}
+            </a>
+          }
+        </div>
         <div class="mt-4 grid gap-4 sm:grid-cols-6">
           <div class="sm:col-span-6">
-            <label class="form-label" for="r-name">Name / Firma</label>
+            <label class="form-label" for="r-name"
+              >Name / Firma
+              <span class="font-normal text-gray-500">(sucht in den Kunden)</span></label
+            >
             <input
               id="r-name"
               class="form-input"
               name="r-name"
-              list="recipients"
+              list="customers"
               autocomplete="off"
               data-testid="recipient-name"
-              [(ngModel)]="draft.recipient.name"
-              (change)="pickRecipient(draft)"
+              [ngModel]="draft.recipient.name"
+              (ngModelChange)="onNameInput(draft, $event)"
+              (change)="onNameChange(draft)"
             />
-            <datalist id="recipients">
-              @for (recipient of recipients(); track recipient.name) {
-                <option [value]="recipient.name"></option>
+            <datalist id="customers">
+              @for (suggestion of suggestions(); track suggestion.documentId) {
+                <option [value]="suggestion.name">
+                  {{ suggestion.address?.city ?? '' }}
+                </option>
               }
             </datalist>
+            @if (isNewCustomer(draft) && !readonly()) {
+              <p class="mt-1.5 text-sm text-gray-500" data-testid="new-customer-hint">
+                Neuer Kunde: wird beim Speichern angelegt.
+              </p>
+            }
           </div>
           <div class="sm:col-span-6">
             <label class="form-label" for="r-addition"
@@ -98,6 +128,24 @@
             />
           </div>
         </div>
+        @if (addressDiffers(draft)) {
+          <div
+            class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-100 px-4 py-3"
+            data-testid="address-differs"
+          >
+            <p class="text-sm text-gray-700">
+              Die Adresse weicht von der beim Kunden gespeicherten ab.
+            </p>
+            <button
+              type="button"
+              class="btn-secondary"
+              data-testid="save-address"
+              (click)="saveAddressToCustomer(draft)"
+            >
+              Beim Kunden speichern
+            </button>
+          </div>
+        }
       </section>
 
       <section class="card p-5">
@@ -173,14 +221,44 @@
               [(ngModel)]="draft.intro"
             ></textarea>
           </div>
-          <div>
-            <label class="form-label" for="payment-terms">Zahlungsziel</label>
-            <input
-              id="payment-terms"
-              class="form-input"
-              name="payment-terms"
-              [(ngModel)]="draft.paymentTerms"
-            />
+          <div class="sm:col-span-2">
+            <label class="form-label" for="payment-term">Zahlungsbedingung</label>
+            @if (!readonly()) {
+              <select
+                id="payment-term"
+                class="form-select"
+                name="payment-term"
+                data-testid="payment-term"
+                [(ngModel)]="draft.paymentTerm"
+              >
+                <option [ngValue]="null">Keine</option>
+                @for (term of termOptions(draft); track term.documentId) {
+                  <option [ngValue]="term.documentId">
+                    {{ term.name }}{{ term.active ? '' : ' (inaktiv)' }}
+                  </option>
+                }
+              </select>
+            }
+            @if (payment(draft); as payment) {
+              <div
+                class="mt-2 text-sm text-gray-600"
+                data-testid="payment-preview"
+                [attr.data-due]="payment.dueDate"
+                [attr.data-discount]="payment.discountPercent"
+              >
+                <p class="font-medium text-gray-800">{{ payment.text || '–' }}</p>
+                @if (payment.dueDate) {
+                  <p>Fällig am {{ formatDate(payment.dueDate) }}</p>
+                }
+                @if (payment.discountPercent) {
+                  <p>
+                    {{ formatPercent(payment.discountPercent) }} Skonto bis
+                    {{ formatDate(payment.discountUntil) }}: {{ money(payment.discountCents) }}, zu
+                    zahlen {{ money(payment.payableCents) }}
+                  </p>
+                }
+              </div>
+            }
           </div>
         </div>
       </section>
@@ -323,6 +401,7 @@
             <button
               type="button"
               class="btn-secondary text-pink-700"
+              data-testid="delete-invoice"
               [disabled]="busy()"
               (click)="remove()"
             >

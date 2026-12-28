@@ -1,0 +1,180 @@
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">Zahlungsbedingungen</h1>
+    <p class="mt-1 text-[15px] text-gray-600">
+      Zur Auswahl in jeder Rechnung; ausgestellte Rechnungen behalten ihren Text.
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn-primary"
+    data-testid="new-term"
+    [disabled]="busy() || !rows()"
+    (click)="add()"
+  >
+    <span class="material-icons text-xl" aria-hidden="true">add</span>
+    Neue Zahlungsbedingung
+  </button>
+</div>
+
+@if (rows() === null && !failed()) {
+  <p class="mt-8 text-gray-500">Lädt …</p>
+} @else if (failed()) {
+  <app-empty-state class="mt-8" icon="cloud_off" tone="error" title="Keine Verbindung">
+    <button type="button" class="btn-secondary mt-4" (click)="load()">Erneut versuchen</button>
+  </app-empty-state>
+} @else if (!rows()?.length) {
+  <app-empty-state
+    class="mt-8"
+    icon="event_available"
+    title="Noch keine Zahlungsbedingungen"
+    text="Lege die erste an, z. B. 30 Tage netto."
+  />
+} @else {
+  <ul class="mt-5 flex flex-col gap-2.5" data-testid="term-list">
+    @for (row of rows(); track row.id) {
+      <li
+        class="card"
+        data-testid="term-row"
+        [attr.data-name]="row.term?.name ?? ''"
+        [attr.data-active]="row.term?.active ?? true"
+        [attr.data-saved]="!!row.term"
+      >
+        <button
+          type="button"
+          class="press flex w-full items-center gap-4 px-4 py-3.5 text-left"
+          data-testid="term-toggle"
+          [attr.aria-expanded]="row.expanded"
+          (click)="toggle(row)"
+        >
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="flex items-center gap-2">
+              <span class="truncate font-bold text-gray-900">{{
+                row.term?.name || 'Neue Zahlungsbedingung'
+              }}</span>
+              @if (row.term && !row.term.active) {
+                <span class="badge badge-neutral">Inaktiv</span>
+              }
+            </span>
+            @if (row.term; as term) {
+              <span class="text-[13px] text-gray-500">{{ summary(term) }}</span>
+            }
+          </span>
+          <span class="material-icons text-gray-400" aria-hidden="true">{{
+            row.expanded ? 'expand_less' : 'expand_more'
+          }}</span>
+        </button>
+
+        @if (row.expanded) {
+          <form class="border-t border-gray-200 px-4 pb-4 pt-4" novalidate (ngSubmit)="save(row)">
+            <fieldset class="grid gap-4 sm:grid-cols-6" [disabled]="busy()">
+              <div class="sm:col-span-6">
+                <label class="form-label" [for]="'t-name-' + row.id">Name</label>
+                <input
+                  class="form-input"
+                  [id]="'t-name-' + row.id"
+                  [name]="'t-name-' + row.id"
+                  placeholder="z. B. 14 Tage 2 % Skonto, 30 Tage netto"
+                  data-testid="term-name"
+                  [(ngModel)]="row.draft.name"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="form-label" [for]="'t-due-' + row.id">Zahlungsziel (Tage)</label>
+                <input
+                  class="form-input no-spinner"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  [id]="'t-due-' + row.id"
+                  [name]="'t-due-' + row.id"
+                  data-testid="term-due-days"
+                  [(ngModel)]="row.draft.dueDays"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="form-label" [for]="'t-percent-' + row.id"
+                  >Skonto % <span class="font-normal text-gray-500">(optional)</span></label
+                >
+                <input
+                  class="form-input no-spinner"
+                  inputmode="decimal"
+                  [id]="'t-percent-' + row.id"
+                  [name]="'t-percent-' + row.id"
+                  data-testid="term-discount-percent"
+                  [(ngModel)]="row.draft.discountPercent"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="form-label" [for]="'t-days-' + row.id">Skonto bis (Tage)</label>
+                <input
+                  class="form-input no-spinner"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  [id]="'t-days-' + row.id"
+                  [name]="'t-days-' + row.id"
+                  data-testid="term-discount-days"
+                  [(ngModel)]="row.draft.discountDays"
+                />
+              </div>
+              <div class="sm:col-span-6">
+                <label class="form-label" [for]="'t-text-' + row.id"
+                  >Eigener Text für das PDF
+                  <span class="font-normal text-gray-500"
+                    >(leer: aus den Tagen erzeugt)</span
+                  ></label
+                >
+                <textarea
+                  class="form-textarea"
+                  rows="2"
+                  [id]="'t-text-' + row.id"
+                  [name]="'t-text-' + row.id"
+                  [(ngModel)]="row.draft.text"
+                ></textarea>
+              </div>
+              <label class="flex items-center gap-2.5 sm:col-span-6" [for]="'t-active-' + row.id">
+                <input
+                  type="checkbox"
+                  class="form-checkbox"
+                  data-testid="term-active"
+                  [id]="'t-active-' + row.id"
+                  [name]="'t-active-' + row.id"
+                  [(ngModel)]="row.draft.active"
+                />
+                <span class="text-[15px] text-gray-800">Aktiv (in neuen Rechnungen wählbar)</span>
+              </label>
+              <div class="rounded-xl bg-gray-100 px-4 py-3 text-sm sm:col-span-6">
+                @if (problem(row.draft); as problem) {
+                  <p class="font-semibold text-pink-700" data-testid="term-problem">
+                    {{ problem }}
+                  </p>
+                } @else {
+                  <p class="text-gray-500">Beispiel: Rechnung von heute über € 100</p>
+                  <p class="mt-0.5 font-medium text-gray-800" data-testid="term-example">
+                    {{ example(row.draft) }}
+                  </p>
+                }
+              </div>
+            </fieldset>
+            <div class="mt-4 flex flex-wrap gap-2.5">
+              <button type="submit" class="btn-primary" data-testid="save-term" [disabled]="busy()">
+                Speichern
+              </button>
+              <button
+                type="button"
+                class="btn-secondary text-pink-700"
+                [disabled]="busy()"
+                (click)="remove(row)"
+              >
+                {{ row.term ? 'Löschen' : 'Verwerfen' }}
+              </button>
+            </div>
+          </form>
+        }
+      </li>
+    }
+  </ul>
+}

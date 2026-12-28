@@ -4,17 +4,42 @@ import { firstValueFrom } from 'rxjs';
 
 import { environment } from '@hvtdp/environment';
 import {
+  Address,
+  Customer,
   ImportInvoice,
   ImportResult,
   Invoice,
   InvoiceDraft,
   InvoiceSettings,
   InvoiceState,
-  Recipient,
+  PaymentTerm,
   fiscalYearOf,
 } from './invoice.model';
 
 const PAGE_SIZE = 100;
+/** Suggestions while typing a customer's name. */
+const SEARCH_SIZE = 8;
+const INVOICE_POPULATE = {
+  'populate[recipient]': 'true',
+  'populate[items]': 'true',
+  'populate[customer][populate][address]': 'true',
+  'populate[paymentTerm]': 'true',
+};
+const CUSTOMER_POPULATE = { 'populate[address]': 'true', 'populate[paymentTerm]': 'true' };
+
+type Params = Record<string, string | number>;
+
+/** A customer as the customer editor saves it; `paymentTerm` is a documentId. */
+export interface CustomerDraft {
+  name: string;
+  address: Address;
+  email: string | null;
+  notes: string | null;
+  paymentTerm: string | null;
+}
+
+/** A payment term as the payment terms page saves it. */
+export type PaymentTermDraft = Omit<PaymentTerm, 'documentId'>;
 
 /** HTTP calls to the invoices Strapi (see the README of hvtdp-strapi-invoices for the endpoints). */
 @Injectable({ providedIn: 'root' })
@@ -22,60 +47,36 @@ export class InvoiceApiService {
   private http = inject(HttpClient);
   private base = `${environment.invoicesCmsUrl}/api`;
 
-  /** The earlier recipients, cached until an invoice is written. */
-  private recipientsCache: Promise<Recipient[]> | null = null;
-
-  /** All invoices with their recipient, newest first (page by page). */
-  list(): Promise<Invoice[]> {
-    return this.pages();
+  /** All invoices with their recipient, newest first; only one customer's with `customer` (documentId). */
+  list(customer?: string): Promise<Invoice[]> {
+    return this.pages<Invoice>('invoices', {
+      'populate[recipient]': 'true',
+      'populate[customer][fields][0]': 'name',
+      'sort[0]': 'date:desc',
+      'sort[1]': 'number:desc',
+      ...(customer ? { 'filters[customer][documentId][$eq]': customer } : {}),
+    });
   }
 
-  /** Earlier recipients by name, latest first (for the editor's suggestions; only the recipients are loaded). */
-  recipients(): Promise<Recipient[]> {
-    this.recipientsCache ??= this.pages({ 'fields[0]': 'date' }).then(
-      (invoices) => {
-        const byName = new Map<string, Recipient>();
-        for (const invoice of invoices) {
-          const name = invoice.recipient?.name?.trim();
-          if (name && !byName.has(name)) byName.set(name, invoice.recipient);
-        }
-        return [...byName.values()];
-      },
-      (error) => {
-        this.recipientsCache = null;
-        throw error;
-      }
-    );
-    return this.recipientsCache;
-  }
-
-  private async pages(params: Record<string, string> = {}): Promise<Invoice[]> {
-    const invoices: Invoice[] = [];
+  /** Every entry of a collection, page by page. */
+  private async pages<T>(collection: string, params: Params): Promise<T[]> {
+    const entries: T[] = [];
     for (let page = 1; ; page++) {
       const response = await firstValueFrom(
-        this.http.get<{ data: Invoice[]; meta: { pagination: { pageCount: number } } }>(
-          `${this.base}/invoices`,
-          {
-            params: {
-              ...params,
-              'populate[recipient]': 'true',
-              'sort[0]': 'date:desc',
-              'sort[1]': 'number:desc',
-              'pagination[page]': page,
-              'pagination[pageSize]': PAGE_SIZE,
-            },
-          }
+        this.http.get<{ data: T[]; meta: { pagination: { pageCount: number } } }>(
+          `${this.base}/${collection}`,
+          { params: { ...params, 'pagination[page]': page, 'pagination[pageSize]': PAGE_SIZE } }
         )
       );
-      invoices.push(...response.data);
-      if (page >= response.meta.pagination.pageCount) return invoices;
+      entries.push(...response.data);
+      if (page >= response.meta.pagination.pageCount) return entries;
     }
   }
 
   async get(documentId: string): Promise<Invoice> {
     const response = await firstValueFrom(
       this.http.get<{ data: Invoice }>(`${this.base}/invoices/${documentId}`, {
-        params: { 'populate[recipient]': 'true', 'populate[items]': 'true' },
+        params: INVOICE_POPULATE,
       })
     );
     return response.data;
@@ -83,32 +84,37 @@ export class InvoiceApiService {
 
   async settings(): Promise<InvoiceSettings> {
     const response = await firstValueFrom(
-      this.http.get<{ data: InvoiceSettings }>(`${this.base}/invoice-setting`)
+      this.http.get<{ data: InvoiceSettings }>(`${this.base}/invoice-setting`, {
+        params: { 'populate[paymentTerm]': 'true' },
+      })
     );
     return response.data;
   }
 
   async create(draft: InvoiceDraft): Promise<Invoice> {
     const response = await firstValueFrom(
-      this.http.post<{ data: Invoice }>(`${this.base}/invoices`, { data: toData(draft) })
+      this.http.post<{ data: Invoice }>(
+        `${this.base}/invoices`,
+        { data: toData(draft) },
+        { params: INVOICE_POPULATE }
+      )
     );
-    this.recipientsCache = null;
     return response.data;
   }
 
   async update(documentId: string, draft: InvoiceDraft): Promise<Invoice> {
     const response = await firstValueFrom(
-      this.http.put<{ data: Invoice }>(`${this.base}/invoices/${documentId}`, {
-        data: toData(draft),
-      })
+      this.http.put<{ data: Invoice }>(
+        `${this.base}/invoices/${documentId}`,
+        { data: toData(draft) },
+        { params: INVOICE_POPULATE }
+      )
     );
-    this.recipientsCache = null;
     return response.data;
   }
 
   async remove(documentId: string) {
     await firstValueFrom(this.http.delete(`${this.base}/invoices/${documentId}`));
-    this.recipientsCache = null;
   }
 
   /** Assigns the number, stores the PDF; the invoice can't be changed afterwards. */
@@ -147,6 +153,7 @@ export class InvoiceApiService {
   async importInvoice(hash: string, name: string, invoice: ImportInvoice): Promise<Invoice> {
     const data = {
       ...toData(invoice),
+      paymentTerms: invoice.paymentTerms,
       number: invoice.number.trim(),
       state: invoice.state,
       paidAt: invoice.state === 'paid' ? invoice.paidAt || invoice.date : null,
@@ -154,8 +161,96 @@ export class InvoiceApiService {
     const response = await firstValueFrom(
       this.http.post<{ data: Invoice }>(`${this.base}/invoices/import`, { hash, name, data })
     );
-    this.recipientsCache = null;
     return response.data;
+  }
+
+  /** Customers whose name contains `search` (for the editor's suggestions), by name. */
+  async searchCustomers(search: string): Promise<Customer[]> {
+    const response = await firstValueFrom(
+      this.http.get<{ data: Customer[] }>(`${this.base}/customers`, {
+        params: {
+          ...CUSTOMER_POPULATE,
+          'filters[name][$containsi]': search.trim(),
+          'sort[0]': 'name:asc',
+          'pagination[pageSize]': SEARCH_SIZE,
+        },
+      })
+    );
+    return response.data;
+  }
+
+  /** All customers by name, with the state and total of their invoices. */
+  customers(): Promise<Customer[]> {
+    return this.pages<Customer>('customers', {
+      'populate[address]': 'true',
+      'populate[invoices][fields][0]': 'state',
+      'populate[invoices][fields][1]': 'total',
+      'sort[0]': 'name:asc',
+    });
+  }
+
+  async customer(documentId: string): Promise<Customer> {
+    const response = await firstValueFrom(
+      this.http.get<{ data: Customer }>(`${this.base}/customers/${documentId}`, {
+        params: CUSTOMER_POPULATE,
+      })
+    );
+    return response.data;
+  }
+
+  /** Creates the customer, or updates it with `documentId`. */
+  async saveCustomer(draft: CustomerDraft, documentId?: string): Promise<Customer> {
+    const data = {
+      name: draft.name.trim(),
+      address: addressData(draft.address),
+      email: draft.email?.trim() || null,
+      notes: draft.notes?.trim() || null,
+      paymentTerm: draft.paymentTerm || null,
+    };
+    const url = `${this.base}/customers${documentId ? `/${documentId}` : ''}`;
+    const options = { params: CUSTOMER_POPULATE };
+    const response = await firstValueFrom(
+      documentId
+        ? this.http.put<{ data: Customer }>(url, { data }, options)
+        : this.http.post<{ data: Customer }>(url, { data }, options)
+    );
+    return response.data;
+  }
+
+  /** Refused by Strapi while the customer has invoices. */
+  async removeCustomer(documentId: string) {
+    await firstValueFrom(this.http.delete(`${this.base}/customers/${documentId}`));
+  }
+
+  /** All payment terms by name (inactive ones too: issued invoices and customers may still refer to them). */
+  paymentTerms(): Promise<PaymentTerm[]> {
+    return this.pages<PaymentTerm>('payment-terms', { 'sort[0]': 'name:asc' });
+  }
+
+  /** Creates the payment term, or updates it with `documentId`. */
+  async savePaymentTerm(draft: PaymentTermDraft, documentId?: string): Promise<PaymentTerm> {
+    const optional = (value: number | string | null) =>
+      value === null || value === '' ? null : Number(String(value).replace(',', '.'));
+    const data = {
+      name: draft.name.trim(),
+      dueDays: Number(draft.dueDays),
+      discountPercent: optional(draft.discountPercent),
+      discountDays: optional(draft.discountDays),
+      text: draft.text?.trim() || null,
+      active: draft.active,
+    };
+    const url = `${this.base}/payment-terms${documentId ? `/${documentId}` : ''}`;
+    const response = await firstValueFrom(
+      documentId
+        ? this.http.put<{ data: PaymentTerm }>(url, { data })
+        : this.http.post<{ data: PaymentTerm }>(url, { data })
+    );
+    return response.data;
+  }
+
+  /** Refused by Strapi while an invoice, a customer or the settings use the term (deactivate it instead). */
+  async removePaymentTerm(documentId: string) {
+    await firstValueFrom(this.http.delete(`${this.base}/payment-terms/${documentId}`));
   }
 
   /** The PDF: rendered on the fly for a draft (`preview`), the stored one of an issued invoice. */
@@ -168,6 +263,14 @@ export class InvoiceApiService {
   }
 }
 
+const addressData = (address: Address) => ({
+  addition: address.addition || null,
+  street: address.street || null,
+  zip: address.zip || null,
+  city: address.city || null,
+  country: address.country || null,
+});
+
 /** Only the fields the editor owns; the items without their component ids (Strapi replaces the list). */
 function toData(draft: InvoiceDraft) {
   return {
@@ -177,16 +280,9 @@ function toData(draft: InvoiceDraft) {
     subject: draft.subject,
     salutation: draft.salutation,
     intro: draft.intro,
-    paymentTerms: draft.paymentTerms,
-    recipient: {
-      name: draft.recipient.name,
-      addition: draft.recipient.addition || null,
-      street: draft.recipient.street || null,
-      zip: draft.recipient.zip || null,
-      city: draft.recipient.city || null,
-      country: draft.recipient.country || null,
-      email: draft.recipient.email || null,
-    },
+    customer: draft.customer || null,
+    paymentTerm: draft.paymentTerm || null,
+    recipient: { name: draft.recipient.name, ...addressData(draft.recipient) },
     items: draft.items.map((item) => ({
       description: item.description,
       quantity: Number(item.quantity),

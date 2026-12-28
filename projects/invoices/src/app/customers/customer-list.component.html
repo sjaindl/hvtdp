@@ -1,0 +1,72 @@
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">Kunden</h1>
+    @if (customers(); as customers) {
+      <p class="mt-1 text-[15px] text-gray-600">{{ customers.length }} Kunden</p>
+    }
+  </div>
+  <a routerLink="/kunden/neu" class="btn-primary" data-testid="new-customer">
+    <span class="material-icons text-xl" aria-hidden="true">add</span>
+    Neuer Kunde
+  </a>
+</div>
+
+@if (customers()?.length) {
+  <div class="mt-5 max-w-sm">
+    <label class="sr-only" for="customer-search">Suchen</label>
+    <input
+      id="customer-search"
+      class="form-input"
+      type="search"
+      placeholder="Name, Ort oder PLZ"
+      data-testid="customer-search"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+  </div>
+}
+
+@if (customers() === null && !failed()) {
+  <p class="mt-8 text-gray-500">Lädt …</p>
+} @else if (failed()) {
+  <app-empty-state class="mt-8" icon="cloud_off" tone="error" title="Keine Verbindung">
+    <button type="button" class="btn-secondary mt-4" (click)="load()">Erneut versuchen</button>
+  </app-empty-state>
+} @else if (!shown().length) {
+  <app-empty-state
+    class="mt-8"
+    icon="person_search"
+    [title]="search() ? 'Kein Kunde gefunden' : 'Noch keine Kunden'"
+    [text]="
+      search() ? '' : 'Kunden entstehen mit der ersten Rechnung an sie, oder lege sie hier an.'
+    "
+  />
+} @else {
+  <ul class="mt-5 flex flex-col gap-2.5" data-testid="customer-list">
+    @for (customer of shown(); track customer.documentId) {
+      <li>
+        <a
+          [routerLink]="['/kunden', customer.documentId]"
+          class="card card-interactive flex items-center gap-4 px-4 py-3.5"
+          [attr.data-name]="customer.name"
+        >
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="truncate font-bold text-gray-900">{{ customer.name }}</span>
+            <span class="truncate text-[15px] text-gray-600">
+              {{ customer.address?.zip }} {{ customer.address?.city || '–' }}
+            </span>
+          </span>
+          @if (billed(customer); as billed) {
+            <span class="flex shrink-0 flex-col text-right">
+              <span class="font-bold tabular-nums text-gray-900">{{ billed.amount }}</span>
+              <span class="text-[13px] text-gray-500"
+                >{{ billed.count }} {{ billed.count === 1 ? 'Rechnung' : 'Rechnungen' }}</span
+              >
+            </span>
+          }
+          <span class="material-icons text-gray-400" aria-hidden="true">chevron_right</span>
+        </a>
+      </li>
+    }
+  </ul>
+}

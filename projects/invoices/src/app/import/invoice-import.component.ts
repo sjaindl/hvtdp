@@ -60,6 +60,13 @@ export class InvoiceImportComponent {
   readonly total = (invoice: ImportInvoice) => formatMoney(totalCents(invoice.items));
   readonly printed = (row: ImportRow) =>
     row.result?.total == null ? null : formatMoney(toCents(row.result.total));
+  /** The recipient is the customer Strapi found for the printed name (else the import creates one). */
+  readonly knownCustomer = (row: ImportRow) => {
+    const key = (name: string | null | undefined) =>
+      (name ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const customer = row.result?.customer;
+    return !!customer && key(customer.name) === key(row.invoice?.recipient.name);
+  };
 
   /** Rows that can be imported now (read, nothing missing). */
   importable() {
@@ -256,6 +263,9 @@ export class InvoiceImportComponent {
           ...result.invoice,
           recipient: { ...result.invoice.recipient },
           items: result.invoice.items.map((item) => ({ ...item })),
+          // Strapi links the customer by name when importing.
+          customer: null,
+          paymentTerm: null,
           state: 'paid',
           paidAt: result.invoice.date,
         }

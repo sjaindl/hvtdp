@@ -22,13 +22,30 @@
   </div>
 </div>
 
+@if (customers().length) {
+  <div class="mt-5 max-w-sm">
+    <label class="sr-only" for="customer-filter">Kunde</label>
+    <select
+      id="customer-filter"
+      class="form-select"
+      data-testid="customer-filter"
+      [ngModel]="kunde() ?? null"
+      (ngModelChange)="selectCustomer($event)"
+    >
+      <option [ngValue]="null">Alle Kunden</option>
+      @for (customer of customers(); track customer.documentId) {
+        <option [ngValue]="customer.documentId">{{ customer.name }}</option>
+      }
+    </select>
+  </div>
+}
+
 @if (years().length > 1) {
   <div class="scroll-fade scrollbar-none -mx-1 mt-5 flex gap-2 overflow-x-auto px-1 py-1">
     @for (y of years(); track y) {
       <button
         type="button"
-        class="chip"
-        [class.chip-active]="y === year()"
+        [class]="y === year() ? 'chip-active' : 'chip'"
         [attr.aria-pressed]="y === year()"
         (click)="selectYear(y)"
       >
@@ -59,6 +76,8 @@
           [routerLink]="['/', invoice.documentId]"
           class="card card-interactive flex items-center gap-4 px-4 py-3.5"
           [attr.data-state]="invoice.state"
+          [attr.data-number]="invoice.number ?? ''"
+          [attr.data-customer]="invoice.customer?.name ?? ''"
         >
           <span class="flex min-w-0 flex-1 flex-col">
             <span class="flex items-center gap-2">
@@ -73,6 +92,9 @@
                   >{{ labels[invoice.state] }}</span
                 >
               }
+              @if (overdue(invoice)) {
+                <span class="badge badge-pink" data-testid="overdue">Überfällig</span>
+              }
             </span>
             <span class="truncate text-[15px] text-gray-700">
               {{ invoice.recipient.name || '–' }}
@@ -80,7 +102,12 @@
                 · {{ invoice.subject }}
               }
             </span>
-            <span class="text-[13px] text-gray-500">{{ formatDate(invoice.date) }}</span>
+            <span class="text-[13px] text-gray-500"
+              >{{ formatDate(invoice.date) }}
+              @if (invoice.state === 'issued' && invoice.dueDate) {
+                · fällig {{ formatDate(invoice.dueDate) }}
+              }
+            </span>
           </span>
           <span
             class="shrink-0 text-right font-bold tabular-nums text-gray-900"
