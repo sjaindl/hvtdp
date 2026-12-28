@@ -7,7 +7,9 @@ import {
   Address,
   Customer,
   ImportInvoice,
+  ImportMode,
   ImportResult,
+  ImportServiceStatus,
   Invoice,
   InvoiceDraft,
   InvoiceSettings,
@@ -41,7 +43,11 @@ export interface CustomerDraft {
 }
 
 /** The settings as the settings page saves them; `paymentTerm` is a documentId. */
-export type SettingsDraft = Omit<InvoiceSettings, 'paymentTerm'> & { paymentTerm: string | null };
+/** `importServiceKey`: a new key, empty keeps the stored one, null removes it. */
+export type SettingsDraft = Omit<InvoiceSettings, 'paymentTerm'> & {
+  paymentTerm: string | null;
+  importServiceKey: string | null;
+};
 
 /** A payment term as the payment terms page saves it. */
 export type PaymentTermDraft = Omit<PaymentTerm, 'documentId'>;
@@ -114,6 +120,12 @@ export class InvoiceApiService {
       numberReset: draft.numberReset,
       fileNamePattern: draft.fileNamePattern?.trim() || null,
       vocabulary,
+      importServiceEnabled: draft.importServiceEnabled,
+      importServiceUrl: draft.importServiceUrl?.trim() || null,
+      importServiceProvider: draft.importServiceProvider || null,
+      // Left out (undefined) keeps the stored key.
+      importServiceKey:
+        draft.importServiceKey === null ? null : draft.importServiceKey.trim() || undefined,
     };
     const response = await firstValueFrom(
       this.http.put<{ data: InvoiceSettings }>(
@@ -167,11 +179,35 @@ export class InvoiceApiService {
   }
 
   /** Reads one document for the import (Strapi keeps its PDF for a day). */
-  async parseImport(file: File): Promise<ImportResult> {
+  async parseImport(file: File, mode: ImportMode = 'standard'): Promise<ImportResult> {
     const form = new FormData();
     form.append('file', file, file.name);
+    form.append('mode', mode);
     const response = await firstValueFrom(
       this.http.post<{ data: ImportResult }>(`${this.base}/invoices/import/parse`, form)
+    );
+    return response.data;
+  }
+
+  /** Whether the advanced import is switched on and its service answers. */
+  async importServiceStatus(): Promise<ImportServiceStatus> {
+    const response = await firstValueFrom(
+      this.http.get<{ data: ImportServiceStatus }>(`${this.base}/invoices/import/service`)
+    );
+    return response.data;
+  }
+
+  /**
+   * Tests the settings page's service config before it is saved. No key (empty field): Strapi uses the stored one,
+   * but only for the stored address; a removed key (null) is tested as none.
+   */
+  async checkImportService(draft: SettingsDraft): Promise<ImportServiceStatus> {
+    const response = await firstValueFrom(
+      this.http.post<{ data: ImportServiceStatus }>(`${this.base}/invoice-setting/service-check`, {
+        url: draft.importServiceUrl?.trim() || null,
+        key: draft.importServiceKey === null ? null : draft.importServiceKey?.trim() || undefined,
+        provider: draft.importServiceProvider || null,
+      })
     );
     return response.data;
   }

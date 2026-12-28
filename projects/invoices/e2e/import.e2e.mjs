@@ -1,9 +1,10 @@
 // The import page (Maestro can't upload files on web): PDFs generated at run time (fixtures.mjs) are read, reviewed and
-// imported as the invoices of the customer "Maestro Import <stamp>".
+// imported as the invoices of the customer "Maestro Import <stamp>". The advanced mode reads with steff-fleet's
+// invoice-parser only when INV_SERVICE_URL names it (INV_SERVICE_KEY: its API_TOKEN); the settings are put back.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
-import { APP, cleanupHint, openApp, stamp } from './app.mjs';
+import { APP, SERVICE_FIELDS, cleanupHint, cmsApi, openApp, stamp } from './app.mjs';
 import { invoicePdf } from './fixtures.mjs';
 
 const customer = `Maestro Import ${stamp}`;
@@ -18,12 +19,18 @@ let browser;
 let page;
 /** The first file, kept for the duplicate case. */
 let first;
+/** The settings' import service fields before a test changed them (null: unchanged). */
+let originalService = null;
 
 before(async () => {
   ({ browser, page } = await openApp());
 });
 
 after(async () => {
+  if (originalService) {
+    const restored = await cmsApi(page, 'invoice-setting', { method: 'PUT', body: JSON.stringify({ data: originalService }) });
+    assert.equal(restored.status, 200, 'settings restored');
+  }
   await browser?.close();
   cleanupHint();
 });
@@ -133,4 +140,43 @@ test('files that are no PDF/Word are skipped, the others read', async () => {
   await page.locator('[data-testid=import-row]').first().waitFor({ state: 'detached' });
   assert.equal(await page.locator('[data-testid=import-skipped]').count(), 0);
   assert.ok(await page.locator('[data-testid=import-files]').isEnabled());
+});
+
+test('the Standard / Erweitert switch shows only with the import service switched on', async (t) => {
+  const { body } = await cmsApi(page, 'invoice-setting');
+  if (body.data.importServiceEnabled) return t.skip('the import service is switched on in these settings');
+  await page.goto(`${APP}/#/`);
+  await page.goto(`${APP}/#/import`);
+  await page.waitForSelector('[data-testid=import-files]');
+  assert.equal(await page.locator('[data-testid=import-mode]').count(), 0);
+});
+
+test('advanced: the import service reads the PDF (OCR + LLM)', { skip: !process.env.INV_SERVICE_URL && 'INV_SERVICE_URL not set' }, async () => {
+  const { body } = await cmsApi(page, 'invoice-setting');
+  originalService = Object.fromEntries(SERVICE_FIELDS.map((key) => [key, body.data[key]]));
+  const data = { importServiceEnabled: true, importServiceUrl: process.env.INV_SERVICE_URL, importServiceProvider: process.env.INV_SERVICE_PROVIDER ?? null };
+  // A key only where none is stored, removed again afterwards (a stored one can't be put back).
+  if (process.env.INV_SERVICE_KEY && !body.data.importServiceKeySet) {
+    data.importServiceKey = process.env.INV_SERVICE_KEY;
+    originalService.importServiceKey = null;
+  }
+  assert.equal((await cmsApi(page, 'invoice-setting', { method: 'PUT', body: JSON.stringify({ data }) })).status, 200);
+
+  await page.goto(`${APP}/#/`);
+  await page.goto(`${APP}/#/import`);
+  const advanced = page.locator('[data-testid=import-mode-advanced]');
+  await advanced.waitFor();
+  assert.ok(await advanced.isEnabled(), await page.locator('[data-testid=import-service-message]').innerText().catch(() => ''));
+  await advanced.click();
+  const file = await pdf(`maestro-${stamp}-9.pdf`, { number: number(9), items: items('Werbetafel', 45000) });
+  await page.setInputFiles('[data-testid=import-files]', [file]);
+  const r = row(file.name);
+  await r.locator('xpath=self::*[@data-status="ready" or @data-status="failed"]').waitFor({ timeout: 360_000 });
+  assert.equal(await r.getAttribute('data-status'), 'ready');
+  assert.match(await r.locator('[data-testid=import-read-by]').innerText(), /^Erweitert/);
+  // A selected row is collapsed (nothing to fix).
+  if ((await r.getAttribute('data-selected')) === 'true') await r.locator('[data-testid=import-toggle]').click();
+  assert.equal(await r.locator('[data-testid=import-number]').inputValue(), number(9));
+  assert.equal(await r.locator('[id^=r-name-]').inputValue(), customer);
+  assert.equal(await r.locator('[id^=desc-]').first().inputValue(), 'Werbetafel');
 });

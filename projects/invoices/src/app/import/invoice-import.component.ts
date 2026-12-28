@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,7 +7,13 @@ import { RouterLink } from '@angular/router';
 import { ErrorUtil } from '@hvtdp/shared/utils/error.util';
 import { customerKey } from '../shared/customer';
 import { InvoiceApiService } from '../shared/invoice-api.service';
-import { ImportInvoice, ImportResult, InvoiceItem } from '../shared/invoice.model';
+import {
+  ImportInvoice,
+  ImportMode,
+  ImportResult,
+  ImportServiceStatus,
+  InvoiceItem,
+} from '../shared/invoice.model';
 import { formatDate, formatMoney, itemCents, toCents, totalCents } from '../shared/money';
 import { openInTab } from '../shared/open-in-tab';
 import { FileGroup, groupFiles, problems, uniqueNumbers } from './import-files';
@@ -18,7 +25,9 @@ interface ImportRow {
   id: number;
   /** The file that was read: the PDF, or its Word twin when the PDF had no text. */
   file: File;
-  alternatives: File[];
+  /** The PDF and its Word twins, in the order they are tried. */
+  files: File[];
+  mode: ImportMode;
   status: RowStatus;
   result: ImportResult | null;
   invoice: ImportInvoice | null;
@@ -36,7 +45,8 @@ const NO_TEXT = /keinen lesbaren Text/;
 /**
  * `/import`: earlier invoices from PDF or Word files, one or a whole batch. Every file is read by Strapi (one after
  * the other, with progress), then reviewed here: what was read can be corrected, the state is "bezahlt" unless
- * changed. "Importieren" creates the checked invoices with their original document as PDF.
+ * changed. "Importieren" creates the checked invoices with their original document as PDF. With the import service
+ * switched on in the settings, files can be read by it instead ("Erweitert": OCR + LLM), also one already read.
  */
 @Component({
   selector: 'app-invoice-import',
@@ -52,7 +62,16 @@ export class InvoiceImportComponent {
   readonly skipped = signal<string[]>([]);
   readonly progress = signal<{ label: string; done: number; total: number } | null>(null);
   readonly dragging = signal(false);
+  /** The import service; null while unknown or switched off. */
+  readonly service = signal<ImportServiceStatus | null>(null);
+  readonly checkingService = signal(false);
+  /** How the next files are read. */
+  readonly mode = signal<ImportMode>('standard');
   private nextId = 1;
+
+  constructor() {
+    void this.checkService();
+  }
 
   readonly money = formatMoney;
   readonly formatDate = formatDate;
@@ -78,6 +97,33 @@ export class InvoiceImportComponent {
 
   busy() {
     return this.progress() !== null;
+  }
+
+  advancedAvailable() {
+    return !!this.service()?.available;
+  }
+
+  /** Whether the service is switched on and answers; the switch falls back to Standard while it doesn't. */
+  async checkService() {
+    this.checkingService.set(true);
+    try {
+      const status = await this.api.importServiceStatus();
+      this.service.set(status.enabled ? status : null);
+    } catch {
+      this.service.set(null);
+    } finally {
+      this.checkingService.set(false);
+      if (!this.advancedAvailable()) this.mode.set('standard');
+    }
+  }
+
+  /** „Erweitert“ and, for a scan, the OCR confidence. */
+  readBy(row: ImportRow) {
+    const service = row.result?.service;
+    if (row.mode !== 'advanced' || !service) return null;
+    return service.source === 'ocr' && service.ocrConfidence != null
+      ? `Erweitert · OCR ${Math.round(service.ocrConfidence)} %`
+      : 'Erweitert';
   }
 
   statusOf(row: ImportRow): { label: string; tone: 'pink' | 'neutral' | 'dark' } {
@@ -121,13 +167,42 @@ export class InvoiceImportComponent {
     if (!files.length || this.busy()) return;
     const { groups, skipped } = groupFiles(files);
     this.skipped.update((names) => [...names, ...skipped.map((file) => file.name)]);
-    const rows = groups.map((group) => this.newRow(group));
+    const rows = groups.map((group) => this.newRow(group, this.mode()));
     this.rows.update((existing) => [...existing, ...rows]);
 
     for (const [index, row] of rows.entries()) {
-      this.progress.set({ label: 'Lese', done: index, total: rows.length });
-      await this.read(row);
+      this.progress.set({ label: this.readLabel(row), done: index, total: rows.length });
+      // The service stopped answering: the rest of the batch is read the standard way instead of waiting for it.
+      if ((await this.read(row)) === 'unreachable') this.fallBackToStandard(rows.slice(index + 1));
     }
+    this.progress.set(null);
+    this.applyUniqueNumbers();
+  }
+
+  /**
+   * Reads a row again with the import service (e.g. a scan the standard parser couldn't read). Until it succeeds the
+   * row keeps what was read and corrected; a failure only adds a note.
+   */
+  async readAdvanced(row: ImportRow) {
+    if (this.busy() || !this.advancedAvailable()) return;
+    const before = { ...row };
+    row.mode = 'advanced';
+    row.result = null;
+    this.progress.set({ label: this.readLabel(row), done: 0, total: 1 });
+    const outcome = await this.read(row);
+    if (outcome !== 'read') {
+      // Back to the standard result (if there was one), so it can be imported or read advanced once more.
+      if (before.result || before.invoice) {
+        Object.assign(row, before, {
+          notes: [...before.notes, `Erweitert lesen fehlgeschlagen: ${row.message}`],
+          expanded: true,
+        });
+      } else {
+        row.mode = before.mode;
+      }
+      this.refresh();
+    }
+    if (outcome === 'unreachable') this.fallBackToStandard([]);
     this.progress.set(null);
     this.applyUniqueNumbers();
   }
@@ -224,11 +299,23 @@ export class InvoiceImportComponent {
     this.refresh();
   }
 
-  private newRow(group: FileGroup): ImportRow {
+  /** The service isn't reachable: the switch and these waiting rows go back to Standard. */
+  private fallBackToStandard(rows: ImportRow[]) {
+    for (const row of rows) row.mode = 'standard';
+    this.mode.set('standard');
+    void this.checkService();
+  }
+
+  private readLabel(row: ImportRow) {
+    return row.mode === 'advanced' ? 'Lese erweitert' : 'Lese';
+  }
+
+  private newRow(group: FileGroup, mode: ImportMode): ImportRow {
     return {
       id: this.nextId++,
       file: group.file,
-      alternatives: group.alternatives,
+      files: [group.file, ...group.alternatives],
+      mode,
       status: 'waiting',
       result: null,
       invoice: null,
@@ -240,15 +327,17 @@ export class InvoiceImportComponent {
     };
   }
 
-  private async read(row: ImportRow) {
+  /** Reads the row's files; `unreachable`: the import service didn't answer (no use trying its other files). */
+  private async read(row: ImportRow): Promise<'read' | 'failed' | 'unreachable'> {
     row.status = 'reading';
     this.refresh();
-    const files = [row.file, ...row.alternatives];
+    const { files } = row;
     // Files that couldn't be read; the row keeps showing the file its result belongs to.
     const failed: { file: File; message: string }[] = [];
+    let unreachable = false;
     for (const file of files) {
       try {
-        const result = await this.api.parseImport(file);
+        const result = await this.api.parseImport(file, row.mode);
         row.file = file;
         row.result = result;
         // A PDF without text layer: its Word twin, if there is one, has the content.
@@ -258,6 +347,10 @@ export class InvoiceImportComponent {
         break;
       } catch (error) {
         failed.push({ file, message: ErrorUtil.message(error) });
+        if (row.mode === 'advanced' && error instanceof HttpErrorResponse && error.status === 503) {
+          unreachable = true;
+          break;
+        }
       }
     }
     const failures = failed.map(({ file, message }) =>
@@ -269,7 +362,7 @@ export class InvoiceImportComponent {
       row.message = failures.join(' · ');
       row.expanded = true;
       this.refresh();
-      return;
+      return unreachable ? 'unreachable' : 'failed';
     }
     row.message = null;
     row.invoice = result.invoice
@@ -290,6 +383,7 @@ export class InvoiceImportComponent {
     row.selected = !result.duplicate && !problems(row.invoice).length;
     row.expanded = !row.selected;
     this.refresh();
+    return 'read';
   }
 
   /**

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 export const APP = process.env.INV_APP_URL ?? 'http://localhost:4202';
+const CMS = process.env.INV_CMS_URL ?? 'http://localhost:1338';
 /** Makes this run's names and numbers unique. */
 export const stamp = String(Date.now()).slice(-6);
 
@@ -22,6 +23,23 @@ export async function openApp() {
   await page.waitForSelector('nav[aria-label=Bereiche]');
   return { browser, page };
 }
+
+/** A request to the invoices Strapi with the page's login: `{ status, body }`. */
+export const cmsApi = (page, path, init = {}) =>
+  page.evaluate(
+    async ({ url, init }) => {
+      const { jwt } = JSON.parse(localStorage.getItem('hvtdp-invoices-session'));
+      const response = await fetch(url, {
+        ...init,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jwt}` },
+      });
+      return { status: response.status, body: await response.json() };
+    },
+    { url: `${CMS}/api/${path}`, init }
+  );
+
+/** The settings' import service fields, to put back after a test changed them. */
+export const SERVICE_FIELDS = ['importServiceEnabled', 'importServiceUrl', 'importServiceProvider'];
 
 /** Removes the test data (INV_CLEANUP=1), otherwise says how. */
 export function cleanupHint() {
