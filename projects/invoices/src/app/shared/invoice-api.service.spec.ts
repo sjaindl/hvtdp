@@ -146,6 +146,17 @@ describe('InvoiceApiService', () => {
     await stored;
   });
 
+  it('downloads the stored PDF with its file name', async () => {
+    const named = api.storedPdf('doc-1');
+    http.expectOne(`${BASE}/invoices/doc-1/pdf`).flush(new Blob(['%PDF']), {
+      headers: { 'Content-Disposition': 'inline; filename="2026_11_06_01.pdf"' },
+    });
+    expect((await named).name).toBe('2026_11_06_01.pdf');
+    const unnamed = api.storedPdf('doc-1');
+    http.expectOne(`${BASE}/invoices/doc-1/pdf`).flush(new Blob(['%PDF']));
+    expect((await unnamed).name).toBeNull();
+  });
+
   it('uploads one file for reading and fetches its PDF', async () => {
     const file = new File(['%PDF'], '2024_12_01_01.pdf', { type: 'application/pdf' });
     const parse = api.parseImport(file);
@@ -200,5 +211,45 @@ describe('InvoiceApiService', () => {
     expect(second.request.body.data.paidAt).toBeNull();
     second.flush({ data: { documentId: 'doc-10' } });
     await open;
+  });
+  it('saves the settings with the vocabulary trimmed and the term as documentId', async () => {
+    const vocabulary = {
+      number: [' Rechnung Nr. ', ''],
+      date: ['Datum'],
+      serviceDate: [],
+      subject: [],
+      paymentTerms: [],
+      total: ['Gesamt'],
+      itemHeader: [['Beschreibung '], ['Menge']] as [string[], string[]],
+      afterItems: [],
+      salutation: [],
+      recipientPrefix: [],
+      recipientAddition: [],
+      currency: ['€'],
+    };
+    const save = api.saveSettings({
+      subject: ' Sponsoring ',
+      salutation: '',
+      intro: null,
+      paymentTerm: 't1',
+      numberPattern: ' RE-{JJJJ}-{NNN} ',
+      numberReset: 'yearly',
+      fileNamePattern: '',
+      vocabulary,
+    });
+    const request = http.expectOne((r) => r.url === `${BASE}/invoice-setting`);
+    expect(request.request.method).toBe('PUT');
+    const { data } = request.request.body;
+    expect(data).toMatchObject({
+      subject: 'Sponsoring',
+      salutation: null,
+      paymentTerm: 't1',
+      numberPattern: 'RE-{JJJJ}-{NNN}',
+      fileNamePattern: null,
+    });
+    expect(data.vocabulary.number).toEqual(['Rechnung Nr.']);
+    expect(data.vocabulary.itemHeader).toEqual([['Beschreibung'], ['Menge']]);
+    request.flush({ data: { subject: 'Sponsoring' } });
+    expect((await save).subject).toBe('Sponsoring');
   });
 });

@@ -29,6 +29,7 @@ import {
 } from '../shared/invoice.model';
 import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from '../shared/money';
 import { openInTab } from '../shared/open-in-tab';
+import { safeFileName } from '../shared/numbering';
 import { formatPercent, isOverdue, issuedPayment, paymentOf, termChoices } from '../shared/payment';
 
 const emptyItem = (): InvoiceItem => ({ description: '', quantity: 1, unit: null, unitPrice: 0 });
@@ -435,10 +436,12 @@ export class InvoiceEditorComponent {
     if (!invoice?.number) return;
     this.busy.set(true);
     try {
-      const url = URL.createObjectURL(await this.api.pdf(invoice.documentId, true));
+      // Named like the stored file (given when issued, after the scheme of then).
+      const { blob, name } = await this.api.storedPdf(invoice.documentId);
+      const url = URL.createObjectURL(blob);
       const link = this.document.createElement('a');
       link.href = url;
-      link.download = `${invoice.number.replace(/^(\d{4})(\d{2})(\d{2})(\d+)$/, '$1_$2_$3_$4')}.pdf`;
+      link.download = name ?? `${safeFileName(invoice.number)}.pdf`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {

@@ -137,13 +137,37 @@ export interface ImportResult {
   customer: Pick<Customer, 'documentId' | 'name'> | null;
 }
 
-/** Defaults for new invoices (single type `invoice-setting`). */
+/** When the invoice counter starts again (see `shared/numbering.ts`). */
+export type NumberReset = 'daily' | 'monthly' | 'yearly' | 'never';
+
+/** The words the import looks for (Strapi `src/utils/invoice/vocabulary.js`); `itemHeader`: description and quantity columns. */
+export interface Vocabulary {
+  number: string[];
+  date: string[];
+  serviceDate: string[];
+  subject: string[];
+  paymentTerms: string[];
+  total: string[];
+  itemHeader: [string[], string[]];
+  afterItems: string[];
+  salutation: string[];
+  recipientPrefix: string[];
+  recipientAddition: string[];
+  currency: string[];
+}
+
+/** Single type `invoice-setting`: defaults for new invoices, the number scheme and the import vocabulary. */
 export interface InvoiceSettings {
   subject: string | null;
   salutation: string | null;
   intro: string | null;
   /** Default payment term for new invoices (populated). */
   paymentTerm: PaymentTerm | null;
+  numberPattern: string;
+  numberReset: NumberReset;
+  /** The stored PDF's name; empty: the number. */
+  fileNamePattern: string | null;
+  vocabulary: Vocabulary;
 }
 
 /** The year an invoice counts to in the list: its fiscal year, else the year of its date. */

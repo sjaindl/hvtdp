@@ -13,6 +13,7 @@ import {
   InvoiceSettings,
   InvoiceState,
   PaymentTerm,
+  Vocabulary,
   fiscalYearOf,
 } from './invoice.model';
 import { addressOf, customerKey } from './customer';
@@ -38,6 +39,9 @@ export interface CustomerDraft {
   notes: string | null;
   paymentTerm: string | null;
 }
+
+/** The settings as the settings page saves them; `paymentTerm` is a documentId. */
+export type SettingsDraft = Omit<InvoiceSettings, 'paymentTerm'> & { paymentTerm: string | null };
 
 /** A payment term as the payment terms page saves it. */
 export type PaymentTermDraft = Omit<PaymentTerm, 'documentId'>;
@@ -88,6 +92,35 @@ export class InvoiceApiService {
       this.http.get<{ data: InvoiceSettings }>(`${this.base}/invoice-setting`, {
         params: { 'populate[paymentTerm]': 'true' },
       })
+    );
+    return response.data;
+  }
+
+  /** Strapi refuses a number scheme that can't number invoices and a vocabulary without the required words. */
+  async saveSettings(draft: SettingsDraft): Promise<InvoiceSettings> {
+    const words = (list: string[]) => list.map((word) => word.trim()).filter(Boolean);
+    const vocabulary = Object.fromEntries(
+      Object.entries(draft.vocabulary).map(([key, list]) => [
+        key,
+        key === 'itemHeader' ? (list as string[][]).map(words) : words(list as string[]),
+      ])
+    ) as unknown as Vocabulary;
+    const data = {
+      subject: draft.subject?.trim() || null,
+      salutation: draft.salutation?.trim() || null,
+      intro: draft.intro?.trim() || null,
+      paymentTerm: draft.paymentTerm || null,
+      numberPattern: draft.numberPattern.trim(),
+      numberReset: draft.numberReset,
+      fileNamePattern: draft.fileNamePattern?.trim() || null,
+      vocabulary,
+    };
+    const response = await firstValueFrom(
+      this.http.put<{ data: InvoiceSettings }>(
+        `${this.base}/invoice-setting`,
+        { data },
+        { params: { 'populate[paymentTerm]': 'true' } }
+      )
     );
     return response.data;
   }
@@ -281,6 +314,18 @@ export class InvoiceApiService {
         responseType: 'blob',
       })
     );
+  }
+
+  /** The stored PDF of an issued invoice with its file name (Content-Disposition), null if it has none. */
+  async storedPdf(documentId: string): Promise<{ blob: Blob; name: string | null }> {
+    const response = await firstValueFrom(
+      this.http.get(`${this.base}/invoices/${documentId}/pdf`, {
+        responseType: 'blob',
+        observe: 'response',
+      })
+    );
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    return { blob: response.body!, name: /filename="([^"]+)"/.exec(disposition)?.[1] ?? null };
   }
 }
 

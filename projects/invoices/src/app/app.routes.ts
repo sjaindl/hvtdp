@@ -58,6 +58,12 @@ export const routes: Routes = [
         title: 'Zahlungsbedingungen · Rechnungen',
       },
       {
+        path: 'einstellungen',
+        loadComponent: () =>
+          import('./settings/settings.component').then((m) => m.SettingsComponent),
+        title: 'Einstellungen · Rechnungen',
+      },
+      {
         path: ':documentId',
         loadComponent: () =>
           import('./editor/invoice-editor.component').then((m) => m.InvoiceEditorComponent),
