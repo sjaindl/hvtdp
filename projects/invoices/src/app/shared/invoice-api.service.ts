@@ -199,7 +199,6 @@ export class InvoiceApiService {
     return response.data;
   }
 
-  /** The PDF of a document read for the import (Word files as converted by Strapi). */
   /** Whether the advanced import is switched on and its service answers. */
   async importServiceStatus(): Promise<ImportServiceStatus> {
     const response = await firstValueFrom(
@@ -208,18 +207,22 @@ export class InvoiceApiService {
     return response.data;
   }
 
-  /** Tests the settings page's service config before it is saved; an empty key means the stored one. */
+  /**
+   * Tests the settings page's service config before it is saved. No key (empty field): Strapi uses the stored one,
+   * but only for the stored address; a removed key (null) is tested as none.
+   */
   async checkImportService(draft: SettingsDraft): Promise<ImportServiceStatus> {
     const response = await firstValueFrom(
       this.http.post<{ data: ImportServiceStatus }>(`${this.base}/invoice-setting/service-check`, {
         url: draft.importServiceUrl?.trim() || null,
-        key: draft.importServiceKey?.trim() || null,
+        key: draft.importServiceKey === null ? null : draft.importServiceKey?.trim() || undefined,
         provider: draft.importServiceProvider || null,
       })
     );
     return response.data;
   }
 
+  /** The PDF of a document read for the import (Word files as converted by Strapi). */
   importPdf(hash: string): Promise<Blob> {
     return firstValueFrom(
       this.http.get(`${this.base}/invoices/import/${hash}`, { responseType: 'blob' })
