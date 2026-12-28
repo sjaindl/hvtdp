@@ -13,6 +13,7 @@ import {
   PaymentTerm,
   Vocabulary,
 } from '../shared/invoice.model';
+import { addressRefusal } from '../shared/import-service';
 import { today } from '../shared/money';
 import {
   PLACEHOLDERS,
@@ -131,7 +132,6 @@ const PROVIDER_OPTIONS: { value: ImportProvider | null; label: string }[] = [
   { value: 'openai', label: 'OpenAI' },
   { value: 'ollama', label: 'Ollama (lokal)' },
 ];
-const HTTP_URL = /^https?:\/\/[^\s/?#]+/i;
 
 const draftOf = (settings: InvoiceSettings): SettingsDraft => ({
   ...settings,
@@ -248,8 +248,8 @@ export class SettingsComponent {
   /** Why the import service fields can't be saved, or null (Strapi's `serviceRefusal` in `import-service.js`). */
   serviceProblem(draft: SettingsDraft) {
     const url = draft.importServiceUrl?.trim();
-    if (url && !HTTP_URL.test(url))
-      return 'Erweiterter Import: die Adresse muss mit http:// oder https:// beginnen.';
+    const refused = url && addressRefusal(url);
+    if (refused) return `Erweiterter Import: ${refused}`;
     if (draft.importServiceEnabled && !url)
       return 'Erweiterter Import: bitte die Adresse des Dienstes eintragen.';
     return null;
