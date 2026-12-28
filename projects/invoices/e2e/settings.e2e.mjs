@@ -1,5 +1,6 @@
 // Einstellungen with what Maestro can't do on web: the native <select>s (default payment term, counter reset), and
-// issuing an invoice with another number scheme. The settings are put back as they were afterwards.
+// issuing an invoice with another number scheme and downloading its PDF. The settings are put back as they were
+// afterwards.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
@@ -66,6 +67,23 @@ test('the default payment term is saved', async () => {
   assert.equal((await select.locator('option:checked').innerText()).trim(), other);
 });
 
+test('a picked reset survives editing the pattern; spaces around it are ignored', async () => {
+  await openSettings();
+  const pattern = page.locator('[data-testid=settings-number-pattern]');
+  const reset = page.locator('[data-testid=settings-number-reset]');
+  await pattern.fill('{JJJJ}{MM}{TT}{NN}');
+  await reset.selectOption({ label: 'Jedes Jahr' });
+  // A typo takes the year away: only "never" is left, until the year is back.
+  await pattern.fill('{JJJ}{MM}{TT}{NN}');
+  assert.equal(await reset.getAttribute('data-value'), 'never');
+  await pattern.fill('{JJJJ}{MM}{TT}{NN}');
+  assert.equal(await reset.getAttribute('data-value'), 'yearly');
+
+  await pattern.fill(' {JJJJ}{MM}{TT}{NN} ');
+  assert.equal(await page.locator('[data-testid=settings-number-problem]').count(), 0);
+  assert.match(await page.locator('[data-testid=settings-number-example]').innerText(), /^\d{8}01$/);
+});
+
 test('a reset the pattern lacks the date parts for is disabled; another scheme numbers new invoices', async () => {
   await openSettings();
   await page.fill('[data-testid=settings-number-pattern]', 'MAESTRO-{JJJJ}-{NNN}');
@@ -93,4 +111,8 @@ test('a reset the pattern lacks the date parts for is disabled; another scheme n
   await page.click('[data-testid=issue]');
   await page.waitForSelector('[data-testid=invoice-title][data-state=issued]', { timeout: 30_000 });
   assert.match(await page.locator('[data-testid=invoice-title]').innerText(), /^Rechnung MAESTRO-\d{4}-\d{3,}$/);
+
+  // The download is named like the stored PDF, after the file name pattern.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-testid=download-pdf]')]);
+  assert.match(download.suggestedFilename(), /^Maestro_\d{4}_\d{3,}\.pdf$/);
 });

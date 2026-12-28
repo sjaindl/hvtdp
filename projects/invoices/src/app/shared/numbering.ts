@@ -117,15 +117,25 @@ const RESET_NEEDS: Record<NumberReset, string> = {
   never: '',
 };
 
-/** Why the scheme can't number invoices, or null (Strapi refuses to save it then). */
-export function schemeRefusal({ numberPattern, numberReset, fileNamePattern }: NumberScheme) {
+/** The scheme as it is saved: the patterns trimmed, an empty file name pattern null. */
+export function trimScheme({ numberPattern, numberReset, fileNamePattern }: NumberScheme) {
+  return {
+    numberPattern: numberPattern.trim(),
+    numberReset,
+    fileNamePattern: fileNamePattern?.trim() || null,
+  };
+}
+
+/** Why the scheme can't number invoices once saved (trimmed), or null (Strapi refuses to save it then). */
+export function schemeRefusal(scheme: NumberScheme) {
+  const { numberPattern, numberReset, fileNamePattern } = trimScheme(scheme);
   const number = patternRefusal(numberPattern, 'Nummer', NUMBER_TEXT, '- / . _');
   if (number) return number;
   if (!RESETS.includes(numberReset)) return 'Bitte wählen, wann der Zähler neu beginnt.';
   if (!allowedResets(numberPattern).includes(numberReset)) {
     return `Ein ${RESET_LABELS[numberReset]} neu beginnender Zähler braucht ${RESET_NEEDS[numberReset]} in der Nummer.`;
   }
-  if (!fileNamePattern?.trim()) return null;
+  if (!fileNamePattern) return null;
   const file = patternRefusal(fileNamePattern, 'Dateiname', FILE_TEXT, '- . _ und Leerzeichen');
   if (file) return file;
   const numberUnits = unitsOf(partsOf(numberPattern));
@@ -152,4 +162,17 @@ export function formatNumber(pattern: string, values: NumberValues) {
 export function valuesOf(date: string, counter: number): NumberValues {
   const [year, month, day] = date.slice(0, 10).split('-').map(Number);
   return { year, month, day, counter };
+}
+
+/** A number as a file name: anything unsafe in one becomes "_" ("RE-2024/17" → "RE-2024_17"). */
+export const safeFileName = (number: string) => number.replace(/[^\p{L}\d.-]+/gu, '_');
+
+/**
+ * The PDF's name without extension for the number of `values`, as Strapi's `fileStem` names it: after
+ * `fileNamePattern`, else the number itself made safe.
+ */
+export function fileStem(scheme: NumberScheme, values: NumberValues) {
+  return scheme.fileNamePattern
+    ? formatNumber(scheme.fileNamePattern, values)
+    : safeFileName(formatNumber(scheme.numberPattern, values));
 }

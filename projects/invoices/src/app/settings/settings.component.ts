@@ -11,8 +11,10 @@ import {
   RESETS,
   RESET_OPTIONS,
   allowedResets,
+  fileStem,
   formatNumber,
   schemeRefusal,
+  trimScheme,
   valuesOf,
 } from '../shared/numbering';
 
@@ -112,6 +114,9 @@ const WORD_LISTS: WordList[] = [
   },
 ];
 
+/** The longest word Strapi takes (`MAX_WORD` in its `vocabulary.js`). */
+const MAX_WORD = 60;
+
 const draftOf = (settings: InvoiceSettings): SettingsDraft => ({
   ...settings,
   paymentTerm: settings.paymentTerm?.documentId ?? null,
@@ -140,15 +145,15 @@ export class SettingsComponent {
   readonly busy = signal(false);
   /** The word being typed per list (`WordList.id`). */
   readonly newWords: Record<string, string> = {};
-  /** The resets the pattern allowed before its last change (see patternChanged). */
-  private allowedBefore: NumberReset[] = [];
+  /** The reset picked in the select, null while it follows the pattern (see patternChanged). */
+  private chosenReset: NumberReset | null = null;
 
   readonly wordLists = WORD_LISTS;
   readonly placeholders = PLACEHOLDERS;
   readonly resets = RESETS;
   readonly resetOptions = RESET_OPTIONS;
   readonly allowedResets = allowedResets;
-  readonly schemeProblem = schemeRefusal;
+  readonly schemeRefusal = schemeRefusal;
 
   constructor() {
     void this.load();
@@ -171,15 +176,14 @@ export class SettingsComponent {
     return this.terms().filter((term) => term.active || term.documentId === draft.paymentTerm);
   }
 
-  /** The first number of today's period and its PDF name, or null while the scheme is wrong. */
+  /** The first number of today's period and its PDF name (for a scheme without schemeRefusal). */
   example(draft: SettingsDraft) {
-    if (schemeRefusal(draft)) return null;
+    const scheme = trimScheme(draft);
     const values = valuesOf(today(), 1);
-    const number = formatNumber(draft.numberPattern, values);
-    const file = draft.fileNamePattern?.trim()
-      ? formatNumber(draft.fileNamePattern, values)
-      : number.replace(/[^\p{L}\d.-]+/gu, '_');
-    return { number, file: `${file}.pdf` };
+    return {
+      number: formatNumber(scheme.numberPattern, values),
+      file: `${fileStem(scheme, values)}.pdf`,
+    };
   }
 
   /**
@@ -194,15 +198,17 @@ export class SettingsComponent {
   }
 
   /**
-   * The reset follows the pattern: the finest one it allows, unless another allowed one was chosen (a reset the
-   * pattern no longer allows is replaced too).
+   * The reset follows the pattern: the one picked in the select while the pattern allows it, else the finest one it
+   * allows (so a pick comes back when a part removed while typing is typed again).
    */
   patternChanged(draft: SettingsDraft) {
     const allowed = allowedResets(draft.numberPattern);
-    if (!allowed.includes(draft.numberReset) || draft.numberReset === this.allowedBefore[0]) {
-      draft.numberReset = allowed[0];
-    }
-    this.allowedBefore = allowed;
+    draft.numberReset =
+      this.chosenReset && allowed.includes(this.chosenReset) ? this.chosenReset : allowed[0];
+  }
+
+  resetChosen(reset: NumberReset) {
+    this.chosenReset = reset;
   }
 
   words(draft: SettingsDraft, list: WordList): string[] {
@@ -210,14 +216,19 @@ export class SettingsComponent {
     return list.index === undefined ? (value as string[]) : (value as string[][])[list.index];
   }
 
-  /** Adds the typed word to the list's end (case ignored when it is there already). */
+  /** Adds the typed word to the list's end (case ignored when it is there already); a too long one stays typed. */
   addWord(draft: SettingsDraft, list: WordList) {
     const word = (this.newWords[list.id] ?? '').replace(/\s+/g, ' ').trim();
+    if (word.length > MAX_WORD) {
+      this.toast.show(`${list.label}: höchstens ${MAX_WORD} Zeichen je Wort.`, 'error');
+      return false;
+    }
     this.newWords[list.id] = '';
     const words = this.words(draft, list);
     if (word && !words.some((other) => other.toLowerCase() === word.toLowerCase()))
       words.push(word);
     this.refresh();
+    return true;
   }
 
   removeWord(draft: SettingsDraft, list: WordList, word: string) {
@@ -226,20 +237,24 @@ export class SettingsComponent {
     this.refresh();
   }
 
-  /** What keeps the draft from being saved, or null. */
-  problem(draft: SettingsDraft) {
-    const scheme = schemeRefusal(draft);
-    if (scheme) return scheme;
+  /** What keeps the vocabulary from being saved, or null (the scheme's problem shows in its card). */
+  vocabularyProblem(draft: SettingsDraft) {
     const empty = WORD_LISTS.find((list) => list.required && !this.words(draft, list).length);
-    return empty ? `Vokabular: „${empty.label}“ braucht mindestens einen Eintrag.` : null;
+    if (empty) return `Vokabular: „${empty.label}“ braucht mindestens einen Eintrag.`;
+    const long = WORD_LISTS.find((list) =>
+      this.words(draft, list).some((word) => word.length > MAX_WORD)
+    );
+    return long ? `Vokabular: „${long.label}“ hat ein Wort über ${MAX_WORD} Zeichen.` : null;
   }
 
   async save() {
     const draft = this.draft();
     if (!draft) return;
     // A word typed but not added yet counts.
-    for (const list of WORD_LISTS) if (this.newWords[list.id]?.trim()) this.addWord(draft, list);
-    const problem = this.problem(draft);
+    for (const list of WORD_LISTS) {
+      if (this.newWords[list.id]?.trim() && !this.addWord(draft, list)) return;
+    }
+    const problem = schemeRefusal(draft) ?? this.vocabularyProblem(draft);
     if (problem) {
       this.toast.show(problem, 'error');
       return;
@@ -256,7 +271,9 @@ export class SettingsComponent {
   }
 
   private setDraft(draft: SettingsDraft) {
-    this.allowedBefore = allowedResets(draft.numberPattern);
+    // A saved reset other than the finest allowed one was picked.
+    this.chosenReset =
+      draft.numberReset === allowedResets(draft.numberPattern)[0] ? null : draft.numberReset;
     this.draft.set(draft);
   }
 

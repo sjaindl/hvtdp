@@ -1,4 +1,11 @@
-import { allowedResets, formatNumber, schemeRefusal, valuesOf } from './numbering';
+import {
+  allowedResets,
+  fileStem,
+  formatNumber,
+  safeFileName,
+  schemeRefusal,
+  valuesOf,
+} from './numbering';
 
 /** The club's numbers, as the Strapi setup seeds them. */
 const CLUB = {
@@ -44,5 +51,30 @@ describe('numbering', () => {
     expect(schemeRefusal({ ...CLUB, fileNamePattern: '{JJJJ}_{NN}' })).toMatch(
       /Dateiname: es braucht/
     );
+  });
+
+  it('checks the patterns trimmed, as they are saved', () => {
+    expect(
+      schemeRefusal({
+        ...CLUB,
+        numberPattern: ' RE-{JJJJ}-{NNN} ',
+        numberReset: 'yearly',
+        fileNamePattern: null,
+      })
+    ).toBeNull();
+    expect(schemeRefusal({ ...CLUB, fileNamePattern: '  ' })).toBeNull();
+  });
+
+  it('names the PDF like Strapi', () => {
+    const values = valuesOf('2026-11-06', 1);
+    expect(fileStem(CLUB, values)).toBe('2026_11_06_01');
+    expect(fileStem({ ...CLUB, fileNamePattern: null }, values)).toBe('2026110601');
+    expect(
+      fileStem(
+        { numberPattern: 'RE/{JJJJ}/{NN}', numberReset: 'yearly', fileNamePattern: null },
+        values
+      )
+    ).toBe('RE_2026_01');
+    expect(safeFileName('RE-2024/17')).toBe('RE-2024_17');
   });
 });

@@ -315,6 +315,18 @@ export class InvoiceApiService {
       })
     );
   }
+
+  /** The stored PDF of an issued invoice with its file name (Content-Disposition), null if it has none. */
+  async storedPdf(documentId: string): Promise<{ blob: Blob; name: string | null }> {
+    const response = await firstValueFrom(
+      this.http.get(`${this.base}/invoices/${documentId}/pdf`, {
+        responseType: 'blob',
+        observe: 'response',
+      })
+    );
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    return { blob: response.body!, name: /filename="([^"]+)"/.exec(disposition)?.[1] ?? null };
+  }
 }
 
 /** Only the fields the editor owns; the items without their component ids (Strapi replaces the list). */

@@ -420,7 +420,13 @@
             <span class="material-icons text-xl" aria-hidden="true">picture_as_pdf</span>
             PDF öffnen
           </button>
-          <button type="button" class="btn-secondary" [disabled]="busy()" (click)="download()">
+          <button
+            type="button"
+            class="btn-secondary"
+            data-testid="download-pdf"
+            [disabled]="busy()"
+            (click)="download()"
+          >
             <span class="material-icons text-xl" aria-hidden="true">download</span>
             Herunterladen
           </button>

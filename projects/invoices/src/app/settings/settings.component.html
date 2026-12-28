@@ -10,6 +10,8 @@
     <button type="button" class="btn-secondary mt-4" (click)="load()">Erneut versuchen</button>
   </app-empty-state>
 } @else if (draft(); as draft) {
+  @let refusal = schemeRefusal(draft);
+  @let allowed = allowedResets(draft.numberPattern);
   <form class="mt-5 flex flex-col gap-5" novalidate (ngSubmit)="save()">
     <fieldset class="contents" [disabled]="busy()">
       <section class="card p-5" data-testid="settings-defaults">
@@ -109,12 +111,10 @@
               data-testid="settings-number-reset"
               [attr.data-value]="draft.numberReset"
               [(ngModel)]="draft.numberReset"
+              (ngModelChange)="resetChosen($event)"
             >
               @for (reset of resets; track reset) {
-                <option
-                  [ngValue]="reset"
-                  [disabled]="!allowedResets(draft.numberPattern).includes(reset)"
-                >
+                <option [ngValue]="reset" [disabled]="!allowed.includes(reset)">
                   {{ resetOptions[reset] }}
                 </option>
               }
@@ -141,11 +141,12 @@
             darüber hinaus. Das Jahr ist bei einer Rechnung fürs Vorjahr das Buchungsjahr.
           </p>
           <div class="rounded-xl bg-gray-100 px-4 py-3 text-sm sm:col-span-6">
-            @if (schemeProblem(draft); as problem) {
+            @if (refusal) {
               <p class="font-semibold text-pink-700" data-testid="settings-number-problem">
-                {{ problem }}
+                {{ refusal }}
               </p>
-            } @else if (example(draft); as example) {
+            } @else {
+              @let example = this.example(draft);
               <p class="text-gray-500">Erste Rechnung von heute</p>
               <p class="mt-0.5 font-medium text-gray-800">
                 <span class="font-mono" data-testid="settings-number-example">{{
@@ -239,7 +240,7 @@
       <button type="submit" class="btn-primary" data-testid="save-settings" [disabled]="busy()">
         Speichern
       </button>
-      @if (problem(draft); as problem) {
+      @if (vocabularyProblem(draft); as problem) {
         <p class="text-sm font-semibold text-pink-700" data-testid="settings-problem">
           {{ problem }}
         </p>
