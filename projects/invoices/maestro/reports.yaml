@@ -36,7 +36,7 @@ tags:
 - runFlow:
     file: subflows/tap.yaml
     env:
-      TARGET: "[data-testid^=period-]:not([data-billed='0'])"
+      TARGET: "[data-testid^=period-][data-billed]:not([data-billed='0'])"
 - assertVisible:
     css: "[data-testid^=period-][aria-pressed=true]"
 - assertVisible:

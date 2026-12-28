@@ -165,16 +165,19 @@ export function kpis(invoices: Invoice[], today: string): Kpis {
   };
 }
 
-/** A round axis maximum above `value` (1, 2, 2.5, 5 × 10ⁿ). */
+/** A round axis maximum (cents) above `value` (1, 2, 2.5, 5 × 10ⁿ), at least € 100. */
 export function niceMax(value: number) {
-  if (value <= 0) return 1;
+  // Nothing billed: an axis up to € 100 rather than to a cent.
+  if (value <= 10_000) return 10_000;
   const power = 10 ** Math.floor(Math.log10(value));
   const step = [1, 2, 2.5, 5, 10].find((factor) => factor * power >= value) ?? 10;
   return step * power;
 }
 
 const csvField = (value: string | number | null | undefined) => {
-  const text = value == null ? '' : String(value);
+  let text = value == null ? '' : String(value);
+  // A name like "=SUMME(…)" (e.g. from an imported document) must stay text in Excel.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[;"\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 

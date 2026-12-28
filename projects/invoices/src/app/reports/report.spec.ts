@@ -122,7 +122,7 @@ describe('report', () => {
       cancelled: 1,
     });
 
-    expect(niceMax(0)).toBe(1);
+    expect(niceMax(0)).toBe(10000);
     expect(niceMax(321000)).toBe(500000);
     expect(niceMax(150000)).toBe(200000);
     expect(niceMax(240000)).toBe(250000);
@@ -141,5 +141,10 @@ describe('report', () => {
       'Nummer;Datum;Buchungsjahr;Empfänger;Kunde;Status;Betrag;Fällig;Bezahlt am;Quelle'
     );
     expect(row).toBe('7;15.03.2026;2026;"A; ""B""";Muster GmbH;Bezahlt;1234,50;;;App');
+    // A name that Excel would read as a formula stays text.
+    const formula = toCsv([
+      invoice({ recipient: { name: '=HYPERLINK("x")' } as Invoice['recipient'] }),
+    ]);
+    expect(formula.split('\r\n')[1]).toContain(`"'=HYPERLINK(""x"")"`);
   });
 });

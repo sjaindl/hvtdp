@@ -62,7 +62,12 @@ export class ReportsComponent {
 
   readonly years = computed(() => yearsOf(this.invoices() ?? []));
   readonly filter = computed<ReportFilter>(() => {
-    const year = this.jahr() ?? this.years()[0] ?? ALL_YEARS;
+    // Only a year with invoices (or all); anything else falls back to the newest.
+    const wanted = this.jahr();
+    const year =
+      wanted === ALL_YEARS || (wanted && this.years().includes(wanted))
+        ? wanted
+        : (this.years()[0] ?? ALL_YEARS);
     const month = Number(this.monat());
     const state = this.status() as InvoiceState | undefined;
     const source = this.quelle();
@@ -81,6 +86,9 @@ export class ReportsComponent {
     for (const invoice of this.invoices() ?? []) {
       if (invoice.customer) byId.set(invoice.customer.documentId, invoice.customer.name);
     }
+    // A stale link: the select still shows it, so it can be reset.
+    const chosen = this.kunde();
+    if (chosen && this.invoices() && !byId.has(chosen)) byId.set(chosen, 'Kunde ohne Rechnungen');
     return [...byId]
       .map(([documentId, name]) => ({ documentId, name }))
       .sort((a, b) => a.name.localeCompare(b.name, 'de'));

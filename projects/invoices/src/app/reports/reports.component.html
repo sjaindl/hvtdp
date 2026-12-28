@@ -216,6 +216,7 @@
                   period.label + ': bezahlt ' + money(period.paid) + ', offen ' + money(period.open)
                 "
                 [attr.aria-pressed]="active"
+                [disabled]="f.year === allYears && !period.count"
                 (click)="selectPeriod(period.key)"
               >
                 <span class="bar">
@@ -319,7 +320,7 @@
                 <th scope="row">
                   <button
                     type="button"
-                    class="font-semibold underline-offset-2 hover:underline"
+                    class="tap-area font-semibold underline-offset-2 hover:underline"
                     (click)="$event.stopPropagation(); selectPeriod(period.key)"
                   >
                     {{ period.label }}
@@ -353,7 +354,7 @@
                 @if (row.customer) {
                   <button
                     type="button"
-                    class="truncate font-semibold underline-offset-2 hover:underline"
+                    class="tap-area truncate font-semibold underline-offset-2 hover:underline"
                     data-testid="customer-row"
                     [attr.data-name]="row.name"
                     (click)="selectCustomer(row.customer)"
@@ -400,7 +401,7 @@
           <tr>
             <th scope="row">
               <a
-                class="font-semibold text-pink-700 underline-offset-2 hover:underline"
+                class="tap-area font-semibold text-pink-700 underline-offset-2 hover:underline"
                 [routerLink]="['/', invoice.documentId]"
               >
                 {{ invoice.number ?? 'Entwurf' }}
