@@ -471,6 +471,16 @@
               Stornieren
             </button>
           }
+          <button
+            type="button"
+            class="btn-secondary text-pink-700"
+            data-testid="delete-invoice"
+            [disabled]="busy()"
+            (click)="remove()"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">delete</span>
+            Löschen
+          </button>
         }
       }
       @if (invoice(); as invoice) {

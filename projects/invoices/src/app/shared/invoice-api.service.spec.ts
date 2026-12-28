@@ -353,4 +353,19 @@ describe('InvoiceApiService', () => {
     request.flush({ data: { sent: true, error: null } });
     expect((await test).sent).toBe(true);
   });
+
+  it('deletes an invoice, an issued one with its number', async () => {
+    const draft = api.remove('d1');
+    const plain = http.expectOne((r) => r.url === `${BASE}/invoices/d1/remove`);
+    expect(plain.request.method).toBe('DELETE');
+    expect(plain.request.params.has('confirm')).toBe(false);
+    plain.flush({ data: { documentId: 'd1' } });
+    await draft;
+
+    const issued = api.remove('d2', '2026122801');
+    const confirmed = http.expectOne((r) => r.url === `${BASE}/invoices/d2/remove`);
+    expect(confirmed.request.params.get('confirm')).toBe('2026122801');
+    confirmed.flush({ data: { documentId: 'd2' } });
+    await issued;
+  });
 });

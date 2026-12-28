@@ -519,13 +519,33 @@ export class InvoiceEditorComponent {
     }
   }
 
+  /**
+   * Deletes the invoice: a draft or an imported one after a confirmation, one issued here only with its number typed
+   * in (it then misses in the sequence).
+   */
   async remove() {
     const invoice = this.invoice();
-    if (!invoice || invoice.state !== 'draft' || !confirm('Entwurf löschen?')) return;
+    if (!invoice) return;
+    let confirmation: string | undefined;
+    if (invoice.state === 'draft') {
+      if (!confirm('Entwurf löschen?')) return;
+    } else if (invoice.source === 'import') {
+      if (!confirm(`Importierte Rechnung ${invoice.number} samt ihrem Dokument löschen?`)) return;
+    } else {
+      const typed = prompt(
+        `Rechnung ${invoice.number} endgültig löschen?\n\nIhr PDF wird gelöscht und ihre Nummer fehlt danach in der Nummernfolge (war sie die letzte des Zeitraums, bekommt die nächste Rechnung sie wieder). Stornieren behält sie.\n\nZum Bestätigen die Rechnungsnummer eingeben:`
+      );
+      if (typed === null) return;
+      if (typed.trim() !== invoice.number) {
+        this.toast.show('Die Nummer stimmt nicht, die Rechnung wurde nicht gelöscht.', 'error');
+        return;
+      }
+      confirmation = typed.trim();
+    }
     this.busy.set(true);
     try {
-      await this.api.remove(invoice.documentId);
-      this.toast.show('Entwurf gelöscht');
+      await this.api.remove(invoice.documentId, confirmation);
+      this.toast.show(invoice.number ? `Rechnung ${invoice.number} gelöscht` : 'Entwurf gelöscht');
       await this.router.navigate(['/']);
     } catch (error) {
       this.toast.showError('Löschen fehlgeschlagen.', error);

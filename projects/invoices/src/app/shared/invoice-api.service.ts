@@ -174,8 +174,13 @@ export class InvoiceApiService {
     return response.data;
   }
 
-  async remove(documentId: string) {
-    await firstValueFrom(this.http.delete(`${this.base}/invoices/${documentId}`));
+  /** Any invoice; one issued here needs its number as `confirm` (Strapi refuses otherwise). */
+  async remove(documentId: string, confirm?: string) {
+    await firstValueFrom(
+      this.http.delete(`${this.base}/invoices/${documentId}/remove`, {
+        params: confirm ? { confirm } : {},
+      })
+    );
   }
 
   /**
