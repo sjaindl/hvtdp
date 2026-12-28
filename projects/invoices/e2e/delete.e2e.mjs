@@ -73,9 +73,22 @@ test('an issued invoice only with its number', async () => {
   await page.getByText('Die Nummer stimmt nicht').first().waitFor();
   assert.equal(await exists(documentId), true);
 
+  // Strapi checks the number too.
+  assert.equal(
+    (await cmsApi(page, `invoices/${documentId}/remove?confirm=0000`, { method: 'DELETE' })).status,
+    409
+  );
+
   await deleteInEditor(documentId, ` ${number} `);
   await page.waitForURL(/#\/$/);
   assert.equal(await exists(documentId), false);
+
+  // The number isn't given again, even though it was the newest.
+  const next = await cmsApi(page, `invoices/${await draft('Maestro Danach')}/issue`, {
+    method: 'POST',
+  });
+  assert.equal(next.status, 200);
+  assert.notEqual(next.body.data.number, number);
   // Gone from the list.
   await page.waitForSelector('[data-testid=invoice-list], app-empty-state');
   assert.equal(await page.locator(`[data-number="${number}"]`).count(), 0);

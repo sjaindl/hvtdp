@@ -533,7 +533,7 @@ export class InvoiceEditorComponent {
       if (!confirm(`Importierte Rechnung ${invoice.number} samt ihrem Dokument löschen?`)) return;
     } else {
       const typed = prompt(
-        `Rechnung ${invoice.number} endgültig löschen?\n\nIhr PDF wird gelöscht und ihre Nummer fehlt danach in der Nummernfolge (war sie die letzte des Zeitraums, bekommt die nächste Rechnung sie wieder). Stornieren behält sie.\n\nZum Bestätigen die Rechnungsnummer eingeben:`
+        `Rechnung ${invoice.number} endgültig löschen?\n\nIhr PDF wird gelöscht und ihre Nummer fehlt danach in der Nummernfolge (sie wird nicht neu vergeben). Stornieren behält die Rechnung.\n\nZum Bestätigen die Rechnungsnummer eingeben:`
       );
       if (typed === null) return;
       if (typed.trim() !== invoice.number) {
