@@ -71,6 +71,16 @@
     <span class="text-sm text-gray-500"
       >{{ importable().length }} von {{ rows().length }} bereit</span
     >
+    <button
+      type="button"
+      class="btn-secondary ml-auto text-pink-700"
+      data-testid="import-remove-all"
+      [disabled]="busy()"
+      (click)="removeAll()"
+    >
+      <span class="material-icons text-xl" aria-hidden="true">delete_sweep</span>
+      Alle entfernen
+    </button>
   </div>
 
   <ul class="mt-4 flex flex-col gap-2.5">
