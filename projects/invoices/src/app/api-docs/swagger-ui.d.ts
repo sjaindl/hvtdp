@@ -2,6 +2,8 @@
 declare module 'swagger-ui-dist/swagger-ui-es-bundle.js' {
   export interface SwaggerUi {
     preauthorizeApiKey(scheme: string, value: string): void;
+    /** Immutable.js map of the schemes Swagger holds credentials for. */
+    authSelectors: { authorized(): { has(scheme: string): boolean } };
   }
   const SwaggerUIBundle: (options: {
     domNode: HTMLElement;

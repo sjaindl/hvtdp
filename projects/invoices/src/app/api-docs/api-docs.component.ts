@@ -62,6 +62,7 @@ export class ApiDocsComponent {
     const token = this.auth.token();
     if (!this.ui || !token) return;
     this.ui.preauthorizeApiKey('bearer', token);
-    this.authorized.set(true);
+    // Whether Swagger took it (it ignores a scheme the spec doesn't define).
+    this.authorized.set(this.ui.authSelectors.authorized().has('bearer'));
   }
 }

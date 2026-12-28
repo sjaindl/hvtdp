@@ -2,6 +2,9 @@
   "name": "hvtdp",
   "version": "0.0.0",
   "license": "MIT",
+  "scarfSettings": {
+    "enabled": false
+  },
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

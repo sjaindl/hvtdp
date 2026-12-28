@@ -46,6 +46,14 @@ test('the API page shows the direct import', async () => {
   await operation.locator('.opblock-body').waitFor();
   await page.click('[data-testid=api-use-login]');
   await page.waitForSelector('[data-testid=api-use-login][data-authorized=true]');
+  // Try it out with the login: the import service status answers 200.
+  const status = page.locator('#operations-Import-get_invoices_import_service');
+  await status.locator('.opblock-summary').click();
+  await status.locator('.try-out__btn').click();
+  await status.locator('.execute').click();
+  const code = status.locator('.live-responses-table tbody .response-col_status').first();
+  await code.waitFor();
+  assert.equal((await code.innerText()).trim(), '200');
 });
 
 test('direct import: dry run, import, duplicate', async () => {
@@ -75,6 +83,17 @@ test('direct import: dry run, import, duplicate', async () => {
   const again = await importDirect(file);
   assert.equal(again.status, 409);
   assert.match(again.body.error.message, new RegExp(number));
+
+  // Another file with the same printed number: refused, not renumbered; the dry run says why and keeps nothing.
+  const twin = await invoicePdf(browser, {
+    number,
+    recipient: customer,
+    items: [{ description: 'Dressensponsoring', quantity: 1, cents: 5000 }],
+  });
+  const twinDry = await importDirect(twin, { dryRun: 'true' });
+  assert.equal(twinDry.body.data.invoice.number, number);
+  assert.ok(twinDry.body.data.errors.some((error) => error.includes('gibt es schon')));
+  assert.equal((await importDirect(twin)).status, 409);
 
   const broken = await importDirect(file, { data: '{nope' });
   assert.equal(broken.status, 400);
