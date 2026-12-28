@@ -60,15 +60,17 @@ tags:
 
 # Vocabulary: add a word to the number labels, save, see it after a reload.
 - evalScript: ${output.word = 'Maestro Beleg ' + String(Date.now()).slice(-6)}
-- runFlow:
-    file: subflows/tap.yaml
-    env:
-      TARGET: "[data-testid=word-list][data-list=number] [data-testid=new-word]"
+# Centered: on the long page the sticky save bar would cover the field at the bottom edge.
+- scrollUntilVisible:
+    element:
+      css: "[data-testid=word-list][data-list=number] [data-testid=new-word]"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    css: "[data-testid=word-list][data-list=number] [data-testid=new-word]"
 - inputText: ${output.word}
-- runFlow:
-    file: subflows/tap.yaml
-    env:
-      TARGET: "[data-testid=word-list][data-list=number] [data-testid=add-word]"
+- tapOn:
+    css: "[data-testid=word-list][data-list=number] [data-testid=add-word]"
 - runFlow:
     file: subflows/see.yaml
     env:
@@ -92,10 +94,13 @@ tags:
       TARGET: "[data-testid=word-list][data-list=number] [data-word='${output.word}']"
 
 # Remove it again.
-- runFlow:
-    file: subflows/tap.yaml
-    env:
-      TARGET: "[data-testid=word-list][data-list=number] [data-word='${output.word}'] [data-testid=remove-word]"
+- scrollUntilVisible:
+    element:
+      css: "[data-testid=word-list][data-list=number] [data-word='${output.word}'] [data-testid=remove-word]"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    css: "[data-testid=word-list][data-list=number] [data-word='${output.word}'] [data-testid=remove-word]"
 - assertNotVisible:
     css: "[data-testid=word-list][data-list=number] [data-word='${output.word}']"
 - runFlow:
