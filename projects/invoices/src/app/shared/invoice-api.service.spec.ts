@@ -201,4 +201,44 @@ describe('InvoiceApiService', () => {
     second.flush({ data: { documentId: 'doc-10' } });
     await open;
   });
+  it('saves the settings with the vocabulary trimmed and the term as documentId', async () => {
+    const vocabulary = {
+      number: [' Rechnung Nr. ', ''],
+      date: ['Datum'],
+      serviceDate: [],
+      subject: [],
+      paymentTerms: [],
+      total: ['Gesamt'],
+      itemHeader: [['Beschreibung '], ['Menge']] as [string[], string[]],
+      afterItems: [],
+      salutation: [],
+      recipientPrefix: [],
+      recipientAddition: [],
+      currency: ['€'],
+    };
+    const save = api.saveSettings({
+      subject: ' Sponsoring ',
+      salutation: '',
+      intro: null,
+      paymentTerm: 't1',
+      numberPattern: ' RE-{JJJJ}-{NNN} ',
+      numberReset: 'yearly',
+      fileNamePattern: '',
+      vocabulary,
+    });
+    const request = http.expectOne((r) => r.url === `${BASE}/invoice-setting`);
+    expect(request.request.method).toBe('PUT');
+    const { data } = request.request.body;
+    expect(data).toMatchObject({
+      subject: 'Sponsoring',
+      salutation: null,
+      paymentTerm: 't1',
+      numberPattern: 'RE-{JJJJ}-{NNN}',
+      fileNamePattern: null,
+    });
+    expect(data.vocabulary.number).toEqual(['Rechnung Nr.']);
+    expect(data.vocabulary.itemHeader).toEqual([['Beschreibung'], ['Menge']]);
+    request.flush({ data: { subject: 'Sponsoring' } });
+    expect((await save).subject).toBe('Sponsoring');
+  });
 });

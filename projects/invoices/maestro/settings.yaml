@@ -1,0 +1,115 @@
+# Einstellungen: the number preview follows the pattern (not saved), a word added to the import vocabulary is saved
+# and removed again, so the settings end as they were. The selects (term, reset) are covered by e2e/settings.e2e.mjs.
+url: http://localhost:4202
+name: Einstellungen – Nummernkreis-Vorschau und Import-Vokabular
+tags:
+  - rechnungen
+  - einstellungen
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /einstellungen
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=settings-subject]:enabled"
+    timeout: 15000
+
+# Pattern: a yearly one switches the reset to yearly and shows its first number; an invalid one shows the problem.
+# The file name pattern is emptied first (the club's needs month and day).
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-file-pattern]"
+- eraseText: 40
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-number-pattern]"
+- eraseText: 40
+- inputText: RE-
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid='insert-{JJJJ}']"
+- assertVisible:
+    css: "[data-testid=settings-number-problem]"
+# The insert buttons leave the caret at the end of the pattern (a tap into the field would put it where it lands).
+- inputText: "-"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid='insert-{NN}']"
+# Typing may leave the page scrolled below the section: look upwards.
+- scrollUntilVisible:
+    element:
+      css: "[data-testid=settings-number-reset][data-value=yearly]"
+    direction: UP
+    timeout: 10000
+- assertVisible:
+    css: "[data-testid=settings-number-example]"
+- assertNotVisible:
+    css: "[data-testid=settings-number-problem]"
+
+# Discard the pattern: reload the page (a query string, as the same URL wouldn't reload).
+- openLink: http://localhost:4202/?reload=${Date.now()}#/einstellungen
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=settings-subject]:enabled"
+    timeout: 15000
+
+# Vocabulary: add a word to the number labels, save, see it after a reload.
+- evalScript: ${output.word = 'Maestro Beleg ' + String(Date.now()).slice(-6)}
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=word-list][data-list=number] [data-testid=new-word]"
+- inputText: ${output.word}
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=word-list][data-list=number] [data-testid=add-word]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=word-list][data-list=number] [data-word='${output.word}']"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=save-settings]"
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=save-settings]:enabled"
+    timeout: 15000
+- openLink: http://localhost:4202/?reload=${Date.now()}#/einstellungen
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=settings-subject]:enabled"
+    timeout: 15000
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=word-list][data-list=number] [data-word='${output.word}']"
+
+# Remove it again.
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=word-list][data-list=number] [data-word='${output.word}'] [data-testid=remove-word]"
+- assertNotVisible:
+    css: "[data-testid=word-list][data-list=number] [data-word='${output.word}']"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=save-settings]"
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=save-settings]:enabled"
+    timeout: 15000
+- openLink: http://localhost:4202/?reload=${Date.now()}#/einstellungen
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=settings-subject]:enabled"
+    timeout: 15000
+- assertNotVisible:
+    css: "[data-testid=word-list][data-list=number] [data-word='${output.word}']"

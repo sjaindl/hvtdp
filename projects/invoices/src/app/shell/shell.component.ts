@@ -22,6 +22,7 @@ export class ShellComponent {
     { path: '/', label: 'Rechnungen' },
     { path: '/kunden', label: 'Kunden' },
     { path: '/zahlungsbedingungen', label: 'Zahlungsbedingungen' },
+    { path: '/einstellungen', label: 'Einstellungen' },
   ];
   private url = toSignal(
     this.router.events.pipe(

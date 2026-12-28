@@ -1,0 +1,249 @@
+<h1 class="page-title">Einstellungen</h1>
+<p class="mt-1 text-[15px] text-gray-600">
+  Vorgaben für neue Rechnungen, Nummernkreis und die Wörter, nach denen der Import sucht.
+</p>
+
+@if (draft() === null && !failed()) {
+  <p class="mt-8 text-gray-500">Lädt …</p>
+} @else if (failed()) {
+  <app-empty-state class="mt-8" icon="cloud_off" tone="error" title="Keine Verbindung">
+    <button type="button" class="btn-secondary mt-4" (click)="load()">Erneut versuchen</button>
+  </app-empty-state>
+} @else if (draft(); as draft) {
+  <form class="mt-5 flex flex-col gap-5" novalidate (ngSubmit)="save()">
+    <fieldset class="contents" [disabled]="busy()">
+      <section class="card p-5" data-testid="settings-defaults">
+        <h2 class="card-title">Vorgaben für neue Rechnungen</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-6">
+          <div class="sm:col-span-6">
+            <label class="form-label" for="s-subject">Betreff</label>
+            <input
+              id="s-subject"
+              class="form-input"
+              name="s-subject"
+              data-testid="settings-subject"
+              [(ngModel)]="draft.subject"
+            />
+          </div>
+          <div class="sm:col-span-6">
+            <label class="form-label" for="s-salutation">Anrede</label>
+            <input
+              id="s-salutation"
+              class="form-input"
+              name="s-salutation"
+              data-testid="settings-salutation"
+              [(ngModel)]="draft.salutation"
+            />
+          </div>
+          <div class="sm:col-span-6">
+            <label class="form-label" for="s-intro">Einleitung</label>
+            <textarea
+              id="s-intro"
+              class="form-textarea"
+              rows="3"
+              name="s-intro"
+              data-testid="settings-intro"
+              [(ngModel)]="draft.intro"
+            ></textarea>
+          </div>
+          <div class="sm:col-span-6">
+            <label class="form-label" for="s-term">Zahlungsbedingung</label>
+            <select
+              id="s-term"
+              class="form-select"
+              name="s-term"
+              data-testid="settings-payment-term"
+              [(ngModel)]="draft.paymentTerm"
+            >
+              <option [ngValue]="null">Keine</option>
+              @for (term of termOptions(draft); track term.documentId) {
+                <option [ngValue]="term.documentId">
+                  {{ term.name }}{{ term.active ? '' : ' (inaktiv)' }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card p-5" data-testid="settings-numbering">
+        <h2 class="card-title">Nummernkreis</h2>
+        <p class="mt-1 text-sm text-gray-600">
+          Gilt für Rechnungen, die ab jetzt ausgestellt werden; ausgestellte behalten ihre Nummer.
+        </p>
+        <div class="mt-4 grid gap-4 sm:grid-cols-6">
+          <div class="sm:col-span-4">
+            <label class="form-label" for="s-pattern">Rechnungsnummer</label>
+            <input
+              #pattern
+              id="s-pattern"
+              class="form-input font-mono"
+              name="s-pattern"
+              autocomplete="off"
+              spellcheck="false"
+              data-testid="settings-number-pattern"
+              [(ngModel)]="draft.numberPattern"
+              (ngModelChange)="patternChanged(draft)"
+            />
+            <div class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Platzhalter einfügen">
+              @for (placeholder of placeholders; track placeholder.token) {
+                <button
+                  type="button"
+                  class="chip"
+                  [attr.data-testid]="'insert-' + placeholder.token"
+                  [title]="placeholder.label + ' einfügen'"
+                  (click)="insert(pattern, placeholder.token)"
+                >
+                  <span class="font-mono">{{ placeholder.token }}</span>
+                  <span class="text-gray-500">{{ placeholder.label }}</span>
+                </button>
+              }
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label" for="s-reset">Zähler beginnt neu</label>
+            <select
+              id="s-reset"
+              class="form-select"
+              name="s-reset"
+              data-testid="settings-number-reset"
+              [attr.data-value]="draft.numberReset"
+              [(ngModel)]="draft.numberReset"
+            >
+              @for (reset of resets; track reset) {
+                <option
+                  [ngValue]="reset"
+                  [disabled]="!allowedResets(draft.numberPattern).includes(reset)"
+                >
+                  {{ resetOptions[reset] }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="form-label" for="s-file"
+              >PDF-Dateiname
+              <span class="font-normal text-gray-500">(leer: wie die Nummer)</span></label
+            >
+            <input
+              id="s-file"
+              class="form-input font-mono"
+              name="s-file"
+              autocomplete="off"
+              spellcheck="false"
+              data-testid="settings-file-pattern"
+              [(ngModel)]="draft.fileNamePattern"
+            />
+          </div>
+          <p class="text-sm text-gray-600 sm:col-span-6">
+            <span class="font-mono">{{ '{' }}NN{{ '}' }}</span> zählt mit so vielen Stellen, wie N
+            dastehen (<span class="font-mono">{{ '{' }}NNN{{ '}' }}</span> → 001), und wächst
+            darüber hinaus. Das Jahr ist bei einer Rechnung fürs Vorjahr das Buchungsjahr.
+          </p>
+          <div class="rounded-xl bg-gray-100 px-4 py-3 text-sm sm:col-span-6">
+            @if (schemeProblem(draft); as problem) {
+              <p class="font-semibold text-pink-700" data-testid="settings-number-problem">
+                {{ problem }}
+              </p>
+            } @else if (example(draft); as example) {
+              <p class="text-gray-500">Erste Rechnung von heute</p>
+              <p class="mt-0.5 font-medium text-gray-800">
+                <span class="font-mono" data-testid="settings-number-example">{{
+                  example.number
+                }}</span>
+                · PDF
+                <span class="font-mono" data-testid="settings-file-example">{{
+                  example.file
+                }}</span>
+              </p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="card p-5" data-testid="settings-vocabulary">
+        <h2 class="card-title">Import-Vokabular</h2>
+        <p class="mt-1 text-sm text-gray-600">
+          Der Import liest Rechnungen anhand dieser Wörter: Beschriftungen am Zeilenanfang,
+          Groß-/Kleinschreibung egal, mit oder ohne Doppelpunkt. Andere Formulierungen hier
+          ergänzen.
+        </p>
+        <ul class="mt-4 flex flex-col divide-y divide-gray-200">
+          @for (list of wordLists; track list.id) {
+            @let words = this.words(draft, list);
+            <li
+              class="py-3.5 first:pt-0 last:pb-0"
+              data-testid="word-list"
+              [attr.data-list]="list.id"
+              [attr.data-count]="words.length"
+            >
+              <div class="flex flex-wrap items-baseline gap-x-2">
+                <h3 class="font-bold text-gray-900">{{ list.label }}</h3>
+                @if (list.required) {
+                  <span class="text-xs font-semibold text-gray-500">Pflicht</span>
+                }
+              </div>
+              <p class="text-[13px] text-gray-500">{{ list.hint }}</p>
+              <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                @for (word of words; track word) {
+                  <span
+                    class="badge badge-neutral gap-1 pr-1"
+                    data-testid="word"
+                    [attr.data-word]="word"
+                  >
+                    {{ word }}
+                    <button
+                      type="button"
+                      class="tap-area press inline-flex rounded-full text-gray-500 hover:text-pink-700"
+                      [attr.aria-label]="word + ' entfernen'"
+                      [attr.data-testid]="'remove-word'"
+                      (click)="removeWord(draft, list, word)"
+                    >
+                      <span class="material-icons text-base" aria-hidden="true">close</span>
+                    </button>
+                  </span>
+                } @empty {
+                  <span class="text-sm text-gray-500">Keine</span>
+                }
+              </div>
+              <div class="mt-2 flex gap-2">
+                <input
+                  class="form-input max-w-xs"
+                  autocomplete="off"
+                  placeholder="Neues Wort"
+                  data-testid="new-word"
+                  [name]="'w-' + list.id"
+                  [attr.aria-label]="list.label + ': neues Wort'"
+                  [(ngModel)]="newWords[list.id]"
+                  (keydown.enter)="$event.preventDefault(); addWord(draft, list)"
+                />
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  data-testid="add-word"
+                  (click)="addWord(draft, list)"
+                >
+                  Hinzufügen
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    </fieldset>
+
+    <!-- Sticky: the page is long, saving stays at hand. -->
+    <div
+      class="page-bg sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-3 px-1 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    >
+      <button type="submit" class="btn-primary" data-testid="save-settings" [disabled]="busy()">
+        Speichern
+      </button>
+      @if (problem(draft); as problem) {
+        <p class="text-sm font-semibold text-pink-700" data-testid="settings-problem">
+          {{ problem }}
+        </p>
+      }
+    </div>
+  </form>
+}
