@@ -12,6 +12,51 @@
   und kann vor dem Import geprüft werden; gespeichert wird das Originaldokument.
 </p>
 
+@if (service(); as service) {
+  <div class="mt-5 flex flex-wrap items-center gap-2" data-testid="import-mode">
+    <span class="text-sm font-semibold text-gray-700">Lesen mit</span>
+    <div class="flex gap-1.5" role="group" aria-label="Lesen mit">
+      <button
+        type="button"
+        data-testid="import-mode-standard"
+        [class]="mode() === 'standard' ? 'chip-active' : 'chip'"
+        [attr.aria-pressed]="mode() === 'standard'"
+        [disabled]="busy()"
+        (click)="mode.set('standard')"
+      >
+        Standard
+      </button>
+      <button
+        type="button"
+        data-testid="import-mode-advanced"
+        [class]="mode() === 'advanced' ? 'chip-active' : 'chip'"
+        [attr.aria-pressed]="mode() === 'advanced'"
+        [disabled]="busy() || !service.available"
+        (click)="mode.set('advanced')"
+      >
+        Erweitert (KI + OCR)
+      </button>
+    </div>
+    @if (!service.available) {
+      <span class="text-sm text-pink-700" data-testid="import-service-message">{{
+        service.message
+      }}</span>
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="checkingService()"
+        (click)="checkService()"
+      >
+        Erneut prüfen
+      </button>
+    } @else if (mode() === 'advanced') {
+      <span class="text-sm text-gray-500"
+        >Dauert je Datei länger; das Dokument geht an den Import-Dienst.</span
+      >
+    }
+  </div>
+}
+
 <label
   for="import-files"
   class="card mt-5 flex cursor-pointer flex-col items-center gap-2 border-2 border-dashed px-5 py-8 text-center"
@@ -127,6 +172,9 @@
                   [class.badge-dark]="statusOf(row).tone === 'dark'"
                   >{{ statusOf(row).label }}</span
                 >
+                @if (readBy(row); as readBy) {
+                  <span class="badge badge-neutral" data-testid="import-read-by">{{ readBy }}</span>
+                }
               </span>
               <span class="truncate text-[15px] text-gray-700">
                 {{ row.invoice?.recipient?.name || '–' }}
@@ -192,6 +240,22 @@
                   <span class="material-icons text-xl" aria-hidden="true">open_in_new</span>
                   Rechnung öffnen
                 </a>
+              }
+              @if (
+                row.mode === 'standard' &&
+                (row.status === 'ready' || row.status === 'failed') &&
+                advancedAvailable()
+              ) {
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  data-testid="import-read-advanced"
+                  [disabled]="busy()"
+                  (click)="readAdvanced(row)"
+                >
+                  <span class="material-icons text-xl" aria-hidden="true">auto_awesome</span>
+                  Erweitert lesen
+                </button>
               }
               @if (row.status === 'failed' && row.invoice) {
                 <button type="button" class="btn-secondary" (click)="retry(row)">

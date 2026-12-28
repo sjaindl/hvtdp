@@ -4,7 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService, SettingsDraft } from '../shared/invoice-api.service';
-import { InvoiceSettings, NumberReset, PaymentTerm, Vocabulary } from '../shared/invoice.model';
+import {
+  ImportProvider,
+  ImportServiceStatus,
+  InvoiceSettings,
+  NumberReset,
+  PaymentTerm,
+  Vocabulary,
+} from '../shared/invoice.model';
 import { today } from '../shared/money';
 import {
   PLACEHOLDERS,
@@ -117,11 +124,21 @@ const WORD_LISTS: WordList[] = [
 /** The longest word Strapi takes (`MAX_WORD` in its `vocabulary.js`). */
 const MAX_WORD = 60;
 
+const PROVIDER_OPTIONS: { value: ImportProvider | null; label: string }[] = [
+  { value: null, label: 'Standard des Dienstes' },
+  { value: 'anthropic', label: 'Claude (Anthropic)' },
+  { value: 'openai', label: 'OpenAI' },
+  { value: 'ollama', label: 'Ollama (lokal)' },
+];
+const HTTP_URL = /^https?:\/\/[^\s/?#]+/i;
+
 const draftOf = (settings: InvoiceSettings): SettingsDraft => ({
   ...settings,
   paymentTerm: settings.paymentTerm?.documentId ?? null,
   fileNamePattern: settings.fileNamePattern ?? '',
   vocabulary: structuredClone(settings.vocabulary),
+  importServiceUrl: settings.importServiceUrl ?? '',
+  importServiceKey: '',
 });
 
 /**
@@ -143,6 +160,9 @@ export class SettingsComponent {
   readonly terms = signal<PaymentTerm[]>([]);
   readonly failed = signal(false);
   readonly busy = signal(false);
+  /** The last „Verbindung prüfen“ (null: not checked since the service fields changed). */
+  readonly serviceStatus = signal<ImportServiceStatus | null>(null);
+  readonly checking = signal(false);
   /** The word being typed per list (`WordList.id`). */
   readonly newWords: Record<string, string> = {};
   /** The reset picked in the select, null while it follows the pattern (see patternChanged). */
@@ -152,6 +172,7 @@ export class SettingsComponent {
   readonly placeholders = PLACEHOLDERS;
   readonly resets = RESETS;
   readonly resetOptions = RESET_OPTIONS;
+  readonly providerOptions = PROVIDER_OPTIONS;
   readonly allowedResets = allowedResets;
   readonly schemeRefusal = schemeRefusal;
 
@@ -211,6 +232,40 @@ export class SettingsComponent {
     this.chosenReset = reset;
   }
 
+  /** Why the import service fields can't be saved, or null (Strapi's `serviceRefusal` in `import-service.js`). */
+  serviceProblem(draft: SettingsDraft) {
+    const url = draft.importServiceUrl?.trim();
+    if (url && !HTTP_URL.test(url))
+      return 'Erweiterter Import: die Adresse muss mit http:// oder https:// beginnen.';
+    if (draft.importServiceEnabled && !url)
+      return 'Erweiterter Import: bitte die Adresse des Dienstes eintragen.';
+    return null;
+  }
+
+  /** A changed address, key or provider makes the last check stale. */
+  serviceChanged() {
+    this.serviceStatus.set(null);
+  }
+
+  async checkService(draft: SettingsDraft) {
+    this.checking.set(true);
+    try {
+      this.serviceStatus.set(await this.api.checkImportService(draft));
+    } catch (error) {
+      this.toast.showError('Prüfen fehlgeschlagen.', error);
+    } finally {
+      this.checking.set(false);
+    }
+  }
+
+  /** Removes the stored key on save. */
+  removeKey(draft: SettingsDraft) {
+    draft.importServiceKey = null;
+    draft.importServiceKeySet = false;
+    this.serviceChanged();
+    this.refresh();
+  }
+
   words(draft: SettingsDraft, list: WordList): string[] {
     const value = draft.vocabulary[list.key];
     return list.index === undefined ? (value as string[]) : (value as string[][])[list.index];
@@ -254,7 +309,8 @@ export class SettingsComponent {
     for (const list of WORD_LISTS) {
       if (this.newWords[list.id]?.trim() && !this.addWord(draft, list)) return;
     }
-    const problem = schemeRefusal(draft) ?? this.vocabularyProblem(draft);
+    const problem =
+      schemeRefusal(draft) ?? this.serviceProblem(draft) ?? this.vocabularyProblem(draft);
     if (problem) {
       this.toast.show(problem, 'error');
       return;
@@ -271,6 +327,7 @@ export class SettingsComponent {
   }
 
   private setDraft(draft: SettingsDraft) {
+    this.serviceStatus.set(null);
     // A saved reset other than the finest allowed one was picked.
     this.chosenReset =
       draft.numberReset === allowedResets(draft.numberPattern)[0] ? null : draft.numberReset;

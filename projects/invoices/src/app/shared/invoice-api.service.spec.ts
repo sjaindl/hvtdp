@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { environment } from '@hvtdp/environment';
 import { provideTestDependencies } from '@hvtdp/testing';
-import { InvoiceApiService } from './invoice-api.service';
+import { InvoiceApiService, SettingsDraft } from './invoice-api.service';
 import { ImportInvoice, InvoiceDraft } from './invoice.model';
 
 const BASE = `${environment.invoicesCmsUrl}/api`;
@@ -164,12 +164,43 @@ describe('InvoiceApiService', () => {
     expect(request.request.method).toBe('POST');
     const body = request.request.body as FormData;
     expect((body.get('file') as File).name).toBe('2024_12_01_01.pdf');
+    expect(body.get('mode')).toBe('standard');
     request.flush({ data: { hash: 'abc', name: file.name, errors: [], warnings: [] } });
     expect((await parse).hash).toBe('abc');
 
     const pdf = api.importPdf('abc');
     http.expectOne(`${BASE}/invoices/import/abc`).flush(new Blob(['%PDF']));
     await pdf;
+
+    const advanced = api.parseImport(file, 'advanced');
+    const second = http.expectOne(`${BASE}/invoices/import/parse`);
+    expect((second.request.body as FormData).get('mode')).toBe('advanced');
+    second.flush({ data: { hash: 'abc', mode: 'advanced', errors: [], warnings: [] } });
+    expect((await advanced).mode).toBe('advanced');
+  });
+
+  it('asks whether the import service answers, also for the unsaved settings', async () => {
+    const status = api.importServiceStatus();
+    http
+      .expectOne(`${BASE}/invoices/import/service`)
+      .flush({ data: { enabled: true, available: false, message: 'nicht erreichbar' } });
+    expect((await status).available).toBe(false);
+
+    const check = api.checkImportService({
+      importServiceUrl: ' http://localhost:8000 ',
+      importServiceKey: '',
+      importServiceProvider: null,
+    } as SettingsDraft);
+    const request = http.expectOne(`${BASE}/invoice-setting/service-check`);
+    expect(request.request.method).toBe('POST');
+    // An empty key: Strapi uses the stored one.
+    expect(request.request.body).toEqual({
+      url: 'http://localhost:8000',
+      key: null,
+      provider: null,
+    });
+    request.flush({ data: { available: true, message: null, ocr: true, model: 'qwen2.5:7b' } });
+    expect((await check).model).toBe('qwen2.5:7b');
   });
 
   it('imports the reviewed invoice with number, state and payment date', async () => {
@@ -236,6 +267,11 @@ describe('InvoiceApiService', () => {
       numberReset: 'yearly',
       fileNamePattern: '',
       vocabulary,
+      importServiceEnabled: true,
+      importServiceUrl: ' http://localhost:8000 ',
+      importServiceProvider: null,
+      importServiceKeySet: true,
+      importServiceKey: '',
     });
     const request = http.expectOne((r) => r.url === `${BASE}/invoice-setting`);
     expect(request.request.method).toBe('PUT');
@@ -246,10 +282,35 @@ describe('InvoiceApiService', () => {
       paymentTerm: 't1',
       numberPattern: 'RE-{JJJJ}-{NNN}',
       fileNamePattern: null,
+      importServiceEnabled: true,
+      importServiceUrl: 'http://localhost:8000',
     });
+    // An empty key isn't sent (Strapi keeps the stored one); the page never gets it back.
+    expect('importServiceKey' in JSON.parse(JSON.stringify(data))).toBe(false);
+    expect('importServiceKeySet' in data).toBe(false);
     expect(data.vocabulary.number).toEqual(['Rechnung Nr.']);
     expect(data.vocabulary.itemHeader).toEqual([['Beschreibung'], ['Menge']]);
     request.flush({ data: { subject: 'Sponsoring' } });
     expect((await save).subject).toBe('Sponsoring');
+  });
+
+  it('sends a new import service key, and null to remove the stored one', async () => {
+    const draft = (importServiceKey: string | null) =>
+      ({
+        numberPattern: '{JJJJ}{NN}',
+        vocabulary: {},
+        importServiceEnabled: false,
+        importServiceKey,
+      }) as unknown as SettingsDraft;
+    const keyOf = async (importServiceKey: string | null) => {
+      const save = api.saveSettings(draft(importServiceKey));
+      const request = http.expectOne((r) => r.url === `${BASE}/invoice-setting`);
+      const key = request.request.body.data.importServiceKey;
+      request.flush({ data: {} });
+      await save;
+      return key;
+    };
+    expect(await keyOf(' geheim ')).toBe('geheim');
+    expect(await keyOf(null)).toBeNull();
   });
 });

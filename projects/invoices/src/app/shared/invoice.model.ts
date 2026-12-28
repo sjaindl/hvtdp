@@ -119,11 +119,42 @@ export interface ImportInvoice extends InvoiceDraft {
   paidAt: string | null;
 }
 
+/** How a file is read: Strapi's parser, or the import service of the settings (OCR + LLM). */
+export type ImportMode = 'standard' | 'advanced';
+
+/** LLM providers of the import service; null in the settings: the service's default. */
+export type ImportProvider = 'anthropic' | 'openai' | 'ollama';
+
+/** What read a file in the advanced mode. */
+export interface ImportService {
+  /** `ocr`: a scan, read by OCR. */
+  source: 'text' | 'ocr';
+  /** 0–100 */
+  ocrConfidence: number | null;
+  provider: string | null;
+  model: string | null;
+}
+
+/** Whether the import service answers (`GET /api/invoices/import/service`, `POST /api/invoice-setting/service-check`). */
+export interface ImportServiceStatus {
+  /** Switched on in the settings (only the import page's status). */
+  enabled?: boolean;
+  available: boolean;
+  /** Why it isn't available. */
+  message: string | null;
+  ocr?: boolean;
+  /** What reads with the chosen provider. */
+  model?: string | null;
+}
+
 /** Answer of `POST /api/invoices/import/parse` for one uploaded file. */
 export interface ImportResult {
   /** SHA-256 of the upload; the import refers to the kept PDF by it. */
   hash: string;
   name: string;
+  mode: ImportMode;
+  /** Set in the advanced mode. */
+  service: ImportService | null;
   /** null when the document has no readable text. */
   invoice: Omit<ImportInvoice, 'state' | 'paidAt' | 'customer' | 'paymentTerm'> | null;
   /** The total printed on the document. */
@@ -156,7 +187,7 @@ export interface Vocabulary {
   currency: string[];
 }
 
-/** Single type `invoice-setting`: defaults for new invoices, the number scheme and the import vocabulary. */
+/** Single type `invoice-setting`: defaults for new invoices, the number scheme, the import vocabulary and service. */
 export interface InvoiceSettings {
   subject: string | null;
   salutation: string | null;
@@ -168,6 +199,11 @@ export interface InvoiceSettings {
   /** The stored PDF's name; empty: the number. */
   fileNamePattern: string | null;
   vocabulary: Vocabulary;
+  /** The advanced import (steff-fleet's invoice-parser); its key is never sent, only whether one is stored. */
+  importServiceEnabled: boolean;
+  importServiceUrl: string | null;
+  importServiceProvider: ImportProvider | null;
+  importServiceKeySet: boolean;
 }
 
 /** The year an invoice counts to in the list: its fiscal year, else the year of its date. */

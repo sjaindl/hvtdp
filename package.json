@@ -14,7 +14,7 @@
     "test:ci": "ng test --watch=false",
     "test:turnier": "ng test turnier --watch=false",
     "test:invoices": "ng test invoices --watch=false",
-    "e2e:invoices": "node --test 'projects/invoices/e2e/*.e2e.mjs'",
+    "e2e:invoices": "node --test --test-concurrency=1 'projects/invoices/e2e/*.e2e.mjs'",
     "lint": "ng lint"
   },
   "private": true,
