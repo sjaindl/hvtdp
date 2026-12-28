@@ -193,14 +193,27 @@ describe('InvoiceApiService', () => {
     } as SettingsDraft);
     const request = http.expectOne(`${BASE}/invoice-setting/service-check`);
     expect(request.request.method).toBe('POST');
-    // An empty key: Strapi uses the stored one.
-    expect(request.request.body).toEqual({
-      url: 'http://localhost:8000',
-      key: null,
-      provider: null,
-    });
+    // An empty key: none sent, Strapi uses the stored one (for the stored address).
+    expect(request.request.body).toEqual({ url: 'http://localhost:8000', provider: null });
     request.flush({ data: { available: true, message: null, ocr: true, model: 'qwen2.5:7b' } });
     expect((await check).model).toBe('qwen2.5:7b');
+
+    // Removed but not saved yet: checked without a key.
+    const removed = api.checkImportService({
+      importServiceUrl: 'http://localhost:8000',
+      importServiceKey: null,
+      importServiceProvider: 'ollama',
+    } as SettingsDraft);
+    const again = http.expectOne(`${BASE}/invoice-setting/service-check`);
+    expect(again.request.body).toEqual({
+      url: 'http://localhost:8000',
+      key: null,
+      provider: 'ollama',
+    });
+    again.flush({
+      data: { available: false, message: 'Import-Dienst: API-Schlüssel fehlt oder ist falsch.' },
+    });
+    expect((await removed).available).toBe(false);
   });
 
   it('imports the reviewed invoice with number, state and payment date', async () => {
