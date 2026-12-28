@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -171,20 +172,37 @@ export class InvoiceImportComponent {
 
     for (const [index, row] of rows.entries()) {
       this.progress.set({ label: this.readLabel(row), done: index, total: rows.length });
-      await this.read(row);
+      // The service stopped answering: the rest of the batch is read the standard way instead of waiting for it.
+      if ((await this.read(row)) === 'unreachable') this.fallBackToStandard(rows.slice(index + 1));
     }
     this.progress.set(null);
     this.applyUniqueNumbers();
   }
 
-  /** Reads a row again with the import service (e.g. a scan the standard parser couldn't read). */
+  /**
+   * Reads a row again with the import service (e.g. a scan the standard parser couldn't read). Until it succeeds the
+   * row keeps what was read and corrected; a failure only adds a note.
+   */
   async readAdvanced(row: ImportRow) {
     if (this.busy() || !this.advancedAvailable()) return;
+    const before = { ...row };
     row.mode = 'advanced';
     row.result = null;
-    row.invoice = null;
     this.progress.set({ label: this.readLabel(row), done: 0, total: 1 });
-    await this.read(row);
+    const outcome = await this.read(row);
+    if (outcome !== 'read') {
+      // Back to the standard result (if there was one), so it can be imported or read advanced once more.
+      if (before.result || before.invoice) {
+        Object.assign(row, before, {
+          notes: [...before.notes, `Erweitert lesen fehlgeschlagen: ${row.message}`],
+          expanded: true,
+        });
+      } else {
+        row.mode = before.mode;
+      }
+      this.refresh();
+    }
+    if (outcome === 'unreachable') this.fallBackToStandard([]);
     this.progress.set(null);
     this.applyUniqueNumbers();
   }
@@ -281,6 +299,13 @@ export class InvoiceImportComponent {
     this.refresh();
   }
 
+  /** The service isn't reachable: the switch and these waiting rows go back to Standard. */
+  private fallBackToStandard(rows: ImportRow[]) {
+    for (const row of rows) row.mode = 'standard';
+    this.mode.set('standard');
+    void this.checkService();
+  }
+
   private readLabel(row: ImportRow) {
     return row.mode === 'advanced' ? 'Lese erweitert' : 'Lese';
   }
@@ -302,12 +327,14 @@ export class InvoiceImportComponent {
     };
   }
 
-  private async read(row: ImportRow) {
+  /** Reads the row's files; `unreachable`: the import service didn't answer (no use trying its other files). */
+  private async read(row: ImportRow): Promise<'read' | 'failed' | 'unreachable'> {
     row.status = 'reading';
     this.refresh();
     const { files } = row;
     // Files that couldn't be read; the row keeps showing the file its result belongs to.
     const failed: { file: File; message: string }[] = [];
+    let unreachable = false;
     for (const file of files) {
       try {
         const result = await this.api.parseImport(file, row.mode);
@@ -320,6 +347,10 @@ export class InvoiceImportComponent {
         break;
       } catch (error) {
         failed.push({ file, message: ErrorUtil.message(error) });
+        if (row.mode === 'advanced' && error instanceof HttpErrorResponse && error.status === 503) {
+          unreachable = true;
+          break;
+        }
       }
     }
     const failures = failed.map(({ file, message }) =>
@@ -331,7 +362,7 @@ export class InvoiceImportComponent {
       row.message = failures.join(' · ');
       row.expanded = true;
       this.refresh();
-      return;
+      return unreachable ? 'unreachable' : 'failed';
     }
     row.message = null;
     row.invoice = result.invoice
@@ -352,6 +383,7 @@ export class InvoiceImportComponent {
     row.selected = !result.duplicate && !problems(row.invoice).length;
     row.expanded = !row.selected;
     this.refresh();
+    return 'read';
   }
 
   /**
