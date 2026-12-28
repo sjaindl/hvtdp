@@ -15,6 +15,7 @@ import {
   PaymentTerm,
   fiscalYearOf,
 } from './invoice.model';
+import { addressOf, customerKey } from './customer';
 
 const PAGE_SIZE = 100;
 /** Suggestions while typing a customer's name. */
@@ -164,16 +165,36 @@ export class InvoiceApiService {
     return response.data;
   }
 
-  /** Customers whose name contains `search` (for the editor's suggestions), by name. */
+  /**
+   * Customers whose name contains `search` (for the editor's suggestions), by name; the customer of exactly that
+   * name first, even when more than a page of others contain it.
+   */
   async searchCustomers(search: string): Promise<Customer[]> {
+    const [exact, containing] = await Promise.all([
+      this.customerNamed(search),
+      this.findCustomers({
+        'filters[name][$containsi]': search.trim(),
+        'sort[0]': 'name:asc',
+        'pagination[pageSize]': SEARCH_SIZE,
+      }),
+    ]);
+    if (!exact) return containing;
+    return [exact, ...containing.filter((customer) => customer.documentId !== exact.documentId)];
+  }
+
+  /** The customer of that name as Strapi links it (spaces and case ignored), or null. */
+  async customerNamed(name: string): Promise<Customer | null> {
+    const wanted = customerKey(name);
+    if (!wanted) return null;
+    // All names, compared here like Strapi does: SQLite's $eqi folds only ASCII letters ("MÜLLER" ≠ "Müller").
+    const customers = await this.pages<Customer>('customers', CUSTOMER_POPULATE);
+    return customers.find((customer) => customerKey(customer.name) === wanted) ?? null;
+  }
+
+  private async findCustomers(params: Params): Promise<Customer[]> {
     const response = await firstValueFrom(
       this.http.get<{ data: Customer[] }>(`${this.base}/customers`, {
-        params: {
-          ...CUSTOMER_POPULATE,
-          'filters[name][$containsi]': search.trim(),
-          'sort[0]': 'name:asc',
-          'pagination[pageSize]': SEARCH_SIZE,
-        },
+        params: { ...CUSTOMER_POPULATE, ...params },
       })
     );
     return response.data;
@@ -202,7 +223,7 @@ export class InvoiceApiService {
   async saveCustomer(draft: CustomerDraft, documentId?: string): Promise<Customer> {
     const data = {
       name: draft.name.trim(),
-      address: addressData(draft.address),
+      address: addressOf(draft.address),
       email: draft.email?.trim() || null,
       notes: draft.notes?.trim() || null,
       paymentTerm: draft.paymentTerm || null,
@@ -263,14 +284,6 @@ export class InvoiceApiService {
   }
 }
 
-const addressData = (address: Address) => ({
-  addition: address.addition || null,
-  street: address.street || null,
-  zip: address.zip || null,
-  city: address.city || null,
-  country: address.country || null,
-});
-
 /** Only the fields the editor owns; the items without their component ids (Strapi replaces the list). */
 function toData(draft: InvoiceDraft) {
   return {
@@ -282,7 +295,7 @@ function toData(draft: InvoiceDraft) {
     intro: draft.intro,
     customer: draft.customer || null,
     paymentTerm: draft.paymentTerm || null,
-    recipient: { name: draft.recipient.name, ...addressData(draft.recipient) },
+    recipient: { name: draft.recipient.name, ...addressOf(draft.recipient) },
     items: draft.items.map((item) => ({
       description: item.description,
       quantity: Number(item.quantity),

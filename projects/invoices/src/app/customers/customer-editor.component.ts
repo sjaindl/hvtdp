@@ -14,7 +14,8 @@ import { Router, RouterLink } from '@angular/router';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { CustomerDraft, InvoiceApiService } from '../shared/invoice-api.service';
 import { Customer, Invoice, PaymentTerm, STATE_LABELS } from '../shared/invoice.model';
-import { formatDate, formatMoney, toCents } from '../shared/money';
+import { formatDate, formatMoney, invoiceSums, toCents } from '../shared/money';
+import { termChoices } from '../shared/payment';
 
 const draftOf = (customer: Customer | null): CustomerDraft => ({
   name: customer?.name ?? '',
@@ -54,13 +55,7 @@ export class CustomerEditorComponent {
   readonly title = computed(() => this.customer()?.name ?? 'Neuer Kunde');
   /** Issued and paid invoices; still open ones. */
   readonly sums = computed(() => {
-    let billed = 0;
-    let open = 0;
-    for (const invoice of this.invoices()) {
-      const cents = toCents(invoice.total);
-      if (invoice.state === 'issued' || invoice.state === 'paid') billed += cents;
-      if (invoice.state === 'issued') open += cents;
-    }
+    const { billed, open } = invoiceSums(this.invoices());
     return { billed: formatMoney(billed), open: formatMoney(open), openCents: open };
   });
 
@@ -102,7 +97,7 @@ export class CustomerEditorComponent {
 
   /** The active terms, and the customer's own even if it was deactivated since. */
   termOptions(draft: CustomerDraft) {
-    return this.terms().filter((term) => term.active || term.documentId === draft.paymentTerm);
+    return termChoices(this.terms(), draft.paymentTerm);
   }
 
   async save() {

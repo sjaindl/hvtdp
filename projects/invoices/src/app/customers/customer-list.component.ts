@@ -6,7 +6,7 @@ import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
 import { Customer } from '../shared/invoice.model';
-import { formatMoney, toCents } from '../shared/money';
+import { formatMoney, invoiceSums } from '../shared/money';
 
 /** `/kunden`: all customers by name with their number of invoices and the amount billed; search by name or place. */
 @Component({
@@ -38,15 +38,18 @@ export class CustomerListComponent {
     void this.load();
   }
 
-  /** Issued and paid invoices (drafts and cancelled ones don't count). */
+  /** Issued and paid invoices per customer (drafts and cancelled ones don't count), by documentId. */
+  private billedById = computed(() => {
+    const billed = new Map<string, { count: number; amount: string }>();
+    for (const customer of this.customers() ?? []) {
+      const sums = invoiceSums(customer.invoices ?? []);
+      billed.set(customer.documentId, { count: sums.count, amount: formatMoney(sums.billed) });
+    }
+    return billed;
+  });
+
   billed(customer: Customer) {
-    const invoices = (customer.invoices ?? []).filter(
-      (invoice) => invoice.state === 'issued' || invoice.state === 'paid'
-    );
-    return {
-      count: invoices.length,
-      amount: formatMoney(invoices.reduce((sum, invoice) => sum + toCents(invoice.total), 0)),
-    };
+    return this.billedById().get(customer.documentId);
   }
 
   async load() {

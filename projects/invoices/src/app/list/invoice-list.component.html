@@ -71,12 +71,21 @@
     <button type="button" class="btn-secondary mt-4" (click)="load()">Erneut versuchen</button>
   </app-empty-state>
 } @else if (!shown().length) {
-  <app-empty-state
-    class="mt-8"
-    icon="receipt_long"
-    title="Noch keine Rechnungen"
-    text="Lege die erste Rechnung an oder importiere frühere."
-  />
+  @if (kunde()) {
+    <app-empty-state
+      class="mt-8"
+      icon="receipt_long"
+      title="Keine Rechnungen für diesen Kunden"
+      text="Wähle „Alle Kunden“, um alle Rechnungen zu sehen."
+    />
+  } @else {
+    <app-empty-state
+      class="mt-8"
+      icon="receipt_long"
+      title="Noch keine Rechnungen"
+      text="Lege die erste Rechnung an oder importiere frühere."
+    />
+  }
 } @else {
   <ul class="mt-5 flex flex-col gap-2.5" data-testid="invoice-list">
     @for (invoice of shown(); track invoice.documentId) {

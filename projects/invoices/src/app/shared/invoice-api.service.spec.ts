@@ -36,12 +36,26 @@ describe('InvoiceApiService', () => {
   });
 
   it('searches customers by name and saves them with their address', async () => {
-    const search = api.searchCustomers(' muster ');
-    const request = http.expectOne((r) => r.url === `${BASE}/customers`);
-    expect(request.request.params.get('filters[name][$containsi]')).toBe('muster');
+    const search = api.searchCustomers(' muster  gmbh ');
+    const request = http.expectOne(
+      (r) => r.url === `${BASE}/customers` && r.params.has('filters[name][$containsi]')
+    );
+    expect(request.request.params.get('filters[name][$containsi]')).toBe('muster  gmbh');
     expect(request.request.params.get('populate[paymentTerm]')).toBe('true');
-    request.flush({ data: [{ documentId: 'c1', name: 'Muster GmbH' }] });
-    expect((await search).map((c) => c.name)).toEqual(['Muster GmbH']);
+    request.flush({ data: [{ documentId: 'c2', name: 'Muster GmbH Graz' }] });
+    // The exact name comes first, even when the page of names containing it misses it.
+    // Names are compared in code (SQLite's $eqi folds only ASCII letters).
+    const all = http.expectOne(
+      (r) => r.url === `${BASE}/customers` && r.params.get('pagination[page]') === '1'
+    );
+    all.flush({
+      data: [
+        { documentId: 'c3', name: 'Müller GmbH' },
+        { documentId: 'c1', name: 'Muster GmbH' },
+      ],
+      meta: { pagination: { pageCount: 1 } },
+    });
+    expect((await search).map((c) => c.name)).toEqual(['Muster GmbH', 'Muster GmbH Graz']);
 
     const save = api.saveCustomer(
       {

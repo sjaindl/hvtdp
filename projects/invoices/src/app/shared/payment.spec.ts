@@ -1,5 +1,5 @@
 import { PaymentTerm } from './invoice.model';
-import { addDays, isOverdue, issuedPayment, paymentOf, termSummary } from './payment';
+import { addDays, isOverdue, issuedPayment, paymentOf, termChoices, termSummary } from './payment';
 
 const term = (values: Partial<PaymentTerm>): PaymentTerm => ({
   documentId: 't',
@@ -67,5 +67,15 @@ describe('payment', () => {
     expect(termSummary(term({ discountPercent: 2, discountDays: 14 }))).toBe(
       '30 Tage, 14 Tage 2 % Skonto'
     );
+  });
+
+  it('offers the active terms and the chosen one', () => {
+    const terms = [
+      term({ documentId: 'a' }),
+      term({ documentId: 'b', active: false }),
+      term({ documentId: 'c', active: false }),
+    ];
+    expect(termChoices(terms, 'b').map((t) => t.documentId)).toEqual(['a', 'b']);
+    expect(termChoices(terms, null).map((t) => t.documentId)).toEqual(['a']);
   });
 });

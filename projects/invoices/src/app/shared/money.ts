@@ -1,4 +1,4 @@
-import { InvoiceItem } from './invoice.model';
+import { Invoice, InvoiceItem } from './invoice.model';
 
 /**
  * Amounts in cents, as Strapi computes them (`src/utils/invoice/totals.js` in hvtdp-strapi-invoices), so the editor's
@@ -38,4 +38,19 @@ export function formatDate(value: string | null | undefined) {
 export function today(now = new Date()) {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** Billed (issued and paid) and still open (issued) cents; drafts and cancelled invoices don't count. */
+export function invoiceSums(invoices: Pick<Invoice, 'state' | 'total'>[]) {
+  let count = 0;
+  let billed = 0;
+  let open = 0;
+  for (const invoice of invoices) {
+    if (invoice.state !== 'issued' && invoice.state !== 'paid') continue;
+    const cents = toCents(invoice.total);
+    count++;
+    billed += cents;
+    if (invoice.state === 'issued') open += cents;
+  }
+  return { count, billed, open };
 }

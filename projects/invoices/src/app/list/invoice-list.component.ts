@@ -6,7 +6,7 @@ import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
 import { Invoice, STATE_LABELS, invoiceYear } from '../shared/invoice.model';
-import { formatDate, formatMoney, toCents, today } from '../shared/money';
+import { formatDate, formatMoney, invoiceSums, toCents, today } from '../shared/money';
 import { isOverdue } from '../shared/payment';
 
 /** The chip that shows the invoices of every year. */
@@ -34,12 +34,17 @@ export class InvoiceListComponent {
   readonly failed = signal(false);
   private chosenYear = signal<string | null>(null);
 
-  /** The customers that have invoices, by name (the filter's options). */
+  /**
+   * The customers that have invoices, by name (the filter's options); the chosen one even without invoices (e.g. a
+   * stale link), so the filter stays visible and can be reset.
+   */
   readonly customers = computed(() => {
     const byId = new Map<string, string>();
     for (const invoice of this.invoices() ?? []) {
       if (invoice.customer) byId.set(invoice.customer.documentId, invoice.customer.name);
     }
+    const chosen = this.kunde();
+    if (chosen && this.invoices() && !byId.has(chosen)) byId.set(chosen, 'Kunde ohne Rechnungen');
     return [...byId]
       .map(([documentId, name]) => ({ documentId, name }))
       .sort((a, b) => a.name.localeCompare(b.name, 'de'));
@@ -74,20 +79,15 @@ export class InvoiceListComponent {
 
   /** Issued (open + paid) and still open amounts of the year (or of all years); drafts and cancelled invoices don't count. */
   readonly sums = computed(() => {
-    let issued = 0;
-    let open = 0;
-    for (const invoice of this.shown()) {
-      const cents = toCents(invoice.total);
-      if (invoice.state === 'issued' || invoice.state === 'paid') issued += cents;
-      if (invoice.state === 'issued') open += cents;
-    }
-    return { issued: formatMoney(issued), open: formatMoney(open), openCents: open };
+    const { billed, open } = invoiceSums(this.shown());
+    return { issued: formatMoney(billed), open: formatMoney(open), openCents: open };
   });
 
   readonly labels = STATE_LABELS;
   readonly formatDate = formatDate;
   readonly money = (total: number | null) => formatMoney(toCents(total));
-  readonly overdue = (invoice: Invoice) => isOverdue(invoice, today());
+  private today = today();
+  readonly overdue = (invoice: Invoice) => isOverdue(invoice, this.today);
 
   constructor() {
     void this.load();

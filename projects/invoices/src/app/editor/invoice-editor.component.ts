@@ -15,8 +15,8 @@ import { Router, RouterLink } from '@angular/router';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
+import { ADDRESS_LINES, addressOf, customerKey } from '../shared/customer';
 import {
-  Address,
   Customer,
   Invoice,
   InvoiceDraft,
@@ -29,12 +29,9 @@ import {
 } from '../shared/invoice.model';
 import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from '../shared/money';
 import { openInTab } from '../shared/open-in-tab';
-import { formatPercent, isOverdue, issuedPayment, paymentOf } from '../shared/payment';
+import { formatPercent, isOverdue, issuedPayment, paymentOf, termChoices } from '../shared/payment';
 
 const emptyItem = (): InvoiceItem => ({ description: '', quantity: 1, unit: null, unitPrice: 0 });
-const ADDRESS_LINES = ['addition', 'street', 'zip', 'city', 'country'] as const;
-const nameKey = (name: string | null | undefined) =>
-  (name ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 /** The customer the invoice refers to, as far as the editor needs it. */
 type LinkedCustomer = Pick<Customer, 'documentId' | 'name' | 'address'>;
 
@@ -88,8 +85,23 @@ export class InvoiceEditorComponent {
   readonly suggestions = signal<Customer[]>([]);
   /** The customer the draft refers to; null for a new name. */
   readonly customer = signal<LinkedCustomer | null>(null);
+  /** The name `suggestions` were searched for. */
+  private searchedName = signal('');
   /** All payment terms; the select offers the active ones and the draft's own. */
   readonly terms = signal<PaymentTerm[]>([]);
+  /** Terms known before (or without) `terms`: the invoice's, the settings' default, the customers' picked. */
+  private seenTerms = signal<PaymentTerm[]>([]);
+  /** Every term the editor knows, by documentId. */
+  private knownTerms = computed(() => {
+    const byId = new Map(this.seenTerms().map((term) => [term.documentId, term]));
+    for (const term of this.terms()) byId.set(term.documentId, term);
+    return [...byId.values()];
+  });
+  /**
+   * The customer the draft was linked to and the name it had then: the link stays while the name is that one or the
+   * customer's current one (a customer may have been renamed since the draft was written).
+   */
+  private linked: { customer: LinkedCustomer; name: string } | null = null;
   private searches = 0;
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -140,15 +152,21 @@ export class InvoiceEditorComponent {
     const load = ++this.loads;
     this.invoice.set(null);
     this.draft.set(null);
-    this.customer.set(null);
+    this.link(null);
+    // A search started for the previous invoice must not fill this one's suggestions.
+    clearTimeout(this.searchTimer);
+    this.searches++;
     this.suggestions.set([]);
+    this.searchedName.set('');
+    this.seenTerms.set([]);
     this.error.set(null);
     try {
       if (documentId) {
         const invoice = await this.api.get(documentId);
         if (load !== this.loads) return;
         this.invoice.set(invoice);
-        this.customer.set(invoice.customer ?? null);
+        this.link(invoice.customer ?? null, invoice.recipient.name);
+        this.seeTerm(invoice.paymentTerm);
         this.draft.set({
           ...draftOf(invoice, invoice.date),
           serviceDate: invoice.serviceDate,
@@ -157,7 +175,8 @@ export class InvoiceEditorComponent {
       } else if (von) {
         const source = await this.api.get(von);
         if (load !== this.loads) return;
-        this.customer.set(source.customer ?? null);
+        this.link(source.customer ?? null, source.recipient.name);
+        this.seeTerm(source.paymentTerm);
         this.draft.set(draftOf(source));
       } else {
         const [settings, customer] = await Promise.all([
@@ -166,6 +185,7 @@ export class InvoiceEditorComponent {
         ]);
         if (load !== this.loads) return;
         const draft = this.fromSettings(settings);
+        this.seeTerm(settings.paymentTerm);
         if (customer) this.pickCustomer(draft, customer);
         this.draft.set(draft);
       }
@@ -200,40 +220,52 @@ export class InvoiceEditorComponent {
     }
   }
 
+  /** Remembers a term that may not be among `terms` (yet): the select and the preview still show it. */
+  private seeTerm(term: PaymentTerm | null | undefined) {
+    if (term) this.seenTerms.update((terms) => [...terms, term]);
+  }
+
   /** The terms to choose from: the active ones, and the draft's own even if it was deactivated since. */
   termOptions(draft: InvoiceDraft): PaymentTerm[] {
-    const own = this.invoice()?.paymentTerm;
-    const terms = this.terms().length ? this.terms() : own ? [own] : [];
-    return terms.filter((term) => term.active || term.documentId === draft.paymentTerm);
+    return termChoices(this.knownTerms(), draft.paymentTerm);
   }
 
   /** The payment terms as the PDF will show them: written on an issued invoice, else from the chosen term. */
   payment(draft: InvoiceDraft) {
     const invoice = this.invoice();
     if (invoice && this.readonly()) return issuedPayment(invoice);
-    const term =
-      this.terms().find((t) => t.documentId === draft.paymentTerm) ??
-      (invoice?.paymentTerm?.documentId === draft.paymentTerm ? invoice?.paymentTerm : null);
+    const term = this.knownTerms().find((t) => t.documentId === draft.paymentTerm);
     return paymentOf(term, draft.date, draft.items);
   }
 
-  /** Typing a name: the draft no longer refers to a customer of another name; suggestions follow. */
+  /** Links the draft to `customer` (null: to none), known under `name` (default: the customer's). */
+  private link(customer: LinkedCustomer | null, name = customer?.name ?? '') {
+    this.linked = customer ? { customer, name } : null;
+    this.customer.set(customer);
+  }
+
+  /** Typing a name: the draft refers to its customer only under that customer's names; suggestions follow. */
   onNameInput(draft: InvoiceDraft, name: string) {
     draft.recipient.name = name;
-    if (draft.customer && nameKey(name) !== nameKey(this.customer()?.name)) {
-      draft.customer = null;
-      this.customer.set(null);
-    }
+    const linked = this.linked;
+    const same =
+      !!linked &&
+      [linked.name, linked.customer.name].some((known) => customerKey(known) === customerKey(name));
+    draft.customer = same ? linked.customer.documentId : null;
+    this.customer.set(same ? linked.customer : null);
     clearTimeout(this.searchTimer);
     const search = ++this.searches;
     if (name.trim().length < 2) {
       this.suggestions.set([]);
+      this.searchedName.set(name);
       return;
     }
     this.searchTimer = setTimeout(async () => {
       try {
         const found = await this.api.searchCustomers(name);
-        if (search === this.searches) this.suggestions.set(found);
+        if (search !== this.searches) return;
+        this.suggestions.set(found);
+        this.searchedName.set(name);
       } catch {
         // Suggestions only.
       }
@@ -241,28 +273,44 @@ export class InvoiceEditorComponent {
   }
 
   /** A name chosen from the suggestions (or typed exactly) picks that customer. */
-  onNameChange(draft: InvoiceDraft) {
-    const known = this.suggestions().find(
-      (customer) => nameKey(customer.name) === nameKey(draft.recipient.name)
+  async onNameChange(draft: InvoiceDraft) {
+    const name = draft.recipient.name;
+    const search = this.searches;
+    let known = this.suggestions().find(
+      (customer) => customerKey(customer.name) === customerKey(name)
     );
+    // Left the field before the suggestions arrived (or they missed it): ask for exactly that name.
+    if (!known && !draft.customer && name.trim()) {
+      try {
+        known = (await this.api.customerNamed(name)) ?? undefined;
+      } catch {
+        return;
+      }
+      // Typed on, or another invoice was loaded meanwhile.
+      if (search !== this.searches || this.draft() !== draft) return;
+    }
     if (known && known.documentId !== draft.customer) this.pickCustomer(draft, known);
   }
 
   /** Copies the customer's name, address and payment term into the draft. */
   pickCustomer(draft: InvoiceDraft, customer: Customer) {
     draft.customer = customer.documentId;
-    draft.recipient = { name: customer.name, ...this.addressOf(customer.address) };
-    if (customer.paymentTerm) draft.paymentTerm = customer.paymentTerm.documentId;
-    this.customer.set(customer);
+    draft.recipient = { name: customer.name, ...addressOf(customer.address) };
+    if (customer.paymentTerm) {
+      draft.paymentTerm = customer.paymentTerm.documentId;
+      this.seeTerm(customer.paymentTerm);
+    }
+    this.link(customer);
   }
 
-  /** A typed name that is no customer yet (Strapi creates it on save). */
+  /** A typed name that is no customer yet (Strapi creates it on save); only known once its search answered. */
   isNewCustomer(draft: InvoiceDraft) {
-    const name = nameKey(draft.recipient.name);
+    const name = customerKey(draft.recipient.name);
     return (
       !!name &&
       !draft.customer &&
-      !this.suggestions().some((customer) => nameKey(customer.name) === name)
+      customerKey(this.searchedName()) === name &&
+      !this.suggestions().some((customer) => customerKey(customer.name) === name)
     );
   }
 
@@ -270,7 +318,7 @@ export class InvoiceEditorComponent {
   addressDiffers(draft: InvoiceDraft) {
     const customer = this.customer();
     if (!customer || this.readonly()) return false;
-    const stored = this.addressOf(customer.address);
+    const stored = addressOf(customer.address);
     return ADDRESS_LINES.some((key) => (draft.recipient[key] ?? '') !== (stored[key] ?? ''));
   }
 
@@ -284,24 +332,20 @@ export class InvoiceEditorComponent {
       const saved = await this.api.saveCustomer(
         {
           name: customer.name,
-          address: this.addressOf(draft.recipient),
+          address: addressOf(draft.recipient),
           email: customer.email,
           notes: customer.notes,
           paymentTerm: customer.paymentTerm?.documentId ?? null,
         },
         customer.documentId
       );
-      this.customer.set(saved);
+      this.link(saved, this.linked?.name);
       this.toast.show(`Adresse bei ${saved.name} gespeichert`);
     } catch (error) {
       this.toast.showError('Speichern beim Kunden fehlgeschlagen.', error);
     } finally {
       this.busy.set(false);
     }
-  }
-
-  private addressOf(address: Address | null | undefined): Address {
-    return Object.fromEntries(ADDRESS_LINES.map((key) => [key, address?.[key] ?? null]));
   }
 
   addItem(draft: InvoiceDraft) {
@@ -358,7 +402,7 @@ export class InvoiceEditorComponent {
       // A new name is a customer now.
       if (saved.customer) {
         draft.customer = saved.customer.documentId;
-        this.customer.set(saved.customer);
+        this.link(saved.customer, draft.recipient.name);
       }
       return saved.documentId;
     } catch (error) {

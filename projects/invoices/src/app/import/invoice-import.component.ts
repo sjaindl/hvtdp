@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { ErrorUtil } from '@hvtdp/shared/utils/error.util';
+import { customerKey } from '../shared/customer';
 import { InvoiceApiService } from '../shared/invoice-api.service';
 import { ImportInvoice, ImportResult, InvoiceItem } from '../shared/invoice.model';
 import { formatDate, formatMoney, itemCents, toCents, totalCents } from '../shared/money';
@@ -62,10 +63,8 @@ export class InvoiceImportComponent {
     row.result?.total == null ? null : formatMoney(toCents(row.result.total));
   /** The recipient is the customer Strapi found for the printed name (else the import creates one). */
   readonly knownCustomer = (row: ImportRow) => {
-    const key = (name: string | null | undefined) =>
-      (name ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
     const customer = row.result?.customer;
-    return !!customer && key(customer.name) === key(row.invoice?.recipient.name);
+    return !!customer && customerKey(customer.name) === customerKey(row.invoice?.recipient.name);
   };
 
   /** Rows that can be imported now (read, nothing missing). */

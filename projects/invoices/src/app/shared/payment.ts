@@ -31,6 +31,10 @@ export function termSummary(term: PaymentTerm) {
     : due;
 }
 
+/** The terms to offer: the active ones, and `chosen` even if it was deactivated since. */
+export const termChoices = (terms: PaymentTerm[], chosen: string | null) =>
+  terms.filter((term) => term.active || term.documentId === chosen);
+
 /** What `term` means for an invoice of `date` with `items`; null without term or date. */
 export function paymentOf(
   term: PaymentTerm | null | undefined,
