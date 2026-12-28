@@ -9,8 +9,11 @@ import { Invoice, STATE_LABELS, invoiceYear } from '../shared/invoice.model';
 import { formatDate, formatMoney, toCents, today } from '../shared/money';
 import { isOverdue } from '../shared/payment';
 
+/** The chip that shows the invoices of every year. */
+export const ALL_YEARS = 'alle';
+
 /**
- * Invoices of one year (chips, newest first) with the sums of the year; drafts first. `?kunde=<documentId>` shows
+ * Invoices of one year (chips, newest first; „Alle“ for every year) with the sums of the year; drafts first. `?kunde=<documentId>` shows
  * only that customer's invoices (the customer select, links from the customer page).
  */
 @Component({
@@ -55,17 +58,21 @@ export class InvoiceListComponent {
     [...new Set(this.filtered().map((invoice) => String(invoiceYear(invoice))))].sort().reverse()
   );
   readonly year = computed(() => this.chosenYear() ?? this.years()[0] ?? null);
+  readonly allYears = ALL_YEARS;
 
   readonly shown = computed(() => {
     const year = this.year();
-    const invoices = this.filtered().filter((invoice) => String(invoiceYear(invoice)) === year);
+    const invoices =
+      year === ALL_YEARS
+        ? this.filtered()
+        : this.filtered().filter((invoice) => String(invoiceYear(invoice)) === year);
     return [
       ...invoices.filter((invoice) => invoice.state === 'draft'),
       ...invoices.filter((invoice) => invoice.state !== 'draft'),
     ];
   });
 
-  /** Issued (open + paid) and still open amounts of the year; drafts and cancelled invoices don't count. */
+  /** Issued (open + paid) and still open amounts of the year (or of all years); drafts and cancelled invoices don't count. */
   readonly sums = computed(() => {
     let issued = 0;
     let open = 0;

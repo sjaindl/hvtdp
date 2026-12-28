@@ -3,7 +3,7 @@
     <h1 class="page-title">Rechnungen</h1>
     @if (year(); as year) {
       <p class="mt-1 text-[15px] text-gray-600">
-        {{ year }}: {{ sums().issued }} verrechnet
+        {{ year === allYears ? 'Alle Jahre' : year }}: {{ sums().issued }} verrechnet
         @if (sums().openCents) {
           · <span class="font-semibold text-pink-700">{{ sums().open }} offen</span>
         }
@@ -42,6 +42,15 @@
 
 @if (years().length > 1) {
   <div class="scroll-fade scrollbar-none -mx-1 mt-5 flex gap-2 overflow-x-auto px-1 py-1">
+    <button
+      type="button"
+      data-testid="all-years"
+      [class]="year() === allYears ? 'chip-active' : 'chip'"
+      [attr.aria-pressed]="year() === allYears"
+      (click)="selectYear(allYears)"
+    >
+      Alle
+    </button>
     @for (y of years(); track y) {
       <button
         type="button"
