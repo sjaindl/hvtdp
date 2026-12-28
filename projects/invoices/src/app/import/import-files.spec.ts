@@ -11,6 +11,8 @@ const invoice = (number: string): ImportInvoice => ({
   salutation: '',
   intro: '',
   paymentTerms: '',
+  customer: null,
+  paymentTerm: null,
   recipient: { name: 'Muster GmbH' },
   items: [{ description: 'Sponsoring', quantity: 1, unitPrice: 300 }],
   state: 'paid',

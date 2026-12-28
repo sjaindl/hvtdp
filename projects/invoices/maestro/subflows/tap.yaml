@@ -1,0 +1,10 @@
+# Scrolls until the element with the CSS selector TARGET is fully on screen and taps it. (No centering: the
+# pages are short, a button at their end can't be scrolled to the middle.)
+url: http://localhost:4202
+---
+- scrollUntilVisible:
+    element:
+      css: ${TARGET}
+    timeout: 10000
+- tapOn:
+    css: ${TARGET}

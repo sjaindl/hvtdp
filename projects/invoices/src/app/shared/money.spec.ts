@@ -1,4 +1,12 @@
-import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from './money';
+import {
+  formatDate,
+  formatMoney,
+  invoiceSums,
+  itemCents,
+  toCents,
+  today,
+  totalCents,
+} from './money';
 
 describe('money', () => {
   it('computes in cents like Strapi', () => {
@@ -21,5 +29,16 @@ describe('money', () => {
     expect(formatDate('2026-12-26')).toBe('26.12.2026');
     expect(formatDate(null)).toBe('');
     expect(today(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+
+  it('sums billed and open invoices; drafts and cancelled ones do not count', () => {
+    expect(
+      invoiceSums([
+        { state: 'issued', total: 100 },
+        { state: 'paid', total: 50.5 },
+        { state: 'draft', total: 20 },
+        { state: 'cancelled', total: 30 },
+      ])
+    ).toEqual({ count: 2, billed: 15050, open: 10000 });
   });
 });

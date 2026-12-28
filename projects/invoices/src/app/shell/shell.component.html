@@ -27,6 +27,18 @@
       </button>
     </div>
   </header>
+  <nav class="border-b border-gray-200 bg-white px-safe-4 sm:px-safe-6" aria-label="Bereiche">
+    <div class="scroll-fade scrollbar-none mx-auto flex max-w-5xl gap-2 overflow-x-auto py-2.5">
+      @for (item of sections; track item.path) {
+        <a
+          [class]="section() === item.path ? 'chip-active' : 'chip'"
+          [attr.aria-current]="section() === item.path ? 'page' : null"
+          [routerLink]="item.path"
+          >{{ item.label }}</a
+        >
+      }
+    </div>
+  </nav>
   <main class="page-bg flex-1 px-safe-4 pb-16 pt-6 sm:px-safe-6">
     <div class="mx-auto max-w-5xl">
       <router-outlet></router-outlet>

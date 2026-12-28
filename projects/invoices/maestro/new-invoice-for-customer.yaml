@@ -1,0 +1,57 @@
+# Neue Rechnung from a customer's page (/neu?kunde=…): the customer is linked right away, the draft is saved and
+# listed on the customer's page.
+url: http://localhost:4202
+name: Neue Rechnung für einen Kunden
+tags:
+  - rechnungen
+  - rechnung
+---
+- runFlow: subflows/new-customer.yaml
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=invoice-for-customer]"
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=customer-link]"
+    timeout: 15000
+- assertNotVisible:
+    css: "[data-testid=new-customer-hint]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=item-description]"
+- inputText: Maestro Entwurf
+- tapOn:
+    css: "[data-testid=item-price]"
+- eraseText: 10
+- inputText: "25"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=save]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=delete-invoice]"
+
+# The customer's page lists the draft.
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /kunden
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=customer-search]"
+    timeout: 15000
+- tapOn:
+    css: "[data-testid=customer-search]"
+- inputText: ${output.stamp}
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=customer-list] a[data-name='${output.customer}']"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=customer-invoices] a[data-state=draft]"

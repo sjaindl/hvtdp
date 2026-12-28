@@ -1,0 +1,6 @@
+# Opens PAGE (hash route, e.g. "/kunden"), logging in first if needed.
+url: http://localhost:4202
+---
+- openLink: http://localhost:4202/#${PAGE}
+- runFlow: login.yaml
+- openLink: http://localhost:4202/#${PAGE}

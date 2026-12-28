@@ -44,7 +44,9 @@
 }
 
 @if (skipped().length) {
-  <p class="mt-4 text-sm text-gray-500">Übersprungen (kein PDF/Word): {{ skipped().join(', ') }}</p>
+  <p class="mt-4 text-sm text-gray-500" data-testid="import-skipped">
+    Übersprungen (kein PDF/Word): {{ skipped().join(', ') }}
+  </p>
 }
 
 @if (rows().length) {
@@ -73,7 +75,15 @@
 
   <ul class="mt-4 flex flex-col gap-2.5">
     @for (row of rows(); track row.id) {
-      <li class="card" data-testid="import-row" [attr.data-status]="row.status">
+      <li
+        class="card"
+        data-testid="import-row"
+        [attr.data-status]="row.status"
+        [attr.data-selected]="row.selected"
+        [attr.data-complete]="!problems(row).length"
+        [attr.data-duplicate]="!!row.result?.duplicate"
+        [attr.data-file]="row.file.name"
+      >
         <div class="flex items-center gap-3 px-4 py-3">
           @if (row.status === 'ready' && !problems(row).length) {
             <input
@@ -81,6 +91,7 @@
               class="form-checkbox"
               [id]="'select-' + row.id"
               [name]="'select-' + row.id"
+              data-testid="import-select"
               [attr.aria-label]="'Importieren: ' + row.file.name"
               [disabled]="busy()"
               [(ngModel)]="row.selected"
@@ -90,6 +101,7 @@
           <button
             type="button"
             class="flex min-w-0 flex-1 items-center gap-3 text-left"
+            data-testid="import-toggle"
             [attr.aria-expanded]="row.expanded"
             (click)="toggle(row)"
           >
@@ -133,13 +145,13 @@
             @if (row.notes.length || problems(row).length) {
               <ul class="flex flex-col gap-1 text-[15px] text-gray-700">
                 @for (problem of problems(row); track problem) {
-                  <li class="flex gap-2 font-semibold text-pink-700">
+                  <li class="flex gap-2 font-semibold text-pink-700" data-testid="import-problem">
                     <span class="material-icons text-lg" aria-hidden="true">error_outline</span
                     >{{ problem }}
                   </li>
                 }
                 @for (note of row.notes; track $index) {
-                  <li class="flex gap-2">
+                  <li class="flex gap-2" data-testid="import-note">
                     <span class="material-icons text-lg text-pink-700" aria-hidden="true">info</span
                     >{{ note }}
                   </li>
@@ -194,6 +206,7 @@
                   <label class="form-label" [for]="'number-' + row.id">Nummer</label>
                   <input
                     class="form-input tabular-nums"
+                    data-testid="import-number"
                     [id]="'number-' + row.id"
                     [name]="'number-' + row.id"
                     [(ngModel)]="invoice.number"
@@ -272,6 +285,19 @@
                     [(ngModel)]="invoice.recipient.name"
                     (ngModelChange)="refresh()"
                   />
+                  @if (invoice.recipient.name.trim()) {
+                    <p
+                      class="mt-1.5 text-sm text-gray-500"
+                      data-testid="import-customer"
+                      [attr.data-known]="knownCustomer(row)"
+                    >
+                      {{
+                        knownCustomer(row)
+                          ? 'Vorhandener Kunde'
+                          : 'Neuer Kunde, falls es den Namen noch nicht gibt'
+                      }}
+                    </p>
+                  }
                 </div>
                 <div class="sm:col-span-3">
                   <label class="form-label" [for]="'r-addition-' + row.id">Zusatz</label>

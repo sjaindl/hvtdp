@@ -34,6 +34,30 @@ export const routes: Routes = [
         title: 'Importieren · Rechnungen',
       },
       {
+        path: 'kunden',
+        loadComponent: () =>
+          import('./customers/customer-list.component').then((m) => m.CustomerListComponent),
+        title: 'Kunden · Rechnungen',
+      },
+      {
+        path: 'kunden/neu',
+        loadComponent: () =>
+          import('./customers/customer-editor.component').then((m) => m.CustomerEditorComponent),
+        title: 'Neuer Kunde · Rechnungen',
+      },
+      {
+        path: 'kunden/:documentId',
+        loadComponent: () =>
+          import('./customers/customer-editor.component').then((m) => m.CustomerEditorComponent),
+        title: 'Kunde · Rechnungen',
+      },
+      {
+        path: 'zahlungsbedingungen',
+        loadComponent: () =>
+          import('./payment-terms/payment-terms.component').then((m) => m.PaymentTermsComponent),
+        title: 'Zahlungsbedingungen · Rechnungen',
+      },
+      {
         path: ':documentId',
         loadComponent: () =>
           import('./editor/invoice-editor.component').then((m) => m.InvoiceEditorComponent),

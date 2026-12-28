@@ -35,28 +35,78 @@ describe('InvoiceApiService', () => {
     expect((await list).map((invoice) => invoice.documentId)).toEqual(['a', 'b']);
   });
 
-  it('loads the recipients once, latest first, until an invoice is written', async () => {
-    const recipients = api.recipients();
-    const request = http.expectOne((r) => r.url === `${BASE}/invoices`);
-    expect(request.request.params.get('fields[0]')).toBe('date');
-    request.flush({
+  it('searches customers by name and saves them with their address', async () => {
+    const search = api.searchCustomers(' muster  gmbh ');
+    const request = http.expectOne(
+      (r) => r.url === `${BASE}/customers` && r.params.has('filters[name][$containsi]')
+    );
+    expect(request.request.params.get('filters[name][$containsi]')).toBe('muster  gmbh');
+    expect(request.request.params.get('populate[paymentTerm]')).toBe('true');
+    request.flush({ data: [{ documentId: 'c2', name: 'Muster GmbH Graz' }] });
+    // The exact name comes first, even when the page of names containing it misses it.
+    // Names are compared in code (SQLite's $eqi folds only ASCII letters).
+    const all = http.expectOne(
+      (r) => r.url === `${BASE}/customers` && r.params.get('pagination[page]') === '1'
+    );
+    all.flush({
       data: [
-        { documentId: 'a', recipient: { name: 'Muster GmbH', city: 'Graz' } },
-        { documentId: 'b', recipient: { name: 'Muster GmbH ', city: 'Wien' } },
-        { documentId: 'c', recipient: { name: 'Verein' } },
+        { documentId: 'c3', name: 'Müller GmbH' },
+        { documentId: 'c1', name: 'Muster GmbH' },
       ],
       meta: { pagination: { pageCount: 1 } },
     });
-    expect((await recipients).map((r) => r.city ?? r.name)).toEqual(['Graz', 'Verein']);
-    expect(await api.recipients()).toBe(await recipients);
+    expect((await search).map((c) => c.name)).toEqual(['Muster GmbH', 'Muster GmbH Graz']);
 
-    const removed = api.remove('a');
-    http.expectOne(`${BASE}/invoices/a`).flush(null);
-    await removed;
-    void api.recipients();
-    http
-      .expectOne((r) => r.url === `${BASE}/invoices`)
-      .flush({ data: [], meta: { pagination: { pageCount: 1 } } });
+    const save = api.saveCustomer(
+      {
+        name: ' Muster GmbH ',
+        address: { street: 'Hauptplatz 1', zip: '' },
+        email: ' ',
+        notes: null,
+        paymentTerm: 't1',
+      },
+      'c1'
+    );
+    const put = http.expectOne((r) => r.url === `${BASE}/customers/c1`);
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body.data).toEqual({
+      name: 'Muster GmbH',
+      address: { addition: null, street: 'Hauptplatz 1', zip: null, city: null, country: null },
+      email: null,
+      notes: null,
+      paymentTerm: 't1',
+    });
+    put.flush({ data: { documentId: 'c1' } });
+    await save;
+  });
+
+  it('filters the list by customer and saves payment terms as numbers', async () => {
+    const list = api.list('c1');
+    const request = http.expectOne((r) => r.url === `${BASE}/invoices`);
+    expect(request.request.params.get('filters[customer][documentId][$eq]')).toBe('c1');
+    request.flush({ data: [], meta: { pagination: { pageCount: 1 } } });
+    await list;
+
+    const save = api.savePaymentTerm({
+      name: 'Skonto',
+      dueDays: '30' as unknown as number,
+      discountPercent: '2,5',
+      discountDays: null,
+      text: ' ',
+      active: true,
+    });
+    const post = http.expectOne(`${BASE}/payment-terms`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body.data).toEqual({
+      name: 'Skonto',
+      dueDays: 30,
+      discountPercent: 2.5,
+      discountDays: null,
+      text: null,
+      active: true,
+    });
+    post.flush({ data: { documentId: 't9' } });
+    await save;
   });
 
   it('sends only the editor fields, items without ids and as numbers', async () => {
@@ -66,12 +116,13 @@ describe('InvoiceApiService', () => {
       subject: 'Sponsoring',
       salutation: 'Hallo',
       intro: 'Danke',
-      paymentTerms: '30 Tage netto',
+      customer: 'c1',
+      paymentTerm: '',
       recipient: { name: 'Muster GmbH', street: '' },
       items: [{ id: 7, description: 'Banden', quantity: '2', unitPrice: '125.5', unit: '' }],
     } as unknown as InvoiceDraft;
     const update = api.update('doc-1', draft);
-    const request = http.expectOne(`${BASE}/invoices/doc-1`);
+    const request = http.expectOne((r) => r.url === `${BASE}/invoices/doc-1`);
     expect(request.request.method).toBe('PUT');
     expect(request.request.body.data.serviceDate).toBeNull();
     expect(request.request.body.data.recipient.street).toBeNull();
@@ -79,6 +130,9 @@ describe('InvoiceApiService', () => {
       { description: 'Banden', quantity: 2, unit: null, unitPrice: 125.5 },
     ]);
     expect(request.request.body.data.number).toBeUndefined();
+    expect(request.request.body.data.customer).toBe('c1');
+    expect(request.request.body.data.paymentTerm).toBeNull();
+    expect(request.request.body.data.paymentTerms).toBeUndefined();
     request.flush({ data: { documentId: 'doc-1' } });
     await update;
   });
@@ -115,7 +169,9 @@ describe('InvoiceApiService', () => {
       subject: 'Sponsoring',
       salutation: '',
       intro: '',
-      paymentTerms: '',
+      paymentTerms: '30 Tage netto',
+      customer: null,
+      paymentTerm: null,
       recipient: { name: 'Muster GmbH' },
       items: [{ description: 'Sponsoring', quantity: 1, unitPrice: 150 }],
       state: 'paid',
@@ -129,6 +185,7 @@ describe('InvoiceApiService', () => {
       number: '2024120101',
       state: 'paid',
       paidAt: '2024-12-01',
+      paymentTerms: '30 Tage netto',
       recipient: { name: 'Muster GmbH', street: null },
     });
     request.flush({ data: { documentId: 'doc-9' } });

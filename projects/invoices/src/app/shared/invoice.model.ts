@@ -1,14 +1,56 @@
 /** An invoice of the invoices Strapi (`api::invoice.invoice`, repo hvtdp-strapi-invoices). */
 export type InvoiceState = 'draft' | 'issued' | 'paid' | 'cancelled';
 
-export interface Recipient {
-  name: string;
+/** Address lines (a customer's; the name is the customer's own field). */
+export interface Address {
   addition?: string | null;
   street?: string | null;
   zip?: string | null;
   city?: string | null;
   country?: string | null;
-  email?: string | null;
+}
+
+/** Name and address on an invoice: a copy of the customer's as billed, kept when the customer changes. */
+export interface Recipient extends Address {
+  name: string;
+}
+
+/**
+ * Due in `dueDays` days, optionally `discountPercent` Skonto within `discountDays` (`api::payment-term.payment-term`).
+ * The PDF shows `text`, or a text generated from the days (`shared/payment.ts`).
+ */
+export interface PaymentTerm {
+  documentId: string;
+  name: string;
+  dueDays: number;
+  discountPercent: number | string | null;
+  discountDays: number | null;
+  text: string | null;
+  /** Inactive terms aren't offered for new invoices any more. */
+  active: boolean;
+}
+
+/** What a payment term means for one invoice (amounts in cents). */
+export interface Payment {
+  text: string;
+  dueDate: string | null;
+  discountPercent: number | null;
+  discountUntil: string | null;
+  discountCents: number;
+  payableCents: number;
+}
+
+/** A recipient of invoices (`api::customer.customer`). */
+export interface Customer {
+  documentId: string;
+  name: string;
+  address: Address | null;
+  email: string | null;
+  notes: string | null;
+  /** The customer's default payment term (populated). */
+  paymentTerm?: PaymentTerm | null;
+  /** Their invoices, when populated (only the fields the customer pages need). */
+  invoices?: Pick<Invoice, 'documentId' | 'state' | 'total'>[];
 }
 
 export interface InvoiceItem {
@@ -18,7 +60,10 @@ export interface InvoiceItem {
   unitPrice: number;
 }
 
-/** What the editor changes; number, state, total and dates of issue are set by Strapi. */
+/**
+ * What the editor changes; number, state, total, dates of issue and the payment fields are set by Strapi. Without
+ * `customer`, Strapi links the customer of the recipient's name (created if there is none).
+ */
 export interface InvoiceDraft {
   /** "2026-12-26" */
   date: string;
@@ -31,13 +76,23 @@ export interface InvoiceDraft {
   subject: string;
   salutation: string;
   intro: string;
-  paymentTerms: string;
+  /** documentId of the customer. */
+  customer: string | null;
+  /** documentId of the payment term. */
+  paymentTerm: string | null;
   recipient: Recipient;
   items: InvoiceItem[];
 }
 
-export interface Invoice extends InvoiceDraft {
+export interface Invoice extends Omit<InvoiceDraft, 'customer' | 'paymentTerm'> {
   documentId: string;
+  customer?: Pick<Customer, 'documentId' | 'name' | 'address'> | null;
+  paymentTerm?: PaymentTerm | null;
+  /** Payment terms as written on the invoice when it was issued (or imported). */
+  paymentTerms: string | null;
+  dueDate?: string | null;
+  discountPercent?: number | string | null;
+  discountUntil?: string | null;
   /** "2026110601" (invoice date + counter of the day), null while a draft. */
   number: string | null;
   state: InvoiceState;
@@ -56,6 +111,8 @@ export type ImportState = Exclude<InvoiceState, 'draft'>;
 /** What the import read from a document and the review page edits. */
 export interface ImportInvoice extends InvoiceDraft {
   number: string;
+  /** The printed payment terms (an imported invoice keeps them as text). */
+  paymentTerms: string;
   /** The number printed on the document, when it was taken and `number` is a suggestion. */
   printedNumber?: string;
   state: ImportState;
@@ -68,7 +125,7 @@ export interface ImportResult {
   hash: string;
   name: string;
   /** null when the document has no readable text. */
-  invoice: Omit<ImportInvoice, 'state' | 'paidAt'> | null;
+  invoice: Omit<ImportInvoice, 'state' | 'paidAt' | 'customer' | 'paymentTerm'> | null;
   /** The total printed on the document. */
   total: number | null;
   /** Keep the file from being imported until they are fixed in the review. */
@@ -76,6 +133,8 @@ export interface ImportResult {
   warnings: string[];
   /** An invoice imported from the same file earlier. */
   duplicate: { documentId: string; number: string } | null;
+  /** The existing customer of the recipient's name; null: the import creates it. */
+  customer: Pick<Customer, 'documentId' | 'name'> | null;
 }
 
 /** Defaults for new invoices (single type `invoice-setting`). */
@@ -83,7 +142,8 @@ export interface InvoiceSettings {
   subject: string | null;
   salutation: string | null;
   intro: string | null;
-  paymentTerms: string | null;
+  /** Default payment term for new invoices (populated). */
+  paymentTerm: PaymentTerm | null;
 }
 
 /** The year an invoice counts to in the list: its fiscal year, else the year of its date. */
