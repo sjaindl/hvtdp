@@ -1,0 +1,47 @@
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">API</h1>
+    <p class="mt-1 max-w-2xl text-sm text-gray-600">
+      Andere Programme importieren Rechnungen mit
+      <code class="font-mono text-[13px]">POST /api/invoices/import/direct</code>. Anmeldung mit
+      einem API-Token (Strapi-Admin → Settings → API Tokens, Typ „Custom“ mit der Aktion „Invoice →
+      importDirect“) als <code class="font-mono text-[13px]">Authorization: Bearer …</code>.
+    </p>
+    <p class="mt-1 text-sm text-gray-600">
+      Server: <code class="font-mono text-[13px]" data-testid="api-server">{{ serverUrl }}</code> ·
+      <a class="text-pink-600 underline" [href]="specUrl" target="_blank" rel="noopener"
+        >openapi.json</a
+      >
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn-secondary"
+    data-testid="api-use-login"
+    [disabled]="state() !== 'ready'"
+    [attr.data-authorized]="authorized()"
+    (click)="useLogin()"
+  >
+    <span class="material-icons text-[18px]" aria-hidden="true">{{
+      authorized() ? 'check' : 'key'
+    }}</span>
+    {{ authorized() ? 'Mit meiner Anmeldung' : 'Mit meiner Anmeldung testen' }}
+  </button>
+</div>
+
+@if (state() === 'failed') {
+  <p class="mt-6 text-sm text-red-700" data-testid="api-failed">
+    Die API-Beschreibung konnte nicht geladen werden.
+  </p>
+}
+<div
+  class="card mt-6 overflow-x-auto bg-white p-2 text-gray-900 sm:p-4 dark:bg-white"
+  data-testid="api-docs"
+  [attr.data-state]="state()"
+  [class.hidden]="state() === 'failed'"
+>
+  @if (state() === 'loading') {
+    <p class="p-4 text-sm text-gray-600">Lade API-Beschreibung …</p>
+  }
+  <div #swagger></div>
+</div>

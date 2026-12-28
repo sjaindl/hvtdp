@@ -64,6 +64,11 @@ export const routes: Routes = [
         title: 'Einstellungen · Rechnungen',
       },
       {
+        path: 'api',
+        loadComponent: () => import('./api-docs/api-docs.component').then((m) => m.ApiDocsComponent),
+        title: 'API · Rechnungen',
+      },
+      {
         path: ':documentId',
         loadComponent: () =>
           import('./editor/invoice-editor.component').then((m) => m.InvoiceEditorComponent),

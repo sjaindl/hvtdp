@@ -1,0 +1,12 @@
+@import 'swagger-ui-dist/swagger-ui.css';
+
+/* Swagger UI has no dark theme: it keeps its light card in both. */
+.swagger-ui .information-container,
+.swagger-ui .scheme-container {
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.swagger-ui .info {
+  margin: 1rem 0;
+}

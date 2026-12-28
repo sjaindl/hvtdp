@@ -2,6 +2,9 @@
   "name": "hvtdp",
   "version": "0.0.0",
   "license": "MIT",
+  "scarfSettings": {
+    "enabled": false
+  },
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -42,6 +45,7 @@
     "ngx-cookie-service": "^22.2.0",
     "postcss": "^8.5.8",
     "rxjs": "^7.8.2",
+    "swagger-ui-dist": "^5.36.0",
     "tslib": "^2.9.1",
     "uqr": "0.1.3"
   },
