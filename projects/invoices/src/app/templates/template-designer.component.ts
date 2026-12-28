@@ -42,6 +42,20 @@ const FONT_FAMILIES: Record<TemplateFont, string> = {
   narrow: '"Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif',
 };
 
+/**
+ * Pasted HTML keeps only inline raster images within the size limit (Strapi drops other sources on save, the PDF
+ * would silently lack them).
+ */
+function pastedHtml(html: string) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const image of Array.from(doc.querySelectorAll('img'))) {
+    const src = image.getAttribute('src') ?? '';
+    if (!/^data:image\/(png|jpeg|gif|webp);base64,/.test(src) || src.length > MAX_IMAGE * 1.37)
+      image.remove();
+  }
+  return doc.body.innerHTML;
+}
+
 interface ToolbarState {
   part: Part;
   bold: boolean;
@@ -123,7 +137,7 @@ export class TemplateDesignerComponent {
   readonly pageVersion = signal(0);
   readonly sheetStyle = computed(() => {
     this.pageVersion();
-    const { top, right, bottom, left, size, font } = this.page;
+    const { top, right, bottom, left, size, font } = this.shownPage();
     return {
       padding: `${top}mm ${right}mm ${bottom}mm ${left}mm`,
       'font-size': `${size}pt`,
@@ -132,7 +146,7 @@ export class TemplateDesignerComponent {
   });
   readonly footerStyle = computed(() => {
     this.pageVersion();
-    const { right, left, size, font, footer } = this.page;
+    const { right, left, size, font, footer } = this.shownPage();
     return {
       padding: `2mm ${right}mm 2mm ${left}mm`,
       'min-height': `${footer}mm`,
@@ -141,15 +155,26 @@ export class TemplateDesignerComponent {
     };
   });
 
+  /** The page setup while typing: an emptied field shows its default until `refresh` sets it. */
+  private shownPage(): TemplatePage {
+    const shown = { ...this.page };
+    for (const key of ['top', 'right', 'bottom', 'left', 'footer', 'size'] as const) {
+      if (shown[key] === null || Number.isNaN(Number(shown[key]))) shown[key] = DEFAULT_PAGE[key];
+    }
+    return shown;
+  }
+
   private bodyHost = viewChild.required<ElementRef<HTMLElement>>('body');
   private footerHost = viewChild.required<ElementRef<HTMLElement>>('footer');
   private imageInput = viewChild.required<ElementRef<HTMLInputElement>>('image');
   private editors: Record<Part, Editor | null> = { body: null, footer: null };
   private part: Part = 'body';
+  private destroyed = false;
 
   constructor() {
     afterNextRender(() => void this.load());
     inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
       this.editors.body?.destroy();
       this.editors.footer?.destroy();
     });
@@ -193,6 +218,8 @@ export class TemplateDesignerComponent {
       this.toast.showError('Vorlage konnte nicht geladen werden', error);
       return;
     }
+    // Left while loading: no editors that nothing destroys.
+    if (this.destroyed) return;
     this.editors.body = this.createEditor(this.bodyHost().nativeElement, html, 'body', 'Vorlage');
     this.editors.footer = this.createEditor(
       this.footerHost().nativeElement,
@@ -228,6 +255,7 @@ export class TemplateDesignerComponent {
       ],
       content,
       editorProps: {
+        transformPastedHTML: pastedHtml,
         attributes: {
           class: 'template-content',
           role: 'textbox',
@@ -330,11 +358,13 @@ export class TemplateDesignerComponent {
   insertItems() {
     this.part = 'body';
     this.chain()?.insertItemsTable().run();
+    this.updateState();
   }
 
   insertPlaceholder(key: string, footerOnly = false) {
     if (footerOnly) this.part = 'footer';
     this.chain()?.insertPlaceholder(key).run();
+    this.updateState();
   }
 
   pickImage() {
@@ -358,8 +388,17 @@ export class TemplateDesignerComponent {
     reader.readAsDataURL(file);
   }
 
-  /** After a change of the page setup (ngModel). */
+  /** After a change of the page setup (ngModel): within the limits Strapi prints with (html-template.js). */
   refresh() {
+    const clamp = (value: number, min: number, max: number, fallback: number) =>
+      value === null || Number.isNaN(Number(value))
+        ? fallback
+        : Math.min(max, Math.max(min, Number(value)));
+    for (const key of ['top', 'right', 'bottom', 'left'] as const) {
+      this.page[key] = clamp(this.page[key], 5, 60, DEFAULT_PAGE[key]);
+    }
+    this.page.footer = clamp(this.page.footer, 0, 60, DEFAULT_PAGE.footer);
+    this.page.size = clamp(this.page.size, 7, 16, DEFAULT_PAGE.size);
     this.pageVersion.update((v) => v + 1);
   }
 

@@ -312,11 +312,12 @@
             <input
               class="form-input"
               type="number"
-              min="0"
+              [min]="margin.key === 'footer' ? 0 : 5"
               max="60"
               [attr.data-testid]="'page-' + margin.key"
               [(ngModel)]="page[margin.key]"
-              (ngModelChange)="refresh()"
+              (change)="refresh()"
+              (ngModelChange)="pageVersion.set(pageVersion() + 1)"
             />
           </label>
         }
@@ -329,7 +330,8 @@
             max="16"
             data-testid="page-size"
             [(ngModel)]="page.size"
-            (ngModelChange)="refresh()"
+            (change)="refresh()"
+            (ngModelChange)="pageVersion.set(pageVersion() + 1)"
           />
         </label>
         <label class="col-span-2 flex flex-col gap-1 text-sm">
@@ -338,7 +340,8 @@
             class="form-select"
             data-testid="page-font"
             [(ngModel)]="page.font"
-            (ngModelChange)="refresh()"
+            (change)="refresh()"
+            (ngModelChange)="pageVersion.set(pageVersion() + 1)"
           >
             @for (font of fonts; track font.value) {
               <option [value]="font.value">{{ font.label }}</option>

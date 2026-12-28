@@ -350,9 +350,14 @@ export class InvoiceApiService {
     await firstValueFrom(this.http.delete(`${this.base}/payment-terms/${documentId}`));
   }
 
-  /** All templates, the active one first, then by name. */
+  /** All templates (without their content), the active one first, then by name. */
   templates(): Promise<InvoiceTemplate[]> {
+    // Without html/footerHtml: inline images make them large.
     return this.pages<InvoiceTemplate>('invoice-templates', {
+      'fields[0]': 'name',
+      'fields[1]': 'kind',
+      'fields[2]': 'active',
+      'fields[3]': 'updatedAt',
       'populate[file][fields][0]': 'name',
       'populate[file][fields][1]': 'url',
       'sort[0]': 'active:desc',
