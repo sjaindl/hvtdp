@@ -7,6 +7,7 @@ import { InvoiceApiService, SettingsDraft } from '../shared/invoice-api.service'
 import {
   ImportProvider,
   ImportServiceStatus,
+  MailResult,
   InvoiceSettings,
   NumberReset,
   PaymentTerm,
@@ -139,7 +140,15 @@ const draftOf = (settings: InvoiceSettings): SettingsDraft => ({
   vocabulary: structuredClone(settings.vocabulary),
   importServiceUrl: settings.importServiceUrl ?? '',
   importServiceKey: '',
+  infoMailTo: settings.infoMailTo ?? '',
+  infoMailSubject: settings.infoMailSubject ?? '',
+  infoMailText: settings.infoMailText ?? '',
 });
+const ADDRESS = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+/** Mirrors `DEFAULT_SUBJECT`/`DEFAULT_TEXT` of the Strapi repo's mail.js (shown as placeholders). */
+const MAIL_SUBJECT = 'Rechnung {nummer} an {empfaenger.name}';
+const MAIL_TEXT =
+  'Die Rechnung {nummer} vom {datum} an {empfaenger.name} über {summe} wurde ausgestellt (fällig: {faellig}).\n\nDas PDF ist angehängt.';
 
 /**
  * `/einstellungen`: the defaults for new invoices, the number scheme (pattern, when the counter starts again, PDF
@@ -163,6 +172,10 @@ export class SettingsComponent {
   /** The last „Verbindung prüfen“ (null: not checked since the service fields changed). */
   readonly serviceStatus = signal<ImportServiceStatus | null>(null);
   readonly checking = signal(false);
+  readonly mailResult = signal<MailResult | null>(null);
+  readonly mailTesting = signal(false);
+  readonly mailSubject = MAIL_SUBJECT;
+  readonly mailText = MAIL_TEXT;
   /** The word being typed per list (`WordList.id`). */
   readonly newWords: Record<string, string> = {};
   /** The reset picked in the select, null while it follows the pattern (see patternChanged). */
@@ -242,6 +255,27 @@ export class SettingsComponent {
     return null;
   }
 
+  /** Why the info mail fields can't be saved, or null (Strapi's `mailRefusal` in `mail.js`). */
+  mailProblem(draft: SettingsDraft) {
+    const addresses = (draft.infoMailTo ?? '').split(/[\s,;]+/).filter(Boolean);
+    const wrong = addresses.find((address) => !ADDRESS.test(address));
+    if (wrong) return `Info-Mail: „${wrong}“ ist keine E-Mail-Adresse.`;
+    if (draft.infoMailEnabled && !addresses.length)
+      return 'Info-Mail: bitte mindestens eine Empfänger-Adresse eintragen.';
+    return null;
+  }
+
+  async testMail(draft: SettingsDraft) {
+    this.mailTesting.set(true);
+    try {
+      this.mailResult.set(await this.api.testMail(draft.infoMailTo ?? ''));
+    } catch (error) {
+      this.toast.showError('Testmail fehlgeschlagen.', error);
+    } finally {
+      this.mailTesting.set(false);
+    }
+  }
+
   /** A changed address, key or provider makes the last check stale. */
   serviceChanged() {
     this.serviceStatus.set(null);
@@ -310,7 +344,10 @@ export class SettingsComponent {
       if (this.newWords[list.id]?.trim() && !this.addWord(draft, list)) return;
     }
     const problem =
-      schemeRefusal(draft) ?? this.serviceProblem(draft) ?? this.vocabularyProblem(draft);
+      schemeRefusal(draft) ??
+      this.serviceProblem(draft) ??
+      this.mailProblem(draft) ??
+      this.vocabularyProblem(draft);
     if (problem) {
       this.toast.show(problem, 'error');
       return;
@@ -328,6 +365,7 @@ export class SettingsComponent {
 
   private setDraft(draft: SettingsDraft) {
     this.serviceStatus.set(null);
+    this.mailResult.set(null);
     // A saved reset other than the finest allowed one was picked.
     this.chosenReset =
       draft.numberReset === allowedResets(draft.numberPattern)[0] ? null : draft.numberReset;

@@ -23,6 +23,7 @@ import {
   InvoiceItem,
   InvoiceSettings,
   InvoiceState,
+  MailResult,
   PaymentTerm,
   STATE_LABELS,
   fiscalYearOf,
@@ -451,6 +452,24 @@ export class InvoiceEditorComponent {
     }
   }
 
+  /** The info mail of an issued invoice (again), to the settings' addresses. */
+  async sendInfoMail() {
+    const invoice = this.invoice();
+    if (!invoice) return;
+    this.busy.set(true);
+    try {
+      const mail = await this.api.sendInfoMail(invoice.documentId);
+      this.toast.show(
+        mail.sent ? 'Info-Mail gesendet' : `Info-Mail nicht gesendet: ${mail.error}`,
+        mail.sent ? undefined : 'error'
+      );
+    } catch (error) {
+      this.toast.showError('Info-Mail fehlgeschlagen.', error);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
   async issue() {
     const draft = this.draft();
     if (!draft) return;
@@ -468,9 +487,12 @@ export class InvoiceEditorComponent {
     if (!documentId) return;
     this.busy.set(true);
     try {
-      const issued = await this.api.issue(documentId);
+      const { invoice: issued, mail } = await this.api.issue(documentId);
       this.invoice.set({ ...issued, recipient: draft.recipient, items: draft.items });
-      this.toast.show(`Rechnung ${issued.number} ausgestellt`);
+      this.toast.show(
+        `Rechnung ${issued.number} ausgestellt${mailNote(mail)}`,
+        mail && !mail.sent ? 'error' : undefined
+      );
     } catch (error) {
       this.toast.showError('Ausstellen fehlgeschlagen.', error);
     } finally {
@@ -516,4 +538,10 @@ export class InvoiceEditorComponent {
   amount(item: InvoiceItem) {
     return formatMoney(itemCents({ ...item, unitPrice: toCents(item.unitPrice) / 100 }));
   }
+}
+
+/** What the issue toast adds about the info mail (nothing while it is switched off). */
+function mailNote(mail: MailResult | null) {
+  if (!mail) return '';
+  return mail.sent ? ' · Info-Mail gesendet' : ` · Info-Mail nicht gesendet: ${mail.error}`;
 }

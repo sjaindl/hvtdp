@@ -281,6 +281,103 @@
         </div>
       </section>
 
+      <section class="card p-5" data-testid="settings-mail">
+        <h2 class="card-title">Info-Mail</h2>
+        <p class="mt-1 text-sm text-gray-600">
+          Beim Ausstellen einer Rechnung bekommen diese Adressen eine kurze Info mit dem PDF – für
+          den Verein, nicht für den Kunden.
+        </p>
+        @if (!draft.mailConfigured) {
+          <p
+            class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900"
+            data-testid="settings-mail-unconfigured"
+          >
+            Am Server ist kein Mailserver eingerichtet (SMTP): die Mails werden nur protokolliert.
+          </p>
+        }
+        <label class="mt-4 flex items-center gap-2.5 font-semibold text-gray-900">
+          <input
+            type="checkbox"
+            class="form-checkbox"
+            name="s-mail-enabled"
+            data-testid="settings-mail-enabled"
+            [(ngModel)]="draft.infoMailEnabled"
+          />
+          Aktiv
+        </label>
+        <div class="mt-4 grid gap-4">
+          <div>
+            <label class="form-label" for="s-mail-to">Empfänger</label>
+            <input
+              id="s-mail-to"
+              class="form-input"
+              name="s-mail-to"
+              type="text"
+              inputmode="email"
+              autocomplete="off"
+              placeholder="kassier@verein.example, obmann@verein.example"
+              data-testid="settings-mail-to"
+              [(ngModel)]="draft.infoMailTo"
+              (ngModelChange)="mailResult.set(null)"
+            />
+          </div>
+          <div>
+            <label class="form-label" for="s-mail-subject">Betreff</label>
+            <input
+              id="s-mail-subject"
+              class="form-input"
+              name="s-mail-subject"
+              data-testid="settings-mail-subject"
+              [placeholder]="mailSubject"
+              [(ngModel)]="draft.infoMailSubject"
+            />
+          </div>
+          <div>
+            <label class="form-label" for="s-mail-text">Text</label>
+            <textarea
+              id="s-mail-text"
+              class="form-input min-h-28"
+              name="s-mail-text"
+              rows="4"
+              data-testid="settings-mail-text"
+              [placeholder]="mailText"
+              [(ngModel)]="draft.infoMailText"
+            ></textarea>
+            <p class="mt-1 text-[13px] text-gray-500">
+              Leer: der Standardtext. Platzhalter wie in der Vorlage, z. B.
+              {{ '{nummer}, {empfaenger.name}, {summe}, {datum}, {faellig}' }}.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              class="btn-secondary"
+              data-testid="settings-mail-test"
+              [disabled]="mailTesting() || !draft.infoMailTo?.trim()"
+              (click)="testMail(draft)"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">outgoing_mail</span>
+              Testmail senden
+            </button>
+            @if (mailProblem(draft); as problem) {
+              <p class="text-sm font-semibold text-pink-700" data-testid="settings-mail-problem">
+                {{ problem }}
+              </p>
+            } @else if (mailResult(); as result) {
+              <p
+                class="text-sm"
+                data-testid="settings-mail-result"
+                [attr.data-sent]="result.sent"
+                [class.text-green-700]="result.sent"
+                [class.text-pink-700]="!result.sent"
+              >
+                {{ result.sent ? 'Gesendet' : result.error }}
+              </p>
+            }
+          </div>
+        </div>
+      </section>
+
       <section class="card p-5" data-testid="settings-vocabulary">
         <h2 class="card-title">Import-Vokabular</h2>
         <p class="mt-1 text-sm text-gray-600">

@@ -451,6 +451,16 @@
               Wieder offen
             </button>
           }
+          <button
+            type="button"
+            class="btn-secondary"
+            data-testid="send-info-mail"
+            [disabled]="busy()"
+            (click)="sendInfoMail()"
+          >
+            <span class="material-icons text-xl" aria-hidden="true">outgoing_mail</span>
+            Info-Mail senden
+          </button>
           @if (state() !== 'cancelled') {
             <button
               type="button"

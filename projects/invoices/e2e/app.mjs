@@ -40,6 +40,8 @@ export const cmsApi = (page, path, init = {}) =>
 
 /** The settings' import service fields, to put back after a test changed them. */
 export const SERVICE_FIELDS = ['importServiceEnabled', 'importServiceUrl', 'importServiceProvider'];
+/** The settings' info mail fields, likewise. */
+export const MAIL_FIELDS = ['infoMailEnabled', 'infoMailTo', 'infoMailSubject', 'infoMailText'];
 
 /** Removes the test data (INV_CLEANUP=1), otherwise says how. */
 export function cleanupHint() {

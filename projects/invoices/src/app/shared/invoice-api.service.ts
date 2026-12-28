@@ -15,6 +15,7 @@ import {
   InvoiceSettings,
   InvoiceState,
   InvoiceTemplate,
+  MailResult,
   TemplatePage,
   PaymentTerm,
   Vocabulary,
@@ -136,6 +137,10 @@ export class InvoiceApiService {
       // Left out (undefined) keeps the stored key.
       importServiceKey:
         draft.importServiceKey === null ? null : draft.importServiceKey.trim() || undefined,
+      infoMailEnabled: draft.infoMailEnabled,
+      infoMailTo: draft.infoMailTo?.trim() || null,
+      infoMailSubject: draft.infoMailSubject?.trim() || null,
+      infoMailText: draft.infoMailText?.trim() || null,
     };
     const response = await firstValueFrom(
       this.http.put<{ data: InvoiceSettings }>(
@@ -173,10 +178,32 @@ export class InvoiceApiService {
     await firstValueFrom(this.http.delete(`${this.base}/invoices/${documentId}`));
   }
 
-  /** Assigns the number, stores the PDF; the invoice can't be changed afterwards. */
-  async issue(documentId: string): Promise<Invoice> {
+  /**
+   * Assigns the number, stores the PDF; the invoice can't be changed afterwards. `mail`: the info mail's result,
+   * null while it is switched off.
+   */
+  async issue(documentId: string): Promise<{ invoice: Invoice; mail: MailResult | null }> {
     const response = await firstValueFrom(
-      this.http.post<{ data: Invoice }>(`${this.base}/invoices/${documentId}/issue`, {})
+      this.http.post<{ data: Invoice; meta?: { mail?: MailResult | null } }>(
+        `${this.base}/invoices/${documentId}/issue`,
+        {}
+      )
+    );
+    return { invoice: response.data, mail: response.meta?.mail ?? null };
+  }
+
+  /** The info mail of an issued invoice (again). */
+  async sendInfoMail(documentId: string): Promise<MailResult> {
+    const response = await firstValueFrom(
+      this.http.post<{ data: MailResult }>(`${this.base}/invoices/${documentId}/info-mail`, {})
+    );
+    return response.data;
+  }
+
+  /** A test mail to these addresses (comma separated). */
+  async testMail(to: string): Promise<MailResult> {
+    const response = await firstValueFrom(
+      this.http.post<{ data: MailResult }>(`${this.base}/invoice-setting/mail-test`, { to })
     );
     return response.data;
   }

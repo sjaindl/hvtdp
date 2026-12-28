@@ -204,6 +204,18 @@ export interface InvoiceSettings {
   importServiceUrl: string | null;
   importServiceProvider: ImportProvider | null;
   importServiceKeySet: boolean;
+  /** The info mail to the club when an invoice is issued (Strapi mail.js); `mailConfigured`: the server has SMTP. */
+  infoMailEnabled: boolean;
+  infoMailTo: string | null;
+  infoMailSubject: string | null;
+  infoMailText: string | null;
+  mailConfigured: boolean;
+}
+
+/** What became of an info mail: sent, or why not (no SMTP on the server: only logged). */
+export interface MailResult {
+  sent: boolean;
+  error: string | null;
 }
 
 export type TemplateKind = 'docx' | 'html';

@@ -272,6 +272,11 @@ describe('InvoiceApiService', () => {
       importServiceProvider: null,
       importServiceKeySet: true,
       importServiceKey: '',
+      infoMailEnabled: true,
+      infoMailTo: ' kassa@verein.example ',
+      infoMailSubject: '',
+      infoMailText: null,
+      mailConfigured: false,
     });
     const request = http.expectOne((r) => r.url === `${BASE}/invoice-setting`);
     expect(request.request.method).toBe('PUT');
@@ -284,7 +289,12 @@ describe('InvoiceApiService', () => {
       fileNamePattern: null,
       importServiceEnabled: true,
       importServiceUrl: 'http://localhost:8000',
+      infoMailEnabled: true,
+      infoMailTo: 'kassa@verein.example',
+      infoMailSubject: null,
+      infoMailText: null,
     });
+    expect('mailConfigured' in data).toBe(false);
     // An empty key isn't sent (Strapi keeps the stored one); the page never gets it back.
     expect('importServiceKey' in JSON.parse(JSON.stringify(data))).toBe(false);
     expect('importServiceKeySet' in data).toBe(false);
@@ -312,5 +322,35 @@ describe('InvoiceApiService', () => {
     };
     expect(await keyOf(' geheim ')).toBe('geheim');
     expect(await keyOf(null)).toBeNull();
+  });
+
+  it('issues with the info mail result and sends it again', async () => {
+    const issue = api.issue('d1');
+    http
+      .expectOne((r) => r.method === 'POST' && r.url === `${BASE}/invoices/d1/issue`)
+      .flush({
+        data: { documentId: 'd1', number: '2026122801' },
+        meta: { mail: { sent: false, error: 'kein SMTP' } },
+      });
+    expect(await issue).toEqual({
+      invoice: { documentId: 'd1', number: '2026122801' },
+      mail: { sent: false, error: 'kein SMTP' },
+    });
+
+    const off = api.issue('d2');
+    http
+      .expectOne(`${BASE}/invoices/d2/issue`)
+      .flush({ data: { documentId: 'd2' }, meta: { mail: null } });
+    expect((await off).mail).toBeNull();
+
+    const again = api.sendInfoMail('d1');
+    http.expectOne(`${BASE}/invoices/d1/info-mail`).flush({ data: { sent: true, error: null } });
+    expect((await again).sent).toBe(true);
+
+    const test = api.testMail('a@x.at');
+    const request = http.expectOne(`${BASE}/invoice-setting/mail-test`);
+    expect(request.request.body).toEqual({ to: 'a@x.at' });
+    request.flush({ data: { sent: true, error: null } });
+    expect((await test).sent).toBe(true);
   });
 });
