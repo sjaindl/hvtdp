@@ -1,0 +1,85 @@
+# Neue Rechnung an einen neuen Namen: the customer is created on save, a changed address is saved at the customer,
+# the draft shows up on the customer's page and in the filtered list. (Ausstellen asks with confirm(), which Maestro
+# web can't answer: e2e/editor.e2e.mjs covers it.)
+url: http://localhost:4202
+name: Neue Rechnung mit neuem Kunden
+tags:
+  - rechnungen
+  - rechnung
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /neu
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=recipient-name]"
+    timeout: 15000
+- evalScript: ${output.customer = 'Maestro Rechnung ' + String(Date.now()).slice(-6)}
+- tapOn:
+    css: "[data-testid=recipient-name]"
+- inputText: ${output.customer}
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=new-customer-hint]"
+- tapOn:
+    css: "#r-street"
+- inputText: Alte Straße 1
+- tapOn:
+    css: "#r-zip"
+- inputText: "8510"
+- tapOn:
+    css: "#r-city"
+- inputText: Stainz
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=item-description]"
+- inputText: Maestro Test
+- tapOn:
+    css: "[data-testid=item-price]"
+- eraseText: 10
+- inputText: "50"
+
+# Save: Strapi creates the customer, the page links it.
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=save]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=customer-link]"
+- assertNotVisible:
+    css: "[data-testid=new-customer-hint]"
+
+# Another street: offered to be saved at the customer.
+- tapOn:
+    css: "#r-street"
+- eraseText: 20
+- inputText: Neue Straße 2
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=save-address]"
+- assertNotVisible:
+    css: "[data-testid=address-differs]"
+
+# The customer's page lists it; "In der Liste zeigen" filters the list.
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=customer-link]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=customer-invoices] a[data-state=draft]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=customer-invoices-in-list]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=invoice-list] a[data-customer='${output.customer}'][data-state=draft]"

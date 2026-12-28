@@ -1,0 +1,4 @@
+# Maestro workspace of the Rechnungen app (web, Chromium). The subflows/ folder is only run from the flows.
+# Needs the invoices Strapi on :1338 and `npm run start:invoices`; afterwards `node projects/invoices/maestro/cleanup.mjs`.
+flows:
+  - "*"

@@ -1,0 +1,65 @@
+# Zahlungsbedingungen: a new term with Skonto (validated: Skonto needs percent and days), saved, then deactivated.
+url: http://localhost:4202
+name: Zahlungsbedingung anlegen und deaktivieren
+tags:
+  - rechnungen
+  - zahlungsbedingungen
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /zahlungsbedingungen
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=new-term]:enabled"
+    timeout: 15000
+- evalScript: ${output.term = 'Maestro Skonto ' + String(Date.now()).slice(-6)}
+- tapOn:
+    css: "[data-testid=new-term]"
+- tapOn:
+    css: "[data-testid=term-row][data-saved=false] [data-testid=term-name]"
+- inputText: ${output.term}
+- tapOn:
+    css: "[data-testid=term-row][data-saved=false] [data-testid=term-discount-percent]"
+- inputText: "3"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-saved=false] [data-testid=term-problem]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-saved=false] [data-testid=term-discount-days]"
+- inputText: "10"
+- assertNotVisible:
+    css: "[data-testid=term-row][data-saved=false] [data-testid=term-problem]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-saved=false] [data-testid=term-example]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-saved=false] [data-testid=save-term]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-name='${output.term}'][data-active=true]"
+
+# Deactivate it: the row shows as inactive.
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-name='${output.term}'] [data-testid=term-toggle]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-name='${output.term}'] [data-testid=term-active]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-name='${output.term}'] [data-testid=save-term]"
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=term-row][data-name='${output.term}'][data-active=false]"

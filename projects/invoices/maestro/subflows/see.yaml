@@ -1,0 +1,8 @@
+# Scrolls until the element with the CSS selector TARGET is on screen (fails if it doesn't show up).
+url: http://localhost:4202
+---
+- scrollUntilVisible:
+    element:
+      css: ${TARGET}
+    visibilityPercentage: 10
+    timeout: 10000

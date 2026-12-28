@@ -1,0 +1,34 @@
+# Creates the customer "Maestro Kunde <stamp>" (place "Maestroort") on /kunden/neu and ends on its page.
+# Sets output.stamp and output.customer.
+url: http://localhost:4202
+---
+- runFlow:
+    file: open.yaml
+    env:
+      PAGE: /kunden/neu
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=customer-name]"
+    timeout: 15000
+- evalScript: ${output.stamp = String(Date.now()).slice(-6)}
+- evalScript: ${output.customer = 'Maestro Kunde ' + output.stamp}
+- tapOn:
+    css: "[data-testid=customer-name]"
+- inputText: ${output.customer}
+- tapOn:
+    css: "#c-street"
+- inputText: Teststraße 1
+- tapOn:
+    css: "#c-zip"
+- inputText: "8510"
+- tapOn:
+    css: "#c-city"
+- inputText: Maestroort
+- runFlow:
+    file: tap.yaml
+    env:
+      TARGET: "[data-testid=save-customer]"
+- runFlow:
+    file: see.yaml
+    env:
+      TARGET: "[data-testid=invoice-for-customer]"

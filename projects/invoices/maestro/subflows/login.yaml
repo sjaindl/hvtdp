@@ -1,0 +1,24 @@
+# Logs in when the login page shows. Credentials: INV_USER / INV_PASSWORD (local test user by default).
+url: http://localhost:4202
+---
+- extendedWaitUntil:
+    visible:
+      css: "#login-email, nav[aria-label=Bereiche]"
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        css: "#login-email"
+    commands:
+      - tapOn:
+          css: "#login-email"
+      - inputText: ${INV_USER || 'rechnungen'}
+      - tapOn:
+          css: "#login-password"
+      - inputText: ${INV_PASSWORD || 'Rechnungen-Test-2026'}
+      - tapOn:
+          css: "[data-testid=login-submit]"
+      - extendedWaitUntil:
+          visible:
+            css: "nav[aria-label=Bereiche]"
+          timeout: 15000

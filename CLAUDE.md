@@ -41,6 +41,14 @@ npm run test:invoices
 maestro test --platform web projects/turnier/maestro
 node projects/turnier/maestro/cleanup.mjs [--dry-run]   # deletes the "Maestro …" tournaments the flows created (local Strapi only)
 
+# Rechnungen UI tests (need start:invoices + the invoices Strapi on :1338 with the local user rechnungen, INV_USER/INV_PASSWORD).
+# Maestro (web) for Kunden, Zahlungsbedingungen, new invoice; Playwright for the import page and the payment term select
+# (Maestro can't upload files or pick <select> options on web). Test data is named "Maestro …"; issued/imported test
+# invoices can't be deleted via the API, so cleanup runs the Strapi repo's scripts/cleanup-test-data.js (local SQLite only).
+maestro test --platform web projects/invoices/maestro
+npm run e2e:invoices                                  # INV_CLEANUP=1 cleans up afterwards
+node projects/invoices/maestro/cleanup.mjs [--dry-run]
+
 # Move PHP API data into Strapi (downloads the PHP JSON, runs the Strapi migration scripts; safe to re-run)
 scripts/migrate-to-strapi.sh [area ...]      # --list shows the areas, --help the options
 

@@ -1,0 +1,70 @@
+# Kunden: create a customer, find it by name and by place, change its place. (Deleting asks with confirm(), which
+# Maestro web can't answer: e2e/editor.e2e.mjs covers it.)
+url: http://localhost:4202
+name: Kunde anlegen, suchen, ändern
+tags:
+  - rechnungen
+  - kunden
+---
+- runFlow: subflows/new-customer.yaml
+# Without invoices, it could be deleted.
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=delete-customer]"
+
+# Search by name, then by place.
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /kunden
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=customer-search]"
+    timeout: 15000
+- tapOn:
+    css: "[data-testid=customer-search]"
+- inputText: ${output.stamp}
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=customer-list] a[data-name='${output.customer}']"
+- eraseText: 20
+- inputText: Maestroort
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=customer-list] a[data-name='${output.customer}']"
+
+# Change the place: the search finds it by the new one.
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=customer-list] a[data-name='${output.customer}']"
+- extendedWaitUntil:
+    visible:
+      css: "#c-city"
+    timeout: 15000
+- tapOn:
+    css: "#c-city"
+- eraseText: 20
+- inputText: Neuort${output.stamp}
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=save-customer]"
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /kunden
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=customer-search]"
+    timeout: 15000
+- tapOn:
+    css: "[data-testid=customer-search]"
+- inputText: Neuort${output.stamp}
+- runFlow:
+    file: subflows/see.yaml
+    env:
+      TARGET: "[data-testid=customer-list] a[data-name='${output.customer}']"
