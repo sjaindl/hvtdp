@@ -1,0 +1,30 @@
+# API: the Swagger UI of the invoices Strapi shows the direct import; "Mit meiner Anmeldung testen" authorizes with the
+# login. The call itself (file upload) is covered by e2e/api.e2e.mjs.
+url: http://localhost:4202
+name: API – Swagger-Beschreibung des Direkt-Imports
+tags:
+  - rechnungen
+  - api
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /api
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=api-docs][data-state=ready]"
+    timeout: 30000
+- assertVisible:
+    css: "#operations-Import-importDirect"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "#operations-Import-importDirect .opblock-summary-control"
+- assertVisible:
+    css: "#operations-Import-importDirect .opblock-body"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=api-use-login]"
+- assertVisible:
+    css: "[data-testid=api-use-login][data-authorized=true]"

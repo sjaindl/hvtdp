@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 export const APP = process.env.INV_APP_URL ?? 'http://localhost:4202';
-const CMS = process.env.INV_CMS_URL ?? 'http://localhost:1338';
+export const CMS = process.env.INV_CMS_URL ?? 'http://localhost:1338';
 /** Makes this run's names and numbers unique. */
 export const stamp = String(Date.now()).slice(-6);
 

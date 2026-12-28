@@ -216,6 +216,7 @@
             "index": "projects/invoices/src/index.html",
             "browser": "projects/invoices/src/main.ts",
             "tsConfig": "projects/invoices/tsconfig.app.json",
+            "allowedCommonJsDependencies": ["swagger-ui-dist"],
             "assets": [
               {
                 "glob": "hvtdp.png",
