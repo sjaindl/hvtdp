@@ -531,6 +531,8 @@ export class InvoiceEditorComponent {
       void this.loadMailTo();
     } catch (error) {
       this.toast.showError('Ausstellen fehlgeschlagen.', error);
+      // The connection may have dropped after Strapi issued it (the answer waits for the info mail): shown as it is now.
+      if (!created) await this.load(documentId, undefined, undefined);
     } finally {
       this.busy.set(false);
     }

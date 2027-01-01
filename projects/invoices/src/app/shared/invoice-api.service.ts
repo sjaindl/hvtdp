@@ -53,7 +53,8 @@ export class InvoiceApiService {
 
   /**
    * Assigns the number, stores the PDF; the invoice can't be changed afterwards. `mail`: the info mail's result,
-   * null while it is switched off.
+   * null while it is switched off. Strapi waits for the mail server up to 8 s (its `MAIL_WAIT`) before it answers, so
+   * no timeout here: a shorter one would report an invoice that was issued as failed.
    */
   async issue(documentId: string): Promise<{ invoice: Invoice; mail: MailResult | null }> {
     const response = await firstValueFrom(
