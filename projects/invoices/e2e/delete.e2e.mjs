@@ -59,19 +59,50 @@ async function clickDelete(answer) {
 
 const exists = async (documentId) => (await cmsApi(page, `invoices/${documentId}`)).status === 200;
 
-test('a draft is deleted after a confirmation, back to the customer it was opened from', async () => {
-  const documentId = await draft();
-  const customers = await cmsApi(
+/** The test customer's documentId (Strapi creates it with the first draft). */
+async function customerId() {
+  const { body } = await cmsApi(
     page,
     `customers?filters[name][$eq]=${encodeURIComponent(customer)}`
   );
-  const [{ documentId: customerId }] = customers.body.data;
-  await page.goto(`${APP}/#/kunden/${customerId}`);
+  return body.data[0].documentId;
+}
+
+test('a draft is deleted after a confirmation, back to the customer it was opened from', async () => {
+  const documentId = await draft();
+  const customerDoc = await customerId();
+  await page.goto(`${APP}/#/`);
+  await page.goto(`${APP}/#/kunden/${customerDoc}`);
   await page.click(`[data-testid=customer-invoices] a[href="#/${documentId}"]`);
   await page.waitForSelector('[data-testid=delete-invoice]:enabled');
 
   await clickDelete();
-  await page.waitForURL(new RegExp(`#/kunden/${customerId}$`));
+  await page.waitForURL(new RegExp(`#/kunden/${customerDoc}$`));
+  assert.equal(await exists(documentId), false);
+  // The customer page replaced the deleted invoice's history entry: Back doesn't open it again.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        addEventListener('popstate', resolve, { once: true });
+        history.back();
+      })
+  );
+  assert.match(page.url(), new RegExp(`#/kunden/${customerDoc}$`));
+});
+
+test('a new invoice from the customer page returns there after a delete', async () => {
+  const customerDoc = await customerId();
+  await page.goto(`${APP}/#/kunden/${customerDoc}`);
+  await page.click('[data-testid=invoice-for-customer]');
+  await page.waitForSelector('[data-testid=item-description]');
+  await page.fill('[data-testid=item-description]', 'Maestro Neu');
+  await page.fill('[data-testid=item-price]', '10');
+  await page.click('[data-testid=save]');
+  await page.waitForSelector('[data-testid=delete-invoice]:enabled');
+  const documentId = new URL(page.url()).hash.slice(2);
+
+  await clickDelete();
+  await page.waitForURL(new RegExp(`#/kunden/${customerDoc}$`));
   assert.equal(await exists(documentId), false);
 });
 
@@ -85,9 +116,10 @@ test('an issued invoice only with its number, even when issued after the page wa
   // The core DELETE is refused for issued invoices.
   assert.equal((await cmsApi(page, `invoices/${documentId}`, { method: 'DELETE' })).status, 400);
 
-  // The page still shows the draft, but asks for the number of the invoice as it is now.
+  // The page still shows the draft, but asks for the number of the invoice as it is now and then shows it issued.
   await clickDelete('0000');
-  await page.getByText('Die Nummer stimmt nicht').first().waitFor();
+  await page.waitForSelector('[data-testid=invoice-title][data-state=issued]');
+  await page.waitForSelector('[role=alert]');
   assert.equal(await exists(documentId), true);
 
   // Strapi checks the number too.
