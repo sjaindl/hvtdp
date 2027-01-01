@@ -39,6 +39,6 @@ describe('money', () => {
         { state: 'draft', total: 20 },
         { state: 'cancelled', total: 30 },
       ])
-    ).toEqual({ count: 2, billed: 15050, open: 10000 });
+    ).toEqual({ count: 2, billed: 15050, paid: 5050, open: 10000 });
   });
 });

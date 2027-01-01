@@ -186,6 +186,11 @@
           <li class="flex items-center gap-1.5">
             <span class="swatch swatch-open" aria-hidden="true"></span>Offen
           </li>
+          @if (uncounted()) {
+            <li class="flex items-center gap-1.5">
+              <span class="swatch swatch-uncounted" aria-hidden="true"></span>Nicht mitgezählt
+            </li>
+          }
         </ul>
       </div>
       <div class="mt-4 flex gap-2">
@@ -204,42 +209,54 @@
             <div class="grid-line" [style.top]="i * 50 + '%'" aria-hidden="true"></div>
           }
           <div class="absolute inset-0 flex items-end justify-around gap-0.5">
-            @for (period of periods(); track period.key) {
+            @for (period of periods(); track period.key; let i = $index, n = $count) {
               @let active = f.year !== allYears && f.month === +period.key;
               <button
                 type="button"
                 class="column group"
+                [class.column-start]="i < n / 2"
+                [class.column-end]="i >= n / 2"
                 [class.column-dim]="f.month && !active"
                 [attr.data-testid]="'period-' + period.key"
                 [attr.data-billed]="period.billed"
                 [attr.aria-label]="
-                  period.label + ': bezahlt ' + money(period.paid) + ', offen ' + money(period.open)
+                  period.label +
+                  ': bezahlt ' +
+                  money(period.paid) +
+                  ', offen ' +
+                  money(period.open) +
+                  (period.invoices > period.count
+                    ? ', ' + (period.invoices - period.count) + ' nicht mitgezählt'
+                    : '')
                 "
                 [attr.aria-pressed]="active"
-                [disabled]="f.year === allYears && !period.count"
+                [disabled]="f.year === allYears && !period.invoices"
                 (click)="selectPeriod(period.key)"
               >
                 <span class="bar">
-                  @if (period.open) {
-                    <span
-                      class="segment segment-open"
-                      [class.has-below]="period.paid"
-                      [style.height]="height(period.open)"
-                    ></span>
-                  }
-                  @if (period.paid) {
-                    <span
-                      class="segment segment-paid"
-                      [class.is-top]="!period.open"
-                      [style.height]="height(period.paid)"
-                    ></span>
+                  <!-- One stack as high as the total; the segments share it (gap included) by their amounts. -->
+                  @if (period.billed) {
+                    <span class="stack" [style.height]="height(period.billed)">
+                      @if (period.open) {
+                        <span class="segment segment-open" [style.flex-grow]="period.open"></span>
+                      }
+                      @if (period.paid) {
+                        <span class="segment segment-paid" [style.flex-grow]="period.paid"></span>
+                      }
+                    </span>
+                  } @else if (period.invoices) {
+                    <!-- Only drafts or cancelled invoices: a stub at the baseline, so the period isn't blank. -->
+                    <span class="stub"></span>
                   }
                 </span>
-                <span class="tooltip" role="presentation">
+                <span class="tooltip" role="presentation" [style.bottom]="tooltipBottom(period)">
                   <strong>{{ period.label }}{{ f.year !== allYears ? ' ' + f.year : '' }}</strong>
                   <span>Bezahlt {{ money(period.paid) }}</span>
                   <span>Offen {{ money(period.open) }}</span>
                   <span>{{ period.count }} Rechnung(en)</span>
+                  @if (period.invoices > period.count) {
+                    <span>{{ period.invoices - period.count }} nicht mitgezählt</span>
+                  }
                 </span>
               </button>
             }
@@ -311,7 +328,7 @@
         </thead>
         <tbody>
           @for (period of periods(); track period.key) {
-            @if (period.count) {
+            @if (period.invoices) {
               <tr
                 class="cursor-pointer"
                 [class.is-active]="f.year !== allYears && f.month === +period.key"

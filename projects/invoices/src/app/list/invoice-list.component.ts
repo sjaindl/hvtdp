@@ -5,12 +5,9 @@ import { Router, RouterLink } from '@angular/router';
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
-import { Invoice, STATE_LABELS, invoiceYear } from '../shared/invoice.model';
+import { ALL_YEARS, Invoice, STATE_LABELS, invoiceYear, yearsOf } from '../shared/invoice.model';
 import { formatDate, formatMoney, invoiceSums, toCents, today } from '../shared/money';
 import { isOverdue } from '../shared/payment';
-
-/** The chip that shows the invoices of every year. */
-export const ALL_YEARS = 'alle';
 
 /**
  * Invoices of one year (chips, newest first; „Alle“ for every year) with the sums of the year; drafts first. `?kunde=<documentId>` shows
@@ -59,9 +56,7 @@ export class InvoiceListComponent {
       : invoices;
   });
 
-  readonly years = computed(() =>
-    [...new Set(this.filtered().map((invoice) => String(invoiceYear(invoice))))].sort().reverse()
-  );
+  readonly years = computed(() => yearsOf(this.filtered()));
   readonly year = computed(() => this.chosenYear() ?? this.years()[0] ?? null);
   readonly allYears = ALL_YEARS;
 

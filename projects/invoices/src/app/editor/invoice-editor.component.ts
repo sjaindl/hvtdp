@@ -32,6 +32,7 @@ import { PaymentTerm } from '../shared/payment-term.model';
 import { InvoiceSettings, MailResult } from '../shared/settings.model';
 import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from '../shared/money';
 import { openInTab } from '../shared/open-in-tab';
+import { downloadBlob } from '../shared/download';
 import { safeFileName } from '../shared/numbering';
 import { mailError, recipients } from '../shared/mail';
 import { formatPercent, isOverdue, issuedPayment, paymentOf, termChoices } from '../shared/payment';
@@ -477,12 +478,7 @@ export class InvoiceEditorComponent {
     try {
       // Named like the stored file (given when issued, after the scheme of then).
       const { blob, name } = await this.invoiceApi.storedPdf(invoice.documentId);
-      const url = URL.createObjectURL(blob);
-      const link = this.document.createElement('a');
-      link.href = url;
-      link.download = name ?? `${safeFileName(invoice.number)}.pdf`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      downloadBlob(this.document, blob, name ?? `${safeFileName(invoice.number)}.pdf`);
     } catch (error) {
       this.toast.showError('Download fehlgeschlagen.', error);
     } finally {

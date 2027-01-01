@@ -1,24 +1,36 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { InvoiceApiService } from '../shared/invoice-api.service';
-import { Invoice, InvoiceState, STATE_LABELS } from '../shared/invoice.model';
+import { ALL_YEARS, Invoice, InvoiceState, STATE_LABELS, yearsOf } from '../shared/invoice.model';
+import { downloadBlob } from '../shared/download';
 import { formatDate, formatMoney, toCents, today } from '../shared/money';
 import {
-  ALL_YEARS,
   MONTHS,
+  Period,
   ReportFilter,
   byCustomer,
   filterInvoices,
   kpis,
+  monthOf,
   niceMax,
   periods,
   toCsv,
-  yearsOf,
 } from './report';
 
+/** Height of the stub of a period with only drafts or cancelled invoices (reports.component.css `.stub`). */
+const STUB_PX = 4;
 /** Customers in the bar chart; the table lists all. */
 const TOP_CUSTOMERS = 8;
 /** Makes Excel read the CSV as UTF-8 (Umlaute). */
@@ -41,6 +53,7 @@ const STATES: InvoiceState[] = ['issued', 'paid', 'cancelled', 'draft'];
 export class ReportsComponent {
   private api = inject(InvoiceApiService);
   private router = inject(Router);
+  private document = inject(DOCUMENT);
 
   readonly jahr = input<string>();
   readonly monat = input<string>();
@@ -58,7 +71,9 @@ export class ReportsComponent {
   readonly money = formatMoney;
   readonly formatDate = formatDate;
   readonly cents = (total: number | null) => formatMoney(toCents(total));
-  private today = today();
+  /** Today, for „Überfällig“; moves on at midnight while the page stays open. */
+  private readonly today = signal(today());
+  private midnightTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly years = computed(() => yearsOf(this.invoices() ?? []));
   readonly filter = computed<ReportFilter>(() => {
@@ -94,15 +109,22 @@ export class ReportsComponent {
       .sort((a, b) => a.name.localeCompare(b.name, 'de'));
   });
 
-  readonly shown = computed(() => filterInvoices(this.invoices() ?? [], this.filter()));
-  readonly kpis = computed(() => kpis(this.shown(), this.today));
-  /** The periods are drawn without the month filter: the chosen month is highlighted instead. */
-  readonly periods = computed(() => {
-    const filter = this.filter();
-    return periods(filterInvoices(this.invoices() ?? [], { ...filter, month: null }), filter.year);
+  /** The invoices of the filter but its month: the periods are drawn without it (the month is highlighted). */
+  private readonly ofYear = computed(() =>
+    filterInvoices(this.invoices() ?? [], { ...this.filter(), month: null })
+  );
+  readonly shown = computed(() => {
+    const { month } = this.filter();
+    return month ? this.ofYear().filter((invoice) => monthOf(invoice) === month) : this.ofYear();
   });
+  readonly kpis = computed(() => kpis(this.shown(), this.today()));
+  readonly periods = computed(() => periods(this.ofYear(), this.filter().year));
   readonly periodMax = computed(() =>
     niceMax(Math.max(0, ...this.periods().map((period) => period.billed)))
+  );
+  /** Whether a period has drafts or cancelled invoices (the legend explains the stub then). */
+  readonly uncounted = computed(() =>
+    this.periods().some((period) => period.invoices > period.count)
   );
   readonly ticks = computed(() => {
     const max = this.periodMax();
@@ -125,6 +147,17 @@ export class ReportsComponent {
 
   constructor() {
     void this.load();
+    this.scheduleMidnight();
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.midnightTimer));
+  }
+
+  private scheduleMidnight() {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    this.midnightTimer = setTimeout(() => {
+      this.today.set(today());
+      this.scheduleMidnight();
+    }, midnight.getTime() - now.getTime());
   }
 
   async load() {
@@ -139,6 +172,16 @@ export class ReportsComponent {
   /** Height of a bar segment in % of the axis. */
   height(cents: number) {
     return `${(cents / this.periodMax()) * 100}%`;
+  }
+
+  /** The tooltip sits just above the column's bar (or stub). */
+  tooltipBottom(period: Period) {
+    const bar = period.billed
+      ? this.height(period.billed)
+      : period.invoices
+        ? `${STUB_PX}px`
+        : '0px';
+    return `calc(${bar} + 6px)`;
   }
 
   width(cents: number) {
@@ -184,11 +227,7 @@ export class ReportsComponent {
   exportCsv() {
     const { year, month } = this.filter();
     const blob = new Blob([BOM + toCsv(this.shown())], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Rechnungen_${year}${month ? `_${String(month).padStart(2, '0')}` : ''}.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    const name = `Rechnungen_${year}${month ? `_${String(month).padStart(2, '0')}` : ''}.csv`;
+    downloadBlob(this.document, blob, name);
   }
 }

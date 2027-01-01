@@ -1,4 +1,4 @@
-# Auswertung: the year chips switch between a year (12 month columns) and all years, a month column narrows the page
+# Auswertung: the year chips switch between a year (12 month columns) and all years, a year column opens its year, a month column narrows the page
 # to that month (tapped again: back to the year), the tiles and the invoice table follow. Reads only.
 url: http://localhost:4202
 name: Auswertung – Jahre, Monate, Filter
@@ -24,11 +24,11 @@ tags:
     css: "[data-testid=report-year-alle][aria-pressed=true]"
 - assertNotVisible:
     css: "[data-testid=report-periods][data-count='12']"
-# Back to the newest year (the first chip) and into its first month with invoices.
+# A year column with billed invoices opens that year (the newest may have none), then its first month with any.
 - runFlow:
     file: subflows/tap.yaml
     env:
-      TARGET: "[data-testid^=report-year-]:first-child"
+      TARGET: "[data-testid^=period-][data-billed]:not([data-billed='0'])"
 - extendedWaitUntil:
     visible:
       css: "[data-testid=report-periods][data-count='12']"

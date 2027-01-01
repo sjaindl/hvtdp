@@ -1,9 +1,13 @@
-import { Invoice, InvoiceState, STATE_LABELS, invoiceYear } from '../shared/invoice.model';
-import { formatDate, toCents } from '../shared/money';
+import {
+  ALL_YEARS,
+  Invoice,
+  InvoiceState,
+  STATE_LABELS,
+  invoiceYear,
+} from '../shared/invoice.model';
+import { Sums, addToSums, emptySums, formatDate, toCents } from '../shared/money';
 import { isOverdue } from '../shared/payment';
 
-/** The chip that shows every year. */
-export const ALL_YEARS = 'alle';
 export const MONTHS = [
   'Jän',
   'Feb',
@@ -30,20 +34,15 @@ export interface ReportFilter {
   source: 'app' | 'import' | null;
 }
 
-/** Sums in cents; like the list, only issued and paid invoices count (drafts and cancelled ones don't). */
-export interface Sums {
-  count: number;
-  billed: number;
-  paid: number;
-  open: number;
-}
-
+/** Sums in cents (shared/money.ts): like the list, only issued and paid invoices count. */
 export interface Period extends Sums {
   /** "2026" in the years view, "3" (March) within a year. */
   key: string;
   label: string;
   /** For narrow axes: "J", "F", … or "’26". */
   short: string;
+  /** All its invoices, drafts and cancelled ones too: whether there is anything to open. */
+  invoices: number;
 }
 
 export interface CustomerSums extends Sums {
@@ -63,16 +62,10 @@ export interface Kpis extends Sums {
 
 const counts = (invoice: Invoice) => invoice.state === 'issued' || invoice.state === 'paid';
 
-function add(sums: Sums, invoice: Invoice) {
-  if (!counts(invoice)) return;
-  const cents = toCents(invoice.total);
-  sums.count++;
-  sums.billed += cents;
-  if (invoice.state === 'paid') sums.paid += cents;
-  else sums.open += cents;
+function addToPeriod(period: Period, invoice: Invoice) {
+  period.invoices++;
+  addToSums(period, invoice);
 }
-
-const empty = (): Sums => ({ count: 0, billed: 0, paid: 0, open: 0 });
 
 /**
  * The month an invoice counts to within its year: its date's, but December for one booked to the previous year
@@ -84,10 +77,6 @@ export function monthOf(invoice: Pick<Invoice, 'date' | 'fiscalYear'>) {
     ? 12
     : Number(invoice.date.slice(5, 7));
 }
-
-/** The years with invoices, newest first. */
-export const yearsOf = (invoices: Invoice[]) =>
-  [...new Set(invoices.map((invoice) => String(invoiceYear(invoice))))].sort().reverse();
 
 /** The invoices the filter lets through. */
 export function filterInvoices(invoices: Invoice[], filter: ReportFilter) {
@@ -108,18 +97,25 @@ export function periods(invoices: Invoice[], year: string): Period[] {
       key: String(i + 1),
       label,
       short: label[0],
-      ...empty(),
+      invoices: 0,
+      ...emptySums(),
     }));
-    for (const invoice of invoices) add(months[monthOf(invoice) - 1], invoice);
+    for (const invoice of invoices) addToPeriod(months[monthOf(invoice) - 1], invoice);
     return months;
   }
   const years = invoices.map(invoiceYear);
   if (!years.length) return [];
   const result: Period[] = [];
   for (let y = Math.min(...years); y <= Math.max(...years); y++)
-    result.push({ key: String(y), label: String(y), short: `’${String(y).slice(2)}`, ...empty() });
+    result.push({
+      key: String(y),
+      label: String(y),
+      short: `’${String(y).slice(2)}`,
+      invoices: 0,
+      ...emptySums(),
+    });
   const first = Number(result[0].key);
-  for (const invoice of invoices) add(result[invoiceYear(invoice) - first], invoice);
+  for (const invoice of invoices) addToPeriod(result[invoiceYear(invoice) - first], invoice);
   return result;
 }
 
@@ -134,9 +130,9 @@ export function byCustomer(invoices: Invoice[]): CustomerSums[] {
       key,
       name,
       customer: invoice.customer?.documentId ?? null,
-      ...empty(),
+      ...emptySums(),
     };
-    add(group, invoice);
+    addToSums(group, invoice);
     groups.set(key, group);
   }
   return [...groups.values()].sort(
@@ -145,24 +141,25 @@ export function byCustomer(invoices: Invoice[]): CustomerSums[] {
 }
 
 export function kpis(invoices: Invoice[], today: string): Kpis {
-  const sums = empty();
-  let overdue = 0;
-  let overdueCount = 0;
+  const result = {
+    ...emptySums(),
+    overdue: 0,
+    overdueCount: 0,
+    average: 0,
+    drafts: 0,
+    cancelled: 0,
+  };
   for (const invoice of invoices) {
-    add(sums, invoice);
+    addToSums(result, invoice);
+    if (invoice.state === 'draft') result.drafts++;
+    else if (invoice.state === 'cancelled') result.cancelled++;
     if (isOverdue(invoice, today)) {
-      overdue += toCents(invoice.total);
-      overdueCount++;
+      result.overdue += toCents(invoice.total);
+      result.overdueCount++;
     }
   }
-  return {
-    ...sums,
-    overdue,
-    overdueCount,
-    average: sums.count ? Math.round(sums.billed / sums.count) : 0,
-    drafts: invoices.filter((invoice) => invoice.state === 'draft').length,
-    cancelled: invoices.filter((invoice) => invoice.state === 'cancelled').length,
-  };
+  result.average = result.count ? Math.round(result.billed / result.count) : 0;
+  return result;
 }
 
 /** A round axis maximum (cents) above `value` (1, 2, 2.5, 5 × 10ⁿ), at least € 100. */
@@ -176,8 +173,9 @@ export function niceMax(value: number) {
 
 const csvField = (value: string | number | null | undefined) => {
   let text = value == null ? '' : String(value);
-  // A name like "=SUMME(…)" (e.g. from an imported document) must stay text in Excel.
-  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  // A name like "=SUMME(…)" (e.g. from an imported document) must stay text in Excel; an amount like "-12,50" stays a
+  // number.
+  if (/^[=+\-@\t\r]/.test(text) && !/^-?\d+(,\d+)?$/.test(text)) text = `'${text}`;
   return /[;"\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 

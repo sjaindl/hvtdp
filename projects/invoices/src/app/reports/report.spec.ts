@@ -1,6 +1,5 @@
-import { Invoice } from '../shared/invoice.model';
+import { ALL_YEARS, Invoice, yearsOf } from '../shared/invoice.model';
 import {
-  ALL_YEARS,
   ReportFilter,
   byCustomer,
   filterInvoices,
@@ -9,7 +8,6 @@ import {
   niceMax,
   periods,
   toCsv,
-  yearsOf,
 } from './report';
 
 const invoice = (fields: Partial<Invoice>): Invoice =>
@@ -86,8 +84,9 @@ describe('report', () => {
       paid: 10000,
       open: 5050,
     });
-    // Cancelled and drafts don't count.
-    expect(months[6].count).toBe(0);
+    // Cancelled and drafts don't count, but the month still has invoices to open.
+    expect(months[6]).toMatchObject({ count: 0, invoices: 2 });
+    expect(months[7].invoices).toBe(0);
 
     const years = periods(invoices, ALL_YEARS);
     expect(years.map((p) => [p.key, p.billed])).toEqual([
@@ -146,5 +145,10 @@ describe('report', () => {
       invoice({ recipient: { name: '=HYPERLINK("x")' } as Invoice['recipient'] }),
     ]);
     expect(formula.split('\r\n')[1]).toContain(`"'=HYPERLINK(""x"")"`);
+    // A negative amount stays a number.
+    expect(toCsv([invoice({ total: -12.5 })]).split('\r\n')[1]).toContain(';-12,50;');
+    expect(
+      toCsv([invoice({ recipient: { name: '-5 Rabatt' } as Invoice['recipient'] })])
+    ).toContain(";'-5 Rabatt;");
   });
 });
