@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { BRANDS, brandColors, contrastWithWhite } from './brand';
+import { BRANDS, brandColors, contrastWithWhite, isHexColor, mixHex } from './brand';
 import { BrandService } from './brand.service';
 
 describe('brand', () => {
@@ -15,6 +15,14 @@ describe('brand', () => {
       header: BRANDS.blau.header,
       glow: BRANDS.blau.glow,
     });
+  });
+
+  it('checks and mixes "#rrggbb" colors', () => {
+    expect(isHexColor('#2563EB')).toBe(true);
+    expect(isHexColor('#12345')).toBe(false);
+    expect(isHexColor('red')).toBe(false);
+    expect(mixHex('#ffffff', '#000000', 0.5)).toBe('#808080');
+    expect(mixHex('#0f172a', '#0b0c12', 0.45)).toBe('#0d111d');
   });
 
   it('measures the contrast of white text', () => {
@@ -56,5 +64,30 @@ describe('BrandService', () => {
     service.show({ brand: 'pink' });
     expect(root.hasAttribute('data-brand-header')).toBe(false);
     expect(root.style.getPropertyValue('--brand-header')).toBe('');
+  });
+
+  it('colors the browser bar like the look, and restores the design system colors with Pink', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+    const dark = root.classList.contains('dark');
+    service.show({ brand: 'blau' });
+    expect(meta.content).toBe(dark ? '#0d111d' : BRANDS.blau.primary);
+    service.show({ brand: 'pink' });
+    expect(meta.content).toBe(dark ? '#141a3f' : '#e60076');
+    meta.remove();
+  });
+
+  it('does not let a slower load overwrite a newer look', async () => {
+    let answer!: (settings: { brand: 'neutral' }) => void;
+    const load = service.load(() => new Promise((resolve) => (answer = resolve)));
+    service.show({ brand: 'blau' });
+    answer({ brand: 'neutral' });
+    await load;
+    expect(root.style.getPropertyValue('--brand-primary')).toBe(BRANDS.blau.primary);
+    // Once a look was shown (login, settings page), nothing is read again.
+    const read = vi.fn();
+    await service.load(read);
+    expect(read).not.toHaveBeenCalled();
   });
 });

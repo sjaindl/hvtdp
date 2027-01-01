@@ -159,6 +159,13 @@ test('the look: a style and a color show at once, count once saved, the saved lo
   await page.waitForSelector('[data-testid=brand-blau][aria-checked=true]');
   assert.deepEqual(await look(), { primary: true, color: '#2563eb' });
   await buttonColor('rgb(37, 99, 235)');
+  // The browser bar follows: the primary color, in dark mode the header's surface.
+  const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+  assert.equal(await page.getAttribute('meta[name=theme-color]', 'content'), dark ? '#0d111d' : '#2563eb');
+  // Not a color: refused, the field shows the color in effect again.
+  await page.fill('[data-testid=brand-primary-hex]', 'red');
+  await page.press('[data-testid=brand-primary-hex]', 'Tab');
+  assert.equal(await page.inputValue('[data-testid=brand-primary-hex]'), '#2563eb');
   // Left without saving: the saved look is back.
   await page.goto(`${APP}/#/kunden`);
   await page.waitForSelector('[data-testid=customer-list], app-empty-state');
@@ -177,10 +184,15 @@ test('the look: a style and a color show at once, count once saved, the saved lo
   await buttonColor('rgb(124, 58, 237)');
   // Kept for the next visit (the login page).
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('hvtdp-invoices-brand')).brandPrimary), '#7c3aed');
+  // A device that never logged in: the login page reads it from the public brand route.
+  const fresh = await browser.newPage();
+  await fresh.goto(`${APP}/#/login`);
+  await fresh.waitForFunction(() => document.documentElement.style.getPropertyValue('--brand-primary') === '#7c3aed');
+  await fresh.close();
 
-  // Back to Pink: the design system's own colors again.
+  // Back to Pink: its own colors, the override is dropped.
   await page.click('[data-testid=brand-pink]');
-  await page.click('[data-testid=brand-primary-reset]');
+  await page.locator('[data-testid=brand-primary-reset]').waitFor({ state: 'detached' });
   await save();
   const { body: reset } = await api('invoice-setting');
   assert.equal(reset.data.brand, 'pink');

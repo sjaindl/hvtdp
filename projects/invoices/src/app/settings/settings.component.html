@@ -58,7 +58,8 @@
                   [attr.aria-label]="field.label + ' wählen'"
                   [attr.data-testid]="'brand-' + field.key"
                   [value]="colors[field.key]"
-                  (input)="setBrandColor(field.key, $any($event.target).value)"
+                  (input)="previewBrandColor(field.key, $any($event.target).value)"
+                  (change)="setBrandColor(field.key, $any($event.target))"
                 />
                 <input
                   class="form-input font-mono"
@@ -67,7 +68,7 @@
                   [id]="'s-brand-' + field.key"
                   [attr.data-testid]="'brand-' + field.key + '-hex'"
                   [value]="colors[field.key]"
-                  (change)="setBrandColor(field.key, $any($event.target).value)"
+                  (change)="setBrandColor(field.key, $any($event.target))"
                 />
               </div>
               <p class="mt-1 text-sm text-gray-600">

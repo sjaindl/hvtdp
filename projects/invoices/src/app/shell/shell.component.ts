@@ -5,13 +5,8 @@ import { filter, map } from 'rxjs';
 
 import { ThemeToggleComponent } from '@hvtdp/ui/theme-toggle/theme-toggle.component';
 import { AuthService } from '../auth/auth.service';
-import { BrandService } from '../shared/brand.service';
-import { SettingsApiService } from '../shared/settings-api.service';
 
-/**
- * Navy top bar (logo, account, theme, logout) and the section tabs above the pages. Reads the settings' look once, so
- * a change made elsewhere shows after a reload.
- */
+/** Navy top bar (logo, account, theme, logout) and the section tabs above the pages. */
 @Component({
   selector: 'app-shell',
   templateUrl: './shell.component.html',
@@ -21,23 +16,12 @@ import { SettingsApiService } from '../shared/settings-api.service';
 export class ShellComponent {
   readonly auth = inject(AuthService);
   private router = inject(Router);
-  private brand = inject(BrandService);
-  private settingsApi = inject(SettingsApiService);
 
   /** The sections; everything else (`/neu`, `/import`, `/:documentId`) belongs to the invoices. */
-  constructor() {
-    this.settingsApi.get().then(
-      (settings) => this.brand.apply(settings),
-      // The cached look stays; the pages report their own errors.
-      () => undefined
-    );
-  }
-
   readonly sections = [
     { path: '/', label: 'Rechnungen' },
     { path: '/kunden', label: 'Kunden' },
     { path: '/zahlungsbedingungen', label: 'Zahlungsbedingungen' },
-    { path: '/vorlagen', label: 'Vorlagen' },
     { path: '/einstellungen', label: 'Einstellungen' },
     { path: '/api', label: 'API' },
   ];

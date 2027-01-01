@@ -16,11 +16,13 @@ import {
 } from '../shared/settings.model';
 import {
   BRANDS,
+  BRAND_COLORS,
   BRAND_FIELDS,
   BrandColor,
   brandColors,
   brandOf,
   contrastWithWhite,
+  isHexColor,
 } from '../shared/brand';
 import { BrandService } from '../shared/brand.service';
 import { addressRefusal } from '../shared/import-service';
@@ -157,6 +159,13 @@ const draftOf = (settings: InvoiceSettings): SettingsDraft => ({
  * name; preview with today's date) and the words the import looks for. Plain draft object with ngModel; Strapi checks
  * scheme and vocabulary again on save.
  */
+/** Label and use of each base color on the page. */
+const BRAND_COLOR_TEXTS: Record<BrandColor, { label: string; hint: string }> = {
+  primary: { label: 'Hauptfarbe', hint: 'Buttons, aktive Auswahl, Links' },
+  header: { label: 'Kopfzeile', hint: 'Kopfzeile und Seitenhintergrund' },
+  glow: { label: 'Leuchten', hint: 'Hintergrundleuchten in der Kopfzeile' },
+};
+
 @Component({
   selector: 'app-settings',
   templateUrl: './settings.component.html',
@@ -191,11 +200,7 @@ export class SettingsComponent implements OnDestroy {
   readonly allowedResets = allowedResets;
   readonly schemeRefusal = schemeRefusal;
   readonly brands = Object.entries(BRANDS).map(([key, brand]) => ({ key: key as Brand, ...brand }));
-  readonly brandColorFields: { key: BrandColor; label: string; hint: string }[] = [
-    { key: 'primary', label: 'Hauptfarbe', hint: 'Buttons, aktive Auswahl, Links' },
-    { key: 'header', label: 'Kopfzeile', hint: 'Kopfzeile und Seitenhintergrund' },
-    { key: 'glow', label: 'Leuchten', hint: 'Hintergrundleuchten in der Kopfzeile' },
-  ];
+  readonly brandColorFields = BRAND_COLORS.map((key) => ({ key, ...BRAND_COLOR_TEXTS[key] }));
   readonly brandOf = brandOf;
   readonly brandColors = brandColors;
 
@@ -224,15 +229,34 @@ export class SettingsComponent implements OnDestroy {
    * draft with a copy (refresh), and an event right after one would still hand over the one before it.
    */
 
-  /** Picks a style (its own colors unless overridden) and previews it. */
+  /** Picks a style with its own colors (overrides are dropped) and previews it. */
   pickBrand(brand: Brand) {
-    this.changeBrand((draft) => (draft.brand = brand));
+    this.changeBrand((draft) => {
+      draft.brand = brand;
+      for (const color of BRAND_COLORS) draft[BRAND_FIELDS[color]] = null;
+    });
   }
 
-  /** Overrides a color of the style ("#rrggbb"); the style's own color removes the override. */
-  setBrandColor(color: BrandColor, value: string) {
-    const hex = value.trim().toLowerCase();
-    if (!/^#[0-9a-f]{6}$/.test(hex)) return;
+  /** The color picker while dragging: only the preview, the draft changes on `change`. */
+  previewBrandColor(color: BrandColor, value: string) {
+    const draft = this.draft();
+    if (draft && isHexColor(value))
+      this.brandService.show({ ...draft, [BRAND_FIELDS[color]]: value });
+  }
+
+  /**
+   * Overrides a color of the style ("#rrggbb"); the style's own color removes the override. Anything else is refused
+   * and the field shows the color in effect again.
+   */
+  setBrandColor(color: BrandColor, input: HTMLInputElement) {
+    const draft = this.draft();
+    if (!draft) return;
+    const hex = input.value.trim().toLowerCase();
+    if (!isHexColor(hex)) {
+      input.value = brandColors(draft)[color];
+      this.toast.show('Bitte die Farbe als #rrggbb eingeben, z. B. #2563eb.', 'error');
+      return;
+    }
     this.changeBrand(
       (draft) => (draft[BRAND_FIELDS[color]] = hex === BRANDS[brandOf(draft)][color] ? null : hex)
     );

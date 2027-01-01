@@ -23,7 +23,13 @@ export const BRAND_FIELDS: Record<BrandColor, Exclude<keyof BrandSettings, 'bran
   glow: 'brandGlow',
 };
 
+/** The base colors, in the order the settings page shows them. */
+export const BRAND_COLORS = Object.keys(BRAND_FIELDS) as BrandColor[];
+
 const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Whether the value is a color as "#rrggbb" (the only form the settings store). */
+export const isHexColor = (value: string) => HEX.test(value);
 
 /** The style of the settings (Pink without one). */
 export const brandOf = (settings: Partial<BrandSettings>): Brand =>
@@ -34,9 +40,21 @@ export function brandColors(settings: Partial<BrandSettings>): BrandColors {
   const style = BRANDS[brandOf(settings)];
   const color = (key: BrandColor) => {
     const override = settings[BRAND_FIELDS[key]];
-    return override && HEX.test(override) ? override.toLowerCase() : style[key];
+    return override && isHexColor(override) ? override.toLowerCase() : style[key];
   };
-  return { primary: color('primary'), header: color('header'), glow: color('glow') };
+  return Object.fromEntries(BRAND_COLORS.map((key) => [key, color(key)])) as BrandColors;
+}
+
+/** `weight` (0–1) of "#rrggbb" `a`, the rest `b`, mixed in sRGB. */
+export function mixHex(a: string, b: string, weight: number) {
+  const channel = (hex: string, index: number) => parseInt(hex.slice(index, index + 2), 16);
+  return `#${[1, 3, 5]
+    .map((index) =>
+      Math.round(channel(a, index) * weight + channel(b, index) * (1 - weight))
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`;
 }
 
 /** WCAG contrast ratio of "#rrggbb" against white (1–21); white text needs 4.5. */

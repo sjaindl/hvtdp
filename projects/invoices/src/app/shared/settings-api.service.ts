@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
 import { ImportServiceStatus } from './import.model';
-import { InvoiceSettings, Vocabulary } from './settings.model';
+import { BrandSettings, InvoiceSettings, Vocabulary } from './settings.model';
 import { StrapiClientService } from './strapi-client.service';
 
 const SETTINGS_POPULATE = { 'populate[paymentTerm]': 'true' };
@@ -23,6 +23,11 @@ export class SettingsApiService {
     return this.strapi.data(
       this.strapi.http.get<{ data: InvoiceSettings }>(this.url, { params: SETTINGS_POPULATE })
     );
+  }
+
+  /** Only the look; public, so the login page shows it too (Strapi passes only valid colors). */
+  brand(): Promise<BrandSettings> {
+    return this.strapi.data(this.strapi.http.get<{ data: BrandSettings }>(`${this.url}/brand`));
   }
 
   /** Strapi refuses a number scheme that can't number invoices and a vocabulary without the required words. */
