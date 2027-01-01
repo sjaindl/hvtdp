@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { Invoice, InvoiceDraft, InvoiceState, fiscalYearOf } from './invoice.model';
 import { addressOf } from './customer';
+import { MailResult } from './settings.model';
 import { StrapiClientService } from './strapi-client.service';
 
 const INVOICE_POPULATE = {
@@ -50,10 +51,25 @@ export class InvoiceApiService {
     return this.strapi.remove('invoices', documentId);
   }
 
-  /** Assigns the number, stores the PDF; the invoice can't be changed afterwards. */
-  issue(documentId: string): Promise<Invoice> {
+  /**
+   * Assigns the number, stores the PDF; the invoice can't be changed afterwards. `mail`: the info mail's result,
+   * null while it is switched off. Strapi waits for the mail server up to 8 s (its `MAIL_WAIT`) before it answers, so
+   * no timeout here: a shorter one would report an invoice that was issued as failed.
+   */
+  async issue(documentId: string): Promise<{ invoice: Invoice; mail: MailResult | null }> {
+    const response = await firstValueFrom(
+      this.http.post<{ data: Invoice; meta?: { mail?: MailResult | null } }>(
+        `${this.base}/invoices/${documentId}/issue`,
+        {}
+      )
+    );
+    return { invoice: response.data, mail: response.meta?.mail ?? null };
+  }
+
+  /** The info mail of an issued invoice (again). */
+  sendInfoMail(documentId: string): Promise<MailResult> {
     return this.strapi.data(
-      this.http.post<{ data: Invoice }>(`${this.base}/invoices/${documentId}/issue`, {})
+      this.http.post<{ data: MailResult }>(`${this.base}/invoices/${documentId}/info-mail`, {})
     );
   }
 

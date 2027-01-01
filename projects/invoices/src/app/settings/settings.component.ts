@@ -10,6 +10,7 @@ import { PaymentTerm } from '../shared/payment-term.model';
 import {
   Brand,
   BrandSettings,
+  MailResult,
   InvoiceSettings,
   NumberReset,
   Vocabulary,
@@ -26,6 +27,8 @@ import {
 } from '../shared/brand';
 import { BrandService } from '../shared/brand.service';
 import { addressRefusal } from '../shared/import-service';
+import { mailError, mailRefusal } from '../shared/mail';
+import { PLACEHOLDER_GROUPS } from '../templates/placeholders';
 import { today } from '../shared/money';
 import {
   PLACEHOLDERS,
@@ -152,6 +155,9 @@ const draftOf = (settings: InvoiceSettings): SettingsDraft => ({
   vocabulary: structuredClone(settings.vocabulary),
   importServiceUrl: settings.importServiceUrl ?? '',
   importServiceKey: '',
+  infoMailTo: settings.infoMailTo ?? '',
+  infoMailSubject: settings.infoMailSubject ?? '',
+  infoMailText: settings.infoMailText ?? '',
 });
 
 /**
@@ -187,6 +193,13 @@ export class SettingsComponent implements OnDestroy {
   /** The last „Verbindung prüfen“ (null: not checked since the service fields changed). */
   readonly serviceStatus = signal<ImportServiceStatus | null>(null);
   readonly checking = signal(false);
+  readonly mailResult = signal<MailResult | null>(null);
+  readonly mailTesting = signal(false);
+  readonly mailError = mailError;
+  /** The template's placeholders (Strapi fills them in the mail too); `{seite}` is only for the footer. */
+  readonly mailPlaceholders = PLACEHOLDER_GROUPS.filter((group) => !group.footerOnly);
+  /** The mail field the placeholder chips insert into: the last one focused. */
+  mailField: 'subject' | 'text' = 'text';
   /** The word being typed per list (`WordList.id`). */
   readonly newWords: Record<string, string> = {};
   /** The reset picked in the select, null while it follows the pattern (see patternChanged). */
@@ -303,7 +316,7 @@ export class SettingsComponent implements OnDestroy {
    * Puts `token` at the cursor of the input, caret after it. Written into the field itself (an `input` event updates
    * ngModel right away), so typing on at once can't race the next render.
    */
-  insert(input: HTMLInputElement, token: string) {
+  insert(input: HTMLInputElement | HTMLTextAreaElement, token: string) {
     const end = input.value.length;
     input.setRangeText(token, input.selectionStart ?? end, input.selectionEnd ?? end, 'end');
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -332,6 +345,20 @@ export class SettingsComponent implements OnDestroy {
     if (draft.importServiceEnabled && !url)
       return 'Erweiterter Import: bitte die Adresse des Dienstes eintragen.';
     return null;
+  }
+
+  /** Why the info mail fields can't be saved, or null. */
+  readonly mailProblem = mailRefusal;
+
+  async testMail(draft: SettingsDraft) {
+    this.mailTesting.set(true);
+    try {
+      this.mailResult.set(await this.settingsApi.testMail(draft.infoMailTo ?? ''));
+    } catch (error) {
+      this.toast.showError('Testmail fehlgeschlagen.', error);
+    } finally {
+      this.mailTesting.set(false);
+    }
   }
 
   /** A changed address, key or provider makes the last check stale. */
@@ -402,7 +429,10 @@ export class SettingsComponent implements OnDestroy {
       if (this.newWords[list.id]?.trim() && !this.addWord(draft, list)) return;
     }
     const problem =
-      schemeRefusal(draft) ?? this.serviceProblem(draft) ?? this.vocabularyProblem(draft);
+      schemeRefusal(draft) ??
+      this.serviceProblem(draft) ??
+      this.mailProblem(draft) ??
+      this.vocabularyProblem(draft);
     if (problem) {
       this.toast.show(problem, 'error');
       return;
@@ -422,6 +452,7 @@ export class SettingsComponent implements OnDestroy {
 
   private setDraft(draft: SettingsDraft) {
     this.serviceStatus.set(null);
+    this.mailResult.set(null);
     const { brand, brandPrimary, brandHeader, brandGlow } = draft;
     this.savedBrand = { brand, brandPrimary, brandHeader, brandGlow };
     // A saved reset other than the finest allowed one was picked.

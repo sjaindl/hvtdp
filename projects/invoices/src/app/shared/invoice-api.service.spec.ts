@@ -90,4 +90,28 @@ describe('InvoiceApiService', () => {
     http.expectOne(`${BASE}/invoices/doc-1/pdf`).flush(new Blob(['%PDF']));
     expect((await unnamed).name).toBeNull();
   });
+
+  it('issues with the info mail result and sends it again', async () => {
+    const issue = api.issue('d1');
+    http
+      .expectOne((r) => r.method === 'POST' && r.url === `${BASE}/invoices/d1/issue`)
+      .flush({
+        data: { documentId: 'd1', number: '2026122801' },
+        meta: { mail: { sent: false, error: 'kein SMTP' } },
+      });
+    expect(await issue).toEqual({
+      invoice: { documentId: 'd1', number: '2026122801' },
+      mail: { sent: false, error: 'kein SMTP' },
+    });
+
+    const off = api.issue('d2');
+    http
+      .expectOne(`${BASE}/invoices/d2/issue`)
+      .flush({ data: { documentId: 'd2' }, meta: { mail: null } });
+    expect((await off).mail).toBeNull();
+
+    const again = api.sendInfoMail('d1');
+    http.expectOne(`${BASE}/invoices/d1/info-mail`).flush({ data: { sent: true, error: null } });
+    expect((await again).sent).toBe(true);
+  });
 });

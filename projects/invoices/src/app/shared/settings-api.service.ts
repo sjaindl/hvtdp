@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 
 import { ImportServiceStatus } from './import.model';
-import { BrandSettings, InvoiceSettings, Vocabulary } from './settings.model';
+import { BrandSettings, InvoiceSettings, MailResult, Vocabulary } from './settings.model';
 import { StrapiClientService } from './strapi-client.service';
 
 const SETTINGS_POPULATE = { 'populate[paymentTerm]': 'true' };
@@ -13,7 +13,7 @@ export type SettingsDraft = Omit<InvoiceSettings, 'paymentTerm'> & {
   importServiceKey: string | null;
 };
 
-/** The settings: defaults for new invoices, number scheme, import vocabulary and import service. */
+/** The settings: defaults for new invoices, number scheme, import vocabulary, import service and info mail. */
 @Injectable({ providedIn: 'root' })
 export class SettingsApiService {
   private strapi = inject(StrapiClientService);
@@ -55,6 +55,10 @@ export class SettingsApiService {
       // Left out (undefined) keeps the stored key.
       importServiceKey:
         draft.importServiceKey === null ? null : draft.importServiceKey.trim() || undefined,
+      infoMailEnabled: draft.infoMailEnabled,
+      infoMailTo: draft.infoMailTo?.trim() || null,
+      infoMailSubject: draft.infoMailSubject?.trim() || null,
+      infoMailText: draft.infoMailText?.trim() || null,
       brand: draft.brand ?? 'pink',
       brandPrimary: color(draft.brandPrimary),
       brandHeader: color(draft.brandHeader),
@@ -80,6 +84,13 @@ export class SettingsApiService {
         key: draft.importServiceKey === null ? null : draft.importServiceKey?.trim() || undefined,
         provider: draft.importServiceProvider || null,
       })
+    );
+  }
+
+  /** A test mail to these addresses (comma separated). */
+  testMail(to: string): Promise<MailResult> {
+    return this.strapi.data(
+      this.strapi.http.post<{ data: MailResult }>(`${this.url}/mail-test`, { to })
     );
   }
 }

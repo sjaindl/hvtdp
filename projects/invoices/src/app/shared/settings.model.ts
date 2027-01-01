@@ -32,8 +32,8 @@ export interface BrandSettings {
 }
 
 /**
- * Single type `invoice-setting`: defaults for new invoices, the number scheme, the import vocabulary and service, and
- * the app's look.
+ * Single type `invoice-setting`: defaults for new invoices, the number scheme, the import vocabulary and service, the
+ * info mail and the app's look.
  */
 export interface InvoiceSettings extends BrandSettings {
   subject: string | null;
@@ -51,4 +51,24 @@ export interface InvoiceSettings extends BrandSettings {
   importServiceUrl: string | null;
   importServiceProvider: ImportProvider | null;
   importServiceKeySet: boolean;
+  /**
+   * The info mail to the club when an invoice is issued (Strapi mail.js); `mailConfigured`: the server has SMTP,
+   * `infoMailDefaults`: what an empty subject or text sends.
+   */
+  infoMailEnabled: boolean;
+  infoMailTo: string | null;
+  infoMailSubject: string | null;
+  infoMailText: string | null;
+  mailConfigured: boolean;
+  infoMailDefaults: { subject: string; text: string };
+}
+
+/**
+ * What became of an info mail: sent, or why not (no SMTP on the server: only logged). `pending`: the mail server
+ * didn't answer in time, Strapi keeps trying in the background (the result only in its log).
+ */
+export interface MailResult {
+  sent: boolean;
+  error: string | null;
+  pending?: boolean;
 }

@@ -29,10 +29,11 @@ import {
   fiscalYearOf,
 } from '../shared/invoice.model';
 import { PaymentTerm } from '../shared/payment-term.model';
-import { InvoiceSettings } from '../shared/settings.model';
+import { InvoiceSettings, MailResult } from '../shared/settings.model';
 import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from '../shared/money';
 import { openInTab } from '../shared/open-in-tab';
 import { safeFileName } from '../shared/numbering';
+import { mailError, recipients } from '../shared/mail';
 import { formatPercent, isOverdue, issuedPayment, paymentOf, termChoices } from '../shared/payment';
 
 const emptyItem = (): InvoiceItem => ({ description: '', quantity: 1, unit: null, unitPrice: 0 });
@@ -112,6 +113,13 @@ export class InvoiceEditorComponent {
   private searches = 0;
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
 
+  /** The settings' info mail addresses while it is switched on (read for invoices that can get one). */
+  private readonly mailTo = signal<string[]>([]);
+  /** „Info-Mail senden“: an invoice issued here (not imported or cancelled), with the info mail switched on. */
+  readonly canSendInfoMail = computed(
+    () => this.mailable(this.invoice()) && this.mailTo().length > 0
+  );
+
   readonly state = computed<InvoiceState>(() => this.invoice()?.state ?? 'draft');
   readonly readonly = computed(() => this.state() !== 'draft');
   /** The years an invoice of `date` can count to: its own, or the year before. */
@@ -179,6 +187,7 @@ export class InvoiceEditorComponent {
           serviceDate: invoice.serviceDate,
           fiscalYear: invoice.fiscalYear ?? null,
         });
+        void this.loadMailTo();
       } else if (von) {
         const source = await this.invoiceApi.get(von);
         if (load !== this.loads) return;
@@ -457,6 +466,46 @@ export class InvoiceEditorComponent {
     }
   }
 
+  private mailable(invoice: Invoice | null) {
+    return (
+      (invoice?.state === 'issued' || invoice?.state === 'paid') && invoice.source !== 'import'
+    );
+  }
+
+  /** The info mail addresses, for „Info-Mail senden“; without them the button stays hidden. */
+  private async loadMailTo() {
+    if (!this.mailable(this.invoice())) return;
+    try {
+      const settings = await this.settingsApi.get();
+      this.mailTo.set(settings.infoMailEnabled ? recipients(settings.infoMailTo) : []);
+    } catch (error) {
+      console.warn('Info-Mail: settings could not be read.', error);
+    }
+  }
+
+  /** The info mail of an issued invoice again, to the settings' addresses (after asking: it can't be undone). */
+  async sendInfoMail() {
+    const invoice = this.invoice();
+    if (!invoice || this.busy()) return;
+    if (!confirm(`Info-Mail zu Rechnung ${invoice.number} an ${this.mailTo().join(', ')} senden?`))
+      return;
+    this.busy.set(true);
+    try {
+      this.showMail(await this.invoiceApi.sendInfoMail(invoice.documentId));
+    } catch (error) {
+      this.toast.showError('Info-Mail fehlgeschlagen.', error);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** A mail's result apart from the issue's toast: a failed mail never fails the issue. */
+  private showMail(mail: MailResult) {
+    if (mail.sent) this.toast.show('Info-Mail gesendet', 'info');
+    else if (mail.pending) this.toast.show('Info-Mail wird im Hintergrund gesendet', 'info');
+    else this.toast.showError('Info-Mail nicht gesendet', mailError(mail));
+  }
+
   async issue() {
     const draft = this.draft();
     if (!draft) return;
@@ -474,11 +523,16 @@ export class InvoiceEditorComponent {
     if (!documentId) return;
     this.busy.set(true);
     try {
-      const issued = await this.invoiceApi.issue(documentId);
+      const { invoice: issued, mail } = await this.invoiceApi.issue(documentId);
       this.invoice.set({ ...issued, recipient: draft.recipient, items: draft.items });
       this.toast.show(`Rechnung ${issued.number} ausgestellt`);
+      // Null: the info mail is switched off.
+      if (mail) this.showMail(mail);
+      void this.loadMailTo();
     } catch (error) {
       this.toast.showError('Ausstellen fehlgeschlagen.', error);
+      // The connection may have dropped after Strapi issued it (the answer waits for the info mail): shown as it is now.
+      if (!created) await this.load(documentId, undefined, undefined);
     } finally {
       this.busy.set(false);
     }

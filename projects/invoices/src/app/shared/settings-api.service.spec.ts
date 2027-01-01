@@ -89,6 +89,12 @@ describe('SettingsApiService', () => {
       importServiceProvider: null,
       importServiceKeySet: true,
       importServiceKey: '',
+      infoMailEnabled: true,
+      infoMailTo: ' kassa@verein.example ',
+      infoMailSubject: '',
+      infoMailText: null,
+      mailConfigured: false,
+      infoMailDefaults: { subject: 'Rechnung {nummer}', text: 'Text' },
       brand: 'blau',
       brandPrimary: ' #2563EB ',
       brandHeader: '',
@@ -105,7 +111,13 @@ describe('SettingsApiService', () => {
       fileNamePattern: null,
       importServiceEnabled: true,
       importServiceUrl: 'http://localhost:8000',
+      infoMailEnabled: true,
+      infoMailTo: 'kassa@verein.example',
+      infoMailSubject: null,
+      infoMailText: null,
     });
+    expect('mailConfigured' in data).toBe(false);
+    expect('infoMailDefaults' in data).toBe(false);
     // An empty key isn't sent (Strapi keeps the stored one); the page never gets it back.
     expect('importServiceKey' in JSON.parse(JSON.stringify(data))).toBe(false);
     expect('importServiceKeySet' in data).toBe(false);
@@ -139,5 +151,13 @@ describe('SettingsApiService', () => {
     };
     expect(await keyOf(' geheim ')).toBe('geheim');
     expect(await keyOf(null)).toBeNull();
+  });
+
+  it('sends a test mail', async () => {
+    const test = api.testMail('a@x.at');
+    const request = http.expectOne(`${BASE}/invoice-setting/mail-test`);
+    expect(request.request.body).toEqual({ to: 'a@x.at' });
+    request.flush({ data: { sent: true, error: null } });
+    expect((await test).sent).toBe(true);
   });
 });

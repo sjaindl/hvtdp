@@ -1,0 +1,92 @@
+# Einstellungen → Info-Mail: switched on with a recipient, subject and text, saved and still switched on after a
+# reload, then switched off and emptied again. Expects it off and empty at the start (the local default), so the
+# settings end as they were. The saved texts and sending are covered by e2e/mail.e2e.mjs.
+url: http://localhost:4202
+name: Einstellungen – Info-Mail
+tags:
+  - rechnungen
+  - einstellungen
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /einstellungen
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=save-settings]:enabled"
+    timeout: 15000
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-mail-enabled]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-mail-to]"
+- eraseText: 80
+- inputText: kassa@rechnungen.example
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-mail-subject]"
+- eraseText: 80
+- inputText: "Maestro {nummer}"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-mail-text]"
+- eraseText: 80
+- inputText: Maestro Info-Mail
+- assertNotVisible:
+    css: "[data-testid=settings-mail-problem]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=save-settings]"
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=save-settings]:enabled"
+    timeout: 10000
+# Reloaded from Strapi: away and back (logged in already).
+- openLink: http://localhost:4202/#/
+- openLink: http://localhost:4202/#/einstellungen
+# Maestro only sees what is on screen: scroll to the card.
+- scrollUntilVisible:
+    element:
+      css: "[data-testid=settings-mail-enabled]:checked"
+    timeout: 15000
+- assertNotVisible:
+    css: "[data-testid=settings-mail-problem]"
+# Back as it was: off and empty.
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-mail-enabled]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-mail-to]"
+- eraseText: 40
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-mail-subject]"
+- eraseText: 40
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=settings-mail-text]"
+- eraseText: 40
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=save-settings]"
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=save-settings]:enabled"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      css: "[data-testid=settings-mail-enabled]:not(:checked)"
+    direction: UP
+    timeout: 10000
