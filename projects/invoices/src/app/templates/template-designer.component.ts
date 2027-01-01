@@ -39,7 +39,7 @@ type Align = 'left' | 'center' | 'right';
 type Status = 'loading' | 'failed' | 'ready' | 'saving';
 
 /** Images go into the template as data: URIs; bigger ones make every PDF heavy. */
-const MAX_IMAGE = 1_500_000;
+const MAX_IMAGE = 5_000_000;
 const FONT_SIZES = ['8pt', '9pt', '10pt', '11pt', '12pt', '14pt', '16pt', '20pt', '24pt'];
 
 /** Mirrors `FONTS` of the Strapi repo's html-template.js. */
@@ -389,7 +389,7 @@ export class TemplateDesignerComponent {
     input.value = '';
     if (!file) return;
     if (file.size > MAX_IMAGE) {
-      this.toast.show('Das Bild ist zu groß (höchstens 1,5 MB).', 'error');
+      this.toast.show(`Das Bild ist zu groß (höchstens ${MAX_IMAGE / 1_000_000} MB).`, 'error');
       return;
     }
     const reader = new FileReader();
