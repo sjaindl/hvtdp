@@ -3,7 +3,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '@hvtdp/environment';
-import { InvoiceSettings } from '../shared/invoice.model';
+import { BrandService } from '../shared/brand.service';
+import { InvoiceSettings } from '../shared/settings.model';
 
 export interface InvoiceUser {
   username: string;
@@ -41,11 +42,12 @@ function writeSession(session: Session | null) {
 /**
  * Login with an account of the invoices Strapi (users-permissions, `POST /api/auth/local`), JWT in localStorage;
  * `authInterceptor` adds it to the requests and logs out on 401. Only the role Rechnungen gets in: the login
- * reads the settings (`GET /api/invoice-setting`) with the new token, other roles get a 403.
+ * reads the settings (`GET /api/invoice-setting`) with the new token, other roles get a 403; their look applies.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
+  private brand = inject(BrandService);
   private session = signal<Session | null>(readSession());
 
   readonly user = computed(() => this.session()?.user ?? null);
@@ -70,7 +72,7 @@ export class AuthService {
     }
 
     try {
-      await firstValueFrom(
+      const { data } = await firstValueFrom(
         this.http.get<{ data: InvoiceSettings }>(
           `${environment.invoicesCmsUrl}/api/invoice-setting`,
           {
@@ -78,6 +80,7 @@ export class AuthService {
           }
         )
       );
+      this.brand.apply(data);
     } catch (error) {
       throw new LoginError(
         error instanceof HttpErrorResponse && error.status === 403

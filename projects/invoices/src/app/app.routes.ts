@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, loginGuard } from './auth/auth.guard';
+import type { TemplateDesignerComponent } from './templates/template-designer.component';
+
+/** Asks before unsaved changes in the template designer are lost. */
+const leaveDesigner = (designer: TemplateDesignerComponent) => designer.canLeave();
 
 /** Hash routing like the other apps, so the static nginx site needs no rewrite rules. Everything needs a login. */
 export const routes: Routes = [
@@ -76,6 +80,7 @@ export const routes: Routes = [
       },
       {
         path: 'vorlagen/neu',
+        canDeactivate: [leaveDesigner],
         loadComponent: () =>
           import('./templates/template-designer.component').then(
             (m) => m.TemplateDesignerComponent
@@ -84,6 +89,7 @@ export const routes: Routes = [
       },
       {
         path: 'vorlagen/:documentId',
+        canDeactivate: [leaveDesigner],
         loadComponent: () =>
           import('./templates/template-designer.component').then(
             (m) => m.TemplateDesignerComponent

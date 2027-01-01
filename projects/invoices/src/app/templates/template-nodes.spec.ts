@@ -3,7 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 
 import { PLACEHOLDER_GROUPS, placeholderLabel } from './placeholders';
 import { STARTER_HTML } from './starter-template';
-import { ItemsTable, Placeholder } from './template-nodes';
+import { ItemsTable, Placeholder, hasItemsTable } from './template-nodes';
 
 const editor = (content: string) =>
   new Editor({
@@ -30,8 +30,10 @@ describe('template nodes', () => {
       '<span data-placeholder="datum" class="placeholder">{datum}</span>'
     );
     expect(instance.view.dom.querySelector('[data-placeholder=datum]')?.textContent).toBe('Datum');
+    expect(hasItemsTable(instance.state.doc)).toBe(false);
     instance.commands.insertItemsTable();
     expect(instance.getHTML()).toContain('data-block="positionen"');
+    expect(hasItemsTable(instance.state.doc)).toBe(true);
   });
 
   it('start from a layout with the item table and only known placeholders', () => {
@@ -45,5 +47,29 @@ describe('template nodes', () => {
   it('offer every placeholder once', () => {
     const keys = PLACEHOLDER_GROUPS.flatMap((group) => group.items.map((item) => item.key));
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('keep the hidden parts of the item table, and toggle them on the selected table', () => {
+    const instance = editor(
+      '<div data-block="positionen" data-hide="menge, skonto,unbekannt"></div>'
+    );
+    expect(instance.getHTML()).toBe(
+      '<div data-hide="menge,skonto" data-block="positionen" class="items-table"></div>'
+    );
+    // The sample leaves them out too.
+    const sample = instance.view.dom.querySelector('.items-table')!;
+    expect(sample.textContent).not.toContain('Menge');
+    expect(sample.textContent).toContain('Einzelpreis');
+
+    instance.commands.setNodeSelection(0);
+    instance.commands.toggleItemsPart('pos');
+    expect(instance.getAttributes('itemsTable')['hide']).toEqual(['pos', 'menge', 'skonto']);
+    instance.commands.toggleItemsPart('menge');
+    instance.commands.toggleItemsPart('skonto');
+    expect(instance.getAttributes('itemsTable')['hide']).toEqual(['pos']);
+    expect(instance.view.dom.querySelector('.items-table')!.textContent).toContain('Menge');
+    instance.commands.toggleItemsPart('pos');
+    // Nothing hidden: no attribute.
+    expect(instance.getHTML()).toContain('<div data-block="positionen" class="items-table"></div>');
   });
 });

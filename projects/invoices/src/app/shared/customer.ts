@@ -1,4 +1,4 @@
-import { Address } from './invoice.model';
+import { Address } from './customer.model';
 
 /**
  * Customers are found by name: trimmed, inner spaces collapsed, case ignored — as Strapi links them

@@ -1,4 +1,4 @@
-import { PaymentTerm } from './invoice.model';
+import { PaymentTerm } from './payment-term.model';
 import { addDays, isOverdue, issuedPayment, paymentOf, termChoices, termSummary } from './payment';
 
 const term = (values: Partial<PaymentTerm>): PaymentTerm => ({

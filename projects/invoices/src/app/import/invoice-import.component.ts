@@ -6,14 +6,14 @@ import { RouterLink } from '@angular/router';
 
 import { ErrorUtil } from '@hvtdp/shared/utils/error.util';
 import { customerKey } from '../shared/customer';
-import { InvoiceApiService } from '../shared/invoice-api.service';
+import { ImportApiService } from '../shared/import-api.service';
 import {
   ImportInvoice,
   ImportMode,
   ImportResult,
   ImportServiceStatus,
-  InvoiceItem,
-} from '../shared/invoice.model';
+} from '../shared/import.model';
+import { InvoiceItem } from '../shared/invoice.model';
 import { formatDate, formatMoney, itemCents, toCents, totalCents } from '../shared/money';
 import { openInTab } from '../shared/open-in-tab';
 import { FileGroup, groupFiles, problems, uniqueNumbers } from './import-files';
@@ -55,7 +55,7 @@ const NO_TEXT = /keinen lesbaren Text/;
   imports: [FormsModule, RouterLink],
 })
 export class InvoiceImportComponent {
-  private api = inject(InvoiceApiService);
+  private importApi = inject(ImportApiService);
   private document = inject(DOCUMENT);
 
   readonly rows = signal<ImportRow[]>([]);
@@ -107,7 +107,7 @@ export class InvoiceImportComponent {
   async checkService() {
     this.checkingService.set(true);
     try {
-      const status = await this.api.importServiceStatus();
+      const status = await this.importApi.serviceStatus();
       this.service.set(status.enabled ? status : null);
     } catch {
       this.service.set(null);
@@ -257,7 +257,7 @@ export class InvoiceImportComponent {
       await openInTab(this.document.defaultView, async () =>
         /\.pdf$/i.test(row.file.name) || !row.result
           ? row.file
-          : this.api.importPdf(row.result.hash)
+          : this.importApi.pdf(row.result.hash)
       );
     } catch (error) {
       row.message = ErrorUtil.message(error);
@@ -274,7 +274,7 @@ export class InvoiceImportComponent {
       row.message = null;
       this.refresh();
       try {
-        const invoice = await this.api.importInvoice(
+        const invoice = await this.importApi.create(
           row.result!.hash,
           row.result!.name,
           row.invoice!
@@ -337,7 +337,7 @@ export class InvoiceImportComponent {
     let unreachable = false;
     for (const file of files) {
       try {
-        const result = await this.api.parseImport(file, row.mode);
+        const result = await this.importApi.parse(file, row.mode);
         row.file = file;
         row.result = result;
         // A PDF without text layer: its Word twin, if there is one, has the content.

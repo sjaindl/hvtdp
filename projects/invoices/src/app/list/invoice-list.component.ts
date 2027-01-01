@@ -23,7 +23,7 @@ export const ALL_YEARS = 'alle';
   imports: [FormsModule, RouterLink, EmptyStateComponent],
 })
 export class InvoiceListComponent {
-  private api = inject(InvoiceApiService);
+  private invoiceApi = inject(InvoiceApiService);
   private toast = inject(ToastService);
   private router = inject(Router);
 
@@ -105,7 +105,7 @@ export class InvoiceListComponent {
   async load() {
     this.failed.set(false);
     try {
-      this.invoices.set(await this.api.list());
+      this.invoices.set(await this.invoiceApi.list());
     } catch (error) {
       this.failed.set(true);
       this.toast.showError('Rechnungen konnten nicht geladen werden.', error);

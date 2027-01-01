@@ -4,8 +4,8 @@ import { RouterLink } from '@angular/router';
 
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
-import { InvoiceApiService } from '../shared/invoice-api.service';
-import { Customer } from '../shared/invoice.model';
+import { CustomerApiService } from '../shared/customer-api.service';
+import { Customer } from '../shared/customer.model';
 import { formatMoney, invoiceSums } from '../shared/money';
 
 /** `/kunden`: all customers by name with their number of invoices and the amount billed; search by name or place. */
@@ -16,7 +16,7 @@ import { formatMoney, invoiceSums } from '../shared/money';
   imports: [FormsModule, RouterLink, EmptyStateComponent],
 })
 export class CustomerListComponent {
-  private api = inject(InvoiceApiService);
+  private customerApi = inject(CustomerApiService);
   private toast = inject(ToastService);
 
   readonly customers = signal<Customer[] | null>(null);
@@ -55,7 +55,7 @@ export class CustomerListComponent {
   async load() {
     this.failed.set(false);
     try {
-      this.customers.set(await this.api.customers());
+      this.customers.set(await this.customerApi.list());
     } catch (error) {
       this.failed.set(true);
       this.toast.showError('Kunden konnten nicht geladen werden.', error);

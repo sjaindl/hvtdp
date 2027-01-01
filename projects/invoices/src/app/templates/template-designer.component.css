@@ -1,6 +1,7 @@
 /* The A4 sheet of the designer. The content rules mirror BASE_CSS of the Strapi repo's html-template.js, so the
-   sheet looks like the PDF; the outlines of tables and the chips exist only here. Unencapsulated: TipTap renders the
-   content outside Angular's templates. */
+   sheet looks like the PDF; the outlines of tables and the chips exist only here. They take the app's primary color
+   (pink palette, Einstellungen → Darstellung), the sheet itself stays black on white like the PDF. Unencapsulated:
+   TipTap renders the content outside Angular's templates. */
 .template-sheet {
   box-sizing: border-box;
   width: 210mm;
@@ -99,7 +100,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(219 39 119 / 0.12);
+  background: color-mix(in oklch, var(--color-pink-600) 12%, transparent);
   pointer-events: none;
 }
 .template-content .column-resize-handle {
@@ -108,7 +109,7 @@
   top: 0;
   bottom: 0;
   width: 4px;
-  background: #db2777;
+  background: var(--color-pink-600);
   pointer-events: none;
 }
 .template-content.resize-cursor {
@@ -122,26 +123,26 @@
   display: inline-block;
   padding: 0 0.35em;
   border-radius: 0.35em;
-  background: #fce7f3;
-  color: #9d174d;
+  background: var(--color-pink-100);
+  color: var(--color-pink-700);
   font-size: 0.92em;
   line-height: 1.35;
   white-space: nowrap;
 }
 .template-content .placeholder.ProseMirror-selectednode {
-  outline: 2px solid #db2777;
+  outline: 2px solid var(--color-pink-600);
 }
 
 .template-content .items-table {
   position: relative;
   margin: 0.4em 0 0.8em;
   padding: 0.9em 0.4em 0.2em;
-  border: 1px dashed #f9a8d4;
+  border: 1px dashed var(--color-pink-300);
   border-radius: 0.4em;
   cursor: grab;
 }
 .template-content .items-table.ProseMirror-selectednode {
-  outline: 2px solid #db2777;
+  outline: 2px solid var(--color-pink-600);
 }
 .template-content .items-table-label {
   position: absolute;
@@ -149,7 +150,7 @@
   left: 0.6em;
   padding: 0 0.3em;
   background: #fff;
-  color: #be185d;
+  color: var(--color-pink-700);
   font:
     600 11px/1.2 Inter,
     sans-serif;
@@ -179,6 +180,6 @@
   border-top: 1px solid #333;
 }
 .template-content [data-resize-handle] {
-  background: #db2777;
+  background: var(--color-pink-600);
   border-radius: 2px;
 }
