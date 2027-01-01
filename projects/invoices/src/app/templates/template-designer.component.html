@@ -9,7 +9,7 @@
       class="form-input text-lg font-bold"
       data-testid="template-name"
       [(ngModel)]="name"
-      [disabled]="!loaded()"
+      [disabled]="!editable()"
     />
   </div>
   @if (template(); as template) {
@@ -30,7 +30,7 @@
     type="button"
     class="btn-secondary"
     data-testid="template-preview"
-    [disabled]="!loaded()"
+    [disabled]="!editable()"
     (click)="preview()"
   >
     <span class="material-icons text-xl" aria-hidden="true">visibility</span>
@@ -40,7 +40,7 @@
     type="button"
     class="btn-primary"
     data-testid="template-save"
-    [disabled]="!loaded() || saving()"
+    [disabled]="status() !== 'ready'"
     (click)="save()"
   >
     <span class="material-icons text-xl" aria-hidden="true">save</span>
@@ -48,11 +48,14 @@
   </button>
 </div>
 
-@if (failed()) {
+@if (status() === 'failed') {
   <p class="mt-6 text-red-700">Die Vorlage konnte nicht geladen werden.</p>
 }
 
-<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]" [class.hidden]="failed()">
+<div
+  class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]"
+  [class.hidden]="status() === 'failed'"
+>
   <section class="min-w-0" aria-label="Vorlage">
     @let tb = state();
     <div

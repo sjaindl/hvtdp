@@ -35,6 +35,8 @@ import { ItemsTable, Placeholder } from './template-nodes';
 
 type Part = 'body' | 'footer';
 type Align = 'left' | 'center' | 'right';
+/** Loading the template, then ready to edit (and saving), or it couldn't be loaded. */
+type Status = 'loading' | 'failed' | 'ready' | 'saving';
 
 /** Images go into the template as data: URIs; bigger ones make every PDF heavy. */
 const MAX_IMAGE = 1_500_000;
@@ -131,9 +133,9 @@ export class TemplateDesignerComponent {
     { key: 'footer', label: 'Fußzeile' },
   ];
 
-  readonly loaded = signal(false);
-  readonly failed = signal(false);
-  readonly saving = signal(false);
+  readonly status = signal<Status>('loading');
+  /** Name and preview stay usable while saving. */
+  readonly editable = computed(() => this.status() === 'ready' || this.status() === 'saving');
   readonly template = signal<InvoiceTemplate | null>(null);
   readonly state = signal<ToolbarState>(IDLE);
   /** The draft's name and page setup (ngModel), re-rendered via `refresh`. */
@@ -224,7 +226,7 @@ export class TemplateDesignerComponent {
         this.name = 'Neue Vorlage';
       }
     } catch (error) {
-      this.failed.set(true);
+      this.status.set('failed');
       this.toast.showError('Vorlage konnte nicht geladen werden', error);
       return;
     }
@@ -238,7 +240,7 @@ export class TemplateDesignerComponent {
       'Fußzeile'
     );
     this.pageVersion.update((v) => v + 1);
-    this.loaded.set(true);
+    this.status.set('ready');
   }
 
   private createEditor(element: HTMLElement, content: string, part: Part, label: string) {
@@ -435,7 +437,7 @@ export class TemplateDesignerComponent {
       this.toast.show('Bitte einen Namen eingeben.', 'error');
       return;
     }
-    this.saving.set(true);
+    this.status.set('saving');
     try {
       const saved = await this.templateApi.save(this.draft(), this.template()?.documentId);
       this.template.set(saved);
@@ -445,7 +447,7 @@ export class TemplateDesignerComponent {
     } catch (error) {
       this.toast.showError('Speichern fehlgeschlagen', error);
     } finally {
-      this.saving.set(false);
+      this.status.set('ready');
     }
   }
 
