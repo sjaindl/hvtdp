@@ -1,4 +1,4 @@
-import { Node, mergeAttributes } from '@tiptap/core';
+import { Editor, Node, mergeAttributes } from '@tiptap/core';
 
 import { placeholderLabel } from './placeholders';
 
@@ -194,3 +194,13 @@ export const ItemsTable = Node.create({
     };
   },
 });
+
+/** Whether the document already has the item table (a template prints it once). */
+export function hasItemsTable(doc: Editor['state']['doc']) {
+  let found = false;
+  doc.descendants((node) => {
+    if (node.type.name === ItemsTable.name) found = true;
+    return !found;
+  });
+  return found;
+}

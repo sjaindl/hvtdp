@@ -1,16 +1,3 @@
-import { TemplatePage } from '../shared/template.model';
-
-/** Mirrors `DEFAULT_PAGE` of the Strapi repo's html-template.js. */
-export const DEFAULT_PAGE: TemplatePage = {
-  top: 20,
-  right: 20,
-  bottom: 20,
-  left: 25,
-  footer: 15,
-  font: 'sans',
-  size: 10,
-};
-
 const ph = (key: string) => `<span data-placeholder="${key}">{${key}}</span>`;
 
 /** The layout a new template starts with: letterhead, address block, dates, text, items, terms. */

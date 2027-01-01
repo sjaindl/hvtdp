@@ -41,10 +41,20 @@ export class TemplateApiService {
     });
   }
 
+  /** A template with its content (html/footerHtml, inline images included). */
   get(documentId: string): Promise<InvoiceTemplate> {
     return this.strapi.data(
       this.http.get<{ data: InvoiceTemplate }>(`${this.url}/${documentId}`, {
         params: { 'populate[file][fields][0]': 'name' },
+      })
+    );
+  }
+
+  /** Name and kind of a template, without its content. */
+  summary(documentId: string): Promise<Pick<InvoiceTemplate, 'documentId' | 'name' | 'kind'>> {
+    return this.strapi.data(
+      this.http.get<{ data: InvoiceTemplate }>(`${this.url}/${documentId}`, {
+        params: { 'fields[0]': 'name', 'fields[1]': 'kind' },
       })
     );
   }

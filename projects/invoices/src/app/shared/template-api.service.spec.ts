@@ -47,4 +47,12 @@ describe('TemplateApiService', () => {
     put.flush({ data: { documentId: 't2' } });
     await update;
   });
+
+  it('reads the name and kind of a template without its content', async () => {
+    const summary = api.summary('t1');
+    const request = http.expectOne((r) => r.url === `${BASE}/invoice-templates/t1`);
+    expect(request.request.params.keys()).toEqual(['fields[0]', 'fields[1]']);
+    request.flush({ data: { documentId: 't1', name: 'Brief', kind: 'docx' } });
+    expect((await summary).name).toBe('Brief');
+  });
 });

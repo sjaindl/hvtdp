@@ -3,7 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 
 import { PLACEHOLDER_GROUPS, placeholderLabel } from './placeholders';
 import { STARTER_HTML } from './starter-template';
-import { ItemsTable, Placeholder } from './template-nodes';
+import { ItemsTable, Placeholder, hasItemsTable } from './template-nodes';
 
 const editor = (content: string) =>
   new Editor({
@@ -30,8 +30,10 @@ describe('template nodes', () => {
       '<span data-placeholder="datum" class="placeholder">{datum}</span>'
     );
     expect(instance.view.dom.querySelector('[data-placeholder=datum]')?.textContent).toBe('Datum');
+    expect(hasItemsTable(instance.state.doc)).toBe(false);
     instance.commands.insertItemsTable();
     expect(instance.getHTML()).toContain('data-block="positionen"');
+    expect(hasItemsTable(instance.state.doc)).toBe(true);
   });
 
   it('start from a layout with the item table and only known placeholders', () => {

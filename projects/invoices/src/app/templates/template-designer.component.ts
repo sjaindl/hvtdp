@@ -29,13 +29,14 @@ import {
   TemplatePage,
 } from '../shared/template.model';
 import { openInTab } from '../shared/open-in-tab';
+import { DEFAULT_PAGE, PAGE_LIMITS, clampPage } from './page-setup';
 import { PLACEHOLDER_GROUPS } from './placeholders';
-import { DEFAULT_PAGE, STARTER_FOOTER, STARTER_HTML } from './starter-template';
-import { ITEMS_PARTS, ItemsPart, ItemsTable, Placeholder } from './template-nodes';
+import { STARTER_FOOTER, STARTER_HTML } from './starter-template';
+import { ITEMS_PARTS, ItemsPart, ItemsTable, Placeholder, hasItemsTable } from './template-nodes';
 
 type Part = 'body' | 'footer';
 type Align = 'left' | 'center' | 'right';
-/** Loading the template, then ready to edit (and saving), or it couldn't be loaded. */
+/** Loading the template, then ready to edit (and saving or activating), or it couldn't be loaded. */
 type Status = 'loading' | 'failed' | 'ready' | 'saving';
 
 /** Images go into the template as data: URIs; bigger ones make every PDF heavy. */
@@ -110,6 +111,7 @@ const IDLE: ToolbarState = {
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, RouterLink],
+  host: { '(window:beforeunload)': 'warnOnUnload($event)' },
 })
 export class TemplateDesignerComponent {
   /** Route param; empty on `/vorlagen/neu`. */
@@ -124,6 +126,7 @@ export class TemplateDesignerComponent {
   readonly groups = PLACEHOLDER_GROUPS;
   readonly itemsParts = ITEMS_PARTS;
   readonly fontSizes = FONT_SIZES;
+  readonly limits = PAGE_LIMITS;
   readonly fonts: { value: TemplateFont; label: string }[] = [
     { value: 'sans', label: 'Arial' },
     { value: 'serif', label: 'Times New Roman' },
@@ -142,12 +145,11 @@ export class TemplateDesignerComponent {
   readonly editable = computed(() => this.status() === 'ready' || this.status() === 'saving');
   readonly template = signal<InvoiceTemplate | null>(null);
   readonly state = signal<ToolbarState>(IDLE);
-  /** The draft's name and page setup (ngModel), re-rendered via `refresh`. */
-  name = '';
-  page: TemplatePage = { ...DEFAULT_PAGE };
-  readonly pageVersion = signal(0);
+  readonly name = signal('');
+  /** The page setup as typed; `refresh` puts it within the limits when a field is left. */
+  readonly page = signal<TemplatePage>({ ...DEFAULT_PAGE });
+  private readonly shownPage = computed(() => clampPage(this.page()));
   readonly sheetStyle = computed(() => {
-    this.pageVersion();
     const { top, right, bottom, left, size, font } = this.shownPage();
     return {
       padding: `${top}mm ${right}mm ${bottom}mm ${left}mm`,
@@ -156,7 +158,6 @@ export class TemplateDesignerComponent {
     };
   });
   readonly footerStyle = computed(() => {
-    this.pageVersion();
     const { right, left, size, font, footer } = this.shownPage();
     return {
       padding: `2mm ${right}mm 2mm ${left}mm`,
@@ -166,21 +167,14 @@ export class TemplateDesignerComponent {
     };
   });
 
-  /** The page setup while typing: an emptied field shows its default until `refresh` sets it. */
-  private shownPage(): TemplatePage {
-    const shown = { ...this.page };
-    for (const key of ['top', 'right', 'bottom', 'left', 'footer', 'size'] as const) {
-      if (shown[key] === null || Number.isNaN(Number(shown[key]))) shown[key] = DEFAULT_PAGE[key];
-    }
-    return shown;
-  }
-
   private bodyHost = viewChild.required<ElementRef<HTMLElement>>('body');
   private footerHost = viewChild.required<ElementRef<HTMLElement>>('footer');
   private imageInput = viewChild.required<ElementRef<HTMLInputElement>>('image');
   private editors: Record<Part, Editor | null> = { body: null, footer: null };
   private part: Part = 'body';
   private destroyed = false;
+  /** The draft as loaded or last saved (`draft()` as JSON); null until the editors exist. */
+  private saved: string | null = null;
 
   constructor() {
     afterNextRender(() => void this.load());
@@ -213,21 +207,21 @@ export class TemplateDesignerComponent {
             throw new Error(`Unbekannte Vorlagenart ${template.kind satisfies never}`);
         }
         this.template.set(template);
-        this.name = template.name;
+        this.name.set(template.name);
         html = template.html ?? '';
         footer = template.footerHtml ?? '';
-        this.page = { ...DEFAULT_PAGE, ...template.page };
+        this.page.set({ ...DEFAULT_PAGE, ...template.page });
       } else if (source) {
         const [original, content] = await Promise.all([
-          this.templateApi.get(source),
+          this.templateApi.summary(source),
           this.templateApi.convert(source),
         ]);
-        this.name = `${original.name} (${TEMPLATE_KINDS[original.kind].copySuffix})`;
+        this.name.set(`${original.name} (${TEMPLATE_KINDS[original.kind].copySuffix})`);
         html = content.html;
         footer = content.footerHtml ?? '';
-        this.page = { ...DEFAULT_PAGE, ...content.page };
+        this.page.set({ ...DEFAULT_PAGE, ...content.page });
       } else {
-        this.name = 'Neue Vorlage';
+        this.name.set('Neue Vorlage');
       }
     } catch (error) {
       this.status.set('failed');
@@ -243,7 +237,7 @@ export class TemplateDesignerComponent {
       'footer',
       'Fußzeile'
     );
-    this.pageVersion.update((v) => v + 1);
+    this.saved = JSON.stringify(this.draft());
     this.status.set('ready');
   }
 
@@ -374,10 +368,19 @@ export class TemplateDesignerComponent {
     this.chain()?.setHorizontalRule().run();
   }
 
+  /** At the body's cursor (the button is off in the footer); once per template, not inside a table. */
   insertItems() {
-    this.part = 'body';
-    this.chain()?.insertItemsTable().run();
-    this.updateState();
+    const editor = this.editors.body;
+    if (!editor) return;
+    if (hasItemsTable(editor.state.doc)) {
+      this.toast.show('Die Vorlage hat schon eine Positionen-Tabelle.', 'error');
+      return;
+    }
+    if (editor.isActive('table')) {
+      this.toast.show('Die Positionen-Tabelle kann nicht in einer Tabelle stehen.', 'error');
+      return;
+    }
+    editor.chain().focus().insertItemsTable().run();
   }
 
   /** Shows or hides a column or row of the selected item table. */
@@ -405,35 +408,50 @@ export class TemplateDesignerComponent {
       this.toast.show(`Das Bild ist zu groß (höchstens ${MAX_IMAGE / 1_000_000} MB).`, 'error');
       return;
     }
+    // Into the editor the image was picked for, if it's still there when the file is read.
+    const editor = this.editor;
     const reader = new FileReader();
-    reader.onload = () =>
-      this.chain()
-        ?.setImage({ src: String(reader.result), alt: file.name })
+    reader.onload = () => {
+      if (this.destroyed || !editor || editor.isDestroyed) return;
+      editor
+        .chain()
+        .focus()
+        .setImage({ src: String(reader.result), alt: file.name })
         .run();
+    };
     reader.readAsDataURL(file);
   }
 
-  /** After a change of the page setup (ngModel): within the limits Strapi prints with (html-template.js). */
+  setPage<K extends keyof TemplatePage>(key: K, value: TemplatePage[K]) {
+    this.page.update((page) => ({ ...page, [key]: value }));
+  }
+
+  /** After a field of the page setup was left: within the limits Strapi prints with. */
   refresh() {
-    const clamp = (value: number, min: number, max: number, fallback: number) =>
-      value === null || Number.isNaN(Number(value))
-        ? fallback
-        : Math.min(max, Math.max(min, Number(value)));
-    for (const key of ['top', 'right', 'bottom', 'left'] as const) {
-      this.page[key] = clamp(this.page[key], 5, 60, DEFAULT_PAGE[key]);
-    }
-    this.page.footer = clamp(this.page.footer, 0, 60, DEFAULT_PAGE.footer);
-    this.page.size = clamp(this.page.size, 7, 16, DEFAULT_PAGE.size);
-    this.pageVersion.update((v) => v + 1);
+    this.page.set(clampPage(this.page()));
   }
 
   private draft() {
     return {
-      name: this.name,
+      name: this.name(),
       html: this.editors.body?.getHTML() ?? '',
       footerHtml: this.editors.footer?.isEmpty ? '' : (this.editors.footer?.getHTML() ?? ''),
-      page: { ...this.page },
+      page: this.page(),
     };
+  }
+
+  /** Changed since loaded or saved. */
+  private dirty() {
+    return this.saved !== null && JSON.stringify(this.draft()) !== this.saved;
+  }
+
+  /** `canDeactivate` of the designer's routes. */
+  canLeave() {
+    return !this.dirty() || confirm('Ungespeicherte Änderungen an der Vorlage verwerfen?');
+  }
+
+  warnOnUnload(event: BeforeUnloadEvent) {
+    if (this.dirty()) event.preventDefault();
   }
 
   async preview() {
@@ -445,34 +463,44 @@ export class TemplateDesignerComponent {
     }
   }
 
+  /** Whether the draft was saved. */
   async save() {
-    if (!this.name.trim()) {
+    if (!this.name().trim()) {
       this.toast.show('Bitte einen Namen eingeben.', 'error');
-      return;
+      return false;
     }
     this.status.set('saving');
     try {
-      const saved = await this.templateApi.save(this.draft(), this.template()?.documentId);
+      const draft = this.draft();
+      const saved = await this.templateApi.save(draft, this.template()?.documentId);
       this.template.set(saved);
+      this.saved = JSON.stringify(draft);
       this.toast.show('Vorlage gespeichert');
       if (!this.documentId())
         void this.router.navigate(['/vorlagen', saved.documentId], { replaceUrl: true });
+      return true;
     } catch (error) {
       this.toast.showError('Speichern fehlgeschlagen', error);
+      return false;
     } finally {
       this.status.set('ready');
     }
   }
 
+  /** Saves unsaved changes first: Strapi prints with the stored template. */
   async activate() {
+    if (this.dirty() && !(await this.save())) return;
     const template = this.template();
     if (!template) return;
+    this.status.set('saving');
     try {
       await this.templateApi.activate(template.documentId);
-      this.template.set({ ...template, active: true });
+      this.template.update((current) => current && { ...current, active: true });
       this.toast.show(`„${template.name}“ ist jetzt die aktive Vorlage`);
     } catch (error) {
       this.toast.showError('Aktivieren fehlgeschlagen', error);
+    } finally {
+      this.status.set('ready');
     }
   }
 }

@@ -116,8 +116,15 @@ test('preview and activation', async () => {
   assert.equal(preview.type, 'application/pdf');
   assert.ok(preview.size > 5000);
 
+  // Unsaved changes are saved first: Strapi prints with the stored template.
+  const heading = page.locator('[data-testid=template-body] h3');
+  await heading.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' ungespeichert');
   await page.click('[data-testid=template-activate]');
   await page.waitForSelector('[data-testid=template-active]');
+  const { body: activated } = await cmsApi(page, `invoice-templates/${created}`);
+  assert.match(activated.data.html, /ungespeichert/);
   const active = await cmsApi(page, 'invoice-templates?filters[active][$eq]=true');
   assert.deepEqual(
     active.body.data.map((template) => template.documentId),
@@ -131,6 +138,17 @@ test('preview and activation', async () => {
     assert.equal(invoice.status, 200);
     assert.equal(invoice.type, 'application/pdf');
   }
+
+  // Leaving with unsaved changes asks first (app.mjs accepts).
+  await heading.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' verworfen');
+  const [dialog] = await Promise.all([
+    page.waitForEvent('dialog'),
+    page.click('a[aria-label="Zurück zu den Vorlagen"]'),
+  ]);
+  assert.match(dialog.message(), /Ungespeicherte Änderungen/);
+  await page.waitForURL(/#\/vorlagen$/);
 
   // The active one can't be deleted.
   const refused = await cmsApi(page, `invoice-templates/${created}`, { method: 'DELETE' });
