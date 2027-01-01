@@ -47,8 +47,9 @@ export class InvoiceApiService {
     return this.strapi.save('invoices', invoiceData(draft), documentId, INVOICE_POPULATE);
   }
 
-  remove(documentId: string) {
-    return this.strapi.remove('invoices', documentId);
+  /** Any invoice; an issued or imported one needs its number as `confirm` (Strapi refuses otherwise). */
+  remove(documentId: string, confirm?: string) {
+    return this.strapi.remove('invoices', documentId, 'remove', confirm ? { confirm } : {});
   }
 
   /**

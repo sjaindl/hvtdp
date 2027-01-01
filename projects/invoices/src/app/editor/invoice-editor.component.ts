@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, UrlTree } from '@angular/router';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
@@ -99,6 +99,11 @@ export class InvoiceEditorComponent {
   readonly terms = signal<PaymentTerm[]>([]);
   /** Terms known before (or without) `terms`: the invoice's, the settings' default, the customers' picked. */
   private seenTerms = signal<PaymentTerm[]>([]);
+  /**
+   * Where a delete returns to: the (filtered) list or the customer page the invoice was opened from, else the list.
+   * Set per load (the component is reused); `/neu` hands its own on to the saved invoice.
+   */
+  private returnUrl = '/';
   /** Every term the editor knows, by documentId. */
   private knownTerms = computed(() => {
     const byId = new Map(this.seenTerms().map((term) => [term.documentId, term]));
@@ -154,7 +159,10 @@ export class InvoiceEditorComponent {
       const documentId = this.documentId();
       const von = this.von();
       const kunde = this.kunde();
-      untracked(() => void this.load(documentId, von, kunde));
+      untracked(() => {
+        this.returnUrl = this.origin();
+        void this.load(documentId, von, kunde);
+      });
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.searchTimer));
   }
@@ -179,15 +187,7 @@ export class InvoiceEditorComponent {
       if (documentId) {
         const invoice = await this.invoiceApi.get(documentId);
         if (load !== this.loads) return;
-        this.invoice.set(invoice);
-        this.link(invoice.customer ?? null, invoice.recipient.name);
-        this.seeTerm(invoice.paymentTerm);
-        this.draft.set({
-          ...draftOf(invoice, invoice.date),
-          serviceDate: invoice.serviceDate,
-          fiscalYear: invoice.fiscalYear ?? null,
-        });
-        void this.loadMailTo();
+        this.show(invoice);
       } else if (von) {
         const source = await this.invoiceApi.get(von);
         if (load !== this.loads) return;
@@ -211,6 +211,27 @@ export class InvoiceEditorComponent {
       this.error.set('Die Rechnung konnte nicht geladen werden.');
       this.toast.showError('Die Rechnung konnte nicht geladen werden.', error);
     }
+  }
+
+  /** Shows `invoice` as loaded: the invoice, its customer, term and the draft made from it. */
+  private show(invoice: Invoice) {
+    this.invoice.set(invoice);
+    this.link(invoice.customer ?? null, invoice.recipient.name);
+    this.seeTerm(invoice.paymentTerm);
+    this.draft.set({
+      ...draftOf(invoice, invoice.date),
+      serviceDate: invoice.serviceDate,
+      fiscalYear: invoice.fiscalYear ?? null,
+    });
+    void this.loadMailTo();
+  }
+
+  /** The page this navigation came from, as a return target (see `returnUrl`). */
+  private origin() {
+    const navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation();
+    const handed = navigation?.extras.state?.['returnUrl'];
+    if (typeof handed === 'string') return handed;
+    return returnTarget(this.router, navigation?.previousNavigation?.finalUrl);
   }
 
   private fromSettings(settings: InvoiceSettings): InvoiceDraft {
@@ -393,7 +414,10 @@ export class InvoiceEditorComponent {
     const documentId = await this.persist();
     // `/neu` → `/:documentId` is another route: the router replaces this component, which then loads the invoice.
     if (documentId && created) {
-      await this.router.navigate(['/', documentId], { replaceUrl: true });
+      await this.router.navigate(['/', documentId], {
+        replaceUrl: true,
+        state: { returnUrl: this.returnUrl },
+      });
     }
     if (documentId && showToast) this.toast.show('Gespeichert');
     return documentId;
@@ -557,14 +581,23 @@ export class InvoiceEditorComponent {
     }
   }
 
+  /**
+   * Deletes the invoice: a draft (or one without a number) after a confirmation, an issued or imported one only with
+   * its number typed in (one issued here then misses in the sequence). Asks by the invoice as it is now: one issued
+   * elsewhere meanwhile is shown as such.
+   */
   async remove() {
-    const invoice = this.invoice();
-    if (!invoice || invoice.state !== 'draft' || !confirm('Entwurf löschen?')) return;
+    const loaded = this.invoice();
+    if (!loaded) return;
     this.busy.set(true);
     try {
-      await this.invoiceApi.remove(invoice.documentId);
-      this.toast.show('Entwurf gelöscht');
-      await this.router.navigate(['/']);
+      const invoice = await this.invoiceApi.get(loaded.documentId);
+      if (invoice.state !== loaded.state) this.show(invoice);
+      const confirmation = this.confirmDelete(invoice);
+      if (!confirmation) return;
+      await this.invoiceApi.remove(invoice.documentId, confirmation.number);
+      this.toast.show(deletedMessage(invoice));
+      await this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
     } catch (error) {
       this.toast.showError('Löschen fehlgeschlagen.', error);
     } finally {
@@ -572,8 +605,44 @@ export class InvoiceEditorComponent {
     }
   }
 
+  /** Asks before deleting `invoice`: null when cancelled, else the typed `number` Strapi needs (if it needs one). */
+  private confirmDelete(invoice: Invoice): { number?: string } | null {
+    if (invoice.state === 'draft') return confirm('Entwurf löschen?') ? {} : null;
+    const imported = invoice.source === 'import';
+    if (!invoice.number) {
+      const question = imported
+        ? 'Importierte Rechnung ohne Nummer samt ihrem Dokument endgültig löschen?'
+        : 'Rechnung ohne Nummer endgültig löschen?';
+      return confirm(question) ? {} : null;
+    }
+    const question = imported
+      ? `Importierte Rechnung ${invoice.number} samt ihrem Dokument endgültig löschen?`
+      : `Rechnung ${invoice.number} endgültig löschen?\n\nIhr PDF wird gelöscht und ihre Nummer fehlt danach in der Nummernfolge (sie wird nicht neu vergeben).`;
+    const typed = prompt(
+      `${question} Stornieren behält die Rechnung.\n\nZum Bestätigen die Rechnungsnummer eingeben:`
+    );
+    if (typed === null) return null;
+    if (typed.trim() !== invoice.number) {
+      this.toast.show('Die Nummer stimmt nicht, die Rechnung wurde nicht gelöscht.', 'error');
+      return null;
+    }
+    return { number: typed.trim() };
+  }
+
   /** Item amount for the table (unit price may be typed as "12,5"). */
   amount(item: InvoiceItem) {
     return formatMoney(itemCents({ ...item, unitPrice: toCents(item.unitPrice) / 100 }));
   }
+}
+
+/** The toast after deleting `invoice`. */
+function deletedMessage(invoice: Invoice) {
+  if (invoice.state === 'draft' && !invoice.number) return 'Entwurf gelöscht';
+  return invoice.number ? `Rechnung ${invoice.number} gelöscht` : 'Rechnung gelöscht';
+}
+
+/** `url` when it is the invoice list (with its filter) or a customer's page, else the plain list. */
+function returnTarget(router: Router, url: UrlTree | undefined) {
+  const path = url && router.serializeUrl(url);
+  return path && (/^\/(\?|$)/.test(path) || /^\/kunden\/(?!neu$)[^/?]+$/.test(path)) ? path : '/';
 }
