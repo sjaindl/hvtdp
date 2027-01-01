@@ -1,4 +1,5 @@
-import { Invoice, InvoiceItem, Payment, PaymentTerm } from './invoice.model';
+import { Invoice, InvoiceItem } from './invoice.model';
+import { Payment, PaymentTerm } from './payment-term.model';
 import { formatDate, formatMoney, toCents, totalCents } from './money';
 
 /**

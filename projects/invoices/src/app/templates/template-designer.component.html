@@ -9,17 +9,20 @@
       class="form-input text-lg font-bold"
       data-testid="template-name"
       [(ngModel)]="name"
-      [disabled]="!loaded()"
+      [disabled]="!editable()"
     />
   </div>
   @if (template(); as template) {
     @if (template.active) {
-      <span class="badge-pink" data-testid="template-active">Aktiv</span>
+      <span class="badge-pink" data-testid="template-active" animate.enter="animate-pop-in"
+        >Aktiv</span
+      >
     } @else {
       <button
         type="button"
         class="btn-secondary"
         data-testid="template-activate"
+        [disabled]="status() !== 'ready'"
         (click)="activate()"
       >
         Aktivieren
@@ -30,7 +33,7 @@
     type="button"
     class="btn-secondary"
     data-testid="template-preview"
-    [disabled]="!loaded()"
+    [disabled]="!editable()"
     (click)="preview()"
   >
     <span class="material-icons text-xl" aria-hidden="true">visibility</span>
@@ -40,7 +43,7 @@
     type="button"
     class="btn-primary"
     data-testid="template-save"
-    [disabled]="!loaded() || saving()"
+    [disabled]="status() !== 'ready'"
     (click)="save()"
   >
     <span class="material-icons text-xl" aria-hidden="true">save</span>
@@ -48,11 +51,14 @@
   </button>
 </div>
 
-@if (failed()) {
+@if (status() === 'failed') {
   <p class="mt-6 text-red-700">Die Vorlage konnte nicht geladen werden.</p>
 }
 
-<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]" [class.hidden]="failed()">
+<div
+  class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]"
+  [class.hidden]="status() === 'failed'"
+>
   <section class="min-w-0" aria-label="Vorlage">
     @let tb = state();
     <div
@@ -187,7 +193,7 @@
       </button>
       <button
         type="button"
-        class="icon-btn h-10 w-10 rounded-lg text-gray-700"
+        class="icon-btn h-10 w-10 rounded-lg text-gray-700 disabled:opacity-40"
         title="Positionen-Tabelle"
         aria-label="Positionen-Tabelle einfügen"
         data-testid="tb-items"
@@ -244,6 +250,22 @@
           </button>
         }
       }
+      @if (tb.itemsHidden; as hidden) {
+        <span class="basis-full" aria-hidden="true"></span>
+        <span class="px-2 text-sm text-gray-600">Positionen:</span>
+        @for (part of itemsParts; track part.key) {
+          <button
+            type="button"
+            [class]="hidden.includes(part.key) ? 'chip' : 'chip-active'"
+            [attr.aria-pressed]="!hidden.includes(part.key)"
+            [attr.data-testid]="'items-part-' + part.key"
+            (mousedown)="$event.preventDefault()"
+            (click)="toggleItemsPart(part.key)"
+          >
+            {{ part.label }}
+          </button>
+        }
+      }
     </div>
     <input
       #image
@@ -254,12 +276,7 @@
     />
 
     <div class="mt-4 overflow-x-auto overscroll-x-contain pb-2">
-      <div
-        class="template-sheet"
-        data-testid="template-sheet"
-        [style]="sheetStyle()"
-        [attr.data-page-version]="pageVersion()"
-      >
+      <div class="template-sheet" data-testid="template-sheet" [style]="sheetStyle()">
         <div #body></div>
       </div>
       <div class="template-sheet template-footer" [style]="footerStyle()">
@@ -277,8 +294,9 @@
       </p>
       <button
         type="button"
-        class="chip mt-3 gap-1.5"
+        class="chip mt-3 gap-1.5 disabled:opacity-40"
         data-testid="insert-items"
+        [disabled]="state().part === 'footer'"
         (mousedown)="$event.preventDefault()"
         (click)="insertItems()"
       >
@@ -312,12 +330,12 @@
             <input
               class="form-input"
               type="number"
-              [min]="margin.key === 'footer' ? 0 : 5"
-              max="60"
+              [min]="limits[margin.key].min"
+              [max]="limits[margin.key].max"
               [attr.data-testid]="'page-' + margin.key"
-              [(ngModel)]="page[margin.key]"
+              [ngModel]="page()[margin.key]"
+              (ngModelChange)="setPage(margin.key, $event)"
               (change)="refresh()"
-              (ngModelChange)="pageVersion.set(pageVersion() + 1)"
             />
           </label>
         }
@@ -326,12 +344,12 @@
           <input
             class="form-input"
             type="number"
-            min="7"
-            max="16"
+            [min]="limits.size.min"
+            [max]="limits.size.max"
             data-testid="page-size"
-            [(ngModel)]="page.size"
+            [ngModel]="page().size"
+            (ngModelChange)="setPage('size', $event)"
             (change)="refresh()"
-            (ngModelChange)="pageVersion.set(pageVersion() + 1)"
           />
         </label>
         <label class="col-span-2 flex flex-col gap-1 text-sm">
@@ -339,9 +357,8 @@
           <select
             class="form-select"
             data-testid="page-font"
-            [(ngModel)]="page.font"
-            (change)="refresh()"
-            (ngModelChange)="pageVersion.set(pageVersion() + 1)"
+            [ngModel]="page().font"
+            (ngModelChange)="setPage('font', $event)"
           >
             @for (font of fonts; track font.value) {
               <option [value]="font.value">{{ font.label }}</option>

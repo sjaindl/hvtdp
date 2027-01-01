@@ -47,14 +47,16 @@
         [attr.data-name]="template.name"
         [attr.data-kind]="template.kind"
         [attr.data-active]="template.active"
+        [style.view-transition-name]="'template-' + template.documentId"
+        [style.view-transition-class]="swapping().includes(template.documentId) ? 'swap' : null"
       >
         <span class="material-icons text-gray-500" aria-hidden="true">
-          {{ template.kind === 'html' ? 'design_services' : 'description' }}
+          {{ kinds[template.kind].icon }}
         </span>
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="truncate font-bold text-gray-900">{{ template.name }}</span>
           <span class="text-[15px] text-gray-600">
-            {{ template.kind === 'html' ? 'Designer' : 'Word' }}
+            {{ kinds[template.kind].label }}
           </span>
         </span>
         @if (template.active) {
@@ -69,29 +71,33 @@
             Aktivieren
           </button>
         }
-        @if (template.kind === 'html') {
-          <a
-            class="chip"
-            data-testid="template-edit"
-            [routerLink]="['/vorlagen', template.documentId]"
-          >
-            Bearbeiten
-          </a>
-          <a
-            class="chip"
-            data-testid="template-copy"
-            routerLink="/vorlagen/neu"
-            [queryParams]="{ von: template.documentId }"
-            >Duplizieren</a
-          >
-        } @else {
-          <a
-            class="chip"
-            data-testid="template-convert"
-            routerLink="/vorlagen/neu"
-            [queryParams]="{ von: template.documentId }"
-            >Im Designer bearbeiten</a
-          >
+        @switch (template.kind) {
+          @case ('docx') {
+            <a
+              class="chip"
+              data-testid="template-convert"
+              routerLink="/vorlagen/neu"
+              [queryParams]="{ von: template.documentId }"
+              >Im Designer bearbeiten</a
+            >
+          }
+          @case ('html') {
+            <a
+              class="chip"
+              data-testid="template-edit"
+              [routerLink]="['/vorlagen', template.documentId]"
+            >
+              Bearbeiten
+            </a>
+            <a
+              class="chip"
+              data-testid="template-copy"
+              routerLink="/vorlagen/neu"
+              [queryParams]="{ von: template.documentId }"
+              >Duplizieren</a
+            >
+          }
+          @default never;
         }
         @if (!template.active) {
           <button

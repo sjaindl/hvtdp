@@ -15,19 +15,21 @@ import { Router, RouterLink } from '@angular/router';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
+import { CustomerApiService } from '../shared/customer-api.service';
+import { PaymentTermApiService } from '../shared/payment-term-api.service';
+import { SettingsApiService } from '../shared/settings-api.service';
 import { ADDRESS_LINES, addressOf, customerKey } from '../shared/customer';
+import { Customer } from '../shared/customer.model';
 import {
-  Customer,
   Invoice,
   InvoiceDraft,
   InvoiceItem,
-  InvoiceSettings,
   InvoiceState,
-  MailResult,
-  PaymentTerm,
   STATE_LABELS,
   fiscalYearOf,
 } from '../shared/invoice.model';
+import { PaymentTerm } from '../shared/payment-term.model';
+import { InvoiceSettings, MailResult } from '../shared/settings.model';
 import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from '../shared/money';
 import { openInTab } from '../shared/open-in-tab';
 import { safeFileName } from '../shared/numbering';
@@ -67,7 +69,10 @@ const draftOf = (invoice: Invoice, date = today()): InvoiceDraft => ({
   imports: [FormsModule, RouterLink],
 })
 export class InvoiceEditorComponent {
-  private api = inject(InvoiceApiService);
+  private invoiceApi = inject(InvoiceApiService);
+  private customerApi = inject(CustomerApiService);
+  private termApi = inject(PaymentTermApiService);
+  private settingsApi = inject(SettingsApiService);
   private router = inject(Router);
   private toast = inject(ToastService);
   private document = inject(DOCUMENT);
@@ -164,7 +169,7 @@ export class InvoiceEditorComponent {
     this.error.set(null);
     try {
       if (documentId) {
-        const invoice = await this.api.get(documentId);
+        const invoice = await this.invoiceApi.get(documentId);
         if (load !== this.loads) return;
         this.invoice.set(invoice);
         this.link(invoice.customer ?? null, invoice.recipient.name);
@@ -175,15 +180,15 @@ export class InvoiceEditorComponent {
           fiscalYear: invoice.fiscalYear ?? null,
         });
       } else if (von) {
-        const source = await this.api.get(von);
+        const source = await this.invoiceApi.get(von);
         if (load !== this.loads) return;
         this.link(source.customer ?? null, source.recipient.name);
         this.seeTerm(source.paymentTerm);
         this.draft.set(draftOf(source));
       } else {
         const [settings, customer] = await Promise.all([
-          this.api.settings(),
-          kunde ? this.api.customer(kunde) : null,
+          this.settingsApi.get(),
+          kunde ? this.customerApi.get(kunde) : null,
         ]);
         if (load !== this.loads) return;
         const draft = this.fromSettings(settings);
@@ -216,7 +221,7 @@ export class InvoiceEditorComponent {
 
   private async loadTerms() {
     try {
-      this.terms.set(await this.api.paymentTerms());
+      this.terms.set(await this.termApi.list());
     } catch {
       // The select then only shows the draft's own term.
     }
@@ -264,7 +269,7 @@ export class InvoiceEditorComponent {
     }
     this.searchTimer = setTimeout(async () => {
       try {
-        const found = await this.api.searchCustomers(name);
+        const found = await this.customerApi.search(name);
         if (search !== this.searches) return;
         this.suggestions.set(found);
         this.searchedName.set(name);
@@ -284,7 +289,7 @@ export class InvoiceEditorComponent {
     // Left the field before the suggestions arrived (or they missed it): ask for exactly that name.
     if (!known && !draft.customer && name.trim()) {
       try {
-        known = (await this.api.customerNamed(name)) ?? undefined;
+        known = (await this.customerApi.named(name)) ?? undefined;
       } catch {
         return;
       }
@@ -330,8 +335,8 @@ export class InvoiceEditorComponent {
     if (!linked) return;
     this.busy.set(true);
     try {
-      const customer = await this.api.customer(linked.documentId);
-      const saved = await this.api.saveCustomer(
+      const customer = await this.customerApi.get(linked.documentId);
+      const saved = await this.customerApi.save(
         {
           name: customer.name,
           address: addressOf(draft.recipient),
@@ -398,8 +403,8 @@ export class InvoiceEditorComponent {
     try {
       const current = this.invoice();
       const saved = current
-        ? await this.api.update(current.documentId, draft)
-        : await this.api.create(draft);
+        ? await this.invoiceApi.update(current.documentId, draft)
+        : await this.invoiceApi.create(draft);
       this.invoice.set({ ...saved, recipient: draft.recipient, items: draft.items });
       // A new name is a customer now.
       if (saved.customer) {
@@ -423,7 +428,7 @@ export class InvoiceEditorComponent {
         const documentId = issued ? this.invoice()?.documentId : await this.save(false);
         if (!documentId) return null;
         this.busy.set(true);
-        return this.api.pdf(documentId, issued);
+        return this.invoiceApi.pdf(documentId, issued);
       });
     } catch (error) {
       this.toast.showError('PDF konnte nicht erstellt werden.', error);
@@ -438,7 +443,7 @@ export class InvoiceEditorComponent {
     this.busy.set(true);
     try {
       // Named like the stored file (given when issued, after the scheme of then).
-      const { blob, name } = await this.api.storedPdf(invoice.documentId);
+      const { blob, name } = await this.invoiceApi.storedPdf(invoice.documentId);
       const url = URL.createObjectURL(blob);
       const link = this.document.createElement('a');
       link.href = url;
@@ -458,7 +463,7 @@ export class InvoiceEditorComponent {
     if (!invoice) return;
     this.busy.set(true);
     try {
-      const mail = await this.api.sendInfoMail(invoice.documentId);
+      const mail = await this.invoiceApi.sendInfoMail(invoice.documentId);
       this.toast.show(
         mail.sent ? 'Info-Mail gesendet' : `Info-Mail nicht gesendet: ${mail.error}`,
         mail.sent ? undefined : 'error'
@@ -487,7 +492,7 @@ export class InvoiceEditorComponent {
     if (!documentId) return;
     this.busy.set(true);
     try {
-      const { invoice: issued, mail } = await this.api.issue(documentId);
+      const { invoice: issued, mail } = await this.invoiceApi.issue(documentId);
       this.invoice.set({ ...issued, recipient: draft.recipient, items: draft.items });
       this.toast.show(
         `Rechnung ${issued.number} ausgestellt${mailNote(mail)}`,
@@ -509,7 +514,7 @@ export class InvoiceEditorComponent {
     const paidAt = state === 'paid' ? today() : null;
     this.busy.set(true);
     try {
-      await this.api.setState(invoice.documentId, state, paidAt);
+      await this.invoiceApi.setState(invoice.documentId, state, paidAt);
       this.invoice.set({ ...invoice, state, paidAt });
       this.toast.show(`Rechnung ${invoice.number}: ${this.labels[state]}`);
     } catch (error) {
@@ -544,7 +549,7 @@ export class InvoiceEditorComponent {
     }
     this.busy.set(true);
     try {
-      await this.api.remove(invoice.documentId, confirmation);
+      await this.invoiceApi.remove(invoice.documentId, confirmation);
       this.toast.show(invoice.number ? `Rechnung ${invoice.number} gelöscht` : 'Entwurf gelöscht');
       await this.router.navigate(['/']);
     } catch (error) {
