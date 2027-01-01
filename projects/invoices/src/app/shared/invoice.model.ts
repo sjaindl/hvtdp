@@ -207,6 +207,14 @@ export interface InvoiceSettings {
 }
 
 export type TemplateKind = 'docx' | 'html';
+/** What a kind shows: icon and label in the template list, the name suffix of a designer copy. */
+export const TEMPLATE_KINDS: Record<
+  TemplateKind,
+  { icon: string; label: string; copySuffix: string }
+> = {
+  docx: { icon: 'description', label: 'Word', copySuffix: 'bearbeitet' },
+  html: { icon: 'design_services', label: 'Designer', copySuffix: 'Kopie' },
+};
 export type TemplateFont = 'sans' | 'serif' | 'narrow';
 
 /** Page setup of an HTML template: margins and footer height in mm, font size in pt (Strapi html-template.js). */

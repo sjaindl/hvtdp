@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
-import { InvoiceTemplate } from '../shared/invoice.model';
+import { InvoiceTemplate, TEMPLATE_KINDS } from '../shared/invoice.model';
 
 /**
  * The invoice templates: Word files (uploaded here or by the Strapi repo's setup.js) and the designer's HTML
@@ -21,6 +21,7 @@ export class TemplateListComponent {
   private api = inject(InvoiceApiService);
   private toast = inject(ToastService);
 
+  readonly kinds = TEMPLATE_KINDS;
   readonly templates = signal<InvoiceTemplate[] | null>(null);
   readonly failed = signal(false);
   readonly uploading = signal(false);

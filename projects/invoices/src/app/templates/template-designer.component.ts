@@ -22,7 +22,12 @@ import StarterKit from '@tiptap/starter-kit';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
-import { InvoiceTemplate, TemplateFont, TemplatePage } from '../shared/invoice.model';
+import {
+  InvoiceTemplate,
+  TEMPLATE_KINDS,
+  TemplateFont,
+  TemplatePage,
+} from '../shared/invoice.model';
 import { openInTab } from '../shared/open-in-tab';
 import { PLACEHOLDER_GROUPS } from './placeholders';
 import { DEFAULT_PAGE, STARTER_FOOTER, STARTER_HTML } from './starter-template';
@@ -188,13 +193,18 @@ export class TemplateDesignerComponent {
       const source = this.von();
       if (documentId) {
         const template = await this.api.template(documentId);
-        if (template.kind !== 'html') {
-          // A Word template opens as a new HTML template.
-          void this.router.navigate(['/vorlagen/neu'], {
-            queryParams: { von: documentId },
-            replaceUrl: true,
-          });
-          return;
+        switch (template.kind) {
+          case 'docx':
+            // A Word template opens as a new HTML template.
+            void this.router.navigate(['/vorlagen/neu'], {
+              queryParams: { von: documentId },
+              replaceUrl: true,
+            });
+            return;
+          case 'html':
+            break;
+          default:
+            throw new Error(`Unbekannte Vorlagenart ${template.kind satisfies never}`);
         }
         this.template.set(template);
         this.name = template.name;
@@ -206,7 +216,7 @@ export class TemplateDesignerComponent {
           this.api.template(source),
           this.api.convertTemplate(source),
         ]);
-        this.name = `${original.name} (${original.kind === 'html' ? 'Kopie' : 'bearbeitet'})`;
+        this.name = `${original.name} (${TEMPLATE_KINDS[original.kind].copySuffix})`;
         html = content.html;
         footer = content.footerHtml ?? '';
         this.page = { ...DEFAULT_PAGE, ...content.page };
