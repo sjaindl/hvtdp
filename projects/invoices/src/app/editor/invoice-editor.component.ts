@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, UrlTree } from '@angular/router';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
@@ -98,6 +98,11 @@ export class InvoiceEditorComponent {
   readonly terms = signal<PaymentTerm[]>([]);
   /** Terms known before (or without) `terms`: the invoice's, the settings' default, the customers' picked. */
   private seenTerms = signal<PaymentTerm[]>([]);
+  /** Where a delete returns to: the (filtered) list or the customer page the invoice was opened from, else the list. */
+  private readonly returnUrl = returnTarget(
+    this.router,
+    this.router.currentNavigation()?.previousNavigation?.finalUrl
+  );
   /** Every term the editor knows, by documentId. */
   private knownTerms = computed(() => {
     const byId = new Map(this.seenTerms().map((term) => [term.documentId, term]));
@@ -525,20 +530,32 @@ export class InvoiceEditorComponent {
   }
 
   /**
-   * Deletes the invoice: a draft or an imported one after a confirmation, one issued here only with its number typed
-   * in (it then misses in the sequence).
+   * Deletes the invoice: a draft after a confirmation, an issued or imported one only with its number typed in (one
+   * issued here then misses in the sequence). Asks by the invoice as it is now: it may have been issued elsewhere.
    */
   async remove() {
-    const invoice = this.invoice();
-    if (!invoice) return;
+    const loaded = this.invoice();
+    if (!loaded) return;
+    let invoice: Invoice;
+    this.busy.set(true);
+    try {
+      invoice = await this.invoiceApi.get(loaded.documentId);
+    } catch (error) {
+      this.toast.showError('Löschen fehlgeschlagen.', error);
+      return;
+    } finally {
+      this.busy.set(false);
+    }
     let confirmation: string | undefined;
-    if (invoice.state === 'draft') {
+    if (invoice.state === 'draft' || !invoice.number) {
       if (!confirm('Entwurf löschen?')) return;
-    } else if (invoice.source === 'import') {
-      if (!confirm(`Importierte Rechnung ${invoice.number} samt ihrem Dokument löschen?`)) return;
     } else {
+      const question =
+        invoice.source === 'import'
+          ? `Importierte Rechnung ${invoice.number} samt ihrem Dokument endgültig löschen?`
+          : `Rechnung ${invoice.number} endgültig löschen?\n\nIhr PDF wird gelöscht und ihre Nummer fehlt danach in der Nummernfolge (sie wird nicht neu vergeben).`;
       const typed = prompt(
-        `Rechnung ${invoice.number} endgültig löschen?\n\nIhr PDF wird gelöscht und ihre Nummer fehlt danach in der Nummernfolge (sie wird nicht neu vergeben). Stornieren behält die Rechnung.\n\nZum Bestätigen die Rechnungsnummer eingeben:`
+        `${question} Stornieren behält die Rechnung.\n\nZum Bestätigen die Rechnungsnummer eingeben:`
       );
       if (typed === null) return;
       if (typed.trim() !== invoice.number) {
@@ -551,7 +568,7 @@ export class InvoiceEditorComponent {
     try {
       await this.invoiceApi.remove(invoice.documentId, confirmation);
       this.toast.show(invoice.number ? `Rechnung ${invoice.number} gelöscht` : 'Entwurf gelöscht');
-      await this.router.navigate(['/']);
+      await this.router.navigateByUrl(this.returnUrl);
     } catch (error) {
       this.toast.showError('Löschen fehlgeschlagen.', error);
     } finally {
@@ -563,6 +580,12 @@ export class InvoiceEditorComponent {
   amount(item: InvoiceItem) {
     return formatMoney(itemCents({ ...item, unitPrice: toCents(item.unitPrice) / 100 }));
   }
+}
+
+/** `url` when it is the invoice list (with its filter) or a customer's page, else the plain list. */
+function returnTarget(router: Router, url: UrlTree | undefined) {
+  const path = url && router.serializeUrl(url);
+  return path && (/^\/(\?|$)/.test(path) || /^\/kunden\/(?!neu$)[^/?]+$/.test(path)) ? path : '/';
 }
 
 /** What the issue toast adds about the info mail (nothing while it is switched off). */

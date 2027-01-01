@@ -1,8 +1,8 @@
-// Deleting invoices (Maestro can't answer confirm()/prompt() on web): a draft, an imported invoice (simple
-// confirmation) and an invoice issued here (its number has to be typed in; a wrong one keeps it). The invoices
-// belong to the customer "Maestro Löschen <stamp>".
+// Deleting invoices (Maestro can't answer confirm()/prompt() on web): a draft (simple confirmation), an invoice issued
+// here and an imported one (their number has to be typed in; a wrong one keeps them). The invoices belong to the
+// customer "Maestro Löschen <stamp>"; the numbers they retire go with the test data cleanup.
 import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
+import { after, afterEach, before, test } from 'node:test';
 
 import { APP, CMS, cleanupHint, cmsApi, openApp, stamp } from './app.mjs';
 import { invoicePdf } from './fixtures.mjs';
@@ -14,6 +14,12 @@ let page;
 
 before(async () => {
   ({ browser, page } = await openApp());
+});
+
+// Back to accepting every dialog, also after a failed test (a missing handler would hang the next one).
+afterEach(() => {
+  page.removeAllListeners('dialog');
+  page.on('dialog', (dialog) => dialog.accept());
 });
 
 after(async () => {
@@ -37,31 +43,41 @@ async function draft(description = 'Maestro Test') {
   return body.data.documentId;
 }
 
-/** Opens the invoice and clicks „Löschen“, answering the dialog with `answer` (prompt) or accepting it. */
-async function deleteInEditor(documentId, answer) {
+/** Opens the invoice from the list (where a delete returns to). */
+const openInvoice = async (documentId) => {
+  await page.goto(`${APP}/#/`);
   await page.goto(`${APP}/#/${documentId}`);
   await page.waitForSelector('[data-testid=delete-invoice]:enabled');
+};
+
+/** Clicks „Löschen“ in the open invoice, answering the dialog with `answer` (prompt) or accepting it. */
+async function clickDelete(answer) {
   page.removeAllListeners('dialog');
   page.once('dialog', (dialog) => (answer === undefined ? dialog.accept() : dialog.accept(answer)));
   await page.click('[data-testid=delete-invoice]');
 }
 
 const exists = async (documentId) => (await cmsApi(page, `invoices/${documentId}`)).status === 200;
-const restoreDialogs = () => {
-  page.removeAllListeners('dialog');
-  page.on('dialog', (dialog) => dialog.accept());
-};
 
-test('a draft is deleted after a confirmation', async () => {
+test('a draft is deleted after a confirmation, back to the customer it was opened from', async () => {
   const documentId = await draft();
-  await deleteInEditor(documentId);
-  await page.waitForURL(/#\/$/);
+  const customers = await cmsApi(
+    page,
+    `customers?filters[name][$eq]=${encodeURIComponent(customer)}`
+  );
+  const [{ documentId: customerId }] = customers.body.data;
+  await page.goto(`${APP}/#/kunden/${customerId}`);
+  await page.click(`[data-testid=customer-invoices] a[href="#/${documentId}"]`);
+  await page.waitForSelector('[data-testid=delete-invoice]:enabled');
+
+  await clickDelete();
+  await page.waitForURL(new RegExp(`#/kunden/${customerId}$`));
   assert.equal(await exists(documentId), false);
-  restoreDialogs();
 });
 
-test('an issued invoice only with its number', async () => {
+test('an issued invoice only with its number, even when issued after the page was loaded', async () => {
   const documentId = await draft('Maestro Ausgestellt');
+  await openInvoice(documentId);
   const issued = await cmsApi(page, `invoices/${documentId}/issue`, { method: 'POST' });
   assert.equal(issued.status, 200);
   const { number } = issued.body.data;
@@ -69,7 +85,8 @@ test('an issued invoice only with its number', async () => {
   // The core DELETE is refused for issued invoices.
   assert.equal((await cmsApi(page, `invoices/${documentId}`, { method: 'DELETE' })).status, 400);
 
-  await deleteInEditor(documentId, '0000');
+  // The page still shows the draft, but asks for the number of the invoice as it is now.
+  await clickDelete('0000');
   await page.getByText('Die Nummer stimmt nicht').first().waitFor();
   assert.equal(await exists(documentId), true);
 
@@ -79,23 +96,29 @@ test('an issued invoice only with its number', async () => {
     409
   );
 
-  await deleteInEditor(documentId, ` ${number} `);
+  await openInvoice(documentId);
+  await clickDelete(` ${number} `);
   await page.waitForURL(/#\/$/);
   assert.equal(await exists(documentId), false);
 
   // The number isn't given again, even though it was the newest.
-  const next = await cmsApi(page, `invoices/${await draft('Maestro Danach')}/issue`, {
-    method: 'POST',
-  });
+  const nextId = await draft('Maestro Danach');
+  const next = await cmsApi(page, `invoices/${nextId}/issue`, { method: 'POST' });
   assert.equal(next.status, 200);
   assert.notEqual(next.body.data.number, number);
   // Gone from the list.
   await page.waitForSelector('[data-testid=invoice-list], app-empty-state');
   assert.equal(await page.locator(`[data-number="${number}"]`).count(), 0);
-  restoreDialogs();
+
+  const removed = await cmsApi(
+    page,
+    `invoices/${nextId}/remove?confirm=${encodeURIComponent(next.body.data.number)}`,
+    { method: 'DELETE' }
+  );
+  assert.equal(removed.status, 200);
 });
 
-test('an imported invoice after a confirmation', async () => {
+test('an imported invoice only with its number', async () => {
   const jwt = await page.evaluate(
     () => JSON.parse(localStorage.getItem('hvtdp-invoices-session')).jwt
   );
@@ -109,10 +132,15 @@ test('an imported invoice after a confirmation', async () => {
     multipart: { file: { name: 'import.pdf', mimeType: 'application/pdf', buffer: file } },
   });
   assert.equal(response.status(), 200);
-  const { documentId } = (await response.json()).data;
+  const { documentId, number } = (await response.json()).data;
 
-  await deleteInEditor(documentId);
+  assert.equal(
+    (await cmsApi(page, `invoices/${documentId}/remove`, { method: 'DELETE' })).status,
+    409
+  );
+
+  await openInvoice(documentId);
+  await clickDelete(number);
   await page.waitForURL(/#\/$/);
   assert.equal(await exists(documentId), false);
-  restoreDialogs();
 });
