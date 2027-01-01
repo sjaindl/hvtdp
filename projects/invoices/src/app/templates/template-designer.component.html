@@ -247,6 +247,22 @@
           </button>
         }
       }
+      @if (tb.itemsHidden; as hidden) {
+        <span class="basis-full" aria-hidden="true"></span>
+        <span class="px-2 text-sm text-gray-600">Positionen:</span>
+        @for (part of itemsParts; track part.key) {
+          <button
+            type="button"
+            [class]="hidden.includes(part.key) ? 'chip' : 'chip-active'"
+            [attr.aria-pressed]="!hidden.includes(part.key)"
+            [attr.data-testid]="'items-part-' + part.key"
+            (mousedown)="$event.preventDefault()"
+            (click)="toggleItemsPart(part.key)"
+          >
+            {{ part.label }}
+          </button>
+        }
+      }
     </div>
     <input
       #image

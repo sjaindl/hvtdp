@@ -1,4 +1,5 @@
-// Templates: a new HTML template from the designer (placeholder, page setup, save), its preview PDF, activating it
+// Templates: a new HTML template from the designer (placeholder, page setup, columns and rows of the item table, save),
+// its preview PDF, activating it
 // (the previous one is put back afterwards), an invoice preview rendered with it, and a Word template uploaded and
 // opened in the designer (Maestro can't upload files). The templates are named "Maestro …" (cleanup.mjs removes them).
 import assert from 'node:assert/strict';
@@ -73,6 +74,20 @@ test('a new template from the designer', async () => {
   await page.click('[data-testid=tb-bold]');
   await page.keyboard.type('fett');
   assert.equal(await body.locator('h3 strong').innerText(), 'fett');
+  // The selected item table shows its parts as switches: without Menge and the sum.
+  const items = body.locator('[data-block=positionen]');
+  await items.click();
+  await page.click('[data-testid=items-part-menge]');
+  await page.click('[data-testid=items-part-summe]');
+  assert.equal(await page.getAttribute('[data-testid=items-part-menge]', 'aria-pressed'), 'false');
+  assert.equal(await page.getAttribute('[data-testid=items-part-betrag]', 'aria-pressed'), 'true');
+  assert.deepEqual(await items.locator('th').allInnerTexts(), [
+    'Pos.',
+    'Beschreibung',
+    'Einzelpreis',
+    'Betrag',
+  ]);
+  assert.equal(await items.locator('tr.summe').count(), 0);
   await page.fill('[data-testid=page-left]', '30');
   await page.waitForFunction(() =>
     document.querySelector('[data-testid=template-sheet]').style.padding.endsWith('30mm')
@@ -86,6 +101,7 @@ test('a new template from the designer', async () => {
   assert.equal(saved.data.page.left, 30);
   assert.match(saved.data.html, /data-placeholder="leistungsdatum"/);
   assert.match(saved.data.html, /<strong>fett<\/strong>/);
+  assert.match(saved.data.html, /<div data-hide="menge,summe" data-block="positionen"/);
 });
 
 test('preview and activation', async () => {

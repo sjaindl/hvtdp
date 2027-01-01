@@ -46,4 +46,28 @@ describe('template nodes', () => {
     const keys = PLACEHOLDER_GROUPS.flatMap((group) => group.items.map((item) => item.key));
     expect(new Set(keys).size).toBe(keys.length);
   });
+
+  it('keep the hidden parts of the item table, and toggle them on the selected table', () => {
+    const instance = editor(
+      '<div data-block="positionen" data-hide="menge, skonto,unbekannt"></div>'
+    );
+    expect(instance.getHTML()).toBe(
+      '<div data-hide="menge,skonto" data-block="positionen" class="items-table"></div>'
+    );
+    // The sample leaves them out too.
+    const sample = instance.view.dom.querySelector('.items-table')!;
+    expect(sample.textContent).not.toContain('Menge');
+    expect(sample.textContent).toContain('Einzelpreis');
+
+    instance.commands.setNodeSelection(0);
+    instance.commands.toggleItemsPart('pos');
+    expect(instance.getAttributes('itemsTable')['hide']).toEqual(['pos', 'menge', 'skonto']);
+    instance.commands.toggleItemsPart('menge');
+    instance.commands.toggleItemsPart('skonto');
+    expect(instance.getAttributes('itemsTable')['hide']).toEqual(['pos']);
+    expect(instance.view.dom.querySelector('.items-table')!.textContent).toContain('Menge');
+    instance.commands.toggleItemsPart('pos');
+    // Nothing hidden: no attribute.
+    expect(instance.getHTML()).toContain('<div data-block="positionen" class="items-table"></div>');
+  });
 });

@@ -31,7 +31,7 @@ import {
 import { openInTab } from '../shared/open-in-tab';
 import { PLACEHOLDER_GROUPS } from './placeholders';
 import { DEFAULT_PAGE, STARTER_FOOTER, STARTER_HTML } from './starter-template';
-import { ItemsTable, Placeholder } from './template-nodes';
+import { ITEMS_PARTS, ItemsPart, ItemsTable, Placeholder } from './template-nodes';
 
 type Part = 'body' | 'footer';
 type Align = 'left' | 'center' | 'right';
@@ -73,6 +73,8 @@ interface ToolbarState {
   bulletList: boolean;
   orderedList: boolean;
   inTable: boolean;
+  /** The hidden parts of the selected item table; null while it isn't selected. */
+  itemsHidden: ItemsPart[] | null;
   fontSize: string;
   canUndo: boolean;
   canRedo: boolean;
@@ -88,6 +90,7 @@ const IDLE: ToolbarState = {
   bulletList: false,
   orderedList: false,
   inTable: false,
+  itemsHidden: null,
   fontSize: '',
   canUndo: false,
   canRedo: false,
@@ -119,6 +122,7 @@ export class TemplateDesignerComponent {
   private router = inject(Router);
 
   readonly groups = PLACEHOLDER_GROUPS;
+  readonly itemsParts = ITEMS_PARTS;
   readonly fontSizes = FONT_SIZES;
   readonly fonts: { value: TemplateFont; label: string }[] = [
     { value: 'sans', label: 'Arial' },
@@ -305,6 +309,9 @@ export class TemplateDesignerComponent {
       bulletList: editor.isActive('bulletList'),
       orderedList: editor.isActive('orderedList'),
       inTable: editor.isActive('table'),
+      itemsHidden: editor.isActive('itemsTable')
+        ? editor.getAttributes('itemsTable')['hide']
+        : null,
       fontSize: (editor.getAttributes('textStyle')['fontSize'] as string | undefined) ?? '',
       canUndo: editor.can().undo(),
       canRedo: editor.can().redo(),
@@ -370,6 +377,12 @@ export class TemplateDesignerComponent {
   insertItems() {
     this.part = 'body';
     this.chain()?.insertItemsTable().run();
+    this.updateState();
+  }
+
+  /** Shows or hides a column or row of the selected item table. */
+  toggleItemsPart(part: ItemsPart) {
+    this.chain()?.toggleItemsPart(part).run();
     this.updateState();
   }
 
