@@ -20,6 +20,9 @@ export class ThemeService {
     '(prefers-color-scheme: dark)'
   );
 
+  /** `setBarColors` replaces them for an app with its own look (Rechnungen: Einstellungen → Darstellung). */
+  private barColors = THEME_COLORS;
+
   readonly theme = signal<Theme>(
     ThemeService.readSaved() ?? (this.systemDark?.matches ? 'dark' : 'light')
   );
@@ -45,11 +48,17 @@ export class ThemeService {
     }
   }
 
+  /** Browser bar colors in place of the design system's; `{}` restores them. */
+  setBarColors(colors: Partial<Record<Theme, string>>) {
+    this.barColors = { ...THEME_COLORS, ...colors };
+    this.apply();
+  }
+
   private apply() {
     this.document.documentElement.classList.toggle('dark', this.theme() === 'dark');
     this.document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', THEME_COLORS[this.theme()]);
+      ?.setAttribute('content', this.barColors[this.theme()]);
   }
 
   private static readSaved(): Theme | null {

@@ -20,8 +20,22 @@ export interface Vocabulary {
   currency: string[];
 }
 
-/** Single type `invoice-setting`: defaults for new invoices, the number scheme, the import vocabulary and service. */
-export interface InvoiceSettings {
+/** The app's styles (see `shared/brand.ts`); null in the settings: `pink`. */
+export type Brand = 'pink' | 'blau' | 'neutral';
+
+/** The app's look: a style and its base colors as "#rrggbb" (null: the style's own). */
+export interface BrandSettings {
+  brand: Brand | null;
+  brandPrimary: string | null;
+  brandHeader: string | null;
+  brandGlow: string | null;
+}
+
+/**
+ * Single type `invoice-setting`: defaults for new invoices, the number scheme, the import vocabulary and service, and
+ * the app's look.
+ */
+export interface InvoiceSettings extends BrandSettings {
   subject: string | null;
   salutation: string | null;
   intro: string | null;

@@ -19,6 +19,16 @@ describe('SettingsApiService', () => {
 
   afterEach(() => http.verify());
 
+  it('reads the look from the public brand route', async () => {
+    const brand = api.brand();
+    const request = http.expectOne(`${BASE}/invoice-setting/brand`);
+    expect(request.request.params.keys()).toEqual([]);
+    request.flush({
+      data: { brand: 'blau', brandPrimary: '#7c3aed', brandHeader: null, brandGlow: null },
+    });
+    expect((await brand).brandPrimary).toBe('#7c3aed');
+  });
+
   it('checks the unsaved import service settings', async () => {
     const check = api.checkImportService({
       importServiceUrl: ' http://localhost:8000 ',
@@ -79,6 +89,10 @@ describe('SettingsApiService', () => {
       importServiceProvider: null,
       importServiceKeySet: true,
       importServiceKey: '',
+      brand: 'blau',
+      brandPrimary: ' #2563EB ',
+      brandHeader: '',
+      brandGlow: null,
     });
     const request = http.expectOne((r) => r.url === `${BASE}/invoice-setting`);
     expect(request.request.method).toBe('PUT');
@@ -95,6 +109,12 @@ describe('SettingsApiService', () => {
     // An empty key isn't sent (Strapi keeps the stored one); the page never gets it back.
     expect('importServiceKey' in JSON.parse(JSON.stringify(data))).toBe(false);
     expect('importServiceKeySet' in data).toBe(false);
+    expect(data).toMatchObject({
+      brand: 'blau',
+      brandPrimary: '#2563eb',
+      brandHeader: null,
+      brandGlow: null,
+    });
     expect(data.vocabulary.number).toEqual(['Rechnung Nr.']);
     expect(data.vocabulary.itemHeader).toEqual([['Beschreibung'], ['Menge']]);
     request.flush({ data: { subject: 'Sponsoring' } });
