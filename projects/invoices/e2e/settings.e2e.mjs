@@ -1,6 +1,6 @@
 // Einstellungen with what Maestro can't do on web: the native <select>s (default payment term, counter reset), issuing
 // an invoice with another number scheme and downloading its PDF, and the import service card (checked against an
-// address nothing answers on). The settings are put back as they were afterwards.
+// address nothing answers on), and the look (style, color, preview). The settings are put back as they were afterwards.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
@@ -30,11 +30,13 @@ before(async () => {
 
 after(async () => {
   if (original) {
-    const { numberPattern, numberReset, fileNamePattern, paymentTerm } = original;
+    const { numberPattern, numberReset, fileNamePattern, paymentTerm, brand, brandPrimary, brandHeader, brandGlow } = original;
     const service = Object.fromEntries(SERVICE_FIELDS.map((key) => [key, original[key]]));
     const restored = await api('invoice-setting', {
       method: 'PUT',
-      body: JSON.stringify({ data: { numberPattern, numberReset, fileNamePattern, paymentTerm: paymentTerm?.documentId ?? null, ...service } }),
+      body: JSON.stringify({
+        data: { numberPattern, numberReset, fileNamePattern, paymentTerm: paymentTerm?.documentId ?? null, ...service, brand, brandPrimary, brandHeader, brandGlow },
+      }),
     });
     assert.equal(restored.status, 200, 'settings restored');
   }
@@ -134,4 +136,54 @@ test('import service: an address is needed, the check tells why it fails, the ke
   await save();
   await openSettings();
   assert.equal(await key.getAttribute('data-key-set'), 'false');
+});
+
+test('the look: a style and a color show at once, count once saved, the saved look returns on leaving', async () => {
+  // The primary button's color (it fades over 300 ms, so the new one is waited for).
+  const buttonColor = async (rgb) => {
+    // Not hovered (after „Speichern“ the pointer would still be on it).
+    await page.mouse.move(0, 0);
+    await page.waitForFunction(
+      (rgb) => getComputedStyle(document.querySelector('[data-testid=save-settings]')).backgroundColor === rgb,
+      rgb
+    );
+  };
+  const look = () =>
+    page.evaluate(() => ({
+      primary: document.documentElement.hasAttribute('data-brand-primary'),
+      color: document.documentElement.style.getPropertyValue('--brand-primary'),
+    }));
+
+  await openSettings();
+  await page.click('[data-testid=brand-blau]');
+  await page.waitForSelector('[data-testid=brand-blau][aria-checked=true]');
+  assert.deepEqual(await look(), { primary: true, color: '#2563eb' });
+  await buttonColor('rgb(37, 99, 235)');
+  // Left without saving: the saved look is back.
+  await page.goto(`${APP}/#/kunden`);
+  await page.waitForSelector('[data-testid=customer-list], app-empty-state');
+  assert.equal(await page.evaluate(() => document.documentElement.hasAttribute('data-brand-primary')), false);
+
+  // Saved: style and an own primary color, in Strapi and in the app.
+  await openSettings();
+  await page.click('[data-testid=brand-blau]');
+  await page.fill('[data-testid=brand-primary-hex]', '#7C3AED');
+  await page.press('[data-testid=brand-primary-hex]', 'Tab');
+  await save();
+  const { body } = await api('invoice-setting');
+  assert.equal(body.data.brand, 'blau');
+  assert.equal(body.data.brandPrimary, '#7c3aed');
+  assert.deepEqual(await look(), { primary: true, color: '#7c3aed' });
+  await buttonColor('rgb(124, 58, 237)');
+  // Kept for the next visit (the login page).
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('hvtdp-invoices-brand')).brandPrimary), '#7c3aed');
+
+  // Back to Pink: the design system's own colors again.
+  await page.click('[data-testid=brand-pink]');
+  await page.click('[data-testid=brand-primary-reset]');
+  await save();
+  const { body: reset } = await api('invoice-setting');
+  assert.equal(reset.data.brand, 'pink');
+  assert.equal(reset.data.brandPrimary, null);
+  assert.equal((await look()).primary, false);
 });

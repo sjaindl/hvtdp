@@ -79,6 +79,10 @@ describe('SettingsApiService', () => {
       importServiceProvider: null,
       importServiceKeySet: true,
       importServiceKey: '',
+      brand: 'blau',
+      brandPrimary: ' #2563EB ',
+      brandHeader: '',
+      brandGlow: null,
     });
     const request = http.expectOne((r) => r.url === `${BASE}/invoice-setting`);
     expect(request.request.method).toBe('PUT');
@@ -95,6 +99,12 @@ describe('SettingsApiService', () => {
     // An empty key isn't sent (Strapi keeps the stored one); the page never gets it back.
     expect('importServiceKey' in JSON.parse(JSON.stringify(data))).toBe(false);
     expect('importServiceKeySet' in data).toBe(false);
+    expect(data).toMatchObject({
+      brand: 'blau',
+      brandPrimary: '#2563eb',
+      brandHeader: null,
+      brandGlow: null,
+    });
     expect(data.vocabulary.number).toEqual(['Rechnung Nr.']);
     expect(data.vocabulary.itemHeader).toEqual([['Beschreibung'], ['Menge']]);
     request.flush({ data: { subject: 'Sponsoring' } });

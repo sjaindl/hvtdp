@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
@@ -7,7 +7,22 @@ import { PaymentTermApiService } from '../shared/payment-term-api.service';
 import { SettingsApiService, SettingsDraft } from '../shared/settings-api.service';
 import { ImportProvider, ImportServiceStatus } from '../shared/import.model';
 import { PaymentTerm } from '../shared/payment-term.model';
-import { InvoiceSettings, NumberReset, Vocabulary } from '../shared/settings.model';
+import {
+  Brand,
+  BrandSettings,
+  InvoiceSettings,
+  NumberReset,
+  Vocabulary,
+} from '../shared/settings.model';
+import {
+  BRANDS,
+  BRAND_FIELDS,
+  BrandColor,
+  brandColors,
+  brandOf,
+  contrastWithWhite,
+} from '../shared/brand';
+import { BrandService } from '../shared/brand.service';
 import { addressRefusal } from '../shared/import-service';
 import { today } from '../shared/money';
 import {
@@ -148,12 +163,15 @@ const draftOf = (settings: InvoiceSettings): SettingsDraft => ({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, EmptyStateComponent],
 })
-export class SettingsComponent {
+export class SettingsComponent implements OnDestroy {
   private termApi = inject(PaymentTermApiService);
   private settingsApi = inject(SettingsApiService);
   private toast = inject(ToastService);
+  private brandService = inject(BrandService);
 
   readonly draft = signal<SettingsDraft | null>(null);
+  /** The saved look, put back when the page is left with an unsaved preview. */
+  private savedBrand: BrandSettings | null = null;
   readonly terms = signal<PaymentTerm[]>([]);
   readonly failed = signal(false);
   readonly busy = signal(false);
@@ -172,6 +190,14 @@ export class SettingsComponent {
   readonly providerOptions = PROVIDER_OPTIONS;
   readonly allowedResets = allowedResets;
   readonly schemeRefusal = schemeRefusal;
+  readonly brands = Object.entries(BRANDS).map(([key, brand]) => ({ key: key as Brand, ...brand }));
+  readonly brandColorFields: { key: BrandColor; label: string; hint: string }[] = [
+    { key: 'primary', label: 'Hauptfarbe', hint: 'Buttons, aktive Auswahl, Links' },
+    { key: 'header', label: 'Kopfzeile', hint: 'Kopfzeile und Seitenhintergrund' },
+    { key: 'glow', label: 'Leuchten', hint: 'Hintergrundleuchten in der Kopfzeile' },
+  ];
+  readonly brandOf = brandOf;
+  readonly brandColors = brandColors;
 
   constructor() {
     void this.load();
@@ -187,6 +213,51 @@ export class SettingsComponent {
       this.failed.set(true);
       this.toast.showError('Einstellungen konnten nicht geladen werden.', error);
     }
+  }
+
+  ngOnDestroy() {
+    if (this.savedBrand) this.brandService.show(this.savedBrand);
+  }
+
+  /*
+   * The look's changes go to the draft in the signal, not to the one the template passes: each preview replaces the
+   * draft with a copy (refresh), and an event right after one would still hand over the one before it.
+   */
+
+  /** Picks a style (its own colors unless overridden) and previews it. */
+  pickBrand(brand: Brand) {
+    this.changeBrand((draft) => (draft.brand = brand));
+  }
+
+  /** Overrides a color of the style ("#rrggbb"); the style's own color removes the override. */
+  setBrandColor(color: BrandColor, value: string) {
+    const hex = value.trim().toLowerCase();
+    if (!/^#[0-9a-f]{6}$/.test(hex)) return;
+    this.changeBrand(
+      (draft) => (draft[BRAND_FIELDS[color]] = hex === BRANDS[brandOf(draft)][color] ? null : hex)
+    );
+  }
+
+  resetBrandColor(color: BrandColor) {
+    this.changeBrand((draft) => (draft[BRAND_FIELDS[color]] = null));
+  }
+
+  isOverridden(draft: SettingsDraft, color: BrandColor) {
+    return !!draft[BRAND_FIELDS[color]];
+  }
+
+  /** Whether white text on the color is hard to read (primary buttons, header). */
+  lowContrast(hex: string) {
+    return contrastWithWhite(hex) < 4.5;
+  }
+
+  /** Changes the draft's look and shows it in the whole app while editing (the saved one returns on leaving). */
+  private changeBrand(change: (draft: SettingsDraft) => void) {
+    const draft = this.draft();
+    if (!draft) return;
+    change(draft);
+    this.brandService.show(draft);
+    this.refresh();
   }
 
   /** Active terms, plus the current default even if it was deactivated since. */
@@ -314,7 +385,9 @@ export class SettingsComponent {
     }
     this.busy.set(true);
     try {
-      this.setDraft(draftOf(await this.settingsApi.save(draft)));
+      const saved = await this.settingsApi.save(draft);
+      this.setDraft(draftOf(saved));
+      this.brandService.apply(saved);
       this.toast.show('Gespeichert');
     } catch (error) {
       this.toast.showError('Speichern fehlgeschlagen.', error);
@@ -325,6 +398,8 @@ export class SettingsComponent {
 
   private setDraft(draft: SettingsDraft) {
     this.serviceStatus.set(null);
+    const { brand, brandPrimary, brandHeader, brandGlow } = draft;
+    this.savedBrand = { brand, brandPrimary, brandHeader, brandGlow };
     // A saved reset other than the finest allowed one was picked.
     this.chosenReset =
       draft.numberReset === allowedResets(draft.numberPattern)[0] ? null : draft.numberReset;

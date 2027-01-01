@@ -1,6 +1,7 @@
 <h1 class="page-title">Einstellungen</h1>
 <p class="mt-1 text-[15px] text-gray-600">
-  Vorgaben für neue Rechnungen, Nummernkreis und die Wörter, nach denen der Import sucht.
+  Darstellung der App, Vorgaben für neue Rechnungen, Nummernkreis und die Wörter, nach denen der
+  Import sucht.
 </p>
 
 @if (draft() === null && !failed()) {
@@ -14,6 +15,88 @@
   @let allowed = allowedResets(draft.numberPattern);
   <form class="mt-5 flex flex-col gap-5" novalidate (ngSubmit)="save()">
     <fieldset class="contents" [disabled]="busy()">
+      <section class="card p-5" data-testid="settings-brand">
+        <h2 class="card-title">Darstellung</h2>
+        <p class="mt-1 text-sm text-gray-600">
+          Gilt für alle, die diese Rechnungen nutzen; die PDFs behalten ihre Vorlage. Die Vorschau
+          zeigt sich sofort, gespeichert wird mit „Speichern“.
+        </p>
+        @let current = brandOf(draft);
+        @let colors = brandColors(draft);
+        <div class="mt-4 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Stil">
+          @for (brand of brands; track brand.key) {
+            <button
+              type="button"
+              role="radio"
+              class="flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-colors"
+              [class]="
+                current === brand.key
+                  ? 'border-pink-600 bg-pink-50 dark:bg-dark-pink-tint'
+                  : 'border-gray-200 hover:border-gray-400 dark:border-dark-border'
+              "
+              [attr.aria-checked]="current === brand.key"
+              [attr.data-testid]="'brand-' + brand.key"
+              (click)="pickBrand(brand.key)"
+            >
+              <span class="flex shrink-0 overflow-hidden rounded-lg" aria-hidden="true">
+                <span class="h-9 w-4" [style.background]="brand.primary"></span>
+                <span class="h-9 w-4" [style.background]="brand.header"></span>
+                <span class="h-9 w-4" [style.background]="brand.glow"></span>
+              </span>
+              <span class="font-semibold text-gray-900">{{ brand.label }}</span>
+            </button>
+          }
+        </div>
+        <div class="mt-5 grid gap-4 sm:grid-cols-3">
+          @for (field of brandColorFields; track field.key) {
+            <div>
+              <label class="form-label" [for]="'s-brand-' + field.key">{{ field.label }}</label>
+              <div class="flex items-center gap-2">
+                <input
+                  type="color"
+                  class="h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-gray-200 bg-white p-1 dark:border-dark-border dark:bg-dark-surface"
+                  [attr.aria-label]="field.label + ' wählen'"
+                  [attr.data-testid]="'brand-' + field.key"
+                  [value]="colors[field.key]"
+                  (input)="setBrandColor(field.key, $any($event.target).value)"
+                />
+                <input
+                  class="form-input font-mono"
+                  maxlength="7"
+                  spellcheck="false"
+                  [id]="'s-brand-' + field.key"
+                  [attr.data-testid]="'brand-' + field.key + '-hex'"
+                  [value]="colors[field.key]"
+                  (change)="setBrandColor(field.key, $any($event.target).value)"
+                />
+              </div>
+              <p class="mt-1 text-sm text-gray-600">
+                {{ field.hint }}
+                @if (isOverridden(draft, field.key)) {
+                  ·
+                  <button
+                    type="button"
+                    class="font-semibold text-pink-700 underline dark:text-pink-300"
+                    [attr.data-testid]="'brand-' + field.key + '-reset'"
+                    (click)="resetBrandColor(field.key)"
+                  >
+                    Zurücksetzen
+                  </button>
+                }
+              </p>
+              @if (field.key !== 'glow' && lowContrast(colors[field.key])) {
+                <p
+                  class="mt-1 text-sm text-red-700"
+                  [attr.data-testid]="'brand-' + field.key + '-contrast'"
+                >
+                  Weiße Schrift ist darauf schwer lesbar.
+                </p>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
       <section class="card p-5" data-testid="settings-defaults">
         <h2 class="card-title">Vorgaben für neue Rechnungen</h2>
         <div class="mt-4 grid gap-4 sm:grid-cols-6">
