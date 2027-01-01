@@ -94,6 +94,7 @@ describe('SettingsApiService', () => {
       infoMailSubject: '',
       infoMailText: null,
       mailConfigured: false,
+      infoMailDefaults: { subject: 'Rechnung {nummer}', text: 'Text' },
       brand: 'blau',
       brandPrimary: ' #2563EB ',
       brandHeader: '',
@@ -116,6 +117,7 @@ describe('SettingsApiService', () => {
       infoMailText: null,
     });
     expect('mailConfigured' in data).toBe(false);
+    expect('infoMailDefaults' in data).toBe(false);
     // An empty key isn't sent (Strapi keeps the stored one); the page never gets it back.
     expect('importServiceKey' in JSON.parse(JSON.stringify(data))).toBe(false);
     expect('importServiceKeySet' in data).toBe(false);

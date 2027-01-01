@@ -11,7 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, UrlTree } from '@angular/router';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
 import { InvoiceApiService } from '../shared/invoice-api.service';
@@ -33,6 +33,7 @@ import { InvoiceSettings, MailResult } from '../shared/settings.model';
 import { formatDate, formatMoney, itemCents, toCents, today, totalCents } from '../shared/money';
 import { openInTab } from '../shared/open-in-tab';
 import { safeFileName } from '../shared/numbering';
+import { mailError, recipients } from '../shared/mail';
 import { formatPercent, isOverdue, issuedPayment, paymentOf, termChoices } from '../shared/payment';
 
 const emptyItem = (): InvoiceItem => ({ description: '', quantity: 1, unit: null, unitPrice: 0 });
@@ -98,6 +99,11 @@ export class InvoiceEditorComponent {
   readonly terms = signal<PaymentTerm[]>([]);
   /** Terms known before (or without) `terms`: the invoice's, the settings' default, the customers' picked. */
   private seenTerms = signal<PaymentTerm[]>([]);
+  /**
+   * Where a delete returns to: the (filtered) list or the customer page the invoice was opened from, else the list.
+   * Set per load (the component is reused); `/neu` hands its own on to the saved invoice.
+   */
+  private returnUrl = '/';
   /** Every term the editor knows, by documentId. */
   private knownTerms = computed(() => {
     const byId = new Map(this.seenTerms().map((term) => [term.documentId, term]));
@@ -111,6 +117,13 @@ export class InvoiceEditorComponent {
   private linked: { customer: LinkedCustomer; name: string } | null = null;
   private searches = 0;
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** The settings' info mail addresses while it is switched on (read for invoices that can get one). */
+  private readonly mailTo = signal<string[]>([]);
+  /** „Info-Mail senden“: an invoice issued here (not imported or cancelled), with the info mail switched on. */
+  readonly canSendInfoMail = computed(
+    () => this.mailable(this.invoice()) && this.mailTo().length > 0
+  );
 
   readonly state = computed<InvoiceState>(() => this.invoice()?.state ?? 'draft');
   readonly readonly = computed(() => this.state() !== 'draft');
@@ -146,7 +159,10 @@ export class InvoiceEditorComponent {
       const documentId = this.documentId();
       const von = this.von();
       const kunde = this.kunde();
-      untracked(() => void this.load(documentId, von, kunde));
+      untracked(() => {
+        this.returnUrl = this.origin();
+        void this.load(documentId, von, kunde);
+      });
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.searchTimer));
   }
@@ -171,14 +187,7 @@ export class InvoiceEditorComponent {
       if (documentId) {
         const invoice = await this.invoiceApi.get(documentId);
         if (load !== this.loads) return;
-        this.invoice.set(invoice);
-        this.link(invoice.customer ?? null, invoice.recipient.name);
-        this.seeTerm(invoice.paymentTerm);
-        this.draft.set({
-          ...draftOf(invoice, invoice.date),
-          serviceDate: invoice.serviceDate,
-          fiscalYear: invoice.fiscalYear ?? null,
-        });
+        this.show(invoice);
       } else if (von) {
         const source = await this.invoiceApi.get(von);
         if (load !== this.loads) return;
@@ -202,6 +211,27 @@ export class InvoiceEditorComponent {
       this.error.set('Die Rechnung konnte nicht geladen werden.');
       this.toast.showError('Die Rechnung konnte nicht geladen werden.', error);
     }
+  }
+
+  /** Shows `invoice` as loaded: the invoice, its customer, term and the draft made from it. */
+  private show(invoice: Invoice) {
+    this.invoice.set(invoice);
+    this.link(invoice.customer ?? null, invoice.recipient.name);
+    this.seeTerm(invoice.paymentTerm);
+    this.draft.set({
+      ...draftOf(invoice, invoice.date),
+      serviceDate: invoice.serviceDate,
+      fiscalYear: invoice.fiscalYear ?? null,
+    });
+    void this.loadMailTo();
+  }
+
+  /** The page this navigation came from, as a return target (see `returnUrl`). */
+  private origin() {
+    const navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation();
+    const handed = navigation?.extras.state?.['returnUrl'];
+    if (typeof handed === 'string') return handed;
+    return returnTarget(this.router, navigation?.previousNavigation?.finalUrl);
   }
 
   private fromSettings(settings: InvoiceSettings): InvoiceDraft {
@@ -384,7 +414,10 @@ export class InvoiceEditorComponent {
     const documentId = await this.persist();
     // `/neu` → `/:documentId` is another route: the router replaces this component, which then loads the invoice.
     if (documentId && created) {
-      await this.router.navigate(['/', documentId], { replaceUrl: true });
+      await this.router.navigate(['/', documentId], {
+        replaceUrl: true,
+        state: { returnUrl: this.returnUrl },
+      });
     }
     if (documentId && showToast) this.toast.show('Gespeichert');
     return documentId;
@@ -457,22 +490,44 @@ export class InvoiceEditorComponent {
     }
   }
 
-  /** The info mail of an issued invoice (again), to the settings' addresses. */
+  private mailable(invoice: Invoice | null) {
+    return (
+      (invoice?.state === 'issued' || invoice?.state === 'paid') && invoice.source !== 'import'
+    );
+  }
+
+  /** The info mail addresses, for „Info-Mail senden“; without them the button stays hidden. */
+  private async loadMailTo() {
+    if (!this.mailable(this.invoice())) return;
+    try {
+      const settings = await this.settingsApi.get();
+      this.mailTo.set(settings.infoMailEnabled ? recipients(settings.infoMailTo) : []);
+    } catch (error) {
+      console.warn('Info-Mail: settings could not be read.', error);
+    }
+  }
+
+  /** The info mail of an issued invoice again, to the settings' addresses (after asking: it can't be undone). */
   async sendInfoMail() {
     const invoice = this.invoice();
-    if (!invoice) return;
+    if (!invoice || this.busy()) return;
+    if (!confirm(`Info-Mail zu Rechnung ${invoice.number} an ${this.mailTo().join(', ')} senden?`))
+      return;
     this.busy.set(true);
     try {
-      const mail = await this.invoiceApi.sendInfoMail(invoice.documentId);
-      this.toast.show(
-        mail.sent ? 'Info-Mail gesendet' : `Info-Mail nicht gesendet: ${mail.error}`,
-        mail.sent ? undefined : 'error'
-      );
+      this.showMail(await this.invoiceApi.sendInfoMail(invoice.documentId));
     } catch (error) {
       this.toast.showError('Info-Mail fehlgeschlagen.', error);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** A mail's result apart from the issue's toast: a failed mail never fails the issue. */
+  private showMail(mail: MailResult) {
+    if (mail.sent) this.toast.show('Info-Mail gesendet', 'info');
+    else if (mail.pending) this.toast.show('Info-Mail wird im Hintergrund gesendet', 'info');
+    else this.toast.showError('Info-Mail nicht gesendet', mailError(mail));
   }
 
   async issue() {
@@ -494,12 +549,14 @@ export class InvoiceEditorComponent {
     try {
       const { invoice: issued, mail } = await this.invoiceApi.issue(documentId);
       this.invoice.set({ ...issued, recipient: draft.recipient, items: draft.items });
-      this.toast.show(
-        `Rechnung ${issued.number} ausgestellt${mailNote(mail)}`,
-        mail && !mail.sent ? 'error' : undefined
-      );
+      this.toast.show(`Rechnung ${issued.number} ausgestellt`);
+      // Null: the info mail is switched off.
+      if (mail) this.showMail(mail);
+      void this.loadMailTo();
     } catch (error) {
       this.toast.showError('Ausstellen fehlgeschlagen.', error);
+      // The connection may have dropped after Strapi issued it (the answer waits for the info mail): shown as it is now.
+      if (!created) await this.load(documentId, undefined, undefined);
     } finally {
       this.busy.set(false);
     }
@@ -525,38 +582,51 @@ export class InvoiceEditorComponent {
   }
 
   /**
-   * Deletes the invoice: a draft or an imported one after a confirmation, one issued here only with its number typed
-   * in (it then misses in the sequence).
+   * Deletes the invoice: a draft (or one without a number) after a confirmation, an issued or imported one only with
+   * its number typed in (one issued here then misses in the sequence). Asks by the invoice as it is now: one issued
+   * elsewhere meanwhile is shown as such.
    */
   async remove() {
-    const invoice = this.invoice();
-    if (!invoice) return;
-    let confirmation: string | undefined;
-    if (invoice.state === 'draft') {
-      if (!confirm('Entwurf löschen?')) return;
-    } else if (invoice.source === 'import') {
-      if (!confirm(`Importierte Rechnung ${invoice.number} samt ihrem Dokument löschen?`)) return;
-    } else {
-      const typed = prompt(
-        `Rechnung ${invoice.number} endgültig löschen?\n\nIhr PDF wird gelöscht und ihre Nummer fehlt danach in der Nummernfolge (sie wird nicht neu vergeben). Stornieren behält die Rechnung.\n\nZum Bestätigen die Rechnungsnummer eingeben:`
-      );
-      if (typed === null) return;
-      if (typed.trim() !== invoice.number) {
-        this.toast.show('Die Nummer stimmt nicht, die Rechnung wurde nicht gelöscht.', 'error');
-        return;
-      }
-      confirmation = typed.trim();
-    }
+    const loaded = this.invoice();
+    if (!loaded) return;
     this.busy.set(true);
     try {
-      await this.invoiceApi.remove(invoice.documentId, confirmation);
-      this.toast.show(invoice.number ? `Rechnung ${invoice.number} gelöscht` : 'Entwurf gelöscht');
-      await this.router.navigate(['/']);
+      const invoice = await this.invoiceApi.get(loaded.documentId);
+      if (invoice.state !== loaded.state) this.show(invoice);
+      const confirmation = this.confirmDelete(invoice);
+      if (!confirmation) return;
+      await this.invoiceApi.remove(invoice.documentId, confirmation.number);
+      this.toast.show(deletedMessage(invoice));
+      await this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
     } catch (error) {
       this.toast.showError('Löschen fehlgeschlagen.', error);
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Asks before deleting `invoice`: null when cancelled, else the typed `number` Strapi needs (if it needs one). */
+  private confirmDelete(invoice: Invoice): { number?: string } | null {
+    if (invoice.state === 'draft') return confirm('Entwurf löschen?') ? {} : null;
+    const imported = invoice.source === 'import';
+    if (!invoice.number) {
+      const question = imported
+        ? 'Importierte Rechnung ohne Nummer samt ihrem Dokument endgültig löschen?'
+        : 'Rechnung ohne Nummer endgültig löschen?';
+      return confirm(question) ? {} : null;
+    }
+    const question = imported
+      ? `Importierte Rechnung ${invoice.number} samt ihrem Dokument endgültig löschen?`
+      : `Rechnung ${invoice.number} endgültig löschen?\n\nIhr PDF wird gelöscht und ihre Nummer fehlt danach in der Nummernfolge (sie wird nicht neu vergeben).`;
+    const typed = prompt(
+      `${question} Stornieren behält die Rechnung.\n\nZum Bestätigen die Rechnungsnummer eingeben:`
+    );
+    if (typed === null) return null;
+    if (typed.trim() !== invoice.number) {
+      this.toast.show('Die Nummer stimmt nicht, die Rechnung wurde nicht gelöscht.', 'error');
+      return null;
+    }
+    return { number: typed.trim() };
   }
 
   /** Item amount for the table (unit price may be typed as "12,5"). */
@@ -565,8 +635,14 @@ export class InvoiceEditorComponent {
   }
 }
 
-/** What the issue toast adds about the info mail (nothing while it is switched off). */
-function mailNote(mail: MailResult | null) {
-  if (!mail) return '';
-  return mail.sent ? ' · Info-Mail gesendet' : ` · Info-Mail nicht gesendet: ${mail.error}`;
+/** The toast after deleting `invoice`. */
+function deletedMessage(invoice: Invoice) {
+  if (invoice.state === 'draft' && !invoice.number) return 'Entwurf gelöscht';
+  return invoice.number ? `Rechnung ${invoice.number} gelöscht` : 'Rechnung gelöscht';
+}
+
+/** `url` when it is the invoice list (with its filter) or a customer's page, else the plain list. */
+function returnTarget(router: Router, url: UrlTree | undefined) {
+  const path = url && router.serializeUrl(url);
+  return path && (/^\/(\?|$)/.test(path) || /^\/kunden\/(?!neu$)[^/?]+$/.test(path)) ? path : '/';
 }

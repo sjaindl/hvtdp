@@ -397,17 +397,6 @@
           <button type="submit" class="btn-secondary" data-testid="save" [disabled]="busy()">
             Speichern
           </button>
-          @if (invoice()) {
-            <button
-              type="button"
-              class="btn-secondary text-pink-700"
-              data-testid="delete-invoice"
-              [disabled]="busy()"
-              (click)="remove()"
-            >
-              Löschen
-            </button>
-          }
         }
         @default {
           <button
@@ -451,16 +440,18 @@
               Wieder offen
             </button>
           }
-          <button
-            type="button"
-            class="btn-secondary"
-            data-testid="send-info-mail"
-            [disabled]="busy()"
-            (click)="sendInfoMail()"
-          >
-            <span class="material-icons text-xl" aria-hidden="true">outgoing_mail</span>
-            Info-Mail senden
-          </button>
+          @if (canSendInfoMail()) {
+            <button
+              type="button"
+              class="btn-secondary"
+              data-testid="send-info-mail"
+              [disabled]="busy()"
+              (click)="sendInfoMail()"
+            >
+              <span class="material-icons text-xl" aria-hidden="true">outgoing_mail</span>
+              Info-Mail senden
+            </button>
+          }
           @if (state() !== 'cancelled') {
             <button
               type="button"
@@ -471,19 +462,19 @@
               Stornieren
             </button>
           }
-          <button
-            type="button"
-            class="btn-secondary text-pink-700"
-            data-testid="delete-invoice"
-            [disabled]="busy()"
-            (click)="remove()"
-          >
-            <span class="material-icons text-xl" aria-hidden="true">delete</span>
-            Löschen
-          </button>
         }
       }
       @if (invoice(); as invoice) {
+        <button
+          type="button"
+          class="btn-secondary text-pink-700"
+          data-testid="delete-invoice"
+          [disabled]="busy()"
+          (click)="remove()"
+        >
+          <span class="material-icons text-xl" aria-hidden="true">delete</span>
+          Löschen
+        </button>
         <a
           class="btn-secondary"
           [routerLink]="['/neu']"

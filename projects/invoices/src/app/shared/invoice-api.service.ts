@@ -47,18 +47,15 @@ export class InvoiceApiService {
     return this.strapi.save('invoices', invoiceData(draft), documentId, INVOICE_POPULATE);
   }
 
-  /** Any invoice; one issued here needs its number as `confirm` (Strapi refuses otherwise). */
-  async remove(documentId: string, confirm?: string) {
-    await firstValueFrom(
-      this.http.delete(`${this.base}/invoices/${documentId}/remove`, {
-        params: confirm ? { confirm } : {},
-      })
-    );
+  /** Any invoice; an issued or imported one needs its number as `confirm` (Strapi refuses otherwise). */
+  remove(documentId: string, confirm?: string) {
+    return this.strapi.remove('invoices', documentId, 'remove', confirm ? { confirm } : {});
   }
 
   /**
    * Assigns the number, stores the PDF; the invoice can't be changed afterwards. `mail`: the info mail's result,
-   * null while it is switched off.
+   * null while it is switched off. Strapi waits for the mail server up to 8 s (its `MAIL_WAIT`) before it answers, so
+   * no timeout here: a shorter one would report an invoice that was issued as failed.
    */
   async issue(documentId: string): Promise<{ invoice: Invoice; mail: MailResult | null }> {
     const response = await firstValueFrom(

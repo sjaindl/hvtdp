@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Deletes what the Rechnungen UI tests created (customers, invoices and payment terms named "Maestro …") from the
-// local invoices Strapi. Issued and imported invoices can't be deleted through the API, so this runs the Strapi repo's
-// scripts/cleanup-test-data.js, which only works against its local SQLite database.
+// local invoices Strapi, plus the numbers deleted test invoices retired. Deleting issued invoices through the API would
+// retire their numbers (and needs each number), so this runs the Strapi repo's scripts/cleanup-test-data.js, which only
+// works against its local SQLite database.
 //
 //   node projects/invoices/maestro/cleanup.mjs [--dry-run] [--prefix "Maestro "]
 //

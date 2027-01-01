@@ -47,8 +47,9 @@ export class StrapiClientService {
     );
   }
 
-  /** Deletes an entry of the collection. */
-  async remove(collection: string, documentId: string) {
-    await firstValueFrom(this.http.delete(`${this.base}/${collection}/${documentId}`));
+  /** Deletes an entry of the collection (the core route, or a custom `action` below the entry, e.g. `remove`). */
+  async remove(collection: string, documentId: string, action?: string, params: Params = {}) {
+    const url = `${this.base}/${collection}/${documentId}${action ? `/${action}` : ''}`;
+    await firstValueFrom(this.http.delete(url, { params }));
   }
 }
