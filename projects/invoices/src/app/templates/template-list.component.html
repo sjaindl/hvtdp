@@ -47,6 +47,8 @@
         [attr.data-name]="template.name"
         [attr.data-kind]="template.kind"
         [attr.data-active]="template.active"
+        [style.view-transition-name]="'template-' + template.documentId"
+        [style.view-transition-class]="swapping().includes(template.documentId) ? 'swap' : null"
       >
         <span class="material-icons text-gray-500" aria-hidden="true">
           {{ kinds[template.kind].icon }}

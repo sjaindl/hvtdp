@@ -8,3 +8,30 @@
 @source './**/*.{html,ts}';
 /* Shared components of the club website used here (imported via @hvtdp/ui/…). */
 @source '../../../src/app/ui/**/*.{html,ts}';
+
+/*
+ * Reordered lists (View Transitions API, the template list after activating one): the rows slide to their new
+ * places while their content swaps; the page itself doesn't fade like on a route change (the root rules win over
+ * the `*` ones, which have no specificity).
+ */
+html.vt-reorder::view-transition-old(root),
+html.vt-reorder::view-transition-new(root) {
+  animation: none;
+}
+
+html.vt-reorder::view-transition-group(*) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * In a row whose content changes (the newly and the previously active template), the old content fades out before
+ * the new fades in, so buttons and badge never show doubled; unchanged rows keep the (invisible) cross-fade.
+ */
+html.vt-reorder::view-transition-old(*.swap) {
+  animation: fade-out 120ms ease-in both;
+}
+
+html.vt-reorder::view-transition-new(*.swap) {
+  animation: fade-in 200ms ease-out 100ms backwards;
+}

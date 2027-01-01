@@ -14,7 +14,9 @@
   </div>
   @if (template(); as template) {
     @if (template.active) {
-      <span class="badge-pink" data-testid="template-active">Aktiv</span>
+      <span class="badge-pink" data-testid="template-active" animate.enter="animate-pop-in"
+        >Aktiv</span
+      >
     } @else {
       <button
         type="button"
