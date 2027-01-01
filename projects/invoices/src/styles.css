@@ -8,3 +8,72 @@
 @source './**/*.{html,ts}';
 /* Shared components of the club website used here (imported via @hvtdp/ui/…). */
 @source '../../../src/app/ui/**/*.{html,ts}';
+
+/*
+ * The app's look (Einstellungen → Darstellung, shared/brand.service.ts): for each base color that differs from the Pink
+ * style's, <html> gets `data-brand-<color>` and `--brand-<color>`, and the palette built on it is derived here in OKLCH
+ * — lighter shades mixed with white, darker ones with black. `primary` replaces the pink, `header` the navy (and
+ * the navy-tinted dark mode), `glow` the blue glow of `navy-glow`. Without the attributes the design system's own
+ * colors apply unchanged.
+ */
+html[data-brand-primary] {
+  --color-pink-50: color-mix(in oklch, var(--brand-primary) 8%, white);
+  --color-pink-100: color-mix(in oklch, var(--brand-primary) 16%, white);
+  --color-pink-200: color-mix(in oklch, var(--brand-primary) 30%, white);
+  --color-pink-300: color-mix(in oklch, var(--brand-primary) 48%, white);
+  --color-pink-400: color-mix(in oklch, var(--brand-primary) 70%, white);
+  --color-pink-500: color-mix(in oklch, var(--brand-primary) 88%, white);
+  --color-pink-600: var(--brand-primary);
+  --color-pink-700: color-mix(in oklch, var(--brand-primary) 82%, black);
+  --color-pink-800: color-mix(in oklch, var(--brand-primary) 66%, black);
+  --color-pink-900: color-mix(in oklch, var(--brand-primary) 52%, black);
+  --color-pink-950: color-mix(in oklch, var(--brand-primary) 36%, black);
+  --color-dark-bg-bottom: color-mix(in oklch, var(--brand-primary) 12%, #07070b);
+  --color-dark-pink-tint: color-mix(in oklch, var(--brand-primary) 30%, #101016);
+}
+
+html[data-brand-header] {
+  --color-navy-50: color-mix(in oklch, var(--brand-header) 6%, white);
+  --color-navy-100: color-mix(in oklch, var(--brand-header) 14%, white);
+  --color-navy-700: color-mix(in oklch, var(--brand-header) 72%, white);
+  --color-navy-900: var(--brand-header);
+  --color-navy-950: color-mix(in oklch, var(--brand-header) 62%, black);
+  --color-dark-bg-top: color-mix(in oklch, var(--brand-header) 30%, #05060a);
+  --color-dark-surface: color-mix(in oklch, var(--brand-header) 45%, #0b0c12);
+  --color-dark-surface-2: color-mix(in oklch, var(--brand-header) 55%, #1a1c26);
+  --color-dark-text: color-mix(in oklch, var(--brand-header) 4%, white);
+  --color-dark-text-2: color-mix(in oklch, var(--brand-header) 10%, white);
+  --color-dark-muted: color-mix(in oklch, var(--brand-header) 22%, #c4c6cf);
+  --color-dark-subtle: color-mix(in oklch, var(--brand-header) 32%, #9a9cab);
+}
+
+html[data-brand-glow] {
+  --color-blue-600: var(--brand-glow);
+}
+
+/*
+ * Reordered lists (View Transitions API, the template list after activating one): the rows slide to their new
+ * places while their content swaps; the page itself doesn't fade like on a route change (the root rules win over
+ * the `*` ones, which have no specificity).
+ */
+html.vt-reorder::view-transition-old(root),
+html.vt-reorder::view-transition-new(root) {
+  animation: none;
+}
+
+html.vt-reorder::view-transition-group(*) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * In a row whose content changes (the newly and the previously active template), the old content fades out before
+ * the new fades in, so buttons and badge never show doubled; unchanged rows keep the (invisible) cross-fade.
+ */
+html.vt-reorder::view-transition-old(*.swap) {
+  animation: fade-out 120ms ease-in both;
+}
+
+html.vt-reorder::view-transition-new(*.swap) {
+  animation: fade-in 200ms ease-out 100ms backwards;
+}

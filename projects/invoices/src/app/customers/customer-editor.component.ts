@@ -12,8 +12,12 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
-import { CustomerDraft, InvoiceApiService } from '../shared/invoice-api.service';
-import { Customer, Invoice, PaymentTerm, STATE_LABELS } from '../shared/invoice.model';
+import { InvoiceApiService } from '../shared/invoice-api.service';
+import { CustomerApiService, CustomerDraft } from '../shared/customer-api.service';
+import { PaymentTermApiService } from '../shared/payment-term-api.service';
+import { Customer } from '../shared/customer.model';
+import { Invoice, STATE_LABELS } from '../shared/invoice.model';
+import { PaymentTerm } from '../shared/payment-term.model';
 import { formatDate, formatMoney, invoiceSums, toCents } from '../shared/money';
 import { termChoices } from '../shared/payment';
 
@@ -37,7 +41,9 @@ const draftOf = (customer: Customer | null): CustomerDraft => ({
   imports: [FormsModule, RouterLink],
 })
 export class CustomerEditorComponent {
-  private api = inject(InvoiceApiService);
+  private invoiceApi = inject(InvoiceApiService);
+  private customerApi = inject(CustomerApiService);
+  private termApi = inject(PaymentTermApiService);
   private router = inject(Router);
   private toast = inject(ToastService);
 
@@ -79,9 +85,9 @@ export class CustomerEditorComponent {
     this.error.set(null);
     try {
       const [customer, invoices, terms] = await Promise.all([
-        documentId ? this.api.customer(documentId) : null,
-        documentId ? this.api.list(documentId) : [],
-        this.api.paymentTerms(),
+        documentId ? this.customerApi.get(documentId) : null,
+        documentId ? this.invoiceApi.list(documentId) : [],
+        this.termApi.list(),
       ]);
       if (load !== this.loads) return;
       this.customer.set(customer);
@@ -110,7 +116,7 @@ export class CustomerEditorComponent {
     const current = this.customer();
     this.busy.set(true);
     try {
-      const saved = await this.api.saveCustomer(draft, current?.documentId);
+      const saved = await this.customerApi.save(draft, current?.documentId);
       this.toast.show('Gespeichert');
       if (current) {
         this.customer.set(saved);
@@ -130,7 +136,7 @@ export class CustomerEditorComponent {
     if (!customer || this.invoices().length || !confirm(`Kunde ${customer.name} löschen?`)) return;
     this.busy.set(true);
     try {
-      await this.api.removeCustomer(customer.documentId);
+      await this.customerApi.remove(customer.documentId);
       this.toast.show('Kunde gelöscht');
       await this.router.navigate(['/kunden']);
     } catch (error) {

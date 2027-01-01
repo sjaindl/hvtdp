@@ -1,4 +1,4 @@
-import { NumberReset } from './invoice.model';
+import { NumberReset } from './settings.model';
 
 /**
  * The number scheme's rules for the settings page's preview, as Strapi applies them when issuing

@@ -39,7 +39,7 @@ tags:
 - eraseText: 3
 - inputText: "30"
 - assertVisible:
-    css: "[data-testid=template-sheet][data-page-version]"
+    css: "[data-testid=template-sheet][style*='30mm']"
 # Save sits above the sheet: scroll back up to it.
 - scrollUntilVisible:
     element:
