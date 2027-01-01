@@ -1,4 +1,4 @@
-import { ImportInvoice } from '../shared/invoice.model';
+import { ImportInvoice } from '../shared/import.model';
 import { freeNumber, groupFiles, problems, uniqueNumbers } from './import-files';
 
 const file = (name: string) => new File(['x'], name);

@@ -1,0 +1,184 @@
+/* The A4 sheet of the designer. The content rules mirror BASE_CSS of the Strapi repo's html-template.js, so the
+   sheet looks like the PDF; the outlines of tables and the chips exist only here. Unencapsulated: TipTap renders the
+   content outside Angular's templates. */
+.template-sheet {
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: #fff;
+  color: #111;
+  line-height: 1.35;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.12),
+    0 8px 24px rgb(0 0 0 / 0.08);
+}
+.template-sheet.template-footer {
+  min-height: 0;
+  margin-top: 0.75rem;
+  position: relative;
+}
+.template-footer-label {
+  position: absolute;
+  top: -0.6rem;
+  left: 1rem;
+  padding: 0 0.4rem;
+  background: #fff;
+  color: #888;
+  font:
+    600 11px/1.2 Inter,
+    sans-serif;
+}
+.template-content {
+  outline: none;
+  min-height: 2em;
+}
+.template-sheet:not(.template-footer) .template-content {
+  min-height: calc(297mm - 60mm);
+}
+.template-content p {
+  margin: 0 0 0.6em;
+}
+.template-content h1,
+.template-content h2,
+.template-content h3 {
+  margin: 0 0 0.5em;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.template-content h1 {
+  font-size: 1.7em;
+}
+.template-content h2 {
+  font-size: 1.35em;
+}
+.template-content h3 {
+  font-size: 1.1em;
+}
+.template-content ul,
+.template-content ol {
+  margin: 0 0 0.6em;
+  padding-left: 1.4em;
+}
+.template-content ul {
+  list-style: disc;
+}
+.template-content ol {
+  list-style: decimal;
+}
+.template-content hr {
+  border: 0;
+  border-top: 1px solid #999;
+  margin: 0.8em 0;
+}
+.template-content img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+}
+.template-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 0.8em;
+  table-layout: fixed;
+}
+.template-content td,
+.template-content th {
+  vertical-align: top;
+  padding: 0.15em 0.4em 0.15em 0;
+  text-align: left;
+  outline: 1px dashed #d4d4d8;
+  outline-offset: -1px;
+  position: relative;
+}
+.template-content td > p:last-child,
+.template-content th > p:last-child {
+  margin: 0;
+}
+.template-content .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(219 39 119 / 0.12);
+  pointer-events: none;
+}
+.template-content .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #db2777;
+  pointer-events: none;
+}
+.template-content.resize-cursor {
+  cursor: col-resize;
+}
+.template-content .tableWrapper {
+  overflow-x: auto;
+}
+
+.template-content .placeholder {
+  display: inline-block;
+  padding: 0 0.35em;
+  border-radius: 0.35em;
+  background: #fce7f3;
+  color: #9d174d;
+  font-size: 0.92em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.template-content .placeholder.ProseMirror-selectednode {
+  outline: 2px solid #db2777;
+}
+
+.template-content .items-table {
+  position: relative;
+  margin: 0.4em 0 0.8em;
+  padding: 0.9em 0.4em 0.2em;
+  border: 1px dashed #f9a8d4;
+  border-radius: 0.4em;
+  cursor: grab;
+}
+.template-content .items-table.ProseMirror-selectednode {
+  outline: 2px solid #db2777;
+}
+.template-content .items-table-label {
+  position: absolute;
+  top: -0.65em;
+  left: 0.6em;
+  padding: 0 0.3em;
+  background: #fff;
+  color: #be185d;
+  font:
+    600 11px/1.2 Inter,
+    sans-serif;
+}
+.template-content table.positionen td,
+.template-content table.positionen th {
+  outline: none;
+  padding: 0.3em 0.4em;
+}
+.template-content table.positionen {
+  table-layout: auto;
+  margin: 0;
+}
+.template-content table.positionen th {
+  border-bottom: 1px solid #333;
+  font-weight: 600;
+}
+.template-content table.positionen .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.template-content table.positionen tbody td {
+  border-bottom: 1px solid #ddd;
+}
+.template-content table.positionen tfoot .summe td {
+  font-weight: 700;
+  border-top: 1px solid #333;
+}
+.template-content [data-resize-handle] {
+  background: #db2777;
+  border-radius: 2px;
+}

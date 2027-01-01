@@ -22,6 +22,7 @@ export class ShellComponent {
     { path: '/', label: 'Rechnungen' },
     { path: '/kunden', label: 'Kunden' },
     { path: '/zahlungsbedingungen', label: 'Zahlungsbedingungen' },
+    { path: '/vorlagen', label: 'Vorlagen' },
     { path: '/einstellungen', label: 'Einstellungen' },
     { path: '/api', label: 'API' },
   ];

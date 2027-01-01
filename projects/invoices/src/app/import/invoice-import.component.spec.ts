@@ -2,8 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 
 import { provideTestDependencies } from '@hvtdp/testing';
-import { InvoiceApiService } from '../shared/invoice-api.service';
-import { ImportMode, ImportResult } from '../shared/invoice.model';
+import { ImportApiService } from '../shared/import-api.service';
+import { ImportMode, ImportResult } from '../shared/import.model';
 import { InvoiceImportComponent } from './invoice-import.component';
 
 const result = (number: string, mode: ImportMode = 'standard'): ImportResult =>
@@ -44,7 +44,10 @@ describe('InvoiceImportComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTestDependencies(),
-        { provide: InvoiceApiService, useValue: { parseImport, importServiceStatus } },
+        {
+          provide: ImportApiService,
+          useValue: { parse: parseImport, serviceStatus: importServiceStatus },
+        },
       ],
     });
     component = TestBed.runInInjectionContext(() => new InvoiceImportComponent());

@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, loginGuard } from './auth/auth.guard';
+import type { TemplateDesignerComponent } from './templates/template-designer.component';
+
+/** Asks before unsaved changes in the template designer are lost. */
+const leaveDesigner = (designer: TemplateDesignerComponent) => designer.canLeave();
 
 /** Hash routing like the other apps, so the static nginx site needs no rewrite rules. Everything needs a login. */
 export const routes: Routes = [
@@ -64,8 +68,33 @@ export const routes: Routes = [
         title: 'Einstellungen · Rechnungen',
       },
       {
+        path: 'vorlagen',
+        loadComponent: () =>
+          import('./templates/template-list.component').then((m) => m.TemplateListComponent),
+        title: 'Vorlagen · Rechnungen',
+      },
+      {
+        path: 'vorlagen/neu',
+        canDeactivate: [leaveDesigner],
+        loadComponent: () =>
+          import('./templates/template-designer.component').then(
+            (m) => m.TemplateDesignerComponent
+          ),
+        title: 'Neue Vorlage · Rechnungen',
+      },
+      {
+        path: 'vorlagen/:documentId',
+        canDeactivate: [leaveDesigner],
+        loadComponent: () =>
+          import('./templates/template-designer.component').then(
+            (m) => m.TemplateDesignerComponent
+          ),
+        title: 'Vorlage · Rechnungen',
+      },
+      {
         path: 'api',
-        loadComponent: () => import('./api-docs/api-docs.component').then((m) => m.ApiDocsComponent),
+        loadComponent: () =>
+          import('./api-docs/api-docs.component').then((m) => m.ApiDocsComponent),
         title: 'API · Rechnungen',
       },
       {

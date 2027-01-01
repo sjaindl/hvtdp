@@ -3,7 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '@hvtdp/environment';
-import { InvoiceSettings } from '../shared/invoice.model';
+import { InvoiceSettings } from '../shared/settings.model';
 
 export interface InvoiceUser {
   username: string;

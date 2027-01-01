@@ -3,8 +3,8 @@ import { FormsModule } from '@angular/forms';
 
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
-import { InvoiceApiService, PaymentTermDraft } from '../shared/invoice-api.service';
-import { PaymentTerm } from '../shared/invoice.model';
+import { PaymentTermApiService, PaymentTermDraft } from '../shared/payment-term-api.service';
+import { PaymentTerm } from '../shared/payment-term.model';
 import { today } from '../shared/money';
 import { paymentOf, termSummary } from '../shared/payment';
 
@@ -43,7 +43,7 @@ const filled = (value: number | string | null | undefined) =>
   imports: [FormsModule, EmptyStateComponent],
 })
 export class PaymentTermsComponent {
-  private api = inject(InvoiceApiService);
+  private termApi = inject(PaymentTermApiService);
   private toast = inject(ToastService);
 
   readonly rows = signal<TermRow[] | null>(null);
@@ -60,7 +60,7 @@ export class PaymentTermsComponent {
   async load() {
     this.failed.set(false);
     try {
-      const terms = await this.api.paymentTerms();
+      const terms = await this.termApi.list();
       this.rows.set(terms.map((term) => this.rowOf(term)));
     } catch (error) {
       this.failed.set(true);
@@ -123,7 +123,7 @@ export class PaymentTermsComponent {
     }
     this.busy.set(true);
     try {
-      const saved = await this.api.savePaymentTerm(row.draft, row.term?.documentId);
+      const saved = await this.termApi.save(row.draft, row.term?.documentId);
       Object.assign(row, this.rowOf(saved), { id: row.id });
       this.refresh();
       this.toast.show('Gespeichert');
@@ -142,7 +142,7 @@ export class PaymentTermsComponent {
     if (!confirm(`Zahlungsbedingung ${row.term.name} löschen?`)) return;
     this.busy.set(true);
     try {
-      await this.api.removePaymentTerm(row.term.documentId);
+      await this.termApi.remove(row.term.documentId);
       this.rows.update((rows) => rows?.filter((other) => other !== row) ?? rows);
       this.toast.show('Gelöscht');
     } catch (error) {
