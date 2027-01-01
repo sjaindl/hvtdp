@@ -21,13 +21,13 @@ import { FontSize, TextStyle } from '@tiptap/extension-text-style';
 import StarterKit from '@tiptap/starter-kit';
 
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
-import { InvoiceApiService } from '../shared/invoice-api.service';
+import { TemplateApiService } from '../shared/template-api.service';
 import {
   InvoiceTemplate,
   TEMPLATE_KINDS,
   TemplateFont,
   TemplatePage,
-} from '../shared/invoice.model';
+} from '../shared/template.model';
 import { openInTab } from '../shared/open-in-tab';
 import { PLACEHOLDER_GROUPS } from './placeholders';
 import { DEFAULT_PAGE, STARTER_FOOTER, STARTER_HTML } from './starter-template';
@@ -112,7 +112,7 @@ export class TemplateDesignerComponent {
   /** `?von=`: the template a new one starts from. */
   readonly von = input<string>();
 
-  private api = inject(InvoiceApiService);
+  private templateApi = inject(TemplateApiService);
   private toast = inject(ToastService);
   private router = inject(Router);
 
@@ -192,7 +192,7 @@ export class TemplateDesignerComponent {
       const documentId = this.documentId();
       const source = this.von();
       if (documentId) {
-        const template = await this.api.template(documentId);
+        const template = await this.templateApi.get(documentId);
         switch (template.kind) {
           case 'docx':
             // A Word template opens as a new HTML template.
@@ -213,8 +213,8 @@ export class TemplateDesignerComponent {
         this.page = { ...DEFAULT_PAGE, ...template.page };
       } else if (source) {
         const [original, content] = await Promise.all([
-          this.api.template(source),
-          this.api.convertTemplate(source),
+          this.templateApi.get(source),
+          this.templateApi.convert(source),
         ]);
         this.name = `${original.name} (${TEMPLATE_KINDS[original.kind].copySuffix})`;
         html = content.html;
@@ -424,7 +424,7 @@ export class TemplateDesignerComponent {
   async preview() {
     try {
       const { html, footerHtml, page } = this.draft();
-      await openInTab(window, () => this.api.previewTemplate({ html, footerHtml, page }));
+      await openInTab(window, () => this.templateApi.preview({ html, footerHtml, page }));
     } catch (error) {
       this.toast.showError('Vorschau fehlgeschlagen', error);
     }
@@ -437,7 +437,7 @@ export class TemplateDesignerComponent {
     }
     this.saving.set(true);
     try {
-      const saved = await this.api.saveTemplate(this.draft(), this.template()?.documentId);
+      const saved = await this.templateApi.save(this.draft(), this.template()?.documentId);
       this.template.set(saved);
       this.toast.show('Vorlage gespeichert');
       if (!this.documentId())
@@ -453,7 +453,7 @@ export class TemplateDesignerComponent {
     const template = this.template();
     if (!template) return;
     try {
-      await this.api.activateTemplate(template.documentId);
+      await this.templateApi.activate(template.documentId);
       this.template.set({ ...template, active: true });
       this.toast.show(`„${template.name}“ ist jetzt die aktive Vorlage`);
     } catch (error) {

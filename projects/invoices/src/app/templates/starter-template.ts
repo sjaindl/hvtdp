@@ -1,4 +1,4 @@
-import { TemplatePage } from '../shared/invoice.model';
+import { TemplatePage } from '../shared/template.model';
 
 /** Mirrors `DEFAULT_PAGE` of the Strapi repo's html-template.js. */
 export const DEFAULT_PAGE: TemplatePage = {

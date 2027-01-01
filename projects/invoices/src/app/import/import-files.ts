@@ -1,4 +1,4 @@
-import { ImportInvoice } from '../shared/invoice.model';
+import { ImportInvoice } from '../shared/import.model';
 
 /** Files the import reads: PDF and Word, also without extension (Strapi tells the format by the content). */
 const SUPPORTED = /\.(pdf|docx?)$/i;

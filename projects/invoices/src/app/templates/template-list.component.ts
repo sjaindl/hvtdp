@@ -3,8 +3,8 @@ import { RouterLink } from '@angular/router';
 
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
-import { InvoiceApiService } from '../shared/invoice-api.service';
-import { InvoiceTemplate, TEMPLATE_KINDS } from '../shared/invoice.model';
+import { TemplateApiService } from '../shared/template-api.service';
+import { InvoiceTemplate, TEMPLATE_KINDS } from '../shared/template.model';
 
 /**
  * The invoice templates: Word files (uploaded here or by the Strapi repo's setup.js) and the designer's HTML
@@ -18,7 +18,7 @@ import { InvoiceTemplate, TEMPLATE_KINDS } from '../shared/invoice.model';
   imports: [RouterLink, EmptyStateComponent],
 })
 export class TemplateListComponent {
-  private api = inject(InvoiceApiService);
+  private templateApi = inject(TemplateApiService);
   private toast = inject(ToastService);
 
   readonly kinds = TEMPLATE_KINDS;
@@ -33,7 +33,7 @@ export class TemplateListComponent {
   async load() {
     this.failed.set(false);
     try {
-      this.templates.set(await this.api.templates());
+      this.templates.set(await this.templateApi.list());
     } catch {
       this.failed.set(true);
     }
@@ -41,7 +41,7 @@ export class TemplateListComponent {
 
   async activate(template: InvoiceTemplate) {
     try {
-      await this.api.activateTemplate(template.documentId);
+      await this.templateApi.activate(template.documentId);
       this.toast.show(`„${template.name}“ ist jetzt die aktive Vorlage`);
       await this.load();
     } catch (error) {
@@ -52,7 +52,7 @@ export class TemplateListComponent {
   async remove(template: InvoiceTemplate) {
     if (!confirm(`Vorlage „${template.name}“ löschen?`)) return;
     try {
-      await this.api.removeTemplate(template.documentId);
+      await this.templateApi.remove(template.documentId);
       this.toast.show('Vorlage gelöscht');
       await this.load();
     } catch (error) {
@@ -67,7 +67,7 @@ export class TemplateListComponent {
     if (!file) return;
     this.uploading.set(true);
     try {
-      const template = await this.api.uploadTemplate(file, file.name.replace(/\.docx$/i, ''));
+      const template = await this.templateApi.upload(file, file.name.replace(/\.docx$/i, ''));
       this.toast.show(`„${template.name}“ hochgeladen – aktivieren, um damit auszustellen`);
       await this.load();
     } catch (error) {

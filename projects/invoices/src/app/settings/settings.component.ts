@@ -3,15 +3,11 @@ import { FormsModule } from '@angular/forms';
 
 import { EmptyStateComponent } from '@hvtdp/ui/empty-state/empty-state.component';
 import { ToastService } from '@hvtdp/ui/toast/toast.service';
-import { InvoiceApiService, SettingsDraft } from '../shared/invoice-api.service';
-import {
-  ImportProvider,
-  ImportServiceStatus,
-  InvoiceSettings,
-  NumberReset,
-  PaymentTerm,
-  Vocabulary,
-} from '../shared/invoice.model';
+import { PaymentTermApiService } from '../shared/payment-term-api.service';
+import { SettingsApiService, SettingsDraft } from '../shared/settings-api.service';
+import { ImportProvider, ImportServiceStatus } from '../shared/import.model';
+import { PaymentTerm } from '../shared/payment-term.model';
+import { InvoiceSettings, NumberReset, Vocabulary } from '../shared/settings.model';
 import { addressRefusal } from '../shared/import-service';
 import { today } from '../shared/money';
 import {
@@ -153,7 +149,8 @@ const draftOf = (settings: InvoiceSettings): SettingsDraft => ({
   imports: [FormsModule, EmptyStateComponent],
 })
 export class SettingsComponent {
-  private api = inject(InvoiceApiService);
+  private termApi = inject(PaymentTermApiService);
+  private settingsApi = inject(SettingsApiService);
   private toast = inject(ToastService);
 
   readonly draft = signal<SettingsDraft | null>(null);
@@ -183,7 +180,7 @@ export class SettingsComponent {
   async load() {
     this.failed.set(false);
     try {
-      const [settings, terms] = await Promise.all([this.api.settings(), this.api.paymentTerms()]);
+      const [settings, terms] = await Promise.all([this.settingsApi.get(), this.termApi.list()]);
       this.terms.set(terms);
       this.setDraft(draftOf(settings));
     } catch (error) {
@@ -250,7 +247,7 @@ export class SettingsComponent {
   async checkService(draft: SettingsDraft) {
     this.checking.set(true);
     try {
-      this.serviceStatus.set(await this.api.checkImportService(draft));
+      this.serviceStatus.set(await this.settingsApi.checkImportService(draft));
     } catch (error) {
       this.toast.showError('Prüfen fehlgeschlagen.', error);
     } finally {
@@ -317,7 +314,7 @@ export class SettingsComponent {
     }
     this.busy.set(true);
     try {
-      this.setDraft(draftOf(await this.api.saveSettings(draft)));
+      this.setDraft(draftOf(await this.settingsApi.save(draft)));
       this.toast.show('Gespeichert');
     } catch (error) {
       this.toast.showError('Speichern fehlgeschlagen.', error);
