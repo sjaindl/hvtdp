@@ -66,6 +66,13 @@ export function invoiceYear(invoice: Pick<InvoiceDraft, 'date' | 'fiscalYear'>) 
   return invoice.fiscalYear ?? Number(invoice.date.slice(0, 4));
 }
 
+/** The year chip that shows every year (list and reports). */
+export const ALL_YEARS = 'alle';
+
+/** The years of `invoices` (by `invoiceYear`), newest first. */
+export const yearsOf = (invoices: Pick<InvoiceDraft, 'date' | 'fiscalYear'>[]) =>
+  [...new Set(invoices.map((invoice) => String(invoiceYear(invoice))))].sort().reverse();
+
 /** The fiscal year to save: only the year before the date's differs from the default (null). */
 export function fiscalYearOf(invoice: Pick<InvoiceDraft, 'date' | 'fiscalYear'>) {
   const year = Number(invoice.date.slice(0, 4));

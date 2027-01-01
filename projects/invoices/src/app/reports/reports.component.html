@@ -1,0 +1,440 @@
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">Auswertung</h1>
+    <p class="mt-1 text-[15px] text-gray-600" data-testid="report-title">{{ title() }}</p>
+  </div>
+  <button
+    type="button"
+    class="btn-secondary"
+    data-testid="report-csv"
+    [disabled]="!shown().length"
+    (click)="exportCsv()"
+  >
+    <span class="material-icons text-xl" aria-hidden="true">download</span>
+    CSV
+  </button>
+</div>
+
+@if (invoices() === null && !failed()) {
+  <p class="mt-8 text-gray-500">Lädt …</p>
+} @else if (failed()) {
+  <app-empty-state class="mt-8" icon="cloud_off" tone="error" title="Keine Verbindung">
+    <button type="button" class="btn-secondary mt-4" (click)="load()">Erneut versuchen</button>
+  </app-empty-state>
+} @else if (!invoices()?.length) {
+  <app-empty-state class="mt-8" icon="bar_chart" title="Noch keine Rechnungen" />
+} @else {
+  @let f = filter();
+  <!-- Filters: one row above the charts. -->
+  <div
+    class="scroll-fade scrollbar-none mt-5 flex gap-2 overflow-x-auto"
+    role="group"
+    aria-label="Jahr"
+  >
+    @for (year of years(); track year) {
+      <button
+        type="button"
+        [class]="f.year === year ? 'chip-active' : 'chip'"
+        [attr.aria-pressed]="f.year === year"
+        [attr.data-testid]="'report-year-' + year"
+        (click)="selectYear(year)"
+      >
+        {{ year }}
+      </button>
+    }
+    <button
+      type="button"
+      [class]="f.year === allYears ? 'chip-active' : 'chip'"
+      [attr.aria-pressed]="f.year === allYears"
+      data-testid="report-year-alle"
+      (click)="selectYear(allYears)"
+    >
+      Alle
+    </button>
+  </div>
+  <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <label class="flex flex-col gap-1">
+      <span class="form-label">Monat</span>
+      <select
+        class="form-select"
+        data-testid="report-month"
+        [disabled]="f.year === allYears"
+        [ngModel]="f.month ?? ''"
+        (ngModelChange)="set({ monat: $event || null })"
+      >
+        <option value="">Alle</option>
+        @for (month of months; track month; let i = $index) {
+          <option [value]="i + 1">{{ month }}</option>
+        }
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="form-label">Kunde</span>
+      <select
+        class="form-select"
+        data-testid="report-customer"
+        [ngModel]="f.customer ?? ''"
+        (ngModelChange)="set({ kunde: $event || null })"
+      >
+        <option value="">Alle</option>
+        @for (customer of customers(); track customer.documentId) {
+          <option [value]="customer.documentId">{{ customer.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="form-label">Status</span>
+      <select
+        class="form-select"
+        data-testid="report-state"
+        [ngModel]="f.state ?? ''"
+        (ngModelChange)="set({ status: $event || null })"
+      >
+        <option value="">Alle</option>
+        @for (state of states; track state) {
+          <option [value]="state">{{ labels[state] }}</option>
+        }
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="form-label">Quelle</span>
+      <select
+        class="form-select"
+        data-testid="report-source"
+        [ngModel]="f.source ?? ''"
+        (ngModelChange)="set({ quelle: $event || null })"
+      >
+        <option value="">Alle</option>
+        <option value="app">In der App erstellt</option>
+        <option value="import">Importiert</option>
+      </select>
+    </label>
+  </div>
+  @if (filtered()) {
+    <button type="button" class="chip mt-3" data-testid="report-reset" (click)="reset()">
+      <span class="material-icons text-base" aria-hidden="true">filter_alt_off</span>
+      Filter zurücksetzen
+    </button>
+  }
+
+  <!-- Tiles -->
+  @let k = kpis();
+  <dl class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6" data-testid="report-kpis">
+    <div class="card px-4 py-3" data-testid="kpi-count" [attr.data-value]="k.count">
+      <dt class="text-sm text-gray-600">Rechnungen</dt>
+      <dd class="mt-1 text-xl font-bold whitespace-nowrap text-gray-900 tabular-nums">
+        {{ k.count }}
+      </dd>
+    </div>
+    <div class="card px-4 py-3" data-testid="kpi-billed" [attr.data-value]="k.billed">
+      <dt class="text-sm text-gray-600">Verrechnet</dt>
+      <dd class="mt-1 text-xl font-bold whitespace-nowrap text-gray-900 tabular-nums">
+        {{ money(k.billed) }}
+      </dd>
+    </div>
+    <div class="card px-4 py-3" data-testid="kpi-paid" [attr.data-value]="k.paid">
+      <dt class="text-sm text-gray-600">Bezahlt</dt>
+      <dd class="mt-1 text-xl font-bold whitespace-nowrap text-gray-900 tabular-nums">
+        {{ money(k.paid) }}
+      </dd>
+    </div>
+    <div class="card px-4 py-3" data-testid="kpi-open" [attr.data-value]="k.open">
+      <dt class="text-sm text-gray-600">Offen</dt>
+      <dd class="mt-1 text-xl font-bold whitespace-nowrap text-gray-900 tabular-nums">
+        {{ money(k.open) }}
+      </dd>
+    </div>
+    <div class="card px-4 py-3" data-testid="kpi-overdue" [attr.data-value]="k.overdue">
+      <dt class="text-sm text-gray-600">Überfällig</dt>
+      <dd
+        class="mt-1 text-xl font-bold whitespace-nowrap tabular-nums"
+        [class.text-pink-700]="k.overdue"
+        [class.text-gray-900]="!k.overdue"
+      >
+        {{ money(k.overdue) }}
+      </dd>
+      @if (k.overdueCount) {
+        <dd class="text-xs text-gray-600">{{ k.overdueCount }} Rechnung(en)</dd>
+      }
+    </div>
+    <div class="card px-4 py-3" data-testid="kpi-average" [attr.data-value]="k.average">
+      <dt class="text-sm text-gray-600">Ø Betrag</dt>
+      <dd class="mt-1 text-xl font-bold whitespace-nowrap text-gray-900 tabular-nums">
+        {{ money(k.average) }}
+      </dd>
+    </div>
+  </dl>
+  @if (k.drafts || k.cancelled) {
+    <p class="mt-2 text-sm text-gray-600">
+      Nicht mitgezählt: {{ k.drafts }} Entwürfe, {{ k.cancelled }} stornierte.
+    </p>
+  }
+
+  <div class="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <!-- Columns: per month (or year), paid + open stacked -->
+    <section
+      class="card report-chart min-w-0 p-4"
+      data-testid="report-periods"
+      [attr.data-count]="periods().length"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="card-title">{{ f.year === allYears ? 'Je Jahr' : 'Je Monat ' + f.year }}</h2>
+        <ul class="flex gap-4 text-sm text-gray-700" aria-label="Legende">
+          <li class="flex items-center gap-1.5">
+            <span class="swatch swatch-paid" aria-hidden="true"></span>Bezahlt
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span class="swatch swatch-open" aria-hidden="true"></span>Offen
+          </li>
+          @if (uncounted()) {
+            <li class="flex items-center gap-1.5">
+              <span class="swatch swatch-uncounted" aria-hidden="true"></span>Nicht mitgezählt
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="mt-4 flex gap-2">
+        <div
+          class="relative h-48 w-14 shrink-0 text-right text-xs text-gray-500 tabular-nums"
+          aria-hidden="true"
+        >
+          @for (t of ticks(); track $index; let i = $index) {
+            <span class="absolute right-0 -translate-y-1/2" [style.top]="i * 50 + '%'">{{
+              tick(t)
+            }}</span>
+          }
+        </div>
+        <div class="relative h-48 min-w-0 flex-1">
+          @for (t of ticks(); track $index; let i = $index) {
+            <div class="grid-line" [style.top]="i * 50 + '%'" aria-hidden="true"></div>
+          }
+          <div class="absolute inset-0 flex items-end justify-around gap-0.5">
+            @for (period of periods(); track period.key; let i = $index, n = $count) {
+              @let active = f.year !== allYears && f.month === +period.key;
+              <button
+                type="button"
+                class="column group"
+                [class.column-start]="i < n / 2"
+                [class.column-end]="i >= n / 2"
+                [class.column-dim]="f.month && !active"
+                [attr.data-testid]="'period-' + period.key"
+                [attr.data-billed]="period.billed"
+                [attr.aria-label]="
+                  period.label +
+                  ': bezahlt ' +
+                  money(period.paid) +
+                  ', offen ' +
+                  money(period.open) +
+                  (period.invoices > period.count
+                    ? ', ' + (period.invoices - period.count) + ' nicht mitgezählt'
+                    : '')
+                "
+                [attr.aria-pressed]="active"
+                [disabled]="f.year === allYears && !period.invoices"
+                (click)="selectPeriod(period.key)"
+              >
+                <span class="bar">
+                  <!-- One stack as high as the total; the segments share it (gap included) by their amounts. -->
+                  @if (period.billed) {
+                    <span class="stack" [style.height]="height(period.billed)">
+                      @if (period.open) {
+                        <span class="segment segment-open" [style.flex-grow]="period.open"></span>
+                      }
+                      @if (period.paid) {
+                        <span class="segment segment-paid" [style.flex-grow]="period.paid"></span>
+                      }
+                    </span>
+                  } @else if (period.invoices) {
+                    <!-- Only drafts or cancelled invoices: a stub at the baseline, so the period isn't blank. -->
+                    <span class="stub"></span>
+                  }
+                </span>
+                <span class="tooltip" role="presentation" [style.bottom]="tooltipBottom(period)">
+                  <strong>{{ period.label }}{{ f.year !== allYears ? ' ' + f.year : '' }}</strong>
+                  <span>Bezahlt {{ money(period.paid) }}</span>
+                  <span>Offen {{ money(period.open) }}</span>
+                  <span>{{ period.count }} Rechnung(en)</span>
+                  @if (period.invoices > period.count) {
+                    <span>{{ period.invoices - period.count }} nicht mitgezählt</span>
+                  }
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="ml-16 mt-1.5 flex justify-around gap-0.5 text-xs text-gray-600"
+        aria-hidden="true"
+      >
+        @for (period of periods(); track period.key) {
+          <span class="min-w-0 flex-1 text-center"
+            ><span class="sm:hidden">{{ period.short }}</span
+            ><span class="hidden sm:inline">{{ period.label }}</span></span
+          >
+        }
+      </div>
+    </section>
+
+    <!-- Bars: the customers billed most -->
+    <section class="card report-chart min-w-0 p-4" data-testid="report-customers">
+      <h2 class="card-title">Kunden</h2>
+      <p class="text-sm text-gray-600">Verrechnet, die {{ topCustomers().length }} größten</p>
+      @if (topCustomers().length) {
+        <ul class="mt-4 flex flex-col gap-3">
+          @for (row of topCustomers(); track row.key) {
+            <li>
+              <button
+                type="button"
+                class="w-full text-left"
+                [attr.data-testid]="'customer-bar'"
+                [attr.data-name]="row.name"
+                [attr.aria-pressed]="!!row.customer && f.customer === row.customer"
+                [disabled]="!row.customer"
+                (click)="selectCustomer(row.customer)"
+              >
+                <span class="flex justify-between gap-3 text-sm">
+                  <span class="truncate text-gray-900">{{ row.name }}</span>
+                  <span class="shrink-0 font-semibold text-gray-900 tabular-nums">{{
+                    money(row.billed)
+                  }}</span>
+                </span>
+                <span class="mt-1 block h-2.5 rounded-r-[4px] bg-transparent">
+                  <span class="hbar block h-full" [style.width]="width(row.billed)"></span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="mt-4 text-sm text-gray-500">Keine verrechneten Rechnungen.</p>
+      }
+    </section>
+  </div>
+
+  <!-- Tables: the charts' numbers -->
+  <div class="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+    <section class="card overflow-x-auto p-4">
+      <h2 class="card-title">{{ f.year === allYears ? 'Je Jahr' : 'Je Monat' }}</h2>
+      <table class="report-table mt-3" data-testid="period-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ f.year === allYears ? 'Jahr' : 'Monat' }}</th>
+            <th scope="col" class="num">Anzahl</th>
+            <th scope="col" class="num">Bezahlt</th>
+            <th scope="col" class="num">Offen</th>
+            <th scope="col" class="num">Gesamt</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (period of periods(); track period.key) {
+            @if (period.invoices) {
+              <tr
+                class="cursor-pointer"
+                [class.is-active]="f.year !== allYears && f.month === +period.key"
+                (click)="selectPeriod(period.key)"
+              >
+                <th scope="row">
+                  <button
+                    type="button"
+                    class="tap-area font-semibold underline-offset-2 hover:underline"
+                    (click)="$event.stopPropagation(); selectPeriod(period.key)"
+                  >
+                    {{ period.label }}
+                  </button>
+                </th>
+                <td class="num">{{ period.count }}</td>
+                <td class="num">{{ money(period.paid) }}</td>
+                <td class="num">{{ money(period.open) }}</td>
+                <td class="num font-semibold">{{ money(period.billed) }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </section>
+    <section class="card overflow-x-auto p-4">
+      <h2 class="card-title">Je Kunde</h2>
+      <table class="report-table mt-3" data-testid="customer-table">
+        <thead>
+          <tr>
+            <th scope="col">Kunde</th>
+            <th scope="col" class="num">Anzahl</th>
+            <th scope="col" class="num">Offen</th>
+            <th scope="col" class="num">Gesamt</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of customerSums(); track row.key) {
+            <tr [class.is-active]="!!row.customer && f.customer === row.customer">
+              <th scope="row" class="max-w-48 truncate">
+                @if (row.customer) {
+                  <button
+                    type="button"
+                    class="tap-area truncate font-semibold underline-offset-2 hover:underline"
+                    data-testid="customer-row"
+                    [attr.data-name]="row.name"
+                    (click)="selectCustomer(row.customer)"
+                  >
+                    {{ row.name }}
+                  </button>
+                } @else {
+                  {{ row.name }}
+                }
+              </th>
+              <td class="num">{{ row.count }}</td>
+              <td class="num">{{ money(row.open) }}</td>
+              <td class="num font-semibold">{{ money(row.billed) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="text-gray-500">Keine verrechneten Rechnungen.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- The filtered invoices -->
+  <section class="card mt-5 overflow-x-auto p-4">
+    <h2 class="card-title">Rechnungen ({{ shown().length }})</h2>
+    <table
+      class="report-table mt-3"
+      data-testid="report-invoices"
+      [attr.data-count]="shown().length"
+    >
+      <thead>
+        <tr>
+          <th scope="col">Nummer</th>
+          <th scope="col">Datum</th>
+          <th scope="col">Empfänger</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="num">Betrag</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (invoice of shown(); track invoice.documentId) {
+          <tr>
+            <th scope="row">
+              <a
+                class="tap-area font-semibold text-pink-700 underline-offset-2 hover:underline"
+                [routerLink]="['/', invoice.documentId]"
+              >
+                {{ invoice.number ?? 'Entwurf' }}
+              </a>
+            </th>
+            <td>{{ formatDate(invoice.date) }}</td>
+            <td class="max-w-56 truncate">{{ invoice.recipient?.name }}</td>
+            <td>{{ labels[invoice.state] }}</td>
+            <td class="num">{{ cents(invoice.total) }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="text-gray-500">Keine Rechnungen für diesen Filter.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

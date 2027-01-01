@@ -1,0 +1,49 @@
+# Auswertung: the year chips switch between a year (12 month columns) and all years, a year column opens its year, a month column narrows the page
+# to that month (tapped again: back to the year), the tiles and the invoice table follow. Reads only.
+url: http://localhost:4202
+name: Auswertung – Jahre, Monate, Filter
+tags:
+  - rechnungen
+  - auswertung
+---
+- runFlow:
+    file: subflows/open.yaml
+    env:
+      PAGE: /auswertung
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=report-periods][data-count='12']"
+    timeout: 15000
+- assertVisible:
+    css: "[data-testid=kpi-count]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=report-year-alle]"
+- assertVisible:
+    css: "[data-testid=report-year-alle][aria-pressed=true]"
+- assertNotVisible:
+    css: "[data-testid=report-periods][data-count='12']"
+# A year column with billed invoices opens that year (the newest may have none), then its first month with any.
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid^=period-][data-billed]:not([data-billed='0'])"
+- extendedWaitUntil:
+    visible:
+      css: "[data-testid=report-periods][data-count='12']"
+    timeout: 10000
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid^=period-][data-billed]:not([data-billed='0'])"
+- assertVisible:
+    css: "[data-testid^=period-][aria-pressed=true]"
+- assertVisible:
+    css: "[data-testid=report-reset]"
+- runFlow:
+    file: subflows/tap.yaml
+    env:
+      TARGET: "[data-testid=report-reset]"
+- assertNotVisible:
+    css: "[data-testid^=period-][aria-pressed=true]"

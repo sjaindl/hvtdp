@@ -68,6 +68,11 @@ export const routes: Routes = [
         title: 'Einstellungen · Rechnungen',
       },
       {
+        path: 'auswertung',
+        loadComponent: () => import('./reports/reports.component').then((m) => m.ReportsComponent),
+        title: 'Auswertung · Rechnungen',
+      },
+      {
         path: 'vorlagen',
         loadComponent: () =>
           import('./templates/template-list.component').then((m) => m.TemplateListComponent),

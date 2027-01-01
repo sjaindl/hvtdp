@@ -40,17 +40,28 @@ export function today(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-/** Billed (issued and paid) and still open (issued) cents; drafts and cancelled invoices don't count. */
+/** Billed (issued and paid), paid and still open (issued) cents; drafts and cancelled invoices don't count. */
+export interface Sums {
+  count: number;
+  billed: number;
+  paid: number;
+  open: number;
+}
+
+export const emptySums = (): Sums => ({ count: 0, billed: 0, paid: 0, open: 0 });
+
+/** Adds `invoice` to `sums` if it counts (issued or paid). */
+export function addToSums(sums: Sums, invoice: Pick<Invoice, 'state' | 'total'>) {
+  if (invoice.state !== 'issued' && invoice.state !== 'paid') return;
+  const cents = toCents(invoice.total);
+  sums.count++;
+  sums.billed += cents;
+  if (invoice.state === 'paid') sums.paid += cents;
+  else sums.open += cents;
+}
+
 export function invoiceSums(invoices: Pick<Invoice, 'state' | 'total'>[]) {
-  let count = 0;
-  let billed = 0;
-  let open = 0;
-  for (const invoice of invoices) {
-    if (invoice.state !== 'issued' && invoice.state !== 'paid') continue;
-    const cents = toCents(invoice.total);
-    count++;
-    billed += cents;
-    if (invoice.state === 'issued') open += cents;
-  }
-  return { count, billed, open };
+  const sums = emptySums();
+  for (const invoice of invoices) addToSums(sums, invoice);
+  return sums;
 }

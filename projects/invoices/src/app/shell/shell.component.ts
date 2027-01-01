@@ -21,6 +21,7 @@ export class ShellComponent {
   readonly sections = [
     { path: '/', label: 'Rechnungen' },
     { path: '/kunden', label: 'Kunden' },
+    { path: '/auswertung', label: 'Auswertung' },
     { path: '/zahlungsbedingungen', label: 'Zahlungsbedingungen' },
     { path: '/einstellungen', label: 'Einstellungen' },
     { path: '/api', label: 'API' },
