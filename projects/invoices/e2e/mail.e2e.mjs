@@ -61,7 +61,12 @@ test('settings: addresses are checked, saved, and get a test mail', async () => 
   await page.fill('[data-testid=settings-mail-to]', `${to}, kassa`);
   await card.locator('[data-testid=settings-mail-problem]', { hasText: '„kassa“' }).waitFor();
   await page.fill('[data-testid=settings-mail-to]', ` ${to} `);
-  await page.fill('[data-testid=settings-mail-subject]', 'Neu: {nummer} an {empfaenger.name}');
+  // The placeholder chips insert at the cursor of the field last focused.
+  await page.fill('[data-testid=settings-mail-text]', 'Betrag: ');
+  await page.click('[data-testid="mail-insert-summe"]');
+  assert.equal(await page.inputValue('[data-testid=settings-mail-text]'), 'Betrag: {summe}');
+  await page.fill('[data-testid=settings-mail-subject]', 'Neu: {nummer} an ');
+  await page.click('[data-testid="mail-insert-empfaenger.name"]');
   await card.locator('[data-testid=settings-mail-problem]').waitFor({ state: 'detached' });
 
   await page.click('[data-testid=settings-mail-test]');
@@ -79,6 +84,7 @@ test('settings: addresses are checked, saved, and get a test mail', async () => 
   assert.equal(body.data.infoMailEnabled, true);
   assert.equal(body.data.infoMailTo, to);
   assert.equal(body.data.infoMailSubject, 'Neu: {nummer} an {empfaenger.name}');
+  assert.equal(body.data.infoMailText, 'Betrag: {summe}');
 });
 
 test('issuing sends the info mail, it can be sent again', async () => {

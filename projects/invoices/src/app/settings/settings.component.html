@@ -408,17 +408,20 @@
           <div>
             <label class="form-label" for="s-mail-subject">Betreff</label>
             <input
+              #mailSubject
               id="s-mail-subject"
               class="form-input"
               name="s-mail-subject"
               data-testid="settings-mail-subject"
               [placeholder]="draft.infoMailDefaults.subject"
               [(ngModel)]="draft.infoMailSubject"
+              (focus)="mailField = 'subject'"
             />
           </div>
           <div>
             <label class="form-label" for="s-mail-text">Text</label>
             <textarea
+              #mailText
               id="s-mail-text"
               class="form-input min-h-28"
               name="s-mail-text"
@@ -426,11 +429,39 @@
               data-testid="settings-mail-text"
               [placeholder]="draft.infoMailDefaults.text"
               [(ngModel)]="draft.infoMailText"
+              (focus)="mailField = 'text'"
             ></textarea>
-            <p class="mt-1 text-[13px] text-gray-500">
-              Leer: der Standardtext. Platzhalter wie in der Vorlage, z. B.
-              {{ '{nummer}, {empfaenger.name}, {summe}, {datum}, {faellig}' }}.
+            <p class="mt-1 text-[13px] text-gray-500">Leer: der Standardtext.</p>
+          </div>
+          <div data-testid="settings-mail-placeholders">
+            <p class="text-sm text-gray-600">
+              Platzhalter an der Cursorposition einfügen (Betreff oder Text); in der Mail steht der
+              Wert der Rechnung.
             </p>
+            @for (group of mailPlaceholders; track group.label) {
+              <h3 class="mt-3 text-sm font-semibold text-gray-700">{{ group.label }}</h3>
+              <div
+                class="mt-1.5 flex flex-wrap gap-1.5"
+                role="group"
+                [attr.aria-label]="group.label + ': Platzhalter einfügen'"
+              >
+                @for (item of group.items; track item.key) {
+                  <button
+                    type="button"
+                    class="chip gap-1.5"
+                    [attr.data-testid]="'mail-insert-' + item.key"
+                    [title]="item.label + ' einfügen'"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="
+                      insert(mailField === 'subject' ? mailSubject : mailText, '{' + item.key + '}')
+                    "
+                  >
+                    <span class="font-mono">{{ '{' + item.key + '}' }}</span>
+                    <span class="text-gray-500">{{ item.label }}</span>
+                  </button>
+                }
+              </div>
+            }
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <button
